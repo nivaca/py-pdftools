@@ -16880,4 +16880,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>Drag to resize the panel; double-click to close or open it</en>
     <tr>Arrastre para cambiar el ancho del panel; doble clic para cerrarlo o abrirlo</tr>
   </text>
+  <text>
+    <en>Click or drag to open the panel</en>
+    <tr>Haga clic o arrastre para abrir el panel</tr>
+  </text>
 </interface>

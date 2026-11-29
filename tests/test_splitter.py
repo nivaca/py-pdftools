@@ -7,7 +7,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QApplication, QWidget
 
-from py_pdftools.gui.splitter import FOLDED, HANDLE, OPENED, GripSplitter
+from py_pdftools.gui.splitter import CLOSED_HANDLE, FOLDED, HANDLE, OPENED, GripSplitter
 
 
 def app():
@@ -43,6 +43,28 @@ def test_closed_by_dragging_and_opened_again():
     assert s.handle(1)._closed()  # (the handle shows an arrow)
     s.moveSplitter(220, 1)  # (dragged back from the edge)
     assert s.sizes()[0] >= FOLDED and not s.handle(1)._closed()
+
+
+def click(handle, moved=0):
+    pos = QPointF(handle.width() / 2, handle.height() / 2)
+    for kind, at in ((QMouseEvent.Type.MouseButtonPress, pos), (QMouseEvent.Type.MouseButtonRelease,
+                                                              pos + QPointF(moved, 0))):
+        buttons = Qt.MouseButton.LeftButton if kind == QMouseEvent.Type.MouseButtonPress else Qt.MouseButton.NoButton
+        QApplication.sendEvent(handle, QMouseEvent(kind, at, handle.mapToGlobal(at), Qt.MouseButton.LeftButton,
+                                                   buttons, Qt.KeyboardModifier.NoModifier))
+
+
+def test_closed_the_border_is_wider_and_a_click_opens_it():
+    """Closed, the border lies at the window's edge, where the window manager takes the mouse to resize the
+    window: it is wider there, and a click (without dragging) opens the panel."""
+    s = splitter()
+    before = s.sizes()[0]
+    s.toggle(0)
+    assert s.sizes()[0] == 0 and s.handleWidth() == CLOSED_HANDLE
+    click(s.handle(1))
+    assert s.sizes()[0] == before and s.handleWidth() == HANDLE
+    click(s.handle(1))  # (open: a click does nothing)
+    assert s.sizes()[0] == before
 
 
 def test_a_double_click_closes_and_opens_at_the_width_it_had():
