@@ -22,11 +22,19 @@ class TableError(ValueError):
 
 
 def _cells(page: pymupdf.Page, found) -> Table:
-    """The rows of FOUND (a table of find_tables), each cell's text read from its box; rows all empty left out."""
+    """The rows of FOUND (a table of find_tables), each cell's text read from its box: the words whose middle is
+    in it, in reading order (a clip took the tail of a letter of the row above); rows all empty left out."""
+    words = page.get_text("words", sort=True)
+
+    def text_in(box) -> str:
+        if not box:
+            return ""
+        r = pymupdf.Rect(box)
+        return " ".join(w[4] for w in words if r.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)))
+
     rows = []
     for row in found.rows:
-        cells = [" ".join(page.get_text("text", clip=pymupdf.Rect(box)).split()) if box else ""
-                 for box in row.cells]
+        cells = [text_in(box) for box in row.cells]
         if any(cells):
             rows.append(cells)
     # (columnas vacías en todas las filas: restos de la búsqueda por el texto)
@@ -48,8 +56,9 @@ def find(page: pymupdf.Page, clip=None) -> list[Table]:
         except (RuntimeError, ValueError):
             continue
         out = [t for t in (_cells(page, f) for f in found.tables) if len(t) > 1 or (t and len(t[0]) > 1)]
-        # (el texto solo hace tablas de cualquier cosa: solo si se pidió una zona, o si las reglas no dieron nada)
-        if out or area is None:
+        # (por el texto, solo si las reglas no dieron nada: el PyMuPDF 1.28 de Fedora no halla por las reglas
+        # una tabla sin ellas, como sí lo hace PyMuPDF 2; la prosa no la toma por tabla)
+        if out:
             break
     return out
 

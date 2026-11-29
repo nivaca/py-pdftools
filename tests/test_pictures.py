@@ -52,7 +52,8 @@ def test_the_picture_of_an_area(window, tmp_path, monkeypatch):
     page, rect = framed[0]
     assert abs(rect[0] - 60) < 2 and abs(rect[3] - 95) < 2
     image = window.area_image(page, rect)
-    assert image is not None and abs(image.width() - round(230 * 300 / 72)) <= 2  # (at 300 dpi)
+    # (at 300 dpi; MuPDF 1.28.2, Fedora's, rounds the clip a few pixels narrower than 1.28.6)
+    assert image is not None and abs(image.width() - round(230 * 300 / 72)) <= 10
     assert "principio" in window.area_text(page, rect)
     assert window.copy_area(page, rect) and not QApplication.clipboard().image().isNull()
     window.ask_picture_file = lambda title, name: tmp_path / name
