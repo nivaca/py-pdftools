@@ -11,6 +11,7 @@
     py-pdftools from-images                        a PDF made of pictures
     py-pdftools reduce                             a PDF made smaller
     py-pdftools rasterize                          pages made pictures, without text
+    py-pdftools for-print                          a copy for printing (boxes, draft, lines, black text)
     py-pdftools clean-scans                        scanned pages straightened, cropped, split, evened
     py-pdftools form show | fill | table | flatten the data of forms
     py-pdftools bookmarks show | set               the bookmarks as text, and back
@@ -137,6 +138,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub._name_parser_map["clean-scans"] = combine_cli.build_scans_parser(f"{PROG} clean-scans")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "clean-scans", (), tr("straighten scanned pages, crop them to the text, split spreads, even the background")))
+    sub._name_parser_map["for-print"] = combine_cli.build_print_parser(f"{PROG} for-print")
+    sub._choices_actions.append(sub._ChoicesPseudoAction(
+        "for-print", (), tr("make a copy for printing: page boxes drawn, a draft without pictures, thin lines "
+                            "thicker, text in black")))
     sub._name_parser_map["rasterize"] = combine_cli.build_rasterize_parser(f"{PROG} rasterize")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "rasterize", (), tr("make a copy of a PDF with pages as pictures, without text")))
@@ -194,6 +199,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import combine as combine_cli
 
         return combine_cli.main_reduce(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} reduce")
+    if first and first[1] == "for-print":
+        from . import combine as combine_cli
+
+        return combine_cli.main_print(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} for-print")
     if first and first[1] == "rasterize":
         from . import combine as combine_cli
 

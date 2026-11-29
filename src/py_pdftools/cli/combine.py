@@ -144,6 +144,36 @@ def main_rasterize(argv: list[str] | None = None, prog: str = "py-pdftools raste
     return 0
 
 
+def build_print_parser(prog: str = "py-pdftools for-print") -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog=prog, description=tr(
+        "Make a copy of a PDF for printing: its page boxes drawn, a draft without pictures, thin lines made "
+        "thicker, the text (and lines) in black."))
+    p.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+    p.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
+    p.add_argument("--boxes", action="store_true", help=tr("draw the boxes each page declares (paper, bleed, trim, art)"))
+    p.add_argument("--draft", action="store_true", help=tr("each picture replaced by a box with a cross"))
+    p.add_argument("--thin-lines", type=float, default=0.0, metavar=tr("POINTS"),
+                   help=tr("lines thinner than this made this wide (e.g. 0.5)"))
+    p.add_argument("--black-text", action="store_true", help=tr("all the text in black"))
+    p.add_argument("--black-lines", action="store_true", help=tr("all the lines in black"))
+    p.add_argument("--password", default="", help=tr("the password of the PDF, if it has one"))
+    return p
+
+
+def main_print(argv: list[str] | None = None, prog: str = "py-pdftools for-print") -> int:
+    from ..pages import printcopy
+
+    a = build_print_parser(prog).parse_args(argv)
+    options = printcopy.Options(a.boxes, a.draft, max(0.0, a.thin_lines), a.black_text, a.black_lines)
+    try:
+        done = printcopy.make(a.input, a.output, options, a.password)
+    except printcopy.PrintCopyError as e:
+        print(f"{prog}: {e}", file=sys.stderr)
+        return 1
+    print(tr("Wrote {path}", path=a.output))
+    return 0 if done is not None else 1
+
+
 def build_scans_parser(prog: str = "py-pdftools clean-scans") -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog=prog, description=tr("Clean scanned pages: straighten them, crop them to the "
                                                           "text, split two-page spreads, make the background even."))

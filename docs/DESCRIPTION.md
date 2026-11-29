@@ -3321,6 +3321,14 @@ or letters to a list of people: each copy named after a column, a name
 that comes twice numbered, and all of them in one file only flattened,
 since copies of the same fields in one file would share their values.
 
+From cpdf, four changes of a copy for printing, in one dialog: the page
+boxes drawn, a draft whose pictures are crossed boxes, thin lines made
+thicker and the text in black. The text and the lines are changed operator
+by operator in the content of the pages and of the forms they reuse. Text
+was the delicate part: a colour set inside a text object stays after it,
+so the colours in effect outside the text are put back at its end, or the
+drawings after it would have turned black too.
+
 Testing
 -------
 

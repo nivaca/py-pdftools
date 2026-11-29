@@ -48,6 +48,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Fill from a table (the Form fields panel; `py-pdftools form fill-many`):
   the form filled once for each row of a CSV or JSON table, a PDF each,
   named after a column, or all in one.
+- File > Save a copy > For printing (`py-pdftools for-print`): the page boxes
+  drawn, a draft without pictures, thin lines thickened, the text (and the
+  lines) in black, other colours kept.
 
 ## 1.31.0 — 2026-11-29
 

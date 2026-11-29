@@ -56,6 +56,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   `py-pdftools form fill-many`): el formulario lleno una vez por cada fila
   de una tabla CSV o JSON, un PDF cada una, con el nombre de una columna, o
   todas en uno.
+- Archivo > Guardar una copia > Para imprimir (`py-pdftools for-print`): las
+  cajas de la página dibujadas, un borrador sin imágenes, las líneas finas
+  engrosadas, el texto (y las líneas) en negro, los demás colores intactos.
 
 ## 1.31.0 — 2026-11-29
 

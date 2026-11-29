@@ -603,6 +603,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                      lambda: self.save_form_copy("unsign"),
                                      tip=tr("The signature fields emptied, to change the document and sign it "
                                             "again (a signed document changed shows as altered)"))
+        self.a_print_copy = self._action(sub, tr("For printing…"), lambda: self.save_print_copy(),
+                                         tip=tr("A copy for printing: its page boxes drawn, a draft without "
+                                                "pictures, thin lines thicker, the text in black"))
         self.a_version = self._action(sub, tr("As another PDF version…"), lambda: self.save_version_dialog(),
                                       tip=tr("The same document, saying it is another version of PDF (1.3 to "
                                              "2.0), for programs that ask for one"))

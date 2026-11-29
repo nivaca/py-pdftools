@@ -17480,4 +17480,76 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path} has no rows of values</en>
     <tr>{path} no tiene filas de valores</tr>
   </text>
+  <text>
+    <en>A copy for printing</en>
+    <tr>Una copia para imprimir</tr>
+  </text>
+  <text>
+    <en>A copy for printing: its page boxes drawn, a draft without pictures, thin lines thicker, the text in black</en>
+    <tr>Una copia para imprimir: con las cajas de la página dibujadas, un borrador sin imágenes, las líneas finas más gruesas, el texto en negro</tr>
+  </text>
+  <text>
+    <en>A draft: each picture a box with a cross</en>
+    <tr>Un borrador: cada imagen, un recuadro con una cruz</tr>
+  </text>
+  <text>
+    <en>All the lines in black</en>
+    <tr>Todas las líneas en negro</tr>
+  </text>
+  <text>
+    <en>All the text in black</en>
+    <tr>Todo el texto en negro</tr>
+  </text>
+  <text>
+    <en>For printing…</en>
+    <tr>Para imprimir…</tr>
+  </text>
+  <text>
+    <en>Grey or coloured text printed dark on a black and white printer</en>
+    <tr>El texto gris o de color, impreso oscuro en una impresora en blanco y negro</tr>
+  </text>
+  <text>
+    <en>Make a copy of a PDF for printing: its page boxes drawn, a draft without pictures, thin lines made thicker, the text (and lines) in black.</en>
+    <tr>Hacer una copia de un PDF para imprimir: con las cajas de la página dibujadas, un borrador sin imágenes, las líneas finas más gruesas, el texto (y las líneas) en negro.</tr>
+  </text>
+  <text>
+    <en>Nothing to change: choose at least one thing</en>
+    <tr>Nada que cambiar: elija al menos una cosa</tr>
+  </text>
+  <text>
+    <en>Save a copy for printing</en>
+    <tr>Guardar una copia para imprimir</tr>
+  </text>
+  <text>
+    <en>The page boxes drawn (paper, bleed, trim, art)</en>
+    <tr>Las cajas de la página dibujadas (papel, sangrado, corte, arte)</tr>
+  </text>
+  <text>
+    <en>Thin lines at least:</en>
+    <tr>Líneas finas de al menos:</tr>
+  </text>
+  <text>
+    <en>all the lines in black</en>
+    <tr>todas las líneas en negro</tr>
+  </text>
+  <text>
+    <en>all the text in black</en>
+    <tr>todo el texto en negro</tr>
+  </text>
+  <text>
+    <en>draw the boxes each page declares (paper, bleed, trim, art)</en>
+    <tr>dibujar las cajas que declara cada página (papel, sangrado, corte, arte)</tr>
+  </text>
+  <text>
+    <en>each picture replaced by a box with a cross</en>
+    <tr>cada imagen reemplazada por un recuadro con una cruz</tr>
+  </text>
+  <text>
+    <en>lines thinner than this made this wide (e.g. 0.5)</en>
+    <tr>las líneas más finas que esto, de este ancho (p. ej. 0.5)</tr>
+  </text>
+  <text>
+    <en>make a copy for printing: page boxes drawn, a draft without pictures, thin lines thicker, text in black</en>
+    <tr>hacer una copia para imprimir: cajas de la página dibujadas, un borrador sin imágenes, líneas finas más gruesas, texto en negro</tr>
+  </text>
 </interface>

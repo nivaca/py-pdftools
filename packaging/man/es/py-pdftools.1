@@ -44,6 +44,9 @@ argumentos posicionales:
     reduce             hacer una copia más pequeña de un PDF
     clean-scans        enderezar las páginas escaneadas, recortarlas al
                        texto, partir los pliegos, igualar el fondo
+    for-print          hacer una copia para imprimir: cajas de la página
+                       dibujadas, un borrador sin imágenes, líneas finas más
+                       gruesas, texto en negro
     rasterize          hacer una copia de un PDF con páginas como imágenes,
                        sin texto
     bookmarks          los marcadores de un PDF como texto, para corregirlos
@@ -3309,6 +3312,32 @@ opciones:
   --even                igualar el fondo (las imágenes escritas de nuevo)
   --specks              con --even, quitar también las motas
   --pages PAGES         las páginas (1-5,8; todas si no se dan)
+  --password PASSWORD   la contraseña del PDF, si la tiene
+.fi
+.SS for-print
+.nf
+uso: py-pdftools for-print [-h] -o ARCHIVO [--boxes] [--draft]
+                           [--thin-lines PUNTOS] [--black-text]
+                           [--black-lines] [--password PASSWORD]
+                           ARCHIVO
+
+Hacer una copia de un PDF para imprimir: con las cajas de la página
+dibujadas, un borrador sin imágenes, las líneas finas más gruesas, el texto
+(y las líneas) en negro.
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
+  --boxes               dibujar las cajas que declara cada página (papel,
+                        sangrado, corte, arte)
+  --draft               cada imagen reemplazada por un recuadro con una cruz
+  --thin-lines PUNTOS   las líneas más finas que esto, de este ancho (p. ej.
+                        0.5)
+  --black-text          todo el texto en negro
+  --black-lines         todas las líneas en negro
   --password PASSWORD   la contraseña del PDF, si la tiene
 .fi
 .SS rasterize

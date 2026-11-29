@@ -425,6 +425,29 @@ class FormMixin:
         self.status(said)
         return True
 
+    def save_print_copy(self, options=None) -> bool:
+        """File > Save a copy > For printing (pages/printcopy.py): OPTIONS, else asked for."""
+        from ..pages import printcopy
+        from .printcopy_dialog import PrintCopyDialog
+
+        if self.path is None:
+            return False
+        if options is None:
+            dialog = PrintCopyDialog(self)
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                return False
+            options = dialog.options()
+        target = self.ask_new_pdf(tr("Save a copy for printing"), f"{self.path.stem}-print.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            printcopy.make(self.file, target, options, self.password)
+        except printcopy.PrintCopyError as e:
+            self.status(str(e), error=True)
+            return False
+        self.status(tr("Saved {path}", path=target))
+        return True
+
     def save_flat_form_dialog(self) -> bool:
         """File > Save a copy > With the form flattened: the fields become part of the pages."""
         from ..forms import data

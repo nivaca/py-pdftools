@@ -39,6 +39,8 @@ positional arguments:
     reduce             make a smaller copy of a PDF
     clean-scans        straighten scanned pages, crop them to the text,
                        split spreads, even the background
+    for-print          make a copy for printing: page boxes drawn, a draft
+                       without pictures, thin lines thicker, text in black
     rasterize          make a copy of a PDF with pages as pictures, without
                        text
     bookmarks          the bookmarks of a PDF as text, to edit in an editor,
@@ -3138,6 +3140,30 @@ options:
   --even               make the background even (the pictures written again)
   --specks             with --even, remove specks too
   --pages PAGES        the pages (1-5,8; all of them if not given)
+  --password PASSWORD  the password of the PDF, if it has one
+.fi
+.SS for-print
+.nf
+usage: py-pdftools for-print [-h] -o FILE [--boxes] [--draft]
+                             [--thin-lines POINTS] [--black-text]
+                             [--black-lines] [--password PASSWORD]
+                             FILE
+
+Make a copy of a PDF for printing: its page boxes drawn, a draft without
+pictures, thin lines made thicker, the text (and lines) in black.
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
+  --boxes              draw the boxes each page declares (paper, bleed,
+                       trim, art)
+  --draft              each picture replaced by a box with a cross
+  --thin-lines POINTS  lines thinner than this made this wide (e.g. 0.5)
+  --black-text         all the text in black
+  --black-lines        all the lines in black
   --password PASSWORD  the password of the PDF, if it has one
 .fi
 .SS rasterize
