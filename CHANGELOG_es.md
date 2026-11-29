@@ -5,7 +5,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.31.0 — 2026-11-29
 
 - Los marcadores como archivo de texto: Guardar los marcadores como texto y
   Marcadores de un archivo de texto (el clic derecho del panel Marcadores),

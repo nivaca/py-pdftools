@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.31.0 — 2026-11-29
 
 - The bookmarks as a text file: Save the bookmarks as text and Bookmarks
   from a text file (the Bookmarks panel's right click), and

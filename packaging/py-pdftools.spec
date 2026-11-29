@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.30.0
+Version:        1.31.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -113,6 +113,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.31.0-1
+- Bookmarks as text and a contents page; OCR again; own comments; Clear the
+  list; Help > What's new
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.30.0-1
 - OCR text in any script; left panel closed and opened from its border; faster
   annotations and comparison; installers prefer wheels

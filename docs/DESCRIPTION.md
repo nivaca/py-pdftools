@@ -3232,7 +3232,7 @@ documents as pictures, had none, and has it now, beside their title.
 Then Help > What's new, which shows the changes of the latest versions.
 The changelogs are at the root of the project, which is not installed, so
 the package carries copies of them, and a test fails if a copy falls
-behind its changelog.
+behind its changelog. All this came out as 1.31.0.
 
 Testing
 -------
