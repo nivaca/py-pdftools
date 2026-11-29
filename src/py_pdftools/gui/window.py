@@ -4109,7 +4109,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._show_panel()
         self.ocr_refresh()
         self._outline_mark(page)
-        self._enable()
+        # (solo lo que depende de la página: _enable entera, 126 acciones, corría a cada página al desplazarse)
+        has = self.doc is not None
+        self.a_prev.setEnabled(has and self.page > 0)
+        self.a_next.setEnabled(has and self.page < self.count - 1)
         # _page_shown may run while the window is being built, before the modes (and the mode Pages) exist.
         if hasattr(self, "modes"):
             self.pages_page_shown()
@@ -4252,7 +4255,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                 scale = min(self.thumb.width() / page.rect.width, self.thumb.height() / page.rect.height)
                 remote.request("thumbs", source, n, round(scale, 4),
                                lambda image, n=n, scale=scale: self._thumb_arrived(source, n, scale, image),
-                               backend=self.canvas.backend)
+                               backend=self.canvas.backend, prints=not self.canvas._has_print(n))
             # (each one that arrives starts the timer again, for those still missing)
             self.thumb_timer.stop()
             return

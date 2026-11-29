@@ -119,3 +119,25 @@ def test_the_pages_kept_are_counted_in_bytes(monkeypatch):
     assert list(view._cache) == [(1, n, 1.0) for n in range(20, 30)]
     view._keep((1, 99, 9.0), QImage(1000, 1000, QImage.Format.Format_RGB32))
     assert list(view._cache) == [(1, 99, 9.0)]
+
+
+def test_the_fingerprint_comes_with_the_drawing(tmp_path):
+    """The process that draws a page works out its fingerprint too (not the window, where a page with large pictures
+    held it 20 ms), the same the window would: so the pictures of pages a change didn't touch are carried over."""
+    import pymupdf
+
+    from py_pdftools.core import rendering
+    from py_pdftools.core.pageprint import Prints
+
+    path = tmp_path / "p.pdf"
+    doc = pymupdf.open()
+    for i in range(2):
+        doc.new_page().insert_text((72, 100), f"Page {i}", fontsize=12)
+    doc[1].add_text_annot((100, 100), "A note")
+    doc.save(path)
+    st = path.stat()
+    stamp = (st.st_mtime_ns, st.st_size)
+    for n in (0, 1):
+        drawn = rendering.render(str(path), "", stamp, n, 1.0, bare=True, prints=True)
+        assert drawn[4]["print"] == Prints(pymupdf.open(path)).page(n)  # (also from the copy without annotations)
+    assert len(rendering.render(str(path), "", stamp, 0, 1.0)) == 4  # (nothing more asked: four values)

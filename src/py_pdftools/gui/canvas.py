@@ -1331,6 +1331,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         if not getattr(self, "_hears_words", False):
             # (a method, not a lambda: a lambda holding a window made Qt crash at exit)
             r.words_found.connect(self._words_arrived)
+            r.print_found.connect(self._print_arrived)
             self._hears_words = True
         return r if self.source is not None and r.available() else None
 
@@ -1338,6 +1339,22 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         """The words of page NUMBER, read by the process that drew it: kept, if they are of the file shown."""
         if self.source is not None and (path, stamp) == (self.source[0], self.source[2]) and number not in self._words:
             self.take_words(number, found)
+
+    def _has_print(self, number: int) -> bool:
+        return self._prints is not None and self._prints.doc is self.doc and number in self._prints._pages
+
+    def _print_arrived(self, path: str, stamp, number: int, digest):
+        """The fingerprint of page NUMBER, worked out by the process that drew it: kept, if it is of the file shown
+        (and taken out of those this window was to work out itself: see want_print)."""
+        if self.source is None or (path, stamp) != (self.source[0], self.source[2]) or self.doc is None:
+            return
+        from ..core.pageprint import Prints
+
+        if self._prints is None or self._prints.doc is not self.doc:
+            self._prints = Prints(self.doc)
+        self._prints._pages.setdefault(number, digest)
+        if number in self._print_queue:
+            self._print_queue.remove(number)
 
     def visible_pages(self, ahead: float | None = None) -> list[int]:
         """The pages in view (and those within AHEAD of a window's height of it), the middle one first."""
@@ -1406,7 +1423,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             if remote is not None:
                 # (its words too, the first time: read there, the window needn't stop to read them)
                 remote.request("view", self.source, n, scale, lambda image, key=key: self._arrived(key, image),
-                               first=n == self.page, words=n not in self._words, backend=self.backend)
+                               first=n == self.page, words=n not in self._words, backend=self.backend,
+                               prints=not self._has_print(n))
             else:
                 self._here.append((n, scale, None))
         self._render_tiles(wanted, remote)

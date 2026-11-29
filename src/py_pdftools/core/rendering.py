@@ -24,6 +24,7 @@ KEPT = 3  # documents kept open (one per window, usually)
 # is a copy of its own, apart from the one drawn whole, since taking them out of a page is for good
 _docs: dict[tuple[str, bool], tuple[tuple, pymupdf.Document]] = {}
 _bare: dict[str, set[int]] = {}  # path -> the pages of its bare copy taken out of their annotations
+_prints: dict[tuple, object] = {}  # (path, stamp) -> the fingerprints of its pages (core/pageprint.Prints)
 
 
 def _document(path: str, password: str, stamp: tuple, bare: bool = False) -> pymupdf.Document:
@@ -213,7 +214,7 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
            bare: bool = False, clip: tuple | None = None,
            antialias: tuple[int, int] | None = None,
            tint: tuple[int, int] | None = None, sharpness: tuple = AS_DRAWN,
-           words: bool = False, backend: str = "mupdf", layers: tuple = ()) -> tuple:
+           words: bool = False, backend: str = "mupdf", layers: tuple = (), prints: bool = False) -> tuple:
     """Page NUMBER of the document at PATH rendered at SCALE (BARE: without the annotations that
     the window draws itself): its width, height, bytes per line and RGB pixels. CLIP: only that
     part of the page (x0, y0, x1, y1, in points of the page as shown), for a tile of a deep zoom.
@@ -222,7 +223,10 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
     (see sharpen; Settings > Appearance). WORDS: also the words of the page, as get_text('words') gives them,
     after the pixels (read here, the window needn't read them itself: see PageCanvas.take_words). BACKEND: the
     engine that draws the page (see backends.py; the words are always MuPDF's). LAYERS: those shown or hidden
-    in the window (see apply_layers)."""
+    in the window (see apply_layers). PRINTS: also the fingerprint of the page (core/pageprint.py), worked out
+    here on the file as it is, not in the window, where a page with large pictures held it 20 ms.
+
+    The extras asked for (words, fingerprint) come after the pixels, as a dict."""
     if antialias is not None:
         pymupdf.mupdf.fz_set_text_aa_level(antialias[0])
         pymupdf.mupdf.fz_set_graphics_aa_level(antialias[1])
@@ -237,10 +241,38 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
 
     # Plain RGB, without alpha; the stride (bytes per line) may be more than width * 3.
     pix = draw(doc[number], scale, clip, backend)
-    found = (doc[number].get_text("words", sort=False),) if words else ()
+    extras = {}
+    if words:
+        extras["words"] = doc[number].get_text("words", sort=False)
+    if prints:
+        extras["print"] = _print_of(path, password, stamp, number)
     # Antes del tinte se afila el texto en sus colores, que luego el tinte cambia (colour hace las dos cosas)
     done = colour(pix, tint, doc[number], scale, clip, sharpness)
+    more = (extras,) if extras else ()  # (nothing more asked for: the four values alone)
     if done is None:
-        return (pix.width, pix.height, pix.stride, bytes(pix.samples), *found)
+        return (pix.width, pix.height, pix.stride, bytes(pix.samples), *more)
     stride, data = done
-    return (pix.width, pix.height, stride, data, *found)
+    return (pix.width, pix.height, stride, data, *more)
+
+
+def _print_of(path: str, password: str, stamp: tuple, number: int) -> bytes | None:
+    """The fingerprint of page NUMBER of the file at PATH as it is (not the copy drawn without annotations, nor
+    with the window's layers: the same the window would work out)."""
+    from .pageprint import Prints
+
+    key = (path, stamp)
+    prints = _prints.get(key)
+    if prints is None:
+        for old in [k for k in _prints if k[0] == path]:
+            del _prints[old]  # (an older state of the file)
+        prints = _prints[key] = Prints(pymupdf.open(path) if not password else _opened(path, password))
+    try:
+        return prints.page(number)
+    except (RuntimeError, ValueError, IndexError):
+        return None
+
+
+def _opened(path: str, password: str) -> pymupdf.Document:
+    doc = pymupdf.open(path)
+    doc.authenticate(password)
+    return doc

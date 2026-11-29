@@ -82,6 +82,8 @@ class Renderer(QObject):
     _arrived = Signal(object)  # (lane, slot, key, future): from the executor's thread to the window's
     # the words of a page, read by the process that drew it: (path, stamp, page, words as get_text('words'))
     words_found = Signal(str, object, int, object)
+    # the fingerprint of a page, worked out by the process that drew it: (path, stamp, page, its digest)
+    print_found = Signal(str, object, int, object)
 
     def __init__(self):
         super().__init__()
@@ -98,7 +100,8 @@ class Renderer(QObject):
         return ENABLED and not self.broken
 
     def request(self, lane: str, source: Source, number: int, scale: float, callback: Callable,
-                first: bool = False, clip: tuple | None = None, words: bool = False, backend: str = "mupdf") -> None:
+                first: bool = False, clip: tuple | None = None, words: bool = False, backend: str = "mupdf",
+                prints: bool = False) -> None:
         """Render page NUMBER of SOURCE at SCALE (only CLIP of it, if given), and give CALLBACK the
         QImage (None if it couldn't be rendered there; a Skipped if the page is skipped).
         FIRST: before those waiting. WORDS: read its words too, given by words_found. BACKEND: the engine that
@@ -118,7 +121,7 @@ class Renderer(QObject):
         sharpness = reading.SHARPEN if lane == "view" else reading.SHARPNESS["drawn"]
         layers = source[4] if len(source) > 4 else ()
         key = (source[0], source[2], number, scale, source[3], clip, performance.ANTIALIAS, tint, sharpness, words,
-               backend, layers)
+               backend, layers, prints)
         ln.callbacks.setdefault(key, []).append(callback)
         # Already being rendered: the callback is added and will get the same image.
         if ln.rendering(key):
@@ -129,7 +132,7 @@ class Renderer(QObject):
             ln.waiting.remove(entry)
         else:
             entry = (key, (source[0], source[1], source[2], number, scale, source[3], clip, performance.ANTIALIAS,
-                           tint, sharpness, words, backend, layers))
+                           tint, sharpness, words, backend, layers, prints))
         if first:
             ln.waiting.insert(0, entry)
         else:
@@ -227,8 +230,11 @@ class Renderer(QObject):
         result = None
         try:
             width, height, stride, data, *found = future.result()
-            if found:  # (the words of the page, asked for with it)
-                self.words_found.emit(key[0], key[1], key[2], found[0])
+            extras = found[0] if found and isinstance(found[0], dict) else {}
+            if "words" in extras:  # (the words of the page, asked for with it)
+                self.words_found.emit(key[0], key[1], key[2], extras["words"])
+            if extras.get("print") is not None:  # (and its fingerprint)
+                self.print_found.emit(key[0], key[1], key[2], extras["print"])
             # Las páginas de la vista, en el formato de la pantalla; las miniaturas, como llegan (ver rgb_image)
             from .canvas import rgb_image
 
