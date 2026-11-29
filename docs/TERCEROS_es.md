@@ -146,6 +146,7 @@ leyó: lo aprendido se escribió de nuevo, en Python, para este programa.
 | [calibre](https://calibre-ebook.com) | Kovid Goyal y colaboradores | GPL-3.0-only | Código leído: sus temas y temas de iconos, la paleta de las ayudas emergentes, el diálogo de errores, el estilo Fusion de Qt bajo colores propios. Copiada y alargada: su lista de los tipos de archivo que se ejecutan al abrirlos (`core/runnable.py`) |
 | [Visual Studio Code](https://github.com/microsoft/vscode) | Microsoft y colaboradores | MIT | Solo una idea: la barra de búsqueda que baja desde arriba, y Ctrl+Shift+P |
 | [KDE Plasma](https://kde.org/plasma-desktop/) (Preferencias del sistema) | KDE | GPL-2.0-or-later | Solo una idea: el botón Aplicar del diálogo de Configuración, desactivado hasta que algo cambia |
+| [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher y colaboradores (pwmt.org) | Zlib | Código leído: A medio camino, adelante y atrás (su *bisect*) |
 
 
 Para hacerlo, probarlo y empaquetarlo

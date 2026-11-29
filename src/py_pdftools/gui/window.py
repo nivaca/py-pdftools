@@ -916,6 +916,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_forward = self._action(m, tr("Next view"), lambda: self.history_step(False),
                                       [QKeySequence("Alt+Right"), QKeySequence(QKeySequence.StandardKey.Forward)],
                                       tip=tr("Forward again, to the place left with Previous view"))
+        # (como el bisect de Zathura: partir en dos lo que queda, para dar con una página)
+        self.a_halfway_on = self._action(m, tr("Halfway on"), lambda: self.halfway(True), "Ctrl+J",
+                                         tip=tr("To the page halfway between this one and the last place "
+                                                "jumped from (or the end); again, halfway through what is left"))
+        self.a_halfway_back = self._action(m, tr("Halfway back"), lambda: self.halfway(False), "Ctrl+K",
+                                           tip=tr("To the page halfway between this one and the last place "
+                                                  "jumped from (or the start); again, halfway through what is "
+                                                  "left"))
         self.a_back.setIcon(icon("go-previous-view"))
         self.a_forward.setIcon(icon("go-next-view"))
         self.a_first.setIcon(icon("go-first"))

@@ -353,7 +353,9 @@ en el texto, y Alt+Izquierda y Alt+Derecha van y vuelven por los lugares
 visitados. Mayús+AvPág y Mayús+RePág (Ver > Ir a > Bajar una pantalla,
 Subir una pantalla) desplazan la altura de la ventana dejando a la vista
 sus últimas líneas (al principio el 10 %: Configuración > Documentos >
-Solapamiento al pasar una pantalla). Un documento se abre donde se dejó, o como pide (su página, su
+Solapamiento al pasar una pantalla), y Ctrl+J y Ctrl+K van a medio
+camino adelante y atrás, partiendo en dos lo que queda cada vez, para dar
+con una página. Un documento se abre donde se dejó, o como pide (su página, su
 zoom y sus miniaturas), y `py-pdftools-gui libro.pdf#page=12` o
 `#nameddest=intro` lo abre en un lugar. El menú Ver tiene dos páginas lado
 a lado (Ctrl+Mayús+2, con la primera sola como portada si se quiere), los

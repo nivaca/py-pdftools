@@ -14832,4 +14832,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>Overlap when scrolling a screen:</en>
     <tr>Solapamiento al pasar una pantalla:</tr>
   </text>
+  <text>
+    <en>Halfway on</en>
+    <tr>A medio camino, adelante</tr>
+  </text>
+  <text>
+    <en>Halfway back</en>
+    <tr>A medio camino, atrás</tr>
+  </text>
+  <text>
+    <en>To the page halfway between this one and the last place jumped from (or the end); again, halfway through what is left</en>
+    <tr>A la página que está a medio camino entre esta y el último lugar del que se saltó (o el final); otra vez, a la mitad de lo que queda</tr>
+  </text>
+  <text>
+    <en>To the page halfway between this one and the last place jumped from (or the start); again, halfway through what is left</en>
+    <tr>A la página que está a medio camino entre esta y el último lugar del que se saltó (o el principio); otra vez, a la mitad de lo que queda</tr>
+  </text>
 </interface>

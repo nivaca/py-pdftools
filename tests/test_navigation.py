@@ -1068,3 +1068,25 @@ def test_the_overlap_in_the_settings(window):
     d.apply()
     assert config.get("overlap") == 25
     d.deleteLater()
+
+
+def test_halfway(window):
+    """Halfway on and back (Ctrl+J, Ctrl+K), as Zathura's bisect: the page in the middle of what is left,
+    between the page shown and the last place jumped from, or the whole document."""
+    window.reset_history()
+    window.show_page(0)
+    assert window.halfway(True) and window.page == 3  # (0..5: halfway)
+    assert window.halfway(True) and window.page == 4  # (3..5)
+    assert window.halfway(False) and window.page == 3  # (3..4)
+    assert window.halfway(True) and window.page == 4
+    assert not window.halfway(True)  # (nothing left between 4 and 4)
+    # Después de un salto, el intervalo va de aquí al lugar del que se saltó
+    window.reset_history()
+    window.show_page(0)
+    window.go_place(5)
+    assert window.halfway(False) and window.page == 2  # (0..5, from 5 back)
+    assert window.halfway(True) and window.page == 4  # (2..5)
+    window.history_step(True)  # (Previous view: back to where the search began)
+    assert window.page == 5
+    assert [s.toString() for s in window.a_halfway_on.shortcuts()] == ["Ctrl+J"]
+    assert [s.toString() for s in window.a_halfway_back.shortcuts()] == ["Ctrl+K"]

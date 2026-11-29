@@ -158,6 +158,43 @@ class NavigationMixin:
         self._back, self._forward = [], []
         self._update_history()
 
+    # ----------------------------------------------------------------- halfway, as a search (Zathura's bisect)
+
+    def halfway(self, later: bool = True) -> bool:
+        """Halfway on (LATER) or halfway back: to the page in the middle of those still possible, as when one
+        looks for a page by halving: the first time, between the page shown and the last place jumped from (the
+        whole document, if there is none); then, each time, the half that was asked for. Moving otherwise
+        starts it again. Whether it moved."""
+        if self.doc is None or self.count < 2:
+            return False
+        here = self.page
+        span = self.__dict__.get("_halves")
+        # (un intervalo vale mientras la página mostrada sea la última a la que llevó)
+        fresh = span is None or span[2] != here
+        if fresh:
+            low, high = 0, self.count - 1
+            back = self.__dict__.get("_back") or []
+            # El último lugar del que se saltó cierra el intervalo por su lado
+            other = back[-1][0] if back else None
+            if other is not None and other > here:
+                high = other
+            elif other is not None and other < here:
+                low = other
+        else:
+            low, high = span[0], span[1]
+        # El lado pedido: después de la página mostrada, o antes
+        if later:
+            low = here
+        else:
+            high = here
+        if high <= low:
+            return False
+        goal = (low + high + 1) // 2 if later else (low + high) // 2
+        # (solo el primer paso entra en la historia: Vista anterior vuelve a donde empezó la búsqueda)
+        self.go_place(goal, remember=fresh)
+        self._halves = (low, high, goal)
+        return True
+
     def _update_history(self):
         if hasattr(self, "a_back"):
             self.a_back.setEnabled(bool(self.__dict__.get("_back")))

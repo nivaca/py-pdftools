@@ -145,6 +145,7 @@ read: what was learnt was written anew, in Python, for this program.
 | [calibre](https://calibre-ebook.com) | Kovid Goyal and contributors | GPL-3.0-only | Source read: its themes and icon themes, the palette of tooltips, the dialog of errors, Qt's Fusion style under colours of its own. Copied and made longer: its list of the kinds of files that run when opened (`core/runnable.py`) |
 | [Visual Studio Code](https://github.com/microsoft/vscode) | Microsoft and contributors | MIT | An idea only: the find bar that slides down from the top, and Ctrl+Shift+P |
 | [KDE Plasma](https://kde.org/plasma-desktop/) (System Settings) | KDE | GPL-2.0-or-later | An idea only: the button Apply of the Settings dialog, off until something changes |
+| [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher and contributors (pwmt.org) | Zlib | Source read: Halfway on and Halfway back (its bisect) |
 
 
 Building, testing and packaging
