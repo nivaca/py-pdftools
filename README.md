@@ -311,7 +311,10 @@ copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the te
 to highlight, underline or strike it out, to mark it for redaction, to
 find it, or to look it up on the web (Look up: Wikipedia, Wiktionary,
 Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with an
-address for each, in Settings > Documents). A small toolbar beside the
+address for each, in Settings > Documents), or to ask a language model
+about it (Ask about it: explain, translate, summarise, define, a question
+of your own; off at first, and meant for a model server on this computer,
+Ollama or LM Studio, so that the text doesn't leave it). A small toolbar beside the
 text selected highlights, underlines, strikes out or copies it with one
 click (Settings > General can turn it off).
 

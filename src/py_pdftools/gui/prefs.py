@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFrame,
     QFormLayout,
+    QHBoxLayout,
     QHeaderView,
     QKeySequenceEdit,
     QLabel,
@@ -693,6 +694,7 @@ class SettingsDialog(QDialog):
         restore.clicked.connect(lambda: self.lookup.setPlainText("\n".join(lookup.SITES)))
         form.addRow(tr("Look up the selection in:"), self.lookup)
         form.addRow("", restore)
+        self._ask_rows(form)
         self.recent = QSpinBox(minimum=0, maximum=30)
         self.recent.setValue(int(appearance.value("recent") or 0))
         self.recent.setSpecialValueText(tr("none"))
@@ -845,6 +847,66 @@ class SettingsDialog(QDialog):
             self.apart_here.setChecked(win.apart())
             self.apart_here.blockSignals(False)
 
+    def _ask_rows(self, form: QFormLayout):
+        """Ask about the selection (core/ask.py): off at first; the address of a model server and its model."""
+        from ..core import ask
+        from . import appearance
+
+        self.ask_enabled = QCheckBox(tr("Ask a language model about the text selected"))
+        self.ask_enabled.setChecked(bool(appearance.value("ask_enabled")))
+        self.ask_enabled.setToolTip(tr("Explain, translate, summarise the selection, or ask about it, in its "
+                                       "menu. Off at first: the text goes only where the address says"))
+        self.ask_address = QComboBox()
+        self.ask_address.setEditable(True)
+        for name, address in (("Ollama", ask.ADDRESSES["ollama"]), ("LM Studio", ask.ADDRESSES["lmstudio"]),
+                              ("llama.cpp", ask.ADDRESSES["llamacpp"])):
+            self.ask_address.addItem(f"{address}  ({name})", address)
+        self.ask_address.setEditText(str(appearance.value("ask_address") or ask.ADDRESSES["ollama"]))
+        self.ask_address.activated.connect(lambda i: self.ask_address.setEditText(self.ask_address.itemData(i)))
+        self.ask_model = QComboBox()
+        self.ask_model.setEditable(True)
+        self.ask_model.setEditText(str(appearance.value("ask_model") or ""))
+        find = QPushButton(tr("Find the models"))
+        find.setToolTip(tr("Ask the server which models it has"))
+        find.clicked.connect(self._find_models)
+        self.ask_where = QLabel()
+        self.ask_where.setWordWrap(True)
+        self.ask_address.editTextChanged.connect(self._ask_where)
+        row = QHBoxLayout()
+        row.addWidget(self.ask_model, 1)
+        row.addWidget(find)
+        form.addRow(tr("Ask about the selection:"), self.ask_enabled)
+        form.addRow(tr("Address of the server:"), self.ask_address)
+        form.addRow(tr("Model:"), row)
+        form.addRow("", self.ask_where)
+        self._ask_where()
+
+    def _ask_where(self):
+        from ..core import ask
+
+        address = self.ask_address.currentText().strip()
+        if ask.is_local(address):
+            self.ask_where.setText(tr("On this computer: the text selected doesn't leave it."))
+            self.ask_where.setStyleSheet("")
+        else:
+            self.ask_where.setText(tr("Not on this computer: the text selected will be sent to {address}.",
+                                      address=address))
+            self.ask_where.setStyleSheet("color: #c62828;")
+
+    def _find_models(self) -> list[str]:
+        from ..core import ask
+
+        try:
+            found = ask.models(self.ask_address.currentText().strip())
+        except ask.AskError as e:
+            QMessageBox.warning(self, tr("Ask about the selection"), str(e))
+            return []
+        current = self.ask_model.currentText()
+        self.ask_model.clear()
+        self.ask_model.addItems(found)
+        self.ask_model.setEditText(current if current in found or not found else found[0])
+        return found
+
     def _synctex_value(self) -> str:
         """The editor chosen: a known name, '' (automatic), or the command written."""
         box = self.synctex_editor
@@ -876,7 +938,10 @@ class SettingsDialog(QDialog):
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
                   "link_preview": self.link_preview.isChecked(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
-                  "start_screen": self.start_screen.isChecked(), "synctex_editor": self._synctex_value()}
+                  "start_screen": self.start_screen.isChecked(), "synctex_editor": self._synctex_value(),
+                  "ask_enabled": self.ask_enabled.isChecked(),
+                  "ask_address": self.ask_address.currentText().strip(),
+                  "ask_model": self.ask_model.currentText().strip()}
         changed = {k: v for k, v in values.items() if v != appearance.value(k)}
         if changed:
             try:

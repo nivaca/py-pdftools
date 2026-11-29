@@ -16276,4 +16276,120 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages, no bookmarks</en>
     <tr>{count} páginas, sin marcadores</tr>
   </text>
+  <text>
+    <en>Address of the server:</en>
+    <tr>Dirección del servidor:</tr>
+  </text>
+  <text>
+    <en>Ask</en>
+    <tr>Preguntar</tr>
+  </text>
+  <text>
+    <en>Ask a language model about the text selected</en>
+    <tr>Preguntar a un modelo de lenguaje por el texto seleccionado</tr>
+  </text>
+  <text>
+    <en>Ask a question…</en>
+    <tr>Hacer una pregunta…</tr>
+  </text>
+  <text>
+    <en>Ask about it</en>
+    <tr>Preguntar por él</tr>
+  </text>
+  <text>
+    <en>Ask about the selection</en>
+    <tr>Preguntar por la selección</tr>
+  </text>
+  <text>
+    <en>Ask about the selection:</en>
+    <tr>Preguntar por la selección:</tr>
+  </text>
+  <text>
+    <en>Ask something more…</en>
+    <tr>Preguntar algo más…</tr>
+  </text>
+  <text>
+    <en>Ask the server which models it has</en>
+    <tr>Preguntar al servidor qué modelos tiene</tr>
+  </text>
+  <text>
+    <en>Copy the answer</en>
+    <tr>Copiar la respuesta</tr>
+  </text>
+  <text>
+    <en>Define the words</en>
+    <tr>Definir las palabras</tr>
+  </text>
+  <text>
+    <en>Explain it</en>
+    <tr>Explicarlo</tr>
+  </text>
+  <text>
+    <en>Explain, translate, summarise the selection, or ask about it, in its menu. Off at first: the text goes only where the address says</en>
+    <tr>Explicar, traducir, resumir la selección, o preguntar por ella, en su menú. Desactivado al principio: el texto va solo adonde dice la dirección</tr>
+  </text>
+  <text>
+    <en>Find the models</en>
+    <tr>Buscar los modelos</tr>
+  </text>
+  <text>
+    <en>Keep it as a note</en>
+    <tr>Guardarla como nota</tr>
+  </text>
+  <text>
+    <en>Model:</en>
+    <tr>Modelo:</tr>
+  </text>
+  <text>
+    <en>Model: {model}, {where}</en>
+    <tr>Modelo: {model}, {where}</tr>
+  </text>
+  <text>
+    <en>NOT on this computer: {address}</en>
+    <tr>NO en este computador: {address}</tr>
+  </text>
+  <text>
+    <en>No model is chosen (Settings &gt; Documents &gt; Ask about the selection)</en>
+    <tr>No se eligió ningún modelo (Configuración &gt; Documentos &gt; Preguntar por la selección)</tr>
+  </text>
+  <text>
+    <en>No model server answers at {address} (is Ollama or LM Studio running?)</en>
+    <tr>Ningún servidor de modelos responde en {address} (¿están en marcha Ollama o LM Studio?)</tr>
+  </text>
+  <text>
+    <en>Not on this computer: the text selected will be sent to {address}.</en>
+    <tr>No está en este computador: el texto seleccionado se enviará a {address}.</tr>
+  </text>
+  <text>
+    <en>On this computer: the text selected doesn't leave it.</en>
+    <tr>En este computador: el texto seleccionado no sale de él.</tr>
+  </text>
+  <text>
+    <en>Summarise it</en>
+    <tr>Resumirlo</tr>
+  </text>
+  <text>
+    <en>The address must start with http:// or https://</en>
+    <tr>La dirección debe empezar por http:// o https://</tr>
+  </text>
+  <text>
+    <en>The last answer, in a note beside the text selected</en>
+    <tr>La última respuesta, en una nota junto al texto seleccionado</tr>
+  </text>
+  <text>
+    <en>The server answered {code}: {detail}</en>
+    <tr>El servidor respondió {code}: {detail}</tr>
+  </text>
+  <text>
+    <en>Translate it</en>
+    <tr>Traducirlo</tr>
+  </text>
+  <text>
+    <en>Your question:</en>
+    <tr>Su pregunta:</tr>
+  </text>
+  <text>
+    <en>on this computer</en>
+    <tr>en este computador</tr>
+  </text>
 </interface>

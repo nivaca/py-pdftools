@@ -977,6 +977,22 @@ donde va el texto, como en \texttt{DLE (RAE) | https://dle.rae.es/\{q\}}.
 Allí pueden añadirse sitios, quitarse o cambiarse de orden, y
 \menu{Restablecer los sitios de siempre} devuelve la lista como era.
 
+\index{modelo de lenguaje}\index{preguntar por la seleccion@preguntar por la selección}%
+\menu{Preguntar por él}, en el mismo menú, pide a un modelo de lenguaje
+que explique el texto seleccionado, lo traduzca (al idioma de la
+interfaz), lo resuma, defina sus palabras o responda una pregunta sobre
+él. La respuesta llega a una ventana propia mientras el modelo la escribe;
+las preguntas siguientes continúan la conversación, \menu{Detener} corta
+una respuesta, \menu{Copiar la respuesta} la copia, y \menu{Guardarla como
+nota} la pone en una nota junto al texto. Está desactivado al principio:
+\menu{Configuración\then Documentos\then Preguntar por la selección} lo
+activa y fija la dirección del servidor de modelos y el modelo
+(\menu{Buscar los modelos} se los pide al servidor). El servidor es uno de
+este computador, Ollama, LM Studio o llama.cpp, mediante la API que
+comparten; así el texto no sale del computador. Puede escribirse otra
+dirección, y la configuración dice entonces, en rojo, adónde se enviará el
+texto.
+
 \subsection{Zoom y disposición}
 
 \index{zoom}\index{zoom!a lo impreso}\index{zoom!tamano real@tamaño real}\index{herramientas!ampliar una zona@Ampliar una zona}%

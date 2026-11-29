@@ -51,6 +51,7 @@ from .layers import LayersMixin
 from .pictures import PicturesMixin
 from .snapshots import SnapshotsMixin
 from .syncing import SyncingMixin
+from .asking import AskingMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
 from .results import ResultsMixin
@@ -271,7 +272,7 @@ class EscapeToDocument(QObject):
         return False
 
 class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
-                 LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin,
+                 LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
@@ -3746,6 +3747,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
 
         # (los sitios de la web donde buscarlo: Configuración > Documentos)
         lookup.add_menu(menu, text, self)
+        from . import asking
+
+        # (preguntar a un modelo de lenguaje, si se activó: asking.py)
+        asking.add_menu(menu, self, text)
         self.show_menu(menu, where)
 
     def mark_selected_text(self, kind: str) -> bool:

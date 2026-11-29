@@ -55,6 +55,8 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             "spell_check": True, "spell_language": "",
             "start_screen": True,  # (start_screen: the recent documents when a window has none: gui/startscreen.py)
             "synctex_editor": "",  # (synctex_editor: a name of core/synctex.py's EDITORS, or a command; "": one found)
+            # (ask_*: preguntar por la selección a un modelo de lenguaje, desactivado al principio; core/ask.py)
+            "ask_enabled": False, "ask_address": "http://localhost:11434/v1", "ask_model": "",
             "link_preview": True,  # (link_preview: a picture of where a link goes, on hover: gui/linkpreview.py)
             "selection_bar": True,  # (selection_bar: the small bar beside the text selected, gui/selectionbar.py)
             "lookup": None,  # (lookup: the sites to look the selection up in, "name | address"; see gui/lookup.py)
