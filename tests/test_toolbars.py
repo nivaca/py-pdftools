@@ -275,7 +275,8 @@ def test_the_order_of_the_toolbars(window, app):
     assert w.bar_ids(bar(w, "find")) == ["a_find", "a_find_bar"]
     assert w.bar_ids(bar(w, "tools")) == ["a_sorter", "a_word_index"]
     assert w.bar_ids(bar(w, "navigation")) == ["a_back", "a_forward"]
-    assert w.bar_ids(bar(w, "mousetools")) == ["tool:selecttext", "tool:hand", "tool:zoomarea", "tool:magnifier"]
+    assert w.bar_ids(bar(w, "mousetools")) == ["tool:selecttext", "tool:hand", "tool:zoomarea", "tool:magnifier",
+                                                  "tool:snapshot"]
 
 
 def test_an_old_arrangement_in_the_new_order(app, tmp_path, monkeypatch):

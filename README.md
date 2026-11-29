@@ -355,7 +355,10 @@ place. The menu View has two pages side by side (Ctrl+Shift+2, with the
 first alone as a cover if wished), the zooms (fit the page, the width, the
 height, or the inked area; actual size; a percentage typed in the box of
 the zoom, from 5 % to 10000 %; the tool Zoom to area, Z; and the tool Magnifier, Shift+Z,
-a lens that shows the part of the page under the pointer three times nearer), the view turned without changing
+a lens that shows the part of the page under the pointer three times nearer; the tool Picture of an
+area, Shift+X, copies or saves a frame dragged on a page as a picture, with its annotations, or copies
+its text, and the right click copies or saves the picture under the pointer and copies a link's
+address), the view turned without changing
 the file (Ctrl+] and Ctrl+[), reading colours (white, yellow or green on
 black, or one's own), the gaps between the pages hidden, the margins trimmed (only the
 inked part of each page), and Full screen

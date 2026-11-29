@@ -48,6 +48,7 @@ from .toolbars import ToolbarsMixin
 from .watching import WatchMixin
 from .attachments import AttachmentsMixin
 from .layers import LayersMixin
+from .pictures import PicturesMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
 from .results import ResultsMixin
@@ -94,6 +95,8 @@ TOOLS = [
      ("zoomarea", "zoom-select", N_("Zoom to area: drag a frame on a page to zoom to it; a click zooms in there")),
      ("magnifier", "pdftools-magnifier", N_("Magnifier: hold the mouse button down on a page to see that part of it "
                                             "three times nearer")),
+     ("snapshot", "pdftools-snapshot", N_("Picture of an area: drag a frame on a page to copy it as a picture, save "
+                                          "it, or copy its text")),
      ("eraser", "draw-eraser", N_("Drag over annotations to erase them (over a drawing, only what is touched)"))],
     [("highlight", "draw-highlight", N_("Drag over text to highlight it")),
      ("area", "highlight-area", N_("Drag on the page to highlight a region (a picture, a table, a scanned page)")),
@@ -130,7 +133,7 @@ DEFAULT_MODE = "read"  # (the mode of the window the first time; then, the one i
 TOOL_BARS = [("selection", N_("Selection")), ("markup", N_("Text markup")), ("notes", N_("Notes and text")),
              ("shapes", N_("Shapes")), ("drawing", N_("Drawing"))]
 TOOL_NAMES = {"select": N_("Select"), "selecttext": N_("Select text"), "hand": N_("Hand"),
-              "zoomarea": N_("Zoom to area"), "magnifier": N_("Magnifier"), "link": N_("Link"), "eraser": N_("Eraser"), "replace": N_("Replace text"),
+              "zoomarea": N_("Zoom to area"), "magnifier": N_("Magnifier"), "snapshot": N_("Picture of an area"), "link": N_("Link"), "eraser": N_("Eraser"), "replace": N_("Replace text"),
               "typewriter": N_("Typewriter"), "mark": N_("Check mark"), "signature": N_("Signature"),
               "attachment": N_("Attach file")}  # (the tool; the annotation it makes is an "Attached file")
 # the marks of the Check mark tool, drawn in a square of side 1: strokes (a drawing), or None (a dot: a disc)
@@ -265,7 +268,8 @@ class EscapeToDocument(QObject):
             return True
         return False
 
-class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin, LayersMixin,
+class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
+                 LayersMixin, PicturesMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
@@ -419,6 +423,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.canvas.text_selected.connect(self._text_selection_changed)
         self.canvas.double_clicked.connect(self.double_clicked)
         self.canvas.menu_asked.connect(self.annotation_menu)
+        self.canvas.area_framed.connect(self.area_menu)  # (la herramienta Imagen de una zona: pictures.py)
         self.canvas.page_changed.connect(self._page_shown)
         self.canvas.text_done.connect(self.text_done)
         self.canvas.escaped.connect(self.leave_tool)
@@ -1032,7 +1037,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
             self.toolbar_of("mousetools", tr("Mouse tools"), [self.tool_actions["selecttext"],
                                                               self.tool_actions["hand"],
                                                               self.tool_actions["zoomarea"],
-                                                              self.tool_actions["magnifier"]]),
+                                                              self.tool_actions["magnifier"],
+                                                              self.tool_actions["snapshot"]]),
             self.toolbar_of("navigation", tr("Navigation"), [self.a_back, self.a_forward]),
             self.page_bar(),
             self.toolbar_of("zoom", tr("Zoom"), [self.a_fit, self.a_fit_width, self.a_zoom_out, self.a_zoom_in]),
@@ -1044,7 +1050,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         # those of the mode Annotate: a toolbar for each group of tools (Hand and Select text are in Navigation)
         self.tool_bars = []
         for (name, title), group_ in zip(TOOL_BARS, TOOLS, strict=True):
-            tools = [tool for tool, _, _ in group_ if tool not in ("hand", "selecttext", "zoomarea", "magnifier")]
+            tools = [tool for tool, _, _ in group_ if tool not in ("hand", "selecttext", "zoomarea", "magnifier", "snapshot")]
             bar = self.toolbar_of(name, tr(title), [self.tool_actions[tool] for tool in tools])
             self._tool_button_menus(bar)
             self.tool_bars.append(bar)
@@ -1059,7 +1065,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
     def _tool_button_menus(self, bar: QToolBar):
         """The buttons of the tools on BAR, each with its menu (a right click: colour, stamp, properties...)."""
         # Clic derecho sobre el botón de una herramienta: su menú de color, sello y propiedades (ver tool_menu).
-        own = {tool for group_ in TOOLS for tool, _, _ in group_} - {"hand", "selecttext", "zoomarea", "magnifier"}
+        own = {tool for group_ in TOOLS for tool, _, _ in group_} - {"hand", "selecttext", "zoomarea", "magnifier", "snapshot"}
         for tool, act in self.tool_actions.items():
             button = bar.widgetForAction(act)
             if button is None or tool not in own:
@@ -1209,7 +1215,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                         menus=[self.m_tools.menuAction(), self.m_layers.menuAction()],
                         # Seleccionar y Mano valen en todos los modos; las otras herramientas, solo en Anotar.
                         actions=[act for tool, act in self.tool_actions.items()
-                                 if tool not in ("select", "hand", "selecttext", "zoomarea", "magnifier")])
+                                 if tool not in ("select", "hand", "selecttext", "zoomarea", "magnifier", "snapshot")])
         # Leer: solo las páginas y sus miniaturas; nada es suyo, y el ratón mueve las páginas (la mano).
         read = Mode("read", lambda a: False, without=("edit",), entered=lambda: self.set_tool("hand"))
         self.hints["read"] = tr("Scroll through the pages, or drag them with the mouse; Ctrl and the mouse wheel "
@@ -3274,6 +3280,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                 if word:
                     menu.addAction(icon("edit-find"), tr("Find “{word}” and highlight it…", word=word),
                                    lambda: self.find_dialog(word))
+                # (la imagen bajo el puntero, copiada o guardada; la dirección del enlace: pictures.py)
+                self.add_picture_actions(menu, page, point)
                 menu.addSeparator()
             for tool in ("select", "highlight", "note", "freetext", "rect", "ink", "eraser"):
                 menu.addAction(self.tool_actions[tool])

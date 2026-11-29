@@ -699,6 +699,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
     field_clicked = Signal(str, str)  # the name of a form field clicked, and the state of its button (see forming.py)
     sign_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a visible signature (see signing.py)
     link_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new link, drawn with the tool Link
+    # page, (x0, y0, x1, y1), the place on the screen: an area framed with the tool Picture of an area (pictures.py)
+    area_framed = Signal(int, object, object)
     link_edit = Signal(int, dict)  # page, a link of the document clicked with the tool Link
     double_clicked = Signal(int, int, tuple)  # index of the annotation (-1: none), page, (x, y) on it
     menu_asked = Signal(int, object, int, object)  # index (-1: none), place on the screen, page, place on it
@@ -2092,8 +2094,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
             self.magnify(event.position())
             event.accept()
             return
-        if self.mode == "zoomarea" and self.doc is not None and event.button() == Qt.MouseButton.LeftButton:
-            # Zoom to area: a frame dragged on a page, zoomed to on the release (a click zooms in, there).
+        if self.mode in ("zoomarea", "snapshot") and self.doc is not None and event.button() == Qt.MouseButton.LeftButton:
+            # Zoom to area: a frame dragged on a page, zoomed to on the release (a click zooms in, there); Picture
+            # of an area, the same frame, and its menu on the release.
             page, point = self.locate(event.position().toPoint())
             if page is not None:
                 start = self._clamp(page, point)
@@ -2102,7 +2105,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
                 pen.setCosmetic(True)
                 band.setPen(pen)
                 band.setZValue(4)
-                self._drag = {"kind": "zoomarea", "page": page, "start": start, "item": band}
+                self._drag = {"kind": self.mode, "page": page, "start": start, "item": band}
             event.accept()
             return
         if self.mode == TEXT_SELECT and self.doc is not None and event.button() == Qt.MouseButton.LeftButton:
@@ -2347,7 +2350,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
             self._show_text(self._text_selection(n, drag["start"], point))
         elif kind == "erase":
             self._erase_at(point)
-        elif kind in ("band", "zoomarea", "linkarea", "signarea"):
+        elif kind in ("band", "zoomarea", "snapshot", "linkarea", "signarea"):
             drag["item"].setRect(QRectF(drag["start"], self._clamp(page, point)).normalized())
         elif kind == "click" and drag.get("fixed"):  # (the frame of a note's icon stays where it was pressed)
             end = self._clamp(page, point)
@@ -2536,6 +2539,13 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
             if moved and r.width() > 2 and r.height() > 2:
                 (self.link_drawn if kind == "linkarea" else self.sign_drawn).emit(
                     n, (r.left(), r.top(), r.right(), r.bottom()))
+            return
+        if kind == "snapshot":
+            r = drag["item"].rect()
+            self.scene().removeItem(drag["item"])
+            if moved and r.width() > 2 and r.height() > 2:
+                self.area_framed.emit(n, (r.left(), r.top(), r.right(), r.bottom()),
+                                      self.viewport().mapToGlobal(event.position().toPoint()))
             return
         if kind == "zoomarea":
             r = drag["item"].rect()

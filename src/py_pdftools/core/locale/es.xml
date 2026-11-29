@@ -15044,4 +15044,60 @@ Should the saved PDF also contain the annotations?</en>
     <en>Its page and zoom, and whether its pages were one under another, two side by side, with their margins trimmed or the view turned</en>
     <tr>Su página y su zoom, y si sus páginas estaban una debajo de otra, dos lado a lado, con los márgenes recortados o la vista girada</tr>
   </text>
+  <text>
+    <en>A picture of the area is on the clipboard ({width} × {height} pixels)</en>
+    <tr>Una imagen de la zona está en el portapapeles ({width} × {height} píxeles)</tr>
+  </text>
+  <text>
+    <en>Copy as a picture</en>
+    <tr>Copiar como imagen</tr>
+  </text>
+  <text>
+    <en>Copy the address of the link</en>
+    <tr>Copiar la dirección del enlace</tr>
+  </text>
+  <text>
+    <en>Copy the picture</en>
+    <tr>Copiar la imagen</tr>
+  </text>
+  <text>
+    <en>Copy the text in it</en>
+    <tr>Copiar el texto que contiene</tr>
+  </text>
+  <text>
+    <en>Picture of an area</en>
+    <tr>Imagen de una zona</tr>
+  </text>
+  <text>
+    <en>Picture of an area: drag a frame on a page to copy it as a picture, save it, or copy its text</en>
+    <tr>Imagen de una zona: arrastre un marco sobre una página para copiarla como imagen, guardarla o copiar su texto</tr>
+  </text>
+  <text>
+    <en>Pictures (*.png *.jpg *.jpeg)</en>
+    <tr>Imágenes (*.png *.jpg *.jpeg)</tr>
+  </text>
+  <text>
+    <en>Save as a picture…</en>
+    <tr>Guardar como imagen…</tr>
+  </text>
+  <text>
+    <en>Save the area as a picture</en>
+    <tr>Guardar la zona como imagen</tr>
+  </text>
+  <text>
+    <en>Save the picture</en>
+    <tr>Guardar la imagen</tr>
+  </text>
+  <text>
+    <en>Save the picture…</en>
+    <tr>Guardar la imagen…</tr>
+  </text>
+  <text>
+    <en>The picture is on the clipboard ({width} × {height} pixels)</en>
+    <tr>La imagen está en el portapapeles ({width} × {height} píxeles)</tr>
+  </text>
+  <text>
+    <en>{path} cannot be written</en>
+    <tr>No se puede escribir {path}</tr>
+  </text>
 </interface>
