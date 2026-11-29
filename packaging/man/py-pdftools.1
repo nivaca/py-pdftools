@@ -2761,6 +2761,7 @@ options:
 usage: py-pdftools from-images [-h] -o FILE
                                [--paper {A3,A4,A5,Letter,Legal}]
                                [--portrait | --landscape] [--margin MM]
+                               [--straighten]
                                PICTURE [PICTURE ...]
 
 Make a PDF of pictures (photographs, scans): a page for each, in the order
@@ -2777,6 +2778,8 @@ options:
   --portrait            the paper standing (else as each picture is)
   --landscape           the paper lying
   --margin MM           a margin, in millimetres
+  --straighten          photographs of pages flattened: each page's corners
+                        found, the table around taken out
 .fi
 .SS export
 .nf

@@ -48,6 +48,8 @@ def build_images_parser(prog: str = "py-pdftools from-images") -> argparse.Argum
                    help=tr("the paper standing (else as each picture is)"))
     g.add_argument("--landscape", dest="landscape", action="store_true", help=tr("the paper lying"))
     p.add_argument("--margin", type=float, default=0, metavar="MM", help=tr("a margin, in millimetres"))
+    p.add_argument("--straighten", action="store_true",
+                   help=tr("photographs of pages flattened: each page's corners found, the table around taken out"))
     return p
 
 
@@ -66,7 +68,8 @@ def main_combine(argv: list[str] | None = None, prog: str = "py-pdftools combine
 def main_images(argv: list[str] | None = None, prog: str = "py-pdftools from-images") -> int:
     a = build_images_parser(prog).parse_args(argv)
     try:
-        count = combine.from_images(a.inputs, a.output, a.paper or "", a.landscape, a.margin)
+        count = combine.from_images(a.inputs, a.output, a.paper or "", a.landscape, a.margin,
+                                    straighten=a.straighten)
     except CombineError as e:
         print(f"{prog}: {e}", file=sys.stderr)
         return 1

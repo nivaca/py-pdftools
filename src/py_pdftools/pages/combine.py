@@ -204,11 +204,11 @@ def _save(doc: pymupdf.Document, target: Path) -> None:
 
 # ----------------------------------------------------------------- from pictures
 
-def _frames(path: Path) -> pymupdf.Document:
-    """The picture at PATH as a PDF of one page for each of its frames, each as big as the frame is (at the
-    resolution the picture says; at 96 dpi if it says none)."""
+def _frames(path: Path, data: bytes | None = None) -> pymupdf.Document:
+    """The picture at PATH (or DATA, a JPEG made of it) as a PDF of one page for each of its frames, each as big
+    as the frame is (at the resolution the picture says; at 96 dpi if it says none)."""
     try:
-        with pymupdf.open(path) as img:
+        with (pymupdf.open("jpeg", data) if data is not None else pymupdf.open(path)) as img:
             if img.is_pdf:
                 raise CombineError(tr("{path} is not a picture", path=path))
             return pymupdf.open("pdf", img.convert_to_pdf())
@@ -219,17 +219,28 @@ def _frames(path: Path) -> pymupdf.Document:
 
 
 def from_images(images: list[Path], target: Path, paper: str = "", landscape: bool | None = None,
-                margin: float = 0, progress=None) -> int:
+                margin: float = 0, progress=None, straighten: bool = False, corners: dict | None = None) -> int:
     """A PDF of IMAGES, a page for each (or for each frame of one), saved as TARGET. PAPER: a size of PAPERS
     on which each picture is put, as large as fits within MARGIN (millimetres), and centred; '' for pages as
     big as the pictures (and MARGIN around them). LANDSCAPE: the paper lying (True) or standing (False);
-    None, as each picture is. Returns how many pages it has."""
+    None, as each picture is. STRAIGHTEN: photographs of pages flattened, their corners found (see
+    perspective.py); CORNERS: {path: its corners} given by hand. Returns how many pages it has."""
     if not images:
         raise CombineError(tr("There are no pictures"))
     out = pymupdf.open()
     try:
         for done, path in enumerate(images):
-            with _frames(path) as frames:
+            # (la foto de una página, enderezada: con sus esquinas dadas, o halladas; si no se hallan, como está)
+            flat = None
+            given = (corners or {}).get(str(path))
+            if given is not None or straighten:
+                from .perspective import PerspectiveError, straightened
+
+                try:
+                    flat = straightened(path, given)
+                except PerspectiveError as e:
+                    raise CombineError(str(e)) from None
+            with _frames(path, flat) as frames:
                 for n in range(frames.page_count):
                     pic = frames[n].rect
                     m = margin * MM

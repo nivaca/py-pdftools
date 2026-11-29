@@ -445,7 +445,9 @@ in an order (`1-3, 7`), with their links, annotations, form fields and
 bookmarks; the files are dropped on its list or added, and put in order
 by dragging them. File > New PDF from images makes a PDF of photographs
 or scans, a page for each, as big as each picture or on paper with a
-margin, and can open it in the mode OCR to read its text. From the
+margin, with photographs of pages straightened (their corners found, or set
+by hand, the table around taken out), and can open it in the mode OCR to
+read its text. From the
 command line: `py-pdftools combine a.pdf b.pdf:2-5 -o all.pdf` and
 `py-pdftools from-images *.jpg -o scans.pdf --paper A4`.
 

@@ -225,6 +225,12 @@ class ImagesDialog(_ListDialog):
         sort.setToolTip(tr("Put the pictures in the order of their names (as a camera or a scanner numbers them)"))
         sort.clicked.connect(self.sort_by_name)
         self.buttons_row.insertWidget(4, sort)
+        # Las esquinas de la página en la foto elegida, a mano (corners_dialog.py); se guardan por archivo
+        self.corners: dict[str, tuple] = {}
+        self.corners_button = QPushButton(tr("Corners…"))
+        self.corners_button.setToolTip(tr("Set the four corners of the page in the picture chosen, to flatten it"))
+        self.corners_button.clicked.connect(self.set_corners)
+        self.buttons_row.insertWidget(5, self.corners_button)
         self.paper = QComboBox()
         self.paper.addItem(tr("As big as each picture"), "")
         for name in combine.PAPERS:
@@ -233,6 +239,9 @@ class ImagesDialog(_ListDialog):
         for value, name in ((None, tr("As each picture is")), (False, tr("Portrait")), (True, tr("Landscape"))):
             self.orientation.addItem(name, value)
         self.margin = QDoubleSpinBox(suffix=" mm", decimals=1, maximum=100)
+        self.straighten = QCheckBox(tr("Straighten photographs of pages (find each page's corners)"))
+        self.straighten.setToolTip(tr("A page photographed at a slant, on a darker table: the page is found and "
+                                      "flattened to a rectangle, without the table. Corners… sets them by hand"))
         self.ocr = QCheckBox(tr("Then read its text (OCR), so that it can be found and copied"))
         self.ocr.setChecked(ocr)
         self.ocr.setVisible(ocr)
@@ -241,6 +250,7 @@ class ImagesDialog(_ListDialog):
         self.form.addRow(tr("Page size:"), self.paper)
         self.form.addRow(tr("Orientation:"), self.orientation)
         self.form.addRow(tr("Margin:"), self.margin)
+        self.form.addRow(self.straighten)
         self.form.addRow(self.ocr)
         self._check()
 
@@ -255,6 +265,35 @@ class ImagesDialog(_ListDialog):
         self.tree.sortItems(0, Qt.SortOrder.AscendingOrder)
         self.tree.setSortingEnabled(False)  # (y después, otra vez a mano)
 
+    def set_corners(self, dialog=None) -> bool:
+        """The corners of the page in the picture chosen, set by hand (and, if asked, those of the pictures after
+        it that have none). Whether they were set."""
+        from .corners_dialog import CornersDialog
+
+        item = self.tree.currentItem()
+        if item is None:
+            return False
+        path = item.data(0, PATH)
+        dialog = dialog or CornersDialog(Path(path), self.corners.get(path), self)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return False
+        self.corners[path] = dialog.corners()
+        marked = [path]
+        if dialog.following.isChecked():
+            paths = [str(p) for p in self.paths()]
+            for later in paths[paths.index(path) + 1:]:
+                if later not in self.corners:
+                    self.corners[later] = dialog.corners()
+                    marked.append(later)
+        # (en la lista se ve cuáles tienen esquinas propias)
+        for r in range(self.tree.topLevelItemCount()):
+            row = self.tree.topLevelItem(r)
+            if row.data(0, PATH) in marked:
+                row.setText(0, tr("{name} (corners set)", name=Path(row.data(0, PATH)).name))
+        return True
+
     def options(self) -> dict:
+        paths = {str(p) for p in self.paths()}
         return {"paper": self.paper.currentData(), "landscape": self.orientation.currentData(),
-                "margin": self.margin.value()}
+                "margin": self.margin.value(), "straighten": self.straighten.isChecked(),
+                "corners": {k: v for k, v in self.corners.items() if k in paths}}

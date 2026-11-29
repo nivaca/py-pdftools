@@ -121,7 +121,8 @@ class FilesMixin:
             return None
         try:
             count = background.run(self, tr("Making the PDF…"), combine.from_images, images, target,
-                                   options["paper"], options["landscape"], options["margin"])
+                                   options["paper"], options["landscape"], options["margin"], None,
+                                   options.get("straighten", False), options.get("corners"))
         except combine.CombineError as e:
             self.status(str(e), error=True)
             return None

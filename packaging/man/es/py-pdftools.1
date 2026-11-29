@@ -2927,7 +2927,7 @@ opciones:
 .nf
 uso: py-pdftools from-images [-h] -o ARCHIVO
                              [--paper {A3,A4,A5,Letter,Legal}] [--portrait |
-                             --landscape] [--margin MM]
+                             --landscape] [--margin MM] [--straighten]
                              IMAGEN [IMAGEN ...]
 
 Hacer un PDF de imágenes (fotografías, escaneos): una página por cada una,
@@ -2944,6 +2944,9 @@ opciones:
   --portrait            el papel vertical (si no, como esté cada imagen)
   --landscape           el papel apaisado
   --margin MM           un margen, en milímetros
+  --straighten          las fotos de páginas enderezadas: se hallan las
+                        esquinas de cada página, y se quita la mesa
+                        alrededor
 .fi
 .SS export
 .nf

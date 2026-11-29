@@ -468,8 +468,9 @@ páginas en un orden (`1-3, 7`), con sus enlaces, anotaciones, campos de
 formulario y marcadores; los archivos se sueltan en su lista o se añaden,
 y se ordenan arrastrándolos. Archivo > PDF nuevo a partir de imágenes hace
 un PDF de fotografías o escaneos, una página por cada una, tan grande como
-cada imagen o en papel con un margen, y puede abrirlo en el modo OCR para
-leer su texto. Desde la línea de órdenes: `py-pdftools combine a.pdf
+cada imagen o en papel con un margen, con las fotos de páginas enderezadas
+(sus esquinas halladas, o puestas a mano, sin la mesa alrededor), y puede
+abrirlo en el modo OCR para leer su texto. Desde la línea de órdenes: `py-pdftools combine a.pdf
 b.pdf:2-5 -o todo.pdf` y `py-pdftools from-images *.jpg -o escaneos.pdf
 --paper A4`.
 

@@ -15964,4 +15964,56 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path}: wrong password</en>
     <tr>{path}: contraseña incorrecta</tr>
   </text>
+  <text>
+    <en>A page photographed at a slant, on a darker table: the page is found and flattened to a rectangle, without the table. Corners… sets them by hand</en>
+    <tr>Una página fotografiada de lado, sobre una mesa más oscura: se halla la página y se lleva a un rectángulo, sin la mesa. Esquinas… las pone a mano</tr>
+  </text>
+  <text>
+    <en>Corners…</en>
+    <tr>Esquinas…</tr>
+  </text>
+  <text>
+    <en>Drag the four corners to those of the page; the photo is then flattened to a rectangle.</en>
+    <tr>Arrastre las cuatro esquinas a las de la página; la foto se lleva luego a un rectángulo.</tr>
+  </text>
+  <text>
+    <en>Find them again</en>
+    <tr>Hallarlas de nuevo</tr>
+  </text>
+  <text>
+    <en>For a series taken from the same place, as on a stand: the pictures after this one that have no corners of their own</en>
+    <tr>Para una serie tomada desde el mismo lugar, como en un soporte: las imágenes que siguen a esta y no tienen esquinas propias</tr>
+  </text>
+  <text>
+    <en>No page was found in the photo: drag the four corners to those of the page.</en>
+    <tr>No se halló ninguna página en la foto: arrastre las cuatro esquinas a las de la página.</tr>
+  </text>
+  <text>
+    <en>Set the four corners of the page in the picture chosen, to flatten it</en>
+    <tr>Poner las cuatro esquinas de la página en la imagen elegida, para enderezarla</tr>
+  </text>
+  <text>
+    <en>Straighten photographs of pages (find each page's corners)</en>
+    <tr>Enderezar las fotos de páginas (hallar las esquinas de cada página)</tr>
+  </text>
+  <text>
+    <en>The corners of the page: {name}</en>
+    <tr>Las esquinas de la página: {name}</tr>
+  </text>
+  <text>
+    <en>The four corners don't make a page</en>
+    <tr>Las cuatro esquinas no forman una página</tr>
+  </text>
+  <text>
+    <en>Use these corners for the next pictures too</en>
+    <tr>Usar estas esquinas también para las imágenes siguientes</tr>
+  </text>
+  <text>
+    <en>{name} (corners set)</en>
+    <tr>{name} (con esquinas)</tr>
+  </text>
+  <text>
+    <en>photographs of pages flattened: each page's corners found, the table around taken out</en>
+    <tr>las fotos de páginas enderezadas: se hallan las esquinas de cada página, y se quita la mesa alrededor</tr>
+  </text>
 </interface>
