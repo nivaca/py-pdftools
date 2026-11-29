@@ -230,6 +230,8 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
     if antialias is not None:
         pymupdf.mupdf.fz_set_text_aa_level(antialias[0])
         pymupdf.mupdf.fz_set_graphics_aa_level(antialias[1])
+        # (las líneas más finas que un píxel, de un píxel: las rayas de las tablas y los planos no desaparecen)
+        pymupdf.mupdf.fz_set_graphics_min_line_width(float(antialias[2]) if len(antialias) > 2 else 0.0)
     doc = _document(path, password, stamp, bare)
     if bare and number not in _bare.setdefault(path, set()):
         from ..annotate.annots import remove_editable

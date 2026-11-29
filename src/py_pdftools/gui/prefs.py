@@ -252,6 +252,10 @@ class SettingsDialog(QDialog):
         self.text_antialias.setChecked(current["text_antialias"])
         self.graphics_antialias = QCheckBox(tr("Smooth the graphics (antialiasing)"))
         self.graphics_antialias.setChecked(current["graphics_antialias"])
+        self.thin_lines = QCheckBox(tr("Show thin lines at least one pixel wide"))
+        self.thin_lines.setChecked(current.get("thin_lines", False))
+        self.thin_lines.setToolTip(tr("The hairlines of tables, drawings and maps don't vanish when zoomed out; "
+                                      "the file doesn't change"))
         self.smooth = QCheckBox(tr("Animate zooming and scrolling with the wheel"))
         self.smooth.setChecked(current.get("smooth", True))
         self.smooth.setToolTip(tr("The zoom grows or shrinks in a few steps, and the wheel glides, instead of "
@@ -267,7 +271,7 @@ class SettingsDialog(QDialog):
                                        "drawing them again. They are kept in the cache folder, at most 200 MB, and "
                                        "all removed when a redacted copy is written or this is turned off: they "
                                        "would still show what the redaction covers."))
-        for box in (self.transparency, self.text_antialias, self.graphics_antialias, self.smooth, self.gpu,
+        for box in (self.transparency, self.text_antialias, self.graphics_antialias, self.thin_lines, self.smooth, self.gpu,
                     self.thumb_cache):
             form.addRow("", box)
         # El motor que dibuja las páginas (core/backends.py): los que faltan aquí, desactivados, con lo que piden.
@@ -1064,7 +1068,8 @@ class SettingsDialog(QDialog):
 
         values = {"memory": self.memory.currentData(), "transparency": self.transparency.isChecked(),
                   "text_antialias": self.text_antialias.isChecked(),
-                  "graphics_antialias": self.graphics_antialias.isChecked(), "smooth": self.smooth.isChecked(),
+                  "graphics_antialias": self.graphics_antialias.isChecked(), "thin_lines": self.thin_lines.isChecked(),
+                  "smooth": self.smooth.isChecked(),
                   "thumb_cache": self.thumb_cache.isChecked()}
         before = performance.settings()
         # (de esta vez: lo que la ventana debe dibujar de nuevo; guardar las miniaturas en el disco no cambia nada

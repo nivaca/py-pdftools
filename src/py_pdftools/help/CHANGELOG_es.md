@@ -59,6 +59,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Archivo > Guardar una copia > Para imprimir (`py-pdftools for-print`): las
   cajas de la página dibujadas, un borrador sin imágenes, las líneas finas
   engrosadas, el texto (y las líneas) en negro, los demás colores intactos.
+- Configuración > Rendimiento > Mostrar las líneas finas de al menos un
+  píxel: las líneas finísimas de tablas y dibujos no desaparecen al alejar.
 
 ## 1.31.0 — 2026-11-29
 

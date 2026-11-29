@@ -3329,6 +3329,10 @@ was the delicate part: a colour set inside a text object stays after it,
 so the colours in effect outside the text are put back at its end, or the
 drawings after it would have turned black too.
 
+The thin lines of the view, as SumatraPDF shows them: MuPDF has a least
+width for lines, which travels with the levels of antialiasing to the
+processes that draw the pages and to the window's own drawing.
+
 Testing
 -------
 

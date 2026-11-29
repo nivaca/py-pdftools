@@ -80,7 +80,7 @@ def test_antialiasing(text_pdf):
     text_only = grey_pixels(text_pdf, (8, 0))
     assert smooth > 200 and hard < smooth / 10 and hard < text_only < smooth
     performance.apply({**NORMAL, "text_antialias": False, "graphics_antialias": False})
-    assert performance.ANTIALIAS == (0, 0)
+    assert performance.ANTIALIAS == (0, 0, 0.0)  # (text, graphics, and thin lines as they are)
 
 
 def test_the_dialog_and_transparency(tmp_path, monkeypatch, text_pdf):

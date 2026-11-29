@@ -35,13 +35,14 @@ THUMB_BYTES = 40_000  # (and one thumbnail)
 # The antialiasing of text and graphics: MuPDF's levels (8: the smoothest, 0: none).
 AA_ON, AA_OFF = 8, 0
 # What the renderers of other processes are given with each page (see renderer.py and rendering.py).
-ANTIALIAS: tuple[int, int] = (AA_ON, AA_ON)  # (text, graphics)
+ANTIALIAS: tuple = (AA_ON, AA_ON, 0.0)  # (text, graphics, least width of a line in pixels)
+THIN_LINE = 1.0  # pixels: thin lines made visible (see apply)
 
 
 def settings() -> dict:
     """The settings of performance in the configuration file, with their usual values."""
     out = {"memory": "normal", "transparency": True, "text_antialias": True, "graphics_antialias": True,
-           "smooth": True, "thumb_cache": False}
+           "smooth": True, "thumb_cache": False, "thin_lines": False}
     for key in out:
         try:
             value = config.get(key)
@@ -88,7 +89,9 @@ def apply(values: dict | None = None) -> dict:
     else:
         renderer.WORKERS["thumbs"] = max(1, min(3 if values["memory"] == "normal" else 4, (os.cpu_count() or 2) // 4))
     canvas.TRANSPARENT = textselect.TRANSPARENT = values["transparency"]
-    ANTIALIAS = (AA_ON if values["text_antialias"] else AA_OFF, AA_ON if values["graphics_antialias"] else AA_OFF)
+    # (y, tercero, el ancho mínimo de las líneas en píxeles: 1 con «líneas finas visibles», como SumatraPDF; 0, como son)
+    ANTIALIAS = (AA_ON if values["text_antialias"] else AA_OFF, AA_ON if values["graphics_antialias"] else AA_OFF,
+                 THIN_LINE if values.get("thin_lines") else 0.0)
     set_antialias(ANTIALIAS)
     scrolling.SMOOTH = values.get("smooth", True)
     window.DISK_THUMBS = bool(values.get("thumb_cache", False))
@@ -100,7 +103,8 @@ def apply(values: dict | None = None) -> dict:
     return values
 
 
-def set_antialias(levels: tuple[int, int]) -> None:
-    """MuPDF's antialiasing in this process: (text, graphics)."""
+def set_antialias(levels: tuple) -> None:
+    """MuPDF's antialiasing in this process: (text, graphics), and the least width of a line, in pixels."""
     pymupdf.mupdf.fz_set_text_aa_level(levels[0])
     pymupdf.mupdf.fz_set_graphics_aa_level(levels[1])
+    pymupdf.mupdf.fz_set_graphics_min_line_width(float(levels[2]) if len(levels) > 2 else 0.0)

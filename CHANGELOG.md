@@ -51,6 +51,8 @@ Debian package, the RPM, the wheel and the source, are on
 - File > Save a copy > For printing (`py-pdftools for-print`): the page boxes
   drawn, a draft without pictures, thin lines thickened, the text (and the
   lines) in black, other colours kept.
+- Settings > Performance > Show thin lines at least one pixel wide: the
+  hairlines of tables and drawings don't vanish when zoomed out.
 
 ## 1.31.0 — 2026-11-29
 

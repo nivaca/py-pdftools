@@ -17552,4 +17552,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>make a copy for printing: page boxes drawn, a draft without pictures, thin lines thicker, text in black</en>
     <tr>hacer una copia para imprimir: cajas de la página dibujadas, un borrador sin imágenes, líneas finas más gruesas, texto en negro</tr>
   </text>
+  <text>
+    <en>Show thin lines at least one pixel wide</en>
+    <tr>Mostrar las líneas finas de al menos un píxel</tr>
+  </text>
+  <text>
+    <en>The hairlines of tables, drawings and maps don't vanish when zoomed out; the file doesn't change</en>
+    <tr>Las líneas finísimas de tablas, dibujos y mapas no desaparecen al alejarse; el archivo no cambia</tr>
+  </text>
 </interface>
