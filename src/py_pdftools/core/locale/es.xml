@@ -15600,4 +15600,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>Words tesseract should know: it prefers them when it reads, and they are never doubtful. The review of doubtful words can add to them</en>
     <tr>Palabras que tesseract debe conocer: las prefiere al leer, y nunca son dudosas. La revisión de las palabras dudosas puede añadir otras</tr>
   </text>
+  <text>
+    <en>A page with hardly any ink is not read: it goes faster, and tesseract doesn't take a stain for letters</en>
+    <tr>Una página casi sin tinta no se lee: va más rápido, y tesseract no toma una mancha por letras</tr>
+  </text>
+  <text>
+    <en>Skip blank pages</en>
+    <tr>Saltar las páginas en blanco</tr>
+  </text>
 </interface>

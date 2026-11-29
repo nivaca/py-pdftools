@@ -588,6 +588,11 @@ class SettingsDialog(QDialog):
         self.ocr_rotate.setToolTip(tr("Before reading them; it needs tesseract's orientation model (osd), which "
                                       "OCR languages… downloads"))
         form.addRow("", self.ocr_rotate)
+        self.ocr_skip_blank = QCheckBox(tr("Skip blank pages"))
+        self.ocr_skip_blank.setChecked(bool(config.get("ocr_skip_blank")))
+        self.ocr_skip_blank.setToolTip(tr("A page with hardly any ink is not read: it goes faster, and tesseract "
+                                          "doesn't take a stain for letters"))
+        form.addRow("", self.ocr_skip_blank)
         self.ocr_review = QCheckBox(tr("Check the doubtful words before the text is written"))
         self.ocr_review.setChecked(bool(config.get("ocr_review")))
         form.addRow("", self.ocr_review)
@@ -932,7 +937,8 @@ class SettingsDialog(QDialog):
             # (Settings > OCR: kept for the panel of the mode OCR, the searchable copies and the command)
             ocr_values = {"ocr_rotate": self.ocr_rotate.isChecked(), "ocr_review": self.ocr_review.isChecked(),
                           "ocr_doubtful": self.ocr_doubtful.value(), "ocr_dpi": self.ocr_dpi.currentData(),
-                          "ocr_psm": self.ocr_psm.currentData(), "ocr_workers": self.ocr_workers.value()}
+                          "ocr_psm": self.ocr_psm.currentData(), "ocr_workers": self.ocr_workers.value(),
+                          "ocr_skip_blank": self.ocr_skip_blank.isChecked()}
             changed = {k: v for k, v in ocr_values.items() if v != config.get(k)}
             if changed:
                 config.set_many(changed)

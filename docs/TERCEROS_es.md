@@ -151,7 +151,7 @@ leyó: lo aprendido se escribió de nuevo, en Python, para este programa.
 | [Evince](https://gitlab.gnome.org/GNOME/evince) | El Proyecto GNOME (Marco Pesenti Gritti, Carlos Garcia Campos y colaboradores) | GPL-2.0-or-later | Código leído: la disposición de las páginas guardada para cada documento; copiar la imagen bajo el puntero y la dirección de un enlace; la imagen de adonde va un enlace, al pasar sobre él |
 | [Xournal++](https://xournalpp.github.io) | Andreas Butti y el equipo de Xournal++ | GPL-2.0 | Código leído: una zona elegida copiada como imagen; la barra flotante junto al texto seleccionado; el estabilizador del trazo a mano (su inercia) |
 | [PDF Arranger](https://github.com/pdfarranger/pdfarranger) | Konstantinos Poulios, Jerome Robert y colaboradores | GPL-3.0-or-later | Código leído: los márgenes blancos hallados y recortados |
-| [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka y colaboradores | MIT | Código leído: el panel de las capas de las páginas; las páginas alineadas antes de una comparación visual; una tabla elegida y copiada; las palabras propias del OCR |
+| [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka y colaboradores | MIT | Código leído: el panel de las capas de las páginas; las páginas alineadas antes de una comparación visual; una tabla elegida y copiada; las palabras propias del OCR; las páginas en blanco que el OCR salta |
 | [Sioyek](https://github.com/ahrm/sioyek) | ahrm y colaboradores | GPL-3.0 | Código leído: buscar en el capítulo visible, sus marcas y sus sitios donde buscar la selección |
 
 

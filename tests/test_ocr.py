@@ -332,3 +332,19 @@ def test_command_line(tmp_path, own, capsys, monkeypatch):
     assert main(["ocr"]) == 1
     monkeypatch.setattr(ocr, "download", lambda names, progress=None: [own / f"{n}.traineddata" for n in names])
     assert main(["ocr", "--download", "lat", "osd"]) == 0 and "osd.traineddata" in capsys.readouterr().out
+
+
+def test_blank_pages(tmp_path):
+    """A page with hardly any ink is blank, and is not read when the settings say so (at first)."""
+    doc = pymupdf.open()
+    doc.new_page()  # (blank)
+    speck = doc.new_page()
+    speck.draw_circle((300, 400), 1.5, fill=(0, 0, 0))  # (a speck: still blank)
+    doc.new_page().insert_text((72, 100), "Not blank at all: a line of text", fontsize=14)
+    doc.save(tmp_path / "b.pdf")
+    d = pymupdf.open(tmp_path / "b.pdf")
+    assert ocr.blank(d[0]) and ocr.blank(d[1]) and not ocr.blank(d[2])
+    with __import__("tempfile").TemporaryDirectory() as folder:
+        # (without tesseract: a blank page returns before it is asked)
+        result = ocr.read_page(str(tmp_path / "b.pdf"), "", 0, "eng", folder, skip_blank=True)
+    assert result.words == ()

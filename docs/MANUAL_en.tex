@@ -2260,6 +2260,8 @@ The page \menu{OCR} holds everything of reading scanned pages:
   what tesseract has, and the button to the dialog of the languages.
 \item[Turn the pages lying sideways or upside down] before reading them
   (it needs tesseract's model \texttt{osd}).
+\item[Skip blank pages] a page with hardly any ink is not read: it goes
+  faster, and tesseract doesn't take a stain for letters (on at first).
 \item[Check the doubtful words before the text is written, Doubtful below]
   whether the words read with
   less confidence than that are shown to be checked before the text is

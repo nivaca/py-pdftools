@@ -337,8 +337,21 @@ def orientation(page: pymupdf.Page, tessdata: str) -> int:
     return turn % 360 if sure >= OSD_CONFIDENCE else 0
 
 
+INK = 0.0008  # (a page with less than this share of dark pixels is blank: a few specks, a stain)
+
+
+def blank(page: pymupdf.Page) -> bool:
+    """Whether PAGE is blank: hardly any dark pixel, on a small drawing of it (in grey)."""
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(0.5, 0.5), colorspace=pymupdf.csGRAY, alpha=False)
+    data = pix.samples
+    # (oscuro: por debajo de la mitad; el papel amarillento de un escaneo no cuenta)
+    dark = sum(1 for v in data if v < 128)
+    return dark < INK * max(1, len(data))
+
+
 def read_page(path: str, password: str, number: int, language: str, tessdata: str, rotate: bool = False,
-              dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3, words: str = "") -> PageResult:
+              dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3, words: str = "",
+              skip_blank: bool = False) -> PageResult:
     """Page NUMBER of the PDF at PATH read by tesseract in LANGUAGE ('lat+spa'), with the models of TESSDATA;
     turned first, if ROTATE and it lies sideways or upside down. (Run in a process of its own: see run.)"""
     doc = pymupdf.open(path)
@@ -346,6 +359,8 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
         if doc.needs_pass:
             doc.authenticate(password)
         page = doc[number]
+        if skip_blank and blank(page):
+            return PageResult(number, 0, ())  # (nothing to read: tesseract isn't asked)
         turn = orientation(page, tessdata) if rotate else 0
         if turn:
             # (only in this copy, to read it upright; write_words turns the page of the document too)
@@ -397,6 +412,9 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
     order of the pages."""
     dpi, psm, workers = (dpi or setting("ocr_dpi", DPI), psm or setting("ocr_psm", 3),
                          workers or setting("ocr_workers", 0) or None)
+    from .config import get as config_get
+
+    skip_blank = bool(config_get("ocr_skip_blank"))
     # (un valor escrito a mano fuera de lo que tesseract entiende: el de siempre)
     dpi = dpi if 72 <= dpi <= 1200 else DPI
     psm = psm if psm in LAYOUTS else 3
@@ -421,7 +439,7 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
         pool = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"))
         try:
             futures = {pool.submit(read_page, str(path), password, n, "+".join(names), tessdata, rotate,
-                                   dpi, doubtful, psm, words): n for n in pages}
+                                   dpi, doubtful, psm, words, skip_blank): n for n in pages}
             waiting = set(futures)
             while waiting:
                 if progress is not None and not progress(len(results), len(pages)):
