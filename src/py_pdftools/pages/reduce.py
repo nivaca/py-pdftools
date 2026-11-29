@@ -7,6 +7,7 @@ content, the rest), to know what is worth reducing."""
 from __future__ import annotations
 
 import dataclasses
+import io
 import math
 import os
 import tempfile
@@ -29,6 +30,7 @@ class Options:
     quality: int = 75  # of the JPEG of the pictures drawn again (1-100)
     gray: bool = False  # las imágenes en color, en gris
     fonts: bool = True  # las fuentes reducidas a los caracteres usados
+    bitonal: str = ""  # escaneos de texto en blanco y negro: "otsu" (un gris para todo), "adaptive" (luz desigual)
 
 
 # (clave, nombre, qué hace, sus opciones)
@@ -38,6 +40,12 @@ LEVELS = [
     ("medium", N_("Medium"), N_("Pictures down to 150 dpi: good on screen and on most printers"), Options(150, 75)),
     ("small", N_("Smallest"), N_("Pictures down to 96 dpi, more compressed: for the screen, and to send by mail"),
      Options(96, 60)),
+    ("bitonal", N_("Text scans in black and white"),
+     N_("Grey or colour scans of text made black and white (one bit, CCITT G4): far smaller and sharp; "
+        "photographs are left as they are"), Options(0, 0, bitonal="otsu")),
+    ("bitonal-uneven", N_("Text scans in black and white, uneven light"),
+     N_("The same, with the grey that parts ink from paper found in each part of the page: for a shadow at the "
+        "fold, a darker corner"), Options(0, 0, bitonal="adaptive")),
     ("lossless", N_("Without touching the pictures"), N_("Only fonts, unused objects and compression: nothing "
                                                          "changes in how it looks"), Options(0, 0)),
 ]
@@ -200,6 +208,110 @@ def _rewrite_pictures(doc: pymupdf.Document, options: Options) -> None:
             _write(doc, xref, pix, pix.samples, False, _kept_keys(doc, xref))
 
 
+# ----------------------------------------------------------------- text scans in black and white (PDF4QT)
+
+BITONAL_DPI = 150  # (a picture shown at less than this is not made black and white: letters would break up)
+MIDTONES = 0.3  # (a picture with more than this share of mid greys is a photograph: left as it is)
+WINDOW = 31  # pixels: the side of the square whose mean grey decides each pixel, with uneven light
+OFFSET = 12  # (how much darker than its surroundings a pixel must be, with uneven light, to be ink)
+
+
+def photograph(image) -> bool:
+    """Whether IMAGE (Pillow, grey) looks like a photograph rather than a page of text: many greys halfway
+    between ink and the paper around them. (Against the paper of each part, not against white: a page in uneven
+    light, its paper grey at the fold, is still text.)"""
+    from PIL import ImageFilter
+
+    small = image.reduce(4) if min(image.size) >= 64 else image
+    # El papel de cada parte: lo más claro de su entorno, suavizado
+    paper = small.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.BoxBlur(4))
+    half = 0
+    for v, p in zip(small.tobytes(), paper.tobytes()):
+        if p and 0.3 < v / p < 0.8:  # (ni papel ni tinta)
+            half += 1
+    return half / max(1, small.width * small.height) > MIDTONES
+
+
+def bitonal(image, how: str = "otsu"):
+    """IMAGE (Pillow, grey) in black and white (mode '1'): with one grey for all (Otsu), or, HOW 'adaptive',
+    each pixel against the mean of its surroundings (and never ink if it is nearly white)."""
+    from PIL import Image, ImageChops, ImageFilter
+
+    from ..core.ocr import otsu
+
+    if how == "adaptive":
+        # (negro donde el píxel es más oscuro que su entorno en OFFSET, y no casi blanco)
+        mean = image.filter(ImageFilter.BoxBlur(WINDOW // 2))
+        darker = ImageChops.subtract(mean, image)  # (cuánto más oscuro que su entorno; 0 si más claro)
+        ink = darker.point(lambda v: 255 if v > OFFSET else 0)
+        light = image.point(lambda v: 255 if v > 235 else 0)
+        black = ImageChops.subtract(ink, light)
+        return ImageChops.invert(black).convert("1", dither=Image.Dither.NONE)
+    level = otsu(image)
+    return image.point(lambda v: 255 if v > level else 0).convert("1", dither=Image.Dither.NONE)
+
+
+def g4(image) -> bytes:
+    """IMAGE (Pillow, mode '1') coded as CCITT group 4, as a PDF stream wants it (one strip of a TIFF)."""
+    from PIL import Image
+
+    out = io.BytesIO()
+    image.save(out, "TIFF", compression="group4", tiffinfo={278: image.height})
+    out.seek(0)
+    tiff = Image.open(out)
+    offset, length = tiff.tag_v2[273], tiff.tag_v2[279]
+    offset = offset[0] if isinstance(offset, tuple) else offset
+    length = length[0] if isinstance(length, tuple) else length
+    return out.getvalue()[offset:offset + length]
+
+
+def _make_bitonal(doc: pymupdf.Document, options: Options) -> int:
+    """The pictures of text scans (grey or colour, not photographs, shown at BITONAL_DPI at least) made black and
+    white, each stored as CCITT G4 or as one bit compressed with Flate, whichever is smaller, and only if it is
+    smaller than before. Returns how many."""
+    try:
+        from PIL import Image
+    except ImportError:
+        raise ReduceError(tr("Making scans black and white needs Pillow")) from None
+    shown = _shown_dpi(doc)
+    masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
+    made = 0
+    for xref, dpi in shown.items():
+        if dpi < BITONAL_DPI or xref in masks or _key(doc, xref, "ImageMask")[1] == "true" or \
+                _key(doc, xref, "Mask")[0] == "array" or _key(doc, xref, "BitsPerComponent")[1] == "1" or \
+                _key(doc, xref, "SMask")[0] == "xref":
+            continue
+        try:
+            before = len(doc.xref_stream_raw(xref))
+        except (RuntimeError, ValueError):
+            continue
+        pix = _picture(doc, xref, True)
+        if pix is None:
+            continue
+        image = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+        if photograph(image):
+            continue
+        bw = bitonal(image, options.bitonal)
+        # (el más pequeño de los dos: G4, o un bit por píxel con Flate)
+        coded = g4(bw)
+        packed = zlib.compress(bw.tobytes(), 9)
+        if min(len(coded), len(packed)) >= before:
+            continue
+        keep = "".join(f"/{n} {v}" for n in ("Interpolate", "Intent") for k, v in [_key(doc, xref, n)] if k != "null")
+        head = f"<</Type/XObject/Subtype/Image/Width {bw.width}/Height {bw.height}/ColorSpace/DeviceGray" \
+               f"/BitsPerComponent 1{keep}"
+        doc.update_object(xref, head + ">>")
+        # (update_stream quita /Filter al no comprimir: el filtro se pone después, como con el JPEG)
+        if len(coded) <= len(packed):
+            doc.update_stream(xref, coded, compress=False)
+            doc.xref_set_key(xref, "Filter", "/CCITTFaxDecode")
+            doc.xref_set_key(xref, "DecodeParms", f"<</K -1/Columns {bw.width}/Rows {bw.height}/BlackIs1 true>>")
+        else:
+            doc.update_stream(xref, bw.tobytes(), compress=True)
+        made += 1
+    return made
+
+
 def _shrink_mask(doc: pymupdf.Document, xref: int, width: int, height: int) -> None:
     """The soft mask XREF drawn again at WIDTH × HEIGHT (its picture's new size), if it was larger."""
     try:
@@ -246,7 +358,10 @@ def reduce(source: Path, target: Path, options: Options, password: str = "") -> 
     try:
         # Se mide la resolución con que la imagen se ve en la página: solo se reducen las que pasan de 1,5 veces
         # la resolución pedida (por debajo, el ahorro no compensa la pérdida).
-        _rewrite_pictures(doc, options)
+        if options.bitonal:  # (los escaneos de texto, en blanco y negro; las demás imágenes, como estaban)
+            _make_bitonal(doc, options)
+        else:
+            _rewrite_pictures(doc, options)
         if options.fonts:
             try:
                 doc.subset_fonts()

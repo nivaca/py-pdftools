@@ -83,7 +83,8 @@ def build_reduce_parser(prog: str = "py-pdftools reduce") -> argparse.ArgumentPa
     p.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
     p.add_argument("--level", choices=[k for k, *_ in reduce.LEVELS], default="medium",
                    help=tr("high: pictures at 220 dpi; medium (default): 150 dpi; small: 96 dpi, more compressed; "
-                           "lossless: the pictures untouched"))
+                           "lossless: the pictures untouched; bitonal: text scans in black and white (CCITT G4); "
+                           "bitonal-uneven: the same, for uneven light"))
     p.add_argument("--dpi", type=int, help=tr("the resolution of the pictures (instead of that of the level)"))
     p.add_argument("--quality", type=int, help=tr("the JPEG quality of the pictures, 1-100"))
     p.add_argument("--gray", action="store_true", help=tr("pictures in grey"))
@@ -96,7 +97,7 @@ def main_reduce(argv: list[str] | None = None, prog: str = "py-pdftools reduce")
     base = reduce.options_of(a.level)
     options = reduce.Options(base.dpi if a.dpi is None else a.dpi,
                              base.quality if a.quality is None else max(1, min(100, a.quality)),
-                             a.gray, base.fonts)
+                             a.gray, base.fonts, base.bitonal)
     try:
         before, after = reduce.reduce(a.input, a.output, options, a.password)
     except reduce.ReduceError as e:

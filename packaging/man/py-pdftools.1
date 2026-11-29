@@ -2962,8 +2962,9 @@ options:
 .SS reduce
 .nf
 usage: py-pdftools reduce [-h] -o FILE
-                          [--level {high,medium,small,lossless}] [--dpi DPI]
-                          [--quality QUALITY] [--gray] [--password PASSWORD]
+                          [--level {high,medium,small,bitonal,bitonal-uneven,lossless}]
+                          [--dpi DPI] [--quality QUALITY] [--gray]
+                          [--password PASSWORD]
                           FILE
 
 Make a smaller copy of a PDF: its pictures at a lower resolution (those
@@ -2976,10 +2977,12 @@ positional arguments:
 options:
   -h, --help            show this help message and exit
   -o, --output FILE     the PDF made
-  --level {high,medium,small,lossless}
+  --level {high,medium,small,bitonal,bitonal-uneven,lossless}
                         high: pictures at 220 dpi; medium (default): 150
                         dpi; small: 96 dpi, more compressed; lossless: the
-                        pictures untouched
+                        pictures untouched; bitonal: text scans in black and
+                        white (CCITT G4); bitonal-uneven: the same, for
+                        uneven light
   --dpi DPI             the resolution of the pictures (instead of that of
                         the level)
   --quality QUALITY     the JPEG quality of the pictures, 1-100

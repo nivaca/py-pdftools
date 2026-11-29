@@ -485,8 +485,9 @@ never over the originals, and the steps can be kept as recipes.
 
 File > Save a copy > Reduced file size makes a copy that takes less space: its
 pictures drawn again at a lower resolution (only those shown above it),
-its fonts reduced to the characters used, what nothing uses taken out;
-the dialog shows where the bytes go. File > Save a copy > With pages as
+its fonts reduced to the characters used, what nothing uses taken out,
+or text scans made black and white (CCITT G4), often five or ten times
+smaller; the dialog shows where the bytes go. File > Save a copy > With pages as
 pictures turns some pages, or all, into pictures of themselves: they look
 the same, but their text can no longer be found, copied or extracted
 (`py-pdftools rasterize` does it from the command line). The tool Link (J, on the toolbar Notes and text, and in Edit > Links) draws

@@ -43,13 +43,18 @@ class ReduceDialog(QDialog):
         self.gray.setToolTip(tr("For documents to be read or printed in black and white: much smaller"))
         lay.addWidget(box)
         lay.addWidget(self.gray)
+        # (en blanco y negro, el gris no tiene sentido: la casilla se apaga)
+        self.group.buttonToggled.connect(lambda *_: self.gray.setEnabled(
+            not reduce.options_of(self.level()).bitonal))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         buttons.addButton(tr("Save the copy…"), QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
 
+    def level(self) -> str:
+        return next((k for k, b in self.buttons.items() if b.isChecked()), "medium")
+
     def options(self) -> reduce.Options:
-        key = next(k for k, b in self.buttons.items() if b.isChecked())
-        base = reduce.options_of(key)
-        return reduce.Options(base.dpi, base.quality, self.gray.isChecked(), base.fonts)
+        base = reduce.options_of(self.level())
+        return reduce.Options(base.dpi, base.quality, self.gray.isChecked(), base.fonts, base.bitonal)

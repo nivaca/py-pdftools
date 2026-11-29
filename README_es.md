@@ -513,7 +513,9 @@ recetas.
 Archivo > Guardar una copia > Con tamaño reducido hace una copia que ocupa menos:
 sus imágenes dibujadas de nuevo a menor resolución (solo las que se ven por
 encima de ella), sus fuentes reducidas a los caracteres usados, sin lo que
-nada usa; el diálogo muestra adónde van los bytes. Archivo > Guardar una
+nada usa, o los escaneos de texto pasados a blanco y negro (CCITT G4), a
+menudo cinco o diez veces más pequeños; el diálogo muestra adónde van los
+bytes. Archivo > Guardar una
 copia > Con las páginas como imágenes convierte algunas páginas, o todas, en
 imágenes de sí mismas: se ven igual, pero su texto ya no se puede buscar,
 copiar ni extraer (`py-pdftools rasterize` lo hace desde la línea de

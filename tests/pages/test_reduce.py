@@ -176,3 +176,66 @@ def test_in_the_window(heavy, tmp_path, monkeypatch):
         assert out.stat().st_size < heavy.stat().st_size and "% less" in w.statusBar().currentMessage()
     finally:
         w.close()
+
+
+def scanned_text(path, light=None):
+    """A page that is a grey JPEG of text at 300 dpi, as photocopied; LIGHT: a darker band across the bottom
+    half (uneven light), where the paper is darker than the ink at the top."""
+    import io
+
+    from PIL import Image
+
+    src = pymupdf.open()
+    page = src.new_page()
+    for i in range(20):
+        page.insert_text((60, 80 + i * 34), f"The quick brown fox jumps over the lazy dog {i}", fontsize=14)
+    pix = page.get_pixmap(dpi=300, colorspace=pymupdf.csGRAY)
+    image = Image.frombytes("L", (pix.width, pix.height), pix.samples).point(lambda v: round(v * 0.8 + 40))
+    if light:
+        dark = image.crop((0, image.height // 2, image.width, image.height)).point(lambda v: round(v * 0.45))
+        image.paste(dark, (0, image.height // 2))
+    out = io.BytesIO()
+    image.save(out, "JPEG", quality=85)
+    doc = pymupdf.open()
+    doc.new_page().insert_image(doc[0].rect, stream=out.getvalue())
+    doc.save(path)
+    return path
+
+
+def words_read(path):
+    """The share of dark pixels of the first page, drawn small: text is a few per cent, a blot much more."""
+    pix = pymupdf.open(path)[0].get_pixmap(dpi=50, colorspace=pymupdf.csGRAY)
+    return sum(1 for v in pix.samples if v < 128) / len(pix.samples)
+
+
+def test_text_scans_in_black_and_white(tmp_path):
+    from PIL import Image
+
+    path = scanned_text(tmp_path / "scan.pdf")
+    out = tmp_path / "bw.pdf"
+    before, after = reduce.reduce(path, out, reduce.options_of("bitonal"))
+    assert after < before / 5  # (far smaller)
+    doc = pymupdf.open(out)
+    xref = doc[0].get_images()[0][0]
+    assert doc.xref_get_key(xref, "BitsPerComponent")[1] == "1"
+    assert doc.xref_get_key(xref, "Filter")[1] == "/CCITTFaxDecode"
+    # Blanco donde había papel, negro donde había tinta: lo mismo que el original, sin el gris
+    original = pymupdf.open(path)[0].get_pixmap(dpi=72, colorspace=pymupdf.csGRAY)
+    made = doc[0].get_pixmap(dpi=72, colorspace=pymupdf.csGRAY)
+    assert sum(made.samples) / len(made.samples) > sum(original.samples) / len(original.samples)
+    assert 0.002 < words_read(out) < 0.1
+    # (a photograph is left as it is; so is everything with the levels that keep the pictures)
+    photo = Image.frombytes("L", (300, 300), noisy(300, 300).samples[::3])
+    assert reduce.photograph(photo) and not reduce.photograph(Image.new("L", (100, 100), 255))
+    assert not reduce.photograph(Image.open(__import__("io").BytesIO(pymupdf.open(path)[0].get_pixmap(
+        colorspace=pymupdf.csGRAY).tobytes("png"))))
+
+
+def test_uneven_light(tmp_path):
+    """With a darker half, one grey for all makes that half a black blot; the grey of each part doesn't."""
+    path = scanned_text(tmp_path / "scan.pdf", light=True)
+    reduce.reduce(path, tmp_path / "otsu.pdf", reduce.options_of("bitonal"))
+    reduce.reduce(path, tmp_path / "even.pdf", reduce.options_of("bitonal-uneven"))
+    assert words_read(tmp_path / "otsu.pdf") > 0.3  # (a blot)
+    assert 0.002 < words_read(tmp_path / "even.pdf") < 0.1
+    assert pymupdf.open(tmp_path / "even.pdf")[0].search_for("fox") == []  # (still a picture: no text made)

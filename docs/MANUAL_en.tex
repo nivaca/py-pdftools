@@ -1989,6 +1989,20 @@ make them grey; it reduces the fonts to the characters used, and takes out
 what nothing uses. \menu{Without touching the pictures} does only the
 latter, and nothing changes in how the document looks.
 
+\index{black and white}\index{scans!black and white}%
+\menu{Text scans in black and white} is for photocopied articles and
+scanned books: their pages, pictures of text in grey or colour, are made
+black and white (one bit for each dot), and stored with the compression
+fax machines use (CCITT group 4), or with Flate when that is smaller; the
+copy is often five or ten times smaller, and the letters sharper than in a
+grey JPEG. The grey that parts ink from paper is found for the whole page
+(Otsu's method); \menu{Text scans in black and white, uneven light} finds
+it in each part of the page instead, for a shadow at the fold or a darker
+corner. Photographs, and pictures shown at less than 150 dpi, are left as
+they are; and a picture that wouldn't get smaller too.
+(\texttt{py-pdftools reduce --level bitonal} or \texttt{bitonal-uneven}
+from the command line.)
+
 \shot{reduce_en}{0.4}{A smaller copy.}
 
 \subsection{Pages as pictures}

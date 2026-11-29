@@ -11009,10 +11009,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Se escribió {path}: {before} → {after}</tr>
   </text>
   <text>
-    <en>high: pictures at 220 dpi; medium (default): 150 dpi; small: 96 dpi, more compressed; lossless: the pictures untouched</en>
-    <tr>high: imágenes a 220 ppp; medium (por omisión): 150 ppp; small: 96 ppp, más comprimidas; lossless: las imágenes intactas</tr>
-  </text>
-  <text>
     <en>make a smaller copy of a PDF</en>
     <tr>hacer una copia más pequeña de un PDF</tr>
   </text>
@@ -15767,5 +15763,29 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>{file}, line {line}</en>
     <tr>{file}, línea {line}</tr>
+  </text>
+  <text>
+    <en>Grey or colour scans of text made black and white (one bit, CCITT G4): far smaller and sharp; photographs are left as they are</en>
+    <tr>Los escaneos de texto en gris o en color, en blanco y negro (un bit, CCITT G4): mucho más pequeños y nítidos; las fotografías quedan como están</tr>
+  </text>
+  <text>
+    <en>Making scans black and white needs Pillow</en>
+    <tr>Pasar los escaneos a blanco y negro necesita Pillow</tr>
+  </text>
+  <text>
+    <en>Text scans in black and white</en>
+    <tr>Escaneos de texto en blanco y negro</tr>
+  </text>
+  <text>
+    <en>Text scans in black and white, uneven light</en>
+    <tr>Escaneos de texto en blanco y negro, luz desigual</tr>
+  </text>
+  <text>
+    <en>The same, with the grey that parts ink from paper found in each part of the page: for a shadow at the fold, a darker corner</en>
+    <tr>Lo mismo, con el gris que separa la tinta del papel hallado en cada parte de la página: para una sombra en el pliegue, una esquina más oscura</tr>
+  </text>
+  <text>
+    <en>high: pictures at 220 dpi; medium (default): 150 dpi; small: 96 dpi, more compressed; lossless: the pictures untouched; bitonal: text scans in black and white (CCITT G4); bitonal-uneven: the same, for uneven light</en>
+    <tr>high: imágenes a 220 ppp; medium (por omisión): 150 ppp; small: 96 ppp, más comprimidas; lossless: las imágenes intactas; bitonal: escaneos de texto en blanco y negro (CCITT G4); bitonal-uneven: lo mismo, para luz desigual</tr>
   </text>
 </interface>

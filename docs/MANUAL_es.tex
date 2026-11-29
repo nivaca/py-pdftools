@@ -2097,6 +2097,20 @@ a los caracteres que se usan y quita lo que nada usa. \menu{Sin tocar las
 imágenes} hace solo esto último, y nada cambia en el aspecto del
 documento.
 
+\index{blanco y negro}\index{escaneos!en blanco y negro}%
+\menu{Escaneos de texto en blanco y negro} sirve para los artículos
+fotocopiados y los libros escaneados: sus páginas, imágenes de texto en
+gris o en color, pasan a blanco y negro (un bit por punto) y se guardan con
+la compresión de los faxes (CCITT grupo 4), o con Flate si ocupa menos; la
+copia suele ser cinco o diez veces más pequeña, y las letras más nítidas
+que en un JPEG gris. El gris que separa la tinta del papel se halla para
+toda la página (el método de Otsu); \menu{Escaneos de texto en blanco y
+negro, luz desigual} lo halla en cada parte de la página, para una sombra
+en el pliegue o una esquina más oscura. Las fotografías, y las imágenes
+mostradas a menos de 150 ppp, quedan como están; también la imagen que no
+se haría más pequeña. (\texttt{py-pdftools reduce --level bitonal} o
+\texttt{bitonal-uneven} desde la línea de órdenes.)
+
 \shot{reduce_es}{0.4}{Una copia más pequeña.}
 
 \subsection{Páginas como imágenes}
