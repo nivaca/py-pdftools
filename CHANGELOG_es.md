@@ -39,6 +39,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Configuración: los ajustes del lápiz están en la página Anotaciones; cada
   página tiene Restablecer esta página, y Configuración > Restablecer los
   valores de fábrica devuelve todos los ajustes a como eran al principio.
+- Configuración > OCR reúne todo lo del OCR: los idiomas, girar las páginas,
+  las palabras dudosas y, nuevo, la resolución a la que se leen las
+  páginas, cómo corta tesseract la página en líneas y cuántas páginas se
+  leen a la vez. El panel del modo OCR y las copias con texto buscable
+  empiezan con ellos.
+- Comprobación del sistema está solo en el menú Ayuda.
 - Las propiedades del documento se desplazan cuando no caben.
 - La herramienta Enlace está solo en Editar > Enlaces (y en su barra), y
   Con texto buscable (OCR) solo en el menú OCR.

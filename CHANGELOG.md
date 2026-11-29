@@ -37,6 +37,12 @@ Debian package, the RPM, the wheel and the source, are on
 - Settings: the pen's settings are on the page Annotations; each page has
   Reset this page, and Settings > Reset to defaults puts every setting back
   as it was at first.
+- Settings > OCR holds everything of OCR: the languages, turning the
+  pages, the doubtful words, and, new, the resolution the pages are read
+  at, how tesseract cuts the page into lines, and how many pages are read
+  at once. The panel of the mode OCR and the searchable copies start from
+  them.
+- System check is in the menu Help only.
 - Document properties scroll when they don't fit.
 - The tool Link is only in Edit > Links (and on its toolbar), and
   Searchable (OCR) only in the menu OCR.

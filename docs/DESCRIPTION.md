@@ -2966,13 +2966,16 @@ Trying it, I asked for some changes. A document that the program makes now
 opens in a new tab, and the one open stays; the settings of the pen went to
 the page Annotations of the Settings dialog; each page of the dialog can be
 reset to its defaults, and Settings > Reset to defaults resets them all;
-the properties of a document scroll; and the tool Link and the searchable
-copy each stay in one menu only.
+the options of OCR, which were half in General and half in the panel of
+the mode, got a page of their own, with three more (the resolution, how
+tesseract cuts the page, how many pages at once); System check went to the
+menu Help; the properties of a document scroll; and the tool Link and the
+searchable copy each stay in one menu only.
 
 Testing
 -------
 
-The program has 1,029 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,032 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -2994,4 +2997,4 @@ sentence, with the menus, the keys and the dialogs of the program. The RPM runs 
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
 program has 209 files of Python, around 58,200 lines (about a tenth of them
-comments), and 3,822 texts of the interface in Spanish.
+comments), and 3,835 texts of the interface in Spanish.
