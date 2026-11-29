@@ -1041,7 +1041,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_palette = self._action(m, tr("Find a command…"), self.command_palette,
                                       [QKeySequence("Ctrl+Shift+P"), QKeySequence("Ctrl+Alt+I")],
                                       tip=tr("Any command of the menus, found by its name, and run"))
-        # (también en Configuración, en la fila de los botones)
+        # (solo aquí: el diálogo de Configuración ya no lo repite)
         self.a_check = self._action(m, tr("System check…"), self.check_configuration,
                                     tip=tr("Whether py-pdftools has what it needs (Python, its libraries, "
                                            "tesseract, Ghostscript), and whether its settings are right"))

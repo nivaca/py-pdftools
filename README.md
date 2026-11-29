@@ -264,7 +264,9 @@ and how it is arranged:
 * **Read**: only the pages and their thumbnails, with the toolbars to open,
   find, move through the pages and zoom; the mouse moves the pages;
 * **OCR**: the text of scanned pages, read by tesseract; its panel chooses
-  the pages, the languages and how to read them (see below);
+  the pages, the languages and how to read them (see below), and Settings >
+  OCR keeps the languages and how the pages are read (resolution, how the
+  page is cut into lines, how many pages at once);
 * **Redact**: the tool Redact (dragging over text marks it; elsewhere, or
   with Ctrl, it draws a box), Find and redact, redaction codes, and the
   panel of the boxes;
@@ -586,7 +588,7 @@ their usual values, after asking: every window closes, `config.toml` is
 moved aside as a dated copy (`config-YYYY-MM-DD-HHMMSS.toml`, beside it)
 and the program ends; stamps, signatures, digital IDs, recipes and
 profiles are not touched.
-Help > System check (also a button at the foot of Settings) lists what py-pdftools needs
+Help > System check lists what py-pdftools needs
 and whether it has it (Python and its libraries, pyHanko, tesseract and the
 OCR languages chosen, Ghostscript, Pandoc, the space of the temporary folder),
 which settings in the file aren't valid or known, and shortcuts used twice;

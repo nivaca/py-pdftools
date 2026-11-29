@@ -43,6 +43,10 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # (Settings > Appearance and Documents: see gui/appearance.py)
             "theme": "system", "icons": "system", "scale": 100, "hints": False, "tooltips": False, "sharpness": "sharper",
             "overlap": 10,
+            # (Settings > OCR: turn the pages, check the doubtful words, below what confidence, at what resolution,
+            # how tesseract cuts the page, how many pages at once (0: as many as the processors allow); core/ocr.py)
+            "ocr_rotate": False, "ocr_review": True, "ocr_doubtful": 60, "ocr_dpi": 300, "ocr_psm": 3,
+            "ocr_workers": 0,
             "pen_steady": "off",  # (pen_steady: a stroke drawn by hand steadied, "off", "some", "more": gui/canvas.py)
             "link_preview": True,  # (link_preview: a picture of where a link goes, on hover: gui/linkpreview.py)
             "selection_bar": True,  # (selection_bar: the small bar beside the text selected, gui/selectionbar.py)

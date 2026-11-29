@@ -15464,4 +15464,56 @@ Should the saved PDF also contain the annotations?</en>
     <en>The settings of the page shown as they were at first (they take effect with OK or Apply)</en>
     <tr>Los ajustes de la página visible como eran al principio (entran en efecto con Aceptar o Aplicar)</tr>
   </text>
+  <text>
+    <en>A single block of text</en>
+    <tr>Un solo bloque de texto</tr>
+  </text>
+  <text>
+    <en>A single column of text</en>
+    <tr>Una sola columna de texto</tr>
+  </text>
+  <text>
+    <en>As many as suit this computer</en>
+    <tr>Las que convengan a este computador</tr>
+  </text>
+  <text>
+    <en>Automatic: the page as it comes (columns, paragraphs)</en>
+    <tr>Automática: la página como viene (columnas, párrafos)</tr>
+  </text>
+  <text>
+    <en>Before reading them; it needs tesseract's orientation model (osd), which OCR languages… downloads</en>
+    <tr>Antes de leerlas; necesita el modelo de orientación de tesseract (osd), que descarga Idiomas del OCR…</tr>
+  </text>
+  <text>
+    <en>How many pages are read at once, each in a process of its own</en>
+    <tr>Cuántas páginas se leen a la vez, cada una en un proceso propio</tr>
+  </text>
+  <text>
+    <en>How tesseract cuts the page into lines: try another when the text comes out in the wrong order or with gaps</en>
+    <tr>Cómo corta tesseract la página en líneas: pruebe otra cuando el texto sale desordenado o con huecos</tr>
+  </text>
+  <text>
+    <en>Pages read at once:</en>
+    <tr>Páginas leídas a la vez:</tr>
+  </text>
+  <text>
+    <en>Read the pages at:</en>
+    <tr>Leer las páginas a:</tr>
+  </text>
+  <text>
+    <en>Scattered text, in no order (labels, tables, maps)</en>
+    <tr>Texto disperso, sin orden (etiquetas, tablas, mapas)</tr>
+  </text>
+  <text>
+    <en>The page is:</en>
+    <tr>La página es:</tr>
+  </text>
+  <text>
+    <en>The resolution the pages are read at: higher reads small or faint letters better, and takes longer</en>
+    <tr>La resolución a la que se leen las páginas: más alta lee mejor las letras pequeñas o tenues, y tarda más</tr>
+  </text>
+  <text>
+    <en>{dpi} dots per inch</en>
+    <tr>{dpi} puntos por pulgada</tr>
+  </text>
 </interface>

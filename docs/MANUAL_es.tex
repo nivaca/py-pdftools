@@ -2256,15 +2256,11 @@ programa.
   programa, o al cerrar una ventana de pestañas, con más de un documento
   abierto (activado al principio; la pregunta misma permite apagarlo).
 \item[Abrir de nuevo un documento] cuando otro programa lo cambie.
-\item[Idiomas del OCR] los idiomas que se leen por defecto (como
-  \texttt{lat+spa}), y el botón del diálogo de los idiomas.
 \item[Devolver las herramientas] a como estaban al principio.
 \end{description}
 
 \index{configuracion@configuración!revisar}%
-\menu{Comprobación del sistema}, un botón al pie del diálogo de la
-configuración, a la vista desde cualquier pestaña, y también
-\menu{Ayuda\then Comprobación del sistema}, abre una lista de lo que
+\menu{Ayuda\then Comprobación del sistema} abre una lista de lo que
 py-pdftools
 necesita y si lo tiene, cada cosa marcada como bien, nota, advertencia o
 problema, con lo que hay que hacer: las versiones de Python y de sus
@@ -2366,6 +2362,32 @@ Dónde se guardan las anotaciones (véase la sección~\ref{sec:apart}):
   trazo acaba igualmente donde se levantó el lápiz. \emph{Un poco} (6
   píxeles) o \emph{Más} (14); apagado al principio.
 \end{description}
+
+\index{ocr@OCR!configuracion@configuración}%
+La página \menu{OCR} reúne todo lo de leer las páginas escaneadas:
+\begin{description}
+\item[Idiomas del OCR] los idiomas que se leen por defecto (como
+  \texttt{lat+spa}), lo que tiene tesseract, y el botón del diálogo de los
+  idiomas.
+\item[Girar las páginas que estén de lado o al revés] antes de leerlas (necesita el
+  modelo \texttt{osd} de tesseract).
+\item[Revisar las palabras dudosas antes de escribir el texto, Dudosa por
+  debajo de] si las palabras
+  leídas con menos confianza que esa se muestran para revisarlas antes de
+  escribir el texto (60~\% al principio).
+\item[Leer las páginas a] 200, 300 (al principio), 400 o 600 puntos por
+  pulgada: más lee mejor las letras pequeñas o tenues, y tarda más.
+\item[La página es] cómo corta tesseract la página en líneas: como viene
+  (columnas y párrafos, al principio), una sola columna, un solo bloque, o
+  texto disperso sin orden (etiquetas, tablas, mapas); vale la pena probar
+  otra cuando el texto sale desordenado.
+\item[Páginas leídas a la vez] cada una en un proceso propio; al
+  principio, las que convengan al computador.
+\end{description}
+El panel del modo OCR empieza con estos valores, y puede cambiarlos para
+una lectura; las copias con texto buscable leen también con ellos, y
+\texttt{py-pdftools ocr} con su resolución, su forma de página y sus
+páginas a la vez.
 
 \shot{settings_annotations_es}{0.6}{Configuración, Anotaciones.}
 

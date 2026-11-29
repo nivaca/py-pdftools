@@ -151,8 +151,7 @@ def test_the_graphics_card_when_asked_for(tmp_path, monkeypatch):
 
 
 def test_where_the_check_is(window, monkeypatch):
-    """The check is in Help, and on the row of buttons of Settings, seen from every tab (at the foot of
-    General, under a long list, it went unseen)."""
+    """The check is in Help only (the user moved it there from the row of buttons of Settings)."""
     from PySide6.QtWidgets import QDialogButtonBox
 
     from py_pdftools.gui import health_dialog
@@ -163,6 +162,6 @@ def test_where_the_check_is(window, monkeypatch):
     assert window.a_check in window.menuBar().actions()[-1].menu().actions()
     window.a_check.trigger()
     d = SettingsDialog(window.prefs, window)
-    assert isinstance(d.check.parent(), QDialogButtonBox)
-    d.check.click()
-    assert len(opened) == 2
+    assert not hasattr(d, "check")
+    assert all(b.text() != "System check…" for b in d.findChild(QDialogButtonBox).buttons())
+    assert len(opened) == 1

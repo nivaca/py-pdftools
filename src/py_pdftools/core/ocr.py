@@ -40,7 +40,11 @@ import pymupdf
 from .interface import N_, tr
 from .once import once
 
-DPI = 300  # (at which the pages are read)
+DPI = 300  # (at which the pages are read; Settings > OCR can change it)
+DPIS = (200, 300, 400, 600)
+# how tesseract cuts a page into lines (its --psm): the usual one, and others for pages that read badly with it
+LAYOUTS = {3: N_("Automatic: the page as it comes (columns, paragraphs)"), 4: N_("A single column of text"),
+           6: N_("A single block of text"), 11: N_("Scattered text, in no order (labels, tables, maps)")}
 DOUBTFUL = 60  # words read with a confidence below this are doubtful
 OSD_DPI = 150  # (at which the orientation of a page is found)
 OSD_CONFIDENCE = 2.0  # below this, tesseract's guess of the orientation is not trusted
@@ -109,6 +113,17 @@ class PageResult:
 
 
 # ----------------------------------------------------------------- tesseract and its languages
+
+def setting(name: str, usual: int) -> int:
+    """A number of Settings > OCR (the configuration file), USUAL if it is missing or wrong."""
+    from .config import get
+
+    try:
+        value = int(get(name))
+    except (TypeError, ValueError, KeyError):
+        return usual
+    return value if value >= 0 else usual
+
 
 @functools.cache
 def program() -> str | None:
@@ -274,7 +289,7 @@ def orientation(page: pymupdf.Page, tessdata: str) -> int:
 
 
 def read_page(path: str, password: str, number: int, language: str, tessdata: str, rotate: bool = False,
-              dpi: int = DPI, doubtful: float = DOUBTFUL) -> PageResult:
+              dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3) -> PageResult:
     """Page NUMBER of the PDF at PATH read by tesseract in LANGUAGE ('lat+spa'), with the models of TESSDATA;
     turned first, if ROTATE and it lies sideways or upside down. (Run in a process of its own: see run.)"""
     doc = pymupdf.open(path)
@@ -289,7 +304,7 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
         pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
         # (the table of words asked for with -c, not with the config file 'tsv': that one is in tesseract's own
         # tessdata folder, not in the folder of links given with --tessdata-dir)
-        tsv = _tesseract(pix.tobytes("png"), ["-l", language, "--tessdata-dir", tessdata, "--psm", "3",
+        tsv = _tesseract(pix.tobytes("png"), ["-l", language, "--tessdata-dir", tessdata, "--psm", str(psm),
                                               "-c", "tessedit_create_tsv=1"])
         scale = 72 / dpi
         words = []
@@ -320,11 +335,17 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
 
 
 def run(path: Path, password: str, pages: list[int], language: str, *, rotate: bool = False,
-        doubtful: float = DOUBTFUL, workers: int | None = None,
+        doubtful: float = DOUBTFUL, workers: int | None = None, dpi: int | None = None, psm: int | None = None,
         progress: Callable[[int, int], bool] | None = None) -> list[PageResult]:
     """Read PAGES (0-based) of the PDF at PATH (see read_page), several at once, in processes of their
     own. PROGRESS(done, of), if given, is told often (also while a page is being read), and stops it all by
-    returning False (OcrError). The results, in the order of the pages."""
+    returning False (OcrError). DPI, PSM, WORKERS: as Settings > OCR says, if not given. The results, in the
+    order of the pages."""
+    dpi, psm, workers = (dpi or setting("ocr_dpi", DPI), psm or setting("ocr_psm", 3),
+                         workers or setting("ocr_workers", 0) or None)
+    # (un valor escrito a mano fuera de lo que tesseract entiende: el de siempre)
+    dpi = dpi if 72 <= dpi <= 1200 else DPI
+    psm = psm if psm in LAYOUTS else 3
     if not available():
         raise OcrError(tr("tesseract is not installed: there is no OCR"))
     names = parse_languages(language)
@@ -341,7 +362,7 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
         pool = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"))
         try:
             futures = {pool.submit(read_page, str(path), password, n, "+".join(names), tessdata, rotate,
-                                   DPI, doubtful): n for n in pages}
+                                   dpi, doubtful, psm): n for n in pages}
             waiting = set(futures)
             while waiting:
                 if progress is not None and not progress(len(results), len(pages)):

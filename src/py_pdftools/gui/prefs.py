@@ -1,8 +1,9 @@
 """The Settings dialog: General (the author of new annotations, the recovery copies, running in the background
-and starting with the session, tabs, OCR, the pen), Appearance (the colours and size of the interface, its
-language, the hints, the toolbars), Documents (how they open, their places, links, the recent ones, the file
-dialogs), the colours offered in the menus with what each means, the keyboard shortcuts, the categories, and
-Performance."""
+and starting with the session, tabs), Appearance (the colours and size of the interface, its language, the
+hints, the toolbars), Documents (how they open, their places, links, the recent ones, the file dialogs),
+Annotations (where they are kept, the pen), OCR (its languages and how the pages are read), the colours offered
+in the menus with what each means, the keyboard shortcuts, the categories, and Performance. Each page can be
+reset to its defaults (Reset this page)."""
 
 from __future__ import annotations
 
@@ -72,7 +73,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("Settings"))
         self.prefs = prefs
-        # Siete pestañas (véase el texto del módulo). Nada se guarda hasta pulsar Aceptar.
+        # Nueve pestañas (véase el texto del módulo). Nada se guarda hasta pulsar Aceptar.
         tabs = QTabWidget()
         self.pages_tabs = tabs  # (self.tabs is the box of the tabs of documents, of the page General)
 
@@ -150,28 +151,6 @@ class SettingsDialog(QDialog):
         except config.ConfigError:
             self.reload.setChecked(True)
         form.addRow("", self.reload)
-        # Imported here, not at the top: finding the Tesseract languages runs a program, only worth it
-        # when the dialog opens.
-        from ..annotate import ocr
-
-        self.ocr_language = QLineEdit(prefs.ocr_language)
-        found = ocr.languages()
-        self.ocr_language.setToolTip(tr("The languages of the text of scanned pages, as Tesseract names them; "
-                                        "several with +: lat+eng") + "\n"
-                                     + (tr("Installed: {languages}", languages=", ".join(found)) if found
-                                        else tr("Tesseract is not installed: there is no OCR")))
-        form.addRow(tr("OCR languages:"), self.ocr_language)
-        # Qué hay instalado (y qué modelos mejores se han descargado), y el botón para descargar otros.
-        self.ocr_found = QLabel()
-        self.ocr_found.setWordWrap(True)
-        self.ocr_found.setStyleSheet("color: palette(placeholder-text);")
-        manage = QPushButton(tr("OCR languages…"))
-        manage.setToolTip(tr("The languages tesseract can read here; download, update or remove its more "
-                             "accurate models (and osd, to turn pages)"))
-        manage.clicked.connect(self._manage_languages)
-        form.addRow("", self.ocr_found)
-        form.addRow("", manage)
-        self._show_ocr()
         self.reset = QCheckBox(tr("Put the tools back as they were at first"))
         self.reset.setToolTip(tr("The colours, lines, fonts and opacity of the annotations each tool makes, and "
                                  "how it behaves"))
@@ -184,6 +163,7 @@ class SettingsDialog(QDialog):
         tabs.addTab(_scrolled(self._appearance_tab(parent)), tr("Appearance"))
         tabs.addTab(_scrolled(self._documents_tab()), tr("Documents"))
         tabs.addTab(_scrolled(self._annotations_tab(parent)), tr("Annotations"))
+        tabs.addTab(_scrolled(self._ocr_tab(prefs)), tr("OCR"))
 
         colours = QWidget()
         form = QFormLayout(colours)
@@ -323,12 +303,7 @@ class SettingsDialog(QDialog):
         self.applied = False  # (whether Apply was pressed: the window then takes the settings even on Cancel)
         self.on_apply = None  # (what the window does with the settings applied: see MainWindow.settings_dialog)
         self.language_changed = self.performance_changed = False
-        # Revisar la configuración: en la fila de los botones, a la vista desde cualquier pestaña (al pie de
-        # General, bajo una lista larga, no se veía)
-        self.check = buttons.addButton(tr("System check…"), QDialogButtonBox.ButtonRole.HelpRole)
-        self.check.setToolTip(tr("Whether py-pdftools has what it needs (Python, its libraries, tesseract, "
-                                 "Ghostscript), and whether its settings are right"))
-        self.check.clicked.connect(lambda: self.check_configuration(parent))
+        # (la revisión del sistema está en Ayuda > Revisión del sistema, no aquí)
         # Volver a lo de fábrica, solo en la página que se ve (pregunta antes; en efecto con Aceptar o Aplicar)
         self.reset_page_button = buttons.addButton(tr("Reset this page…"), QDialogButtonBox.ButtonRole.ResetRole)
         self.reset_page_button.setToolTip(tr("The settings of the page shown as they were at first (they take "
@@ -454,7 +429,7 @@ class SettingsDialog(QDialog):
         for w in self.findChildren(QTableWidget):
             w.itemChanged.connect(changed)
         for w in self.findChildren(QAbstractButton):
-            if w not in own and not isinstance(w, QCheckBox) and w is not self.check \
+            if w not in own and not isinstance(w, QCheckBox) \
                     and w is not self.__dict__.get("reset_page_button"):
                 w.clicked.connect(changed)  # (los colores, Como era al principio...)
 
@@ -541,6 +516,72 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Toolbar button style:"), self.bar_style)
         form.addRow(tr("Toolbar icon size:"), self.bar_size)
         form.addRow("", self.bar_lock)
+        return page
+
+    def _ocr_tab(self, prefs) -> QWidget:
+        """Everything of OCR: the languages (and the button that downloads others), and how the pages are read
+        (core/ocr.py): turned first, the doubtful words checked and below what confidence, at what resolution,
+        how tesseract cuts the page, how many pages at once."""
+        from ..core import ocr as engine
+
+        page = QWidget()
+        form = QFormLayout(page)
+        # Imported here, not at the top: finding the Tesseract languages runs a program, only worth it
+        # when the dialog opens.
+        from ..annotate import ocr
+
+        self.ocr_language = QLineEdit(prefs.ocr_language)
+        found = ocr.languages()
+        self.ocr_language.setToolTip(tr("The languages of the text of scanned pages, as Tesseract names them; "
+                                        "several with +: lat+eng") + "\n"
+                                     + (tr("Installed: {languages}", languages=", ".join(found)) if found
+                                        else tr("Tesseract is not installed: there is no OCR")))
+        form.addRow(tr("OCR languages:"), self.ocr_language)
+        # Qué hay instalado (y qué modelos mejores se han descargado), y el botón para descargar otros.
+        self.ocr_found = QLabel()
+        self.ocr_found.setWordWrap(True)
+        self.ocr_found.setStyleSheet("color: palette(placeholder-text);")
+        manage = QPushButton(tr("OCR languages…"))
+        manage.setToolTip(tr("The languages tesseract can read here; download, update or remove its more "
+                             "accurate models (and osd, to turn pages)"))
+        manage.clicked.connect(self._manage_languages)
+        form.addRow("", self.ocr_found)
+        form.addRow("", manage)
+        self._show_ocr()
+        self.ocr_rotate = QCheckBox(tr("Turn the pages lying sideways or upside down"))
+        self.ocr_rotate.setChecked(bool(config.get("ocr_rotate")))
+        self.ocr_rotate.setToolTip(tr("Before reading them; it needs tesseract's orientation model (osd), which "
+                                      "OCR languages… downloads"))
+        form.addRow("", self.ocr_rotate)
+        self.ocr_review = QCheckBox(tr("Check the doubtful words before the text is written"))
+        self.ocr_review.setChecked(bool(config.get("ocr_review")))
+        form.addRow("", self.ocr_review)
+        self.ocr_doubtful = QSpinBox(minimum=1, maximum=100, suffix=" %")
+        self.ocr_doubtful.setValue(engine.setting("ocr_doubtful", int(engine.DOUBTFUL)))
+        self.ocr_doubtful.setToolTip(tr("A word read with less confidence than this is doubtful"))
+        form.addRow(tr("Doubtful below:"), self.ocr_doubtful)
+        # (más resolución: más lento, mejor con letra pequeña o escaneos pobres)
+        self.ocr_dpi = QComboBox()
+        for dpi in engine.DPIS:
+            self.ocr_dpi.addItem(tr("{dpi} dots per inch", dpi=dpi), dpi)
+        self.ocr_dpi.setCurrentIndex(max(0, self.ocr_dpi.findData(engine.setting("ocr_dpi", engine.DPI))))
+        self.ocr_dpi.setToolTip(tr("The resolution the pages are read at: higher reads small or faint letters "
+                                   "better, and takes longer"))
+        form.addRow(tr("Read the pages at:"), self.ocr_dpi)
+        self.ocr_psm = QComboBox()
+        for psm, name in engine.LAYOUTS.items():
+            self.ocr_psm.addItem(tr(name), psm)
+        self.ocr_psm.setCurrentIndex(max(0, self.ocr_psm.findData(engine.setting("ocr_psm", 3))))
+        self.ocr_psm.setToolTip(tr("How tesseract cuts the page into lines: try another when the text comes out "
+                                   "in the wrong order or with gaps"))
+        form.addRow(tr("The page is:"), self.ocr_psm)
+        import os
+
+        self.ocr_workers = QSpinBox(minimum=0, maximum=max(1, os.cpu_count() or 1))
+        self.ocr_workers.setSpecialValueText(tr("As many as suit this computer"))
+        self.ocr_workers.setValue(engine.setting("ocr_workers", 0))
+        self.ocr_workers.setToolTip(tr("How many pages are read at once, each in a process of its own"))
+        form.addRow(tr("Pages read at once:"), self.ocr_workers)
         return page
 
     def _documents_tab(self) -> QWidget:
@@ -846,6 +887,13 @@ class SettingsDialog(QDialog):
                 for win in _WINDOWS:  # (every document open, drawn anew with it)
                     if hasattr(win, "set_backend"):
                         win.set_backend(backend)
+            # (Settings > OCR: kept for the panel of the mode OCR, the searchable copies and the command)
+            ocr_values = {"ocr_rotate": self.ocr_rotate.isChecked(), "ocr_review": self.ocr_review.isChecked(),
+                          "ocr_doubtful": self.ocr_doubtful.value(), "ocr_dpi": self.ocr_dpi.currentData(),
+                          "ocr_psm": self.ocr_psm.currentData(), "ocr_workers": self.ocr_workers.value()}
+            changed = {k: v for k, v in ocr_values.items() if v != config.get(k)}
+            if changed:
+                config.set_many(changed)
             if self.pen_steady.currentData() != config.get("pen_steady"):
                 config.set("pen_steady", self.pen_steady.currentData())
             if self.selection_bar.isChecked() != bool(config.get("selection_bar")):

@@ -2144,15 +2144,11 @@ made again.
   quit, or a window of tabs is closed, with more than one document open (on
   at first; the question itself can turn it off).
 \item[Open a document again] when another program changes it.
-\item[OCR languages] the languages read by default (as \texttt{lat+spa}),
-  and the button to the dialog of the languages.
 \item[Put the tools back] as they were at first.
 \end{description}
 
 \index{settings!check}%
-\menu{System check}, a button at the foot of the dialog of the
-settings, seen from every tab, and also \menu{Help\then Check the
-configuration}, opens a list of what py-pdftools needs and
+\menu{Help\then System check} opens a list of what py-pdftools needs and
 whether it has it, each marked as fine, a note, a warning or a problem,
 with what to do about it: the versions of Python and of its libraries;
 pyHanko, for digital signatures; whether the configuration file can be
@@ -2248,6 +2244,31 @@ Where the annotations are saved (see section~\ref{sec:apart}):
   still ends where the pen was lifted. \emph{A little} (6 pixels) or
   \emph{More} (14); off at first.
 \end{description}
+
+\index{ocr@OCR!settings}%
+The page \menu{OCR} holds everything of reading scanned pages:
+\begin{description}
+\item[OCR languages] the languages read by default (as \texttt{lat+spa}),
+  what tesseract has, and the button to the dialog of the languages.
+\item[Turn the pages lying sideways or upside down] before reading them
+  (it needs tesseract's model \texttt{osd}).
+\item[Check the doubtful words before the text is written, Doubtful below]
+  whether the words read with
+  less confidence than that are shown to be checked before the text is
+  written (60~\% at first).
+\item[Read the pages at] 200, 300 (at first), 400 or 600 dots per inch:
+  more reads small or faint letters better, and takes longer.
+\item[The page is] how tesseract cuts the page into lines: as it comes
+  (columns and paragraphs, at first), a single column, a single block, or
+  scattered text in no order (labels, tables, maps); another is worth
+  trying when the text comes out in the wrong order.
+\item[Pages read at once] each in a process of its own; at first, as many
+  as suit the computer.
+\end{description}
+The panel of the mode OCR starts with these, and can change them for one
+reading; the searchable copies read with them too, and
+\texttt{py-pdftools ocr} with their resolution, layout and number of pages
+at once.
 
 \shot{settings_annotations_en}{0.6}{Settings, Annotations.}
 

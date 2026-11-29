@@ -49,12 +49,16 @@ class OcrOptions(QWidget):
         self.languages.setMaximumHeight(150)
         self.languages.itemChanged.connect(lambda *_: self.changed.emit())
         self.fill_languages(language)
+        from ..core import config
+
+        # (como dice Configuración > OCR; aquí pueden cambiarse para una vez)
         self.rotate = QCheckBox(tr("Turn the pages lying sideways or upside down"))
+        self.rotate.setChecked(bool(config.get("ocr_rotate")))
         self.review = QCheckBox(tr("Check the doubtful words before the text is written"))
-        self.review.setChecked(True)
+        self.review.setChecked(bool(config.get("ocr_review")))
         self.doubtful = QSpinBox()
         self.doubtful.setRange(1, 100)
-        self.doubtful.setValue(int(ocr.DOUBTFUL))
+        self.doubtful.setValue(ocr.setting("ocr_doubtful", int(ocr.DOUBTFUL)))
         self.doubtful.setSuffix(" %")
         self.doubtful.setToolTip(tr("A word read with less confidence than this is doubtful"))
         self.problem = QLabel()

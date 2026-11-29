@@ -272,7 +272,9 @@ cómo se dispone:
   buscar, recorrer las páginas y cambiar el tamaño; el ratón mueve las
   páginas;
 * **OCR**: el texto de las páginas escaneadas, leído por tesseract; su
-  panel elige las páginas, los idiomas y cómo leerlas (véase abajo);
+  panel elige las páginas, los idiomas y cómo leerlas (véase abajo), y
+  Configuración > OCR guarda los idiomas y cómo se leen las páginas (la
+  resolución, cómo se corta la página en líneas, cuántas páginas a la vez);
 * **Censurar**: la herramienta Censurar (arrastrar sobre un texto lo marca;
   en otra parte, o con Ctrl, dibuja un recuadro), Buscar y censurar, los
   códigos de censura y el panel de los recuadros;
@@ -624,7 +626,7 @@ todos a su valor habitual, después de preguntar: se cierran las ventanas,
 `config.toml` se aparta como copia fechada (`config-AAAA-MM-DD-HHMMSS.toml`,
 a su lado) y el programa termina; los sellos, las firmas, los ID digitales,
 las recetas y los perfiles no se tocan.
-Ayuda > Comprobación del sistema (también un botón al pie de Configuración) muestra lo que
+Ayuda > Comprobación del sistema muestra lo que
 py-pdftools necesita y si lo tiene (Python y sus bibliotecas, pyHanko,
 tesseract y los idiomas del OCR elegidos, Ghostscript, Pandoc, el espacio de la
 carpeta temporal), qué ajustes del archivo no son válidos o no se conocen y

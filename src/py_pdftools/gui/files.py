@@ -749,8 +749,11 @@ class FilesMixin:
             return not progress.wasCanceled()
 
         try:
+            from ..core import config
+
+            # (las páginas de lado, giradas antes si Configuración > OCR lo pide)
             pages, words = ocr.save_searchable(self.file, self.unmarked(), target, self.password,
-                                               self.prefs.ocr_language, step)
+                                               self.prefs.ocr_language, step, rotate=bool(config.get("ocr_rotate")))
         except AnnotateError as e:
             self.status(str(e), error=True)
             return False
