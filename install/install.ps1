@@ -87,8 +87,8 @@ function Test-Python([string[]]$command) {
     return $null
 }
 
-# 3.14 first: a newer Python may still lack the wheels of a library (lxml had none for 3.15 on Windows, and pip
-# tried to compile it and failed); a newer one only when there is no 3.14.
+# 3.14 first, the version py-pdftools is tested with (a newer one may still lack the wheels of a library); a
+# newer one only when there is no 3.14.
 function Find-Python {
     $candidates = @(@("py", "-3.14"), @("py", "-3.15"), @("py", "-3.16"), @("python"), @("python3"))
     foreach ($candidate in $candidates) {
@@ -159,7 +159,9 @@ function Install-PyPdftools {
     $venvPython = Join-Path $Venv "Scripts\python.exe"
     Say "Installing py-pdftools, PyMuPDF, pikepdf, reportlab and PySide6 in it (this takes a while the first time)"
     & $venvPython -m pip install --quiet --upgrade pip
-    & $venvPython -m pip install --quiet "$Root[signatures,pdfium,spelling]"  # (pyHanko, to sign; pypdfium2, the engine PDFium)
+    # --prefer-binary: if the newest version of a library has no wheel yet (lxml 6.2.1 came out without them), the
+    # one before it, instead of compiling it, which fails without a compiler and its headers
+    & $venvPython -m pip install --quiet --prefer-binary "$Root[signatures,pdfium,spelling]"  # (pyHanko, to sign; pypdfium2, the engine PDFium)
     if ($LASTEXITCODE -ne 0) { Fail "py-pdftools could not be installed (see the messages above)" }
     Say "Checking that it starts"
     & $venvPython -m py_pdftools --version

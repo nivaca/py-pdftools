@@ -220,7 +220,8 @@ install() {
     "$python" -m venv --clear "$VENV"
     say "Installing py-pdftools, PyMuPDF, pikepdf, reportlab and PySide6 in it (this takes a while the first time)"
     "$VENV/bin/python" -m pip install --quiet --upgrade pip
-    "$VENV/bin/python" -m pip install --quiet "$ROOT[signatures,pdfium,spelling]"  # (pyHanko, to sign; pypdfium2, the engine PDFium)
+    # (--prefer-binary: a library whose newest version has no wheel yet is taken in the one before, not compiled)
+    "$VENV/bin/python" -m pip install --quiet --prefer-binary "$ROOT[signatures,pdfium,spelling]"  # (pyHanko, to sign; pypdfium2, the engine PDFium)
     say "Checking that it starts"
     "$VENV/bin/$NAME" --version
     say "Installed:"
