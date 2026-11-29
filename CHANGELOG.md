@@ -5,6 +5,35 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.26.0 — 2026-11-28
+
+- Moving through a document: Down a screen and Up a screen (Shift+Page
+  Down, Shift+Page Up) keep the last lines in sight (how much: Settings >
+  Documents); Halfway on and Halfway back (Ctrl+J, Ctrl+K) find a page by
+  halving; Mark this place (Ctrl+M) and Go to the mark (Ctrl+Alt+M), one
+  place in each document, kept between sessions; Follow a link by its
+  letters (Ctrl+Shift+K).
+- Each document reopens with its pages laid out as it was left (continuous
+  or one at a time, two side by side, trimmed, the view turned).
+- Find and highlight finds only in the chapter shown (its bookmark of the
+  first level), and words near one another, in any order.
+- The menu of the text selected looks it up on the web (Wikipedia,
+  Wiktionary, Logeion, Perseus, DLE, WorldCat, Google Books; the list in
+  Settings > Documents), and a small toolbar beside the selection
+  highlights, underlines, strikes out or copies it with one click.
+- The tool Picture of an area (Shift+X) copies or saves a framed area as a
+  picture, with its annotations, or copies its text; the right click
+  copies or saves the picture under the pointer and copies a link's
+  address.
+- View > Panels > Layers shows or hides the layers of the pages, in the
+  view only.
+- File > Save a copy > In grey or CMYK, and With text as outlines (no
+  fonts needed).
+- Tools > Check the file finds a damaged file (and the status bar says so
+  when one opens) and saves a repaired copy.
+- Previous view, Next view and reopening a document no longer land a little
+  higher each time.
+
 ## 1.25.0 — 2026-11-28
 
 - File > Save a copy > Linearized (fast web view) writes the document with

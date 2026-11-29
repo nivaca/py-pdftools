@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and eighteen stages.
+I explain how it was made, in a hundred and nineteen stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -2891,10 +2891,51 @@ which are linearized. Trying it, the command said of a file that was not
 there that it "cannot be read as a PDF"; now it says that the file is not
 found.
 
+119. Moving, finding, and pictures of the pages
+-----------------------------------------------
+
+The next level of the list had fourteen small things, and I built them one
+by one. Most were about moving through a long book. From Okular (KDE,
+GPL-2.0-or-later) came a way to scroll a screen at a time keeping the last
+lines in sight; Page Down already went to the next page, so it stayed so,
+and the new commands went on Shift+Page Down and Shift+Page Up. From
+Zathura (zlib) came the halfway jump, a search for a page by halving the
+distance to the last place jumped from; from Skim (BSD) and Sioyek
+(GPL-3.0) a place marked in each document, kept between sessions, to go
+back and forth between a page and its notes; from Zathura and Sioyek the
+labels of letters over the links in view, to follow one from the keyboard.
+Writing the test of the mark showed an old fault: every Previous view
+landed a gap between the pages higher than the place it came back to,
+because the view keeps that gap above the height it is given. It now lands
+where it was. From Evince (GPL-2.0-or-later) came the layout of the pages
+kept for each document; this changed one thing that was otherwise: a
+document opened again keeps its view turned, as it was left.
+
+Finding got two choices: only the chapter shown, its bookmark of the first
+level (Sioyek), and words near one another in any order, as calibre's
+"near" (GPL-3.0). The menu of the text selected can look it up on the web,
+with a list of sites that can be changed, which Okular, Sioyek and calibre
+all have in some form; I put in the dictionaries I use, Logeion, Perseus
+and the DLE. From Xournal++ (GPL-2.0) came a small toolbar beside the
+selection, and from Okular, Skim, PDFCraft and Xournal++ a tool that copies
+a framed area as a picture, drawn with the annotations as they are even
+before they are saved, in a copy in memory. Evince copies the picture under
+the pointer and the address of a link; so does this program now.
+
+The rest worked on the file. PDF4QT (MIT) has a panel of the layers of the
+pages; here it changes only the view, never the file, and the processes
+that draw the pages had to be told which layers to hide. MuPDF (AGPL-3.0),
+through PyMuPDF, makes the copies in grey or CMYK and the copies with text
+as outlines; the first lost a white fill given without its colour space,
+the same fault of MuPDF's content filter that had blackened a letterhead
+before, so each page now names its colour space first. And MuPDF repairs a
+damaged file without a word when it opens it, so the program now says so,
+and qpdf checks the file and writes a repaired copy.
+
 Testing
 -------
 
-The program has 967 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 999 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -2904,7 +2945,7 @@ the moving through a document (bookmarks, links, the history, the views,
 tabs, reloading), the security of documents (text only covered, hidden
 layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
-exports, splitting, the PDF version and linearized copies, the start in the background and the
+exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
 PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
@@ -2915,5 +2956,5 @@ each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
-program has 195 files of Python, around 55,300 lines (about a tenth of them
-comments), and 3,659 texts of the interface in Spanish.
+program has 202 files of Python, around 56,700 lines (about a tenth of them
+comments), and 3,743 texts of the interface in Spanish.
