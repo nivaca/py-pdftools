@@ -22,14 +22,21 @@ def ink_box(page: pymupdf.Page) -> Box | None:
     """The part of PAGE that has ink, as the page is shown, without its annotations; None if it is blank."""
     pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), alpha=False, colorspace=pymupdf.csGRAY,
                           annots=False)
-    data, w, h, stride = pix.samples, pix.width, pix.height, pix.stride
-    rows = [y for y in range(h) if min(data[y * stride:y * stride + w]) < WHITE]
-    if not rows:
+    found = ink_bbox(pix, WHITE)
+    if found is None:
         return None
-    cols = [x for x in range(w) if any(data[y * stride + x] < WHITE for y in rows)]
+    x0, y0, x1, y1 = found
     r = page.rect
-    return (max(r.x0, cols[0] / SCALE), max(r.y0, rows[0] / SCALE), min(r.x1, (cols[-1] + 1) / SCALE),
-            min(r.y1, (rows[-1] + 1) / SCALE))
+    return (max(r.x0, x0 / SCALE), max(r.y0, y0 / SCALE), min(r.x1, x1 / SCALE), min(r.y1, y1 / SCALE))
+
+
+def ink_bbox(pix: pymupdf.Pixmap, white: int) -> tuple[int, int, int, int] | None:
+    """The pixels of PIX (grey) darker than WHITE, as the box around them (x1, y1 past the last); None if there are
+    none. Pillow finds it in C: the loop of Python over the pixels took twice as long as drawing the page."""
+    from PIL import Image
+
+    img = Image.frombuffer("L", (pix.width, pix.height), pix.samples, "raw", "L", pix.stride, 1)
+    return img.point([255 if v < white else 0 for v in range(256)]).getbbox()
 
 
 def grown(box: Box, margin: float, page: pymupdf.Page) -> Box:

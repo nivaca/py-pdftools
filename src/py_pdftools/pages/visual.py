@@ -4,8 +4,8 @@ la página), uniendo las celdas vecinas de una rejilla, para enmarcarlo; y una i
 en rojo y el otro en azul, en negro lo que tienen en común. No compara el texto (eso es Comparar con otra
 versión, annotate/compare.py), sino lo que se ve: también las imágenes, los dibujos y la posición de cada cosa.
 
-No usa numpy: las filas de píxeles se comparan como enteros (XOR) y los tramos distintos se buscan con una
-expresión regular sobre los bytes, todo en C."""
+No usa numpy: los grises se comparan con Pillow (cada uno a pocos niveles, la diferencia, y la rejilla de celdas
+reduciendo la imagen), y las celdas vecinas se unen por tramos de cada fila, no celda por celda."""
 
 from __future__ import annotations
 
@@ -59,41 +59,65 @@ def differences(page: pymupdf.Page | None, other: pymupdf.Page | None, scale: fl
     if a == b:
         return []
     columns, rows = (width + CELL - 1) // CELL, (height + CELL - 1) // CELL
-    cells: set[tuple[int, int]] = set()
-    for y in range(height):
-        ra, rb = a[y * width:(y + 1) * width], b[y * width:(y + 1) * width]
-        if ra == rb:
-            continue
-        ra, rb = _quantized(ra), _quantized(rb)
-        if ra == rb:
-            continue
-        xor = (int.from_bytes(ra) ^ int.from_bytes(rb)).to_bytes(width)
-        for m in _DIFFERENT.finditer(xor):
-            for cx in range(m.start() // CELL, (m.end() - 1) // CELL + 1):
-                cells.add((cx, y // CELL))
+    from PIL import Image, ImageChops
+
+    # Cada gris, a uno de pocos niveles (dos casi iguales quedan iguales); lo que no es cero en la diferencia, cambió
+    levels = list(_LEVELS)
+    diff = ImageChops.difference(Image.frombytes("L", (width, height), a).point(levels),
+                                 Image.frombytes("L", (width, height), b).point(levels))
+    # (la rejilla: la imagen, completada hasta celdas enteras, reducida a una celda por píxel; reduce promedia, y
+    # una celda con un solo píxel distinto no da cero)
+    whole = Image.new("L", (columns * CELL, rows * CELL), 0)
+    whole.paste(diff, (0, 0))
+    grid = whole.reduce(CELL).tobytes()
     return [(x0 * CELL / scale, y0 * CELL / scale, min(x1 * CELL, width) / scale, min(y1 * CELL, height) / scale)
-            for x0, y0, x1, y1 in _boxes(cells, columns, rows)]
+            for x0, y0, x1, y1 in _boxes(grid, columns, rows)]
 
 
-def _boxes(cells: set[tuple[int, int]], columns: int, rows: int) -> list[tuple[int, int, int, int]]:
-    """The cells in groups of neighbours (touching, also by a corner, or one cell apart), each as the box
-    around it, in cells: (x0, y0, x1, y1), x1 and y1 past the last."""
-    left, out = set(cells), []
-    while left:
-        start = left.pop()
-        group, todo = [start], [start]
-        while todo:
-            x, y = todo.pop()
-            for dx in (-2, -1, 0, 1, 2):
-                for dy in (-2, -1, 0, 1, 2):
-                    n = (x + dx, y + dy)
-                    if n in left:
-                        left.remove(n)
-                        group.append(n)
-                        todo.append(n)
-        xs, ys = [c[0] for c in group], [c[1] for c in group]
-        out.append((min(xs), min(ys), max(xs) + 1, max(ys) + 1))
-    return sorted(out, key=lambda b: (b[1], b[0]))
+def _boxes(grid: bytes, columns: int, rows: int) -> list[tuple[int, int, int, int]]:
+    """The cells of GRID (a byte per cell, COLUMNS by ROWS; not zero: changed) in groups of neighbours (touching,
+    also by a corner, or one cell apart), each as the box around it, in cells: (x0, y0, x1, y1), x1 and y1 past
+    the last. By runs of each row, joined with those of the same row and of the two above."""
+    runs: list[tuple[int, int, int]] = []  # (row, first, past the last)
+    parent: list[int] = []
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def join(i: int, j: int):
+        i, j = find(i), find(j)
+        if i != j:
+            parent[j] = i
+
+    by_row: list[list[int]] = []
+    for y in range(rows):
+        row = []
+        for m in _DIFFERENT.finditer(grid, y * columns, (y + 1) * columns):
+            row.append(len(runs))
+            parent.append(len(runs))
+            runs.append((y, m.start() - y * columns, m.end() - y * columns))
+        # Two runs are neighbours if a cell of one is at most two cells from one of the other, in each direction
+        for back in (1, 2):
+            if y >= back:
+                for i in row:
+                    s, e = runs[i][1:]
+                    for j in by_row[y - back]:
+                        if runs[j][1] <= e + 1 and s <= runs[j][2] + 1:
+                            join(i, j)
+        for k in range(1, len(row)):
+            if runs[row[k]][1] <= runs[row[k - 1]][2] + 1:
+                join(row[k - 1], row[k])
+        by_row.append(row)
+    boxes: dict[int, tuple[int, int, int, int]] = {}
+    for i, (y, s, e) in enumerate(runs):
+        r = find(i)
+        b = boxes.get(r)
+        boxes[r] = (s, y, e, y + 1) if b is None else (min(b[0], s), min(b[1], y), max(b[2], e), max(b[3], y + 1))
+    # (de arriba abajo, de izquierda a derecha; y, entre dos que empiezan en la misma celda, la menor primero)
+    return sorted(boxes.values(), key=lambda b: (b[1], b[0], b[3], b[2]))
 
 
 def tinted(page: pymupdf.Page | None, colour: int, scale: float) -> pymupdf.Pixmap | None:

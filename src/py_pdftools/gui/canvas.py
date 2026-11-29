@@ -1616,13 +1616,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             page = self.doc[number]
             scale = 0.25
             pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False, colorspace=pymupdf.csGRAY)
-            data, w, h, stride = pix.samples, pix.width, pix.height, pix.stride
-            rows = [y for y in range(h) if min(data[y * stride:y * stride + w]) < 235]
-            cols = [x for x in range(w) if any(data[y * stride + x] < 235 for y in rows)] if rows else []
-            if rows and cols:
+            from ..pages.crop import ink_bbox
+
+            found = ink_bbox(pix, 235)
+            if found is not None:
+                x0, y0, x1, y1 = found  # (x1, y1: past the last pixel with ink)
                 pad = 4
-                r = QRectF((cols[0] - pad) / scale, (rows[0] - pad) / scale, (cols[-1] - cols[0] + 2 * pad) / scale,
-                           (rows[-1] - rows[0] + 2 * pad) / scale)
+                r = QRectF((x0 - pad) / scale, (y0 - pad) / scale, (x1 - 1 - x0 + 2 * pad) / scale,
+                           (y1 - 1 - y0 + 2 * pad) / scale)
                 self._ink[key] = r & self.page_rect(number)
             else:
                 self._ink[key] = self.page_rect(number)

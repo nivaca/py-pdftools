@@ -141,3 +141,53 @@ def test_the_fingerprint_comes_with_the_drawing(tmp_path):
         drawn = rendering.render(str(path), "", stamp, n, 1.0, bare=True, prints=True)
         assert drawn[4]["print"] == Prints(pymupdf.open(path)).page(n)  # (also from the copy without annotations)
     assert len(rendering.render(str(path), "", stamp, 0, 1.0)) == 4  # (nothing more asked: four values)
+
+
+def test_annotations_read_in_one_go_as_pymupdf_reads_them(tmp_path, monkeypatch):
+    """read() takes the points of each annotation from its array, turned by the page's matrix in single precision
+    as MuPDF does (not point by point through PyMuPDF): the same annotations, to the hundredth, on pages turned
+    every way, for markup, lines, polygons, ink and callouts."""
+    import pymupdf
+
+    from py_pdftools.annotate import annots
+
+    doc = pymupdf.open()
+    for rotation in (0, 90, 180, 270):
+        page = doc.new_page(width=595.3, height=841.9)
+        page.insert_text((72.37, 100.11), "Some words to mark here", fontsize=11.3)
+        words = page.get_text("words")
+        page.add_highlight_annot([pymupdf.Rect(w[:4]) for w in words[:2]])
+        page.add_underline_annot(pymupdf.Rect(words[3][:4]))
+        page.add_line_annot((60.123, 300.456), (250.789, 340.012))
+        page.add_polygon_annot([(100.1, 400.3), (180.7, 420.9), (140.5, 480.55)])
+        page.add_ink_annot([[(300.33, 500.17), (320.71, 510.29)], [(330.13, 520.87), (350.49, 530.51)]])
+        callout = page.add_freetext_annot(pymupdf.Rect(300, 200, 420, 240), "A box", fontsize=10,
+                                          callout=((250.5, 260.25), (280.75, 230.5)))
+        callout.update()
+        page.set_rotation(rotation)
+    path = tmp_path / "turned.pdf"
+    doc.save(path)
+    doc = pymupdf.open(path)
+    fast = annots.read(doc)
+    # (as before: the matrices not kept, so PyMuPDF gives the points)
+    monkeypatch.setattr(annots, "_keep_matrices", lambda page: setattr(page, annots._KEPT, (
+        tuple(page.rotation_matrix), None, annots.user_unit(page))))
+    assert fast == annots.read(doc)
+    assert {a.kind for a in fast} >= {"highlight", "underline", "line", "polygon", "ink"}
+
+
+def test_the_cells_that_changed_are_grouped_by_their_rule():
+    """pages/visual._boxes: cells at most two apart (also diagonally) are one group, three apart are two."""
+    from py_pdftools.pages.visual import _boxes
+
+    def grid(cells, columns=12, rows=8):
+        g = bytearray(columns * rows)
+        for x, y in cells:
+            g[y * columns + x] = 1
+        return bytes(g), columns, rows
+
+    assert _boxes(*grid([(1, 1), (3, 3)])) == [(1, 1, 4, 4)]  # (two apart, diagonally: one)
+    assert _boxes(*grid([(1, 1), (4, 1)])) == [(1, 1, 2, 2), (4, 1, 5, 2)]  # (three apart: two)
+    assert _boxes(*grid([(0, 0), (11, 7)])) == [(0, 0, 1, 1), (11, 7, 12, 8)]
+    assert _boxes(*grid([(5, 0), (5, 2), (5, 4), (5, 6)])) == [(5, 0, 6, 7)]  # (a chain, two apart each time)
+    assert _boxes(*grid([])) == []
