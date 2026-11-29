@@ -5,6 +5,49 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.28.0 — 2026-11-29
+
+- Archivo > Exportar > Tablas escribe las tablas de las páginas (con reglas
+  o sin ellas) en Markdown o CSV; la herramienta Imagen de una zona copia la
+  tabla que contiene (`py-pdftools export tables`).
+- OCR: una lista de palabras propias (Configuración > OCR > Mis palabras),
+  nunca dudosas; las páginas en blanco se saltan; una página puede
+  enderezarse, limpiarse de motas o pasarse a blanco y negro antes de
+  leerla; y una zona puede leerse de nuevo, en otro idioma, con la
+  herramienta Imagen de una zona.
+- Instantáneas: una zona a la vista en una ventana pequeña propia, que
+  vuelve con el documento.
+- Las palabras mal escritas se subrayan en las notas, los comentarios y los
+  cuadros de texto, con sugerencias (con enchant; Configuración >
+  Anotaciones).
+- Una ventana sin documento muestra los recientes, con su primera página.
+- SyncTeX: Ctrl+Mayús+clic sobre un PDF hecho por LaTeX abre la fuente en
+  esa línea; `py-pdftools-gui --synctex-forward` va en el otro sentido.
+- Archivo > Guardar una copia > Con tamaño reducido > Escaneos de texto en
+  blanco y negro: escaneos de texto en un bit (CCITT G4), a menudo cinco o
+  diez veces más pequeños.
+- Herramientas > Inspeccionar el archivo muestra los objetos del PDF como un
+  árbol, con los datos de sus flujos, y estadísticas (`py-pdftools audit`).
+- PDF nuevo a partir de imágenes puede enderezar las fotos de páginas (sus
+  esquinas halladas, o puestas a mano).
+- Herramientas > Revisar la accesibilidad: regla por regla, con arreglos
+  rápidos y un informe en HTML (`py-pdftools accessibility`).
+- Preguntar por la selección: explicarla, traducirla o resumirla con un
+  modelo de lenguaje del propio computador (Ollama, LM Studio); desactivado
+  al principio.
+- La herramienta Seleccionar objetos (Mayús+V) mueve, cambia de tamaño,
+  borra y cambia de color los bloques de texto, las imágenes y los dibujos
+  de la página misma, con un menú contextual completo.
+- Páginas > Limpiar las páginas escaneadas: enderezadas, recortadas al
+  texto, los pliegos partidos por el lomo, sin volver a codificar; el fondo
+  puede igualarse (`py-pdftools clean-scans`).
+- Navegación con cursor (Ver > Ir a, Mayús+F7): moverse por el texto y
+  seleccionarlo con el teclado, también con las teclas de vim.
+- Archivo > Nuevo > PDF nuevo desde un escáner, con scanimage de SANE
+  (opcional).
+- Las tablas y las pruebas funcionan también con el PyMuPDF, más antiguo, de
+  Fedora.
+
 ## 1.27.1 — 2026-11-29
 
 - Cada página de Configuración tiene Ayuda: una página del navegador web que

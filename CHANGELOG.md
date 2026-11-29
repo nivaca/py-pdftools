@@ -5,6 +5,43 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.28.0 — 2026-11-29
+
+- File > Export > Tables writes the tables of the pages (with or without
+  rules) as Markdown or CSV; the tool Picture of an area copies the table
+  in it (`py-pdftools export tables`).
+- OCR: a list of your own words (Settings > OCR > My words), never
+  doubtful; blank pages skipped; a page straightened, cleaned of specks or
+  made black and white before it is read; and an area read again, in
+  another language, with the tool Picture of an area.
+- Snapshots: an area kept in sight in a small window of its own, which
+  comes back with the document.
+- Misspelt words are underlined in notes, comments and text boxes, with
+  suggestions (with enchant; Settings > Annotations).
+- A window with no document shows the recent ones, with their first pages.
+- SyncTeX: Ctrl+Shift+click on a PDF made by LaTeX opens the source at
+  that line; `py-pdftools-gui --synctex-forward` goes the other way.
+- File > Save a copy > Reduced file size > Text scans in black and white:
+  scans of text in one bit (CCITT G4), often five or ten times smaller.
+- Tools > Inspect the file shows the objects of the PDF as a tree, with the
+  data of their streams, and statistics (`py-pdftools audit`).
+- New PDF from images can straighten photographs of pages (their corners
+  found, or set by hand).
+- Tools > Check the accessibility: rule by rule, with quick fixes and an
+  HTML report (`py-pdftools accessibility`).
+- Ask about the selection: explain, translate or summarise it with a
+  language model on your computer (Ollama, LM Studio); off at first.
+- The tool Select objects (Shift+V) moves, resizes, deletes and recolours
+  the page's own text blocks, pictures and drawings, with a full
+  right-click menu.
+- Pages > Clean scanned pages: straightened, cropped to the text, spreads
+  split at the gutter, without re-encoding; the background can be made
+  even (`py-pdftools clean-scans`).
+- Caret navigation (View > Go to, Shift+F7): move through the text and
+  select it with the keyboard, also with vim's keys.
+- File > New > New PDF from a scanner, with SANE's scanimage (optional).
+- Tables and tests work with Fedora's older PyMuPDF too.
+
 ## 1.27.1 — 2026-11-29
 
 - Every page of Settings has Help: a page of the web browser that explains

@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and twenty stages.
+I explain how it was made, in a hundred and twenty-two stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -2975,10 +2975,92 @@ dialog got a Help button, which opens a page of the web browser, in English
 or in Spanish, that explains each setting and says what it is at first; it
 came out as 1.27.1.
 
+121. Tables, more of OCR, and the tools of a reader
+-------------------------------------------------
+
+The fourth level of the list, of medium weight, began with tables: PyMuPDF
+finds them, with or without rules, and they are exported as Markdown or CSV
+or copied from a framed area, as PDF4QT (MIT) and Okular do. OCR got a list
+of the user's own words, given to tesseract and never doubtful; blank pages
+are skipped; a framed area can be read again in another language (a Greek
+quotation on a Spanish page), its old invisible text taken out first; and a
+page can be straightened, cleaned of specks and made black and white before
+it is read, as PDFCraft (MIT OR Apache-2.0) and PDF4QT do. For the
+straightening, the boxes of the words found on the turned picture are
+turned back onto the page.
+
+Then came things for reading and writing. Snapshots, from Skim (BSD), keep
+an area in sight in a small window of its own; misspelt words are
+underlined in notes and comments, with enchant, as in Evince
+(GPL-2.0-or-later) and Okular; an empty window shows the recent documents
+with their first pages, as Evince does; and SyncTeX goes both ways between
+a PDF made by LaTeX and its source, as in Zathura (zlib), Sioyek (GPL-3.0)
+and Skim, with the program synctex of TeX Live.
+
+Some were for the file itself. Text scans can be made black and white and
+stored with the compression of fax machines (CCITT group 4), often five or
+ten times smaller, as PDF4QT does; my first test of what is a photograph
+counted the grey paper of a page in uneven light as half tones, and so it
+now judges each grey against the paper around it. The object inspector,
+from PDF4QT, qpdf and `mutool audit`, shows the PDF as a tree, with the data
+of its streams and its statistics. Photographs of pages are flattened to a
+rectangle: MuPDF's own detector placed the corners badly on my test photo,
+so the page is found as the large light region, its corners at the ends of
+its diagonals; and PyMuPDF's `Pixmap.warp` fails with this MuPDF, so the
+program calls MuPDF's `fz_warp_pixmap` itself. An accessibility check, as
+PDFCraft's, goes through some twenty rules, with quick fixes for the
+language, the title and the tab order. Last, the text selected can be given
+to a language model to explain, translate or summarise it, as calibre
+(GPL-3.0) does; it is off at first and meant for a model server on the same
+computer (Ollama, LM Studio), so that the text doesn't leave it.
+
+Running all the tests with Fedora's PyMuPDF, which is older than the one
+of PyPI and is the one the RPM uses, showed that it doesn't find a table
+without rules by its rules, and that reading a cell by its box took the
+tail of a letter from the row above; a table is now looked for by its text
+when the rules find nothing, and a cell takes the words whose middle is in
+it. Three of my commits had put credits for PDF4QT in the row of PDFCraft
+in the list of third-party software; they were moved where they belong.
+
+122. The objects of the page, scans, and the keyboard
+-----------------------------------------------------
+
+Trying that level, I wanted a tool to select the objects of the
+page itself: its blocks of text, its pictures and its drawings, to move,
+resize, delete or recolour them, with a full menu. Annotations lie over the
+page; these are in its content stream, so the tool rewrites only the
+operators that draw each object, with pikepdf, and nothing else of the page
+changes. A picture or a drawing is moved or resized inside `q … cm … Q`;
+text can't be wrapped so, because what it sets inside its block (the font,
+the colour) must last for the text after it, so it is moved by changing its
+own positions; and a deleted block of text keeps its state and loses only
+what shows letters. The box of a picture comes from its matrix and that of
+a drawing from its points, but the box of a block of text needs the widths
+of its letters: MuPDF reads it on a copy of the page where a small mark is
+put before each block and the other drawings taken out, and the pieces of
+text it finds after each mark belong to that block. MuPDF itself writes the
+colours of a drawing between the path and the operator that paints it, so
+a new colour has to go just before that operator.
+
+The last level of the list followed. Scanned pages can be cleaned, as
+PDF4QT and PDFCraft do: straightened, cropped to their text, a spread split
+at the gutter into two pages that share its content, all without writing a
+picture again; the background can be made even, which does write the
+pictures. The tilt search of OCR was fooled by the black borders of the
+scanner and the shadow of the spine, so it is measured on the inside of
+the page with its background made even, and the text and the gutter are
+found by the edges of the picture, not by its darkness. Caret navigation,
+as in Evince and the visual mode of Zathura, moves a caret through the
+text with the keyboard, and selects; its keys come before the shortcuts of
+the window while it shows. Last, pages can be scanned straight from a
+scanner, with SANE's scanimage, as PDF4QT does; I have no scanner, so it
+was tested with a scanimage made for the test, and it is an optional
+feature. All this came out as 1.28.0.
+
 Testing
 -------
 
-The program has 1,033 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,081 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -2990,7 +3072,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, scanning (with a scanimage made in the test), the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redacted copy is also written
 in a process of its own, as the window does it, and imposition runs its
@@ -2999,5 +3081,5 @@ each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
-program has 209 files of Python, around 58,200 lines (about a tenth of them
-comments), and 3,836 texts of the interface in Spanish.
+program has 232 files of Python, around 63,800 lines (about a tenth of them
+comments), and 4,162 texts of the interface in Spanish.
