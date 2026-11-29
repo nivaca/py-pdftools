@@ -714,6 +714,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_compare = self._action(m, tr("Compare with another version…"), self.compare_dialog,
                                       tip=tr("Mark here what differs from another version of this text (another "
                                              "edition, a draft): its words, in reading order"))
+        self.a_word_count = self._action(None, tr("Count the words…"), lambda: self.word_count(),
+                                         tip=tr("The words and characters of the selection, of the page shown and "
+                                                "of the whole document"))
         self.a_check_file = self._action(None, tr("Check the file…"), lambda: self.check_file_dialog(),
                                          tip=tr("Whether the file of the document is damaged (its structure, as "
                                                 "qpdf checks it), and a repaired copy if it is"))
@@ -3189,6 +3192,21 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._start_autosave()
         self._show_panel()
 
+    def word_count(self) -> bool:
+        """Tools > Count the words: those of the selection (if there is one), of the page shown and of the
+        document (see wordcount.py)."""
+        from .wordcount import WordCount, document_text
+
+        if self.doc is None:
+            return False
+        rows = []
+        if self.canvas.text_sel:
+            rows.append((tr("The selection"), self.canvas.selected_text()))
+        rows.append((tr("Page {page}", page=self.page + 1), document_text(self.doc, [self.page])))
+        rows.append((tr("The document ({count} pages)", count=self.count), document_text(self.doc)))
+        WordCount(rows, self).exec()
+        return True
+
     def whats_new(self):
         """Help > What's new: the changes of the latest versions (see whatsnew.py)."""
         from .whatsnew import WhatsNew
@@ -4567,7 +4585,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         has = self.doc is not None
         for w in (self.a_save_as, self.a_first, self.a_last, self.a_fit, self.a_fit_width, self.a_zoom_in,
                   self.a_zoom_out, self.a_page_number, self.a_flat, self.a_bare, self.a_import_json, self.a_import_pdf,
-                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_word_index, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
+                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_word_index, self.a_word_count, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
                   *self.tool_actions.values()):
             w.setEnabled(has)
         if not has:

@@ -17068,4 +17068,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>What's new in py-pdftools {version}</en>
     <tr>Novedades de py-pdftools {version}</tr>
   </text>
+  <text>
+    <en>Characters</en>
+    <tr>Caracteres</tr>
+  </text>
+  <text>
+    <en>Count the words</en>
+    <tr>Contar las palabras</tr>
+  </text>
+  <text>
+    <en>Count the words…</en>
+    <tr>Contar las palabras…</tr>
+  </text>
+  <text>
+    <en>The document ({count} pages)</en>
+    <tr>El documento ({count} páginas)</tr>
+  </text>
+  <text>
+    <en>The selection</en>
+    <tr>La selección</tr>
+  </text>
+  <text>
+    <en>The words and characters of the selection, of the page shown and of the whole document</en>
+    <tr>Las palabras y los caracteres de la selección, de la página a la vista y del documento entero</tr>
+  </text>
+  <text>
+    <en>Without spaces</en>
+    <tr>Sin espacios</tr>
+  </text>
+  <text>
+    <en>Words</en>
+    <tr>Palabras</tr>
+  </text>
 </interface>

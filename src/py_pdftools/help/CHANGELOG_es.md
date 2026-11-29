@@ -5,6 +5,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Herramientas > Contar las palabras: las palabras y los caracteres de la
+  selección, de la página a la vista y del documento entero.
+- Arreglado: en Windows, Hacer con ellos una página de índice (y
+  `py-pdftools bookmarks contents`) fallaba, porque su archivo temporal
+  seguía abierto.
+
 ## 1.31.0 — 2026-11-29
 
 - Los marcadores como archivo de texto: Guardar los marcadores como texto y

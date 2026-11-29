@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and twenty-five stages.
+I explain how it was made, in a hundred and twenty-six stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -3233,6 +3233,19 @@ Then Help > What's new, which shows the changes of the latest versions.
 The changelogs are at the root of the project, which is not installed, so
 the package carries copies of them, and a test fails if a copy falls
 behind its changelog. All this came out as 1.31.0.
+
+126. The small ideas of the second survey
+-----------------------------------------
+
+Then came all the very small and small ideas of the second
+survey, some thirty, each made and committed on its own. The first, from
+SumatraPDF: Tools > Count the words, for the selection, the page and the
+document, since abstracts and students' papers have limits of words.
+
+The continuous integration of 1.31.0 found that the contents page failed
+on Windows: the page tools keep a PDF they insert from open until the
+document is saved, and Windows will not remove a file held open. The
+temporary file is now let go once the document is saved.
 
 Testing
 -------

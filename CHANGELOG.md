@@ -5,6 +5,13 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Tools > Count the words: the words and characters of the selection, of
+  the page shown and of the whole document.
+- Fixed: on Windows, Make a contents page (and `py-pdftools bookmarks
+  contents`) failed, as its temporary file was still held open.
+
 ## 1.31.0 — 2026-11-29
 
 - The bookmarks as a text file: Save the bookmarks as text and Bookmarks
