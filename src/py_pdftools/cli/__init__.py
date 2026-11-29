@@ -11,6 +11,7 @@
     py-pdftools from-images                        a PDF made of pictures
     py-pdftools reduce                             a PDF made smaller
     py-pdftools rasterize                          pages made pictures, without text
+    py-pdftools clean-scans                        scanned pages straightened, cropped, split, evened
     py-pdftools form show | fill | table | flatten the data of forms
     py-pdftools export pages | images | tables | text  pages as pictures, the pictures, tables, text
     py-pdftools pdf-version                        the version of PDFs, shown or changed; linearized copies
@@ -132,6 +133,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub._name_parser_map["reduce"] = combine_cli.build_reduce_parser(f"{PROG} reduce")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "reduce", (), tr("make a smaller copy of a PDF")))
+    sub._name_parser_map["clean-scans"] = combine_cli.build_scans_parser(f"{PROG} clean-scans")
+    sub._choices_actions.append(sub._ChoicesPseudoAction(
+        "clean-scans", (), tr("straighten scanned pages, crop them to the text, split spreads, even the background")))
     sub._name_parser_map["rasterize"] = combine_cli.build_rasterize_parser(f"{PROG} rasterize")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "rasterize", (), tr("make a copy of a PDF with pages as pictures, without text")))
@@ -204,6 +208,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import export as export_cli
 
         return export_cli.main_accessibility(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} accessibility")
+    if first and first[1] == "clean-scans":
+        from . import combine as combine_cli
+
+        return combine_cli.main_scans(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} clean-scans")
     if first and first[1] == "audit":
         from . import export as export_cli
 

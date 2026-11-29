@@ -37,6 +37,8 @@ positional arguments:
                        by rule
     form               the data of PDF forms: show, fill, table, flatten
     reduce             make a smaller copy of a PDF
+    clean-scans        straighten scanned pages, crop them to the text,
+                       split spreads, even the background
     rasterize          make a copy of a PDF with pages as pictures, without
                        text
     find-words         on which (labelled) pages each word, phrase or
@@ -3027,6 +3029,31 @@ options:
   --quality QUALITY     the JPEG quality of the pictures, 1-100
   --gray                pictures in grey
   --password PASSWORD   the password of the PDFs, if they have one
+.fi
+.SS clean-scans
+.nf
+usage: py-pdftools clean-scans [-h] -o FILE [--no-straighten] [--no-crop]
+                               [--margin MM] [--split] [--even] [--specks]
+                               [--pages PAGES] [--password PASSWORD]
+                               FILE
+
+Clean scanned pages: straighten them, crop them to the text, split two-page
+spreads, make the background even.
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
+  --no-straighten      leave small tilts as they are
+  --no-crop            don't crop the pages to the text
+  --margin MM          the margin around the text, in mm
+  --split              split two-page spreads at the gutter
+  --even               make the background even (the pictures written again)
+  --specks             with --even, remove specks too
+  --pages PAGES        the pages (1-5,8; all of them if not given)
+  --password PASSWORD  the password of the PDF, if it has one
 .fi
 .SS rasterize
 .nf

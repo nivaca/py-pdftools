@@ -16624,4 +16624,112 @@ Should the saved PDF also contain the annotations?</en>
     <en>{x} × {y} mm from the top left</en>
     <tr>{x} × {y} mm desde arriba a la izquierda</tr>
   </text>
+  <text>
+    <en>A page wider than tall becomes two, cut where the spine is; both share its content, so the file hardly grows</en>
+    <tr>Una página más ancha que alta se hace dos, cortada donde está el lomo; las dos comparten su contenido, así que el archivo apenas crece</tr>
+  </text>
+  <text>
+    <en>Background made even</en>
+    <tr>Fondo igualado</tr>
+  </text>
+  <text>
+    <en>Clean scanned pages</en>
+    <tr>Limpiar las páginas escaneadas</tr>
+  </text>
+  <text>
+    <en>Clean scanned pages: straighten them, crop them to the text, split two-page spreads, make the background even.</en>
+    <tr>Limpiar las páginas escaneadas: enderezarlas, recortarlas al texto, partir los pliegos de dos páginas, igualar el fondo.</tr>
+  </text>
+  <text>
+    <en>Clean scanned pages…</en>
+    <tr>Limpiar las páginas escaneadas…</tr>
+  </text>
+  <text>
+    <en>Crop to the text, leaving a margin of</en>
+    <tr>Recortar al texto, dejando un margen de</tr>
+  </text>
+  <text>
+    <en>Make the background even (white paper, no shadow at the spine)</en>
+    <tr>Igualar el fondo (papel blanco, sin sombra en el lomo)</tr>
+  </text>
+  <text>
+    <en>Measuring the pages…</en>
+    <tr>Midiendo las páginas…</tr>
+  </text>
+  <text>
+    <en>Nothing was changed</en>
+    <tr>No se cambió nada</tr>
+  </text>
+  <text>
+    <en>Remove specks too</en>
+    <tr>Quitar también las motas</tr>
+  </text>
+  <text>
+    <en>Scanned pages cleaned: {what}</en>
+    <tr>Páginas escaneadas limpias: {what}</tr>
+  </text>
+  <text>
+    <en>Split two-page spreads at the gutter</en>
+    <tr>Partir los pliegos de dos páginas por el lomo</tr>
+  </text>
+  <text>
+    <en>Straighten scanned pages, crop them to the text, split two-page spreads, make their background even</en>
+    <tr>Enderezar las páginas escaneadas, recortarlas al texto, partir los pliegos de dos páginas, igualar su fondo</tr>
+  </text>
+  <text>
+    <en>Straightening, cropping and splitting change no picture: the page is turned, cropped and cut as a whole. Each page is measured at 100 dpi.</en>
+    <tr>Enderezar, recortar y partir no cambian ninguna imagen: la página se gira, se recorta y se corta entera. Cada página se mide a 100 ppp.</tr>
+  </text>
+  <text>
+    <en>The light of the paper is found in each part of the page and divided out: a grey photocopy, the shadow of the spine or of a hand turn white. The pictures are written again (a JPEG stays a JPEG)</en>
+    <tr>La luz del papel se halla en cada parte de la página y se quita: una fotocopia gris, la sombra del lomo o de una mano quedan blancas. Las imágenes se escriben de nuevo (un JPEG sigue siendo JPEG)</tr>
+  </text>
+  <text>
+    <en>Wrote {path}: {what}</en>
+    <tr>Escrito {path}: {what}</tr>
+  </text>
+  <text>
+    <en>don't crop the pages to the text</en>
+    <tr>no recortar las páginas al texto</tr>
+  </text>
+  <text>
+    <en>leave small tilts as they are</en>
+    <tr>dejar las inclinaciones pequeñas como están</tr>
+  </text>
+  <text>
+    <en>make the background even (the pictures written again)</en>
+    <tr>igualar el fondo (las imágenes escritas de nuevo)</tr>
+  </text>
+  <text>
+    <en>split two-page spreads at the gutter</en>
+    <tr>partir los pliegos de dos páginas por el lomo</tr>
+  </text>
+  <text>
+    <en>straighten scanned pages, crop them to the text, split spreads, even the background</en>
+    <tr>enderezar las páginas escaneadas, recortarlas al texto, partir los pliegos, igualar el fondo</tr>
+  </text>
+  <text>
+    <en>the margin around the text, in mm</en>
+    <tr>el margen alrededor del texto, en mm</tr>
+  </text>
+  <text>
+    <en>the pages (1-5,8; all of them if not given)</en>
+    <tr>las páginas (1-5,8; todas si no se dan)</tr>
+  </text>
+  <text>
+    <en>with --even, remove specks too</en>
+    <tr>con --even, quitar también las motas</tr>
+  </text>
+  <text>
+    <en>{count} picture made even</en>
+    <tr>{count} imagen igualada</tr>
+  </text>
+  <text>
+    <en>{count} pictures made even</en>
+    <tr>{count} imágenes igualadas</tr>
+  </text>
+  <text>
+    <en>{turned} straightened, {cropped} cropped, {split} split</en>
+    <tr>{turned} enderezadas, {cropped} recortadas, {split} partidas</tr>
+  </text>
 </interface>

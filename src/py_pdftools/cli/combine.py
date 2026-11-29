@@ -8,7 +8,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..core.interface import tr
+from ..core.interface import ntr, tr
 from ..pages import combine, rasterize, reduce
 from ..pages.combine import CombineError
 
@@ -141,4 +141,57 @@ def main_rasterize(argv: list[str] | None = None, prog: str = "py-pdftools raste
         print(f"{prog}: {e}", file=sys.stderr)
         return 1
     print(tr("Wrote {path} ({count} pages as pictures)", path=a.output, count=count))
+    return 0
+
+
+def build_scans_parser(prog: str = "py-pdftools clean-scans") -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog=prog, description=tr("Clean scanned pages: straighten them, crop them to the "
+                                                          "text, split two-page spreads, make the background even."))
+    p.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+    p.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
+    p.add_argument("--no-straighten", action="store_true", help=tr("leave small tilts as they are"))
+    p.add_argument("--no-crop", action="store_true", help=tr("don't crop the pages to the text"))
+    p.add_argument("--margin", type=float, default=3.0, metavar="MM", help=tr("the margin around the text, in mm"))
+    p.add_argument("--split", action="store_true", help=tr("split two-page spreads at the gutter"))
+    p.add_argument("--even", action="store_true", help=tr("make the background even (the pictures written again)"))
+    p.add_argument("--specks", action="store_true", help=tr("with --even, remove specks too"))
+    p.add_argument("--pages", default="", help=tr("the pages (1-5,8; all of them if not given)"))
+    p.add_argument("--password", default="", help=tr("the password of the PDF, if it has one"))
+    return p
+
+
+def main_scans(argv: list[str] | None = None, prog: str = "py-pdftools clean-scans") -> int:
+    import io
+
+    import pikepdf
+    import pymupdf
+
+    from ..core.pagesel import PageError, parse_pages
+    from ..pages import scans
+
+    a = build_scans_parser(prog).parse_args(argv)
+    options = scans.Options(not a.no_straighten, not a.no_crop, a.margin, a.split, a.even, a.even and a.specks)
+    try:
+        with pymupdf.open(a.input) as doc:
+            if doc.needs_pass and not doc.authenticate(a.password):
+                raise scans.ScanError(tr("{path}: wrong password", path=a.input))
+            pages = parse_pages(a.pages, doc.page_count)
+            found = scans.plans(a.input, a.password, pages, options)
+            with pikepdf.open(a.input, password=a.password) as pdf:
+                scans.apply(pdf, doc, found)
+                data = io.BytesIO()
+                pdf.save(data)
+        out = pymupdf.open("pdf", data.getvalue())
+        evened = (0, 0)
+        if a.even:
+            added = sorted(p.page for p in found if len(p.boxes) > 1)
+            shifted = {n + sum(1 for x in added if x < n) for n in pages} | \
+                {n + sum(1 for x in added if x < n) + 1 for n in added}
+            evened = scans.clean_images(out, sorted(shifted), a.specks)
+        out.save(a.output, garbage=3, deflate=True)
+    except (scans.ScanError, PageError, pikepdf.PdfError, RuntimeError, OSError, ValueError) as e:
+        print(f"{prog}: {e}", file=sys.stderr)
+        return 1
+    print(tr("Wrote {path}: {what}", path=a.output, what=scans.describe(found)) +
+          (", " + ntr("{count} picture made even", "{count} pictures made even", evened[0]) if a.even else ""))
     return 0

@@ -1824,6 +1824,23 @@ is ticked: then, as \texttt{mutool trim} does, MuPDF takes it out of the
 pages' contents (text, pictures, drawings), and nothing of it is left in
 the file once it is saved; until then, \menu{Undo} brings it back.
 
+\index{scans!cleaning}\index{spreads, split}%
+\menu{Pages\then Clean scanned pages} prepares scanned chapters and
+photocopies. Each page is measured at 100 dpi; then it can be straightened
+(small tilts, up to 5°), cropped to its text with a margin, and a two-page
+spread split at the gutter into two pages. None of this writes a picture
+again: the page is turned, cropped and cut as a whole, and the two halves
+of a spread share its content, so the file hardly grows. The text and the
+gutter are found by the edges of the picture, not by its darkness, so the
+black borders of a scanner and the shadow of the spine are not taken for
+text. \menu{Make the background even} goes further and writes the
+pictures again (a JPEG stays a JPEG, a picture already black and white is
+left alone): the light of the paper is found in each part of the page and
+divided out, so a grey photocopy, the shadow of the spine or of a hand
+turn white; it can also remove specks. Measuring and evening are two steps
+of the history. From the command line: \texttt{py-pdftools clean-scans
+FILE -o OUT --split --even}.
+
 \subsection{Initial view}
 
 \index{opening view}\index{settings!documents}%

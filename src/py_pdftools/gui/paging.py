@@ -174,6 +174,9 @@ class PagesMixin:
                                       tip=tr("The pages of another PDF over or under these, page by page: a "
                                              "letterhead, a background, a form"))
         # (el recorte escrito en el archivo, no solo en la vista: pages/crop.py)
+        self.a_clean_scans = self._action(m, tr("Clean scanned pages…"), lambda: self.clean_scans_dialog(),
+                                          tip=tr("Straighten scanned pages, crop them to the text, split two-page "
+                                                 "spreads, make their background even"))
         self.a_crop = self._action(m, tr("Crop the pages…"), lambda: self.crop_dialog(),
                                    tip=tr("Their margins cropped in the file: each page to its content, all to one "
                                           "box, by margins, or to an area framed"))
@@ -786,6 +789,69 @@ class PagesMixin:
         name = options["other"].name
         return self.transform(apply, message=tr("{name} under the pages", name=name) if options["under"]
                               else tr("{name} over the pages", name=name))
+
+    def ask_clean_scans(self, chosen: int):
+        from .scans_dialog import ScansDialog
+
+        dialog = ScansDialog(chosen, self)
+        return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
+
+    def clean_scans_dialog(self, given=None) -> bool:
+        """Pages > Clean scanned pages: see pages/scans.py. The turning, cropping and splitting are one step of the
+        history; making the background even, another."""
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication, QProgressDialog
+
+        from ..pages import scans
+
+        if self.path is None or self.doc is None:
+            return False
+        chosen = sorted({i.row() for i in self.pages.selectedIndexes()}) \
+            or sorted(self.page_list.row(item) for item in self.page_list.selectedItems())
+        answer = given or self.ask_clean_scans(len(chosen))
+        if answer is None:
+            return False
+        options, only = answer
+        pages = chosen if only and chosen else list(range(self.count))
+        progress = QProgressDialog(tr("Measuring the pages…"), tr("Stop"), 0, len(pages), self)
+        progress.setWindowModality(Qt.WindowModality.WindowModal)
+        progress.setMinimumDuration(500)
+
+        def step(done, of):
+            progress.setValue(done)
+            QApplication.processEvents()
+            return not progress.wasCanceled()
+
+        try:
+            found = scans.plans(self.work or self.path, self.password, pages, options, step) \
+                if options.straighten or options.crop or options.split else []
+        finally:
+            progress.close()
+        if found is None:
+            self.status(tr("Nothing was changed"))
+            return False
+        done = True
+        if found:
+            doc = self.doc
+
+            def change(pdf):
+                scans.apply(pdf, doc, found)
+
+            done = self.transform(change, message=tr("Scanned pages cleaned: {what}", what=scans.describe(found)))
+        if done and options.even:
+            # (las páginas, ya partidas: las de antes y sus mitades)
+            added = sorted({p.page for p in found if len(p.boxes) > 1})
+            cleaned = sorted({n + sum(1 for a in added if a < n) for n in pages} |
+                             {n + sum(1 for a in added if a < n) + 1 for n in added})
+            counts = [0, 0]
+
+            def evened(doc):
+                counts[:] = scans.clean_images(doc, [n for n in cleaned if n < doc.page_count], options.specks)
+
+            done = self.edit_document(evened, message=tr("Background made even"))
+            if done:
+                self.status(ntr("{count} picture made even", "{count} pictures made even", counts[0]))
+        return done
 
     def ask_crop(self, chosen: int, area: bool):
         from .crop_dialog import CropDialog

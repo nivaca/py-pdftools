@@ -42,6 +42,8 @@ argumentos posicionales:
     form               los datos de los formularios PDF: mostrar, rellenar,
                        tabla, aplanar
     reduce             hacer una copia más pequeña de un PDF
+    clean-scans        enderezar las páginas escaneadas, recortarlas al
+                       texto, partir los pliegos, igualar el fondo
     rasterize          hacer una copia de un PDF con páginas como imágenes,
                        sin texto
     find-words         en qué páginas (rotuladas) aparece cada palabra,
@@ -3198,6 +3200,31 @@ opciones:
   --quality QUALITY     la calidad JPEG de las imágenes, 1-100
   --gray                imágenes en gris
   --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS clean-scans
+.nf
+uso: py-pdftools clean-scans [-h] -o ARCHIVO [--no-straighten] [--no-crop]
+                             [--margin MM] [--split] [--even] [--specks]
+                             [--pages PAGES] [--password PASSWORD]
+                             ARCHIVO
+
+Limpiar las páginas escaneadas: enderezarlas, recortarlas al texto, partir
+los pliegos de dos páginas, igualar el fondo.
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
+  --no-straighten       dejar las inclinaciones pequeñas como están
+  --no-crop             no recortar las páginas al texto
+  --margin MM           el margen alrededor del texto, en mm
+  --split               partir los pliegos de dos páginas por el lomo
+  --even                igualar el fondo (las imágenes escritas de nuevo)
+  --specks              con --even, quitar también las motas
+  --pages PAGES         las páginas (1-5,8; todas si no se dan)
+  --password PASSWORD   la contraseña del PDF, si la tiene
 .fi
 .SS rasterize
 .nf

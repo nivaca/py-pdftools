@@ -1919,6 +1919,23 @@ hace \texttt{mutool trim}, MuPDF lo quita del contenido de las páginas
 (texto, imágenes, dibujos), y nada de ello queda en el archivo una vez
 guardado; hasta entonces, \menu{Deshacer} lo devuelve.
 
+\index{escaneos!limpiar}\index{pliegos, partir}%
+\menu{Páginas\then Limpiar las páginas escaneadas} prepara capítulos
+escaneados y fotocopias. Cada página se mide a 100 ppp; luego puede
+enderezarse (inclinaciones pequeñas, hasta 5°), recortarse a su texto con
+un margen, y un pliego de dos páginas partirse por el lomo en dos páginas.
+Nada de esto escribe de nuevo una imagen: la página se gira, se recorta y
+se corta entera, y las dos mitades de un pliego comparten su contenido, así
+que el archivo apenas crece. El texto y el lomo se hallan por los bordes
+de la imagen, no por lo oscuro, de modo que los bordes negros del escáner y
+la sombra del lomo no se toman por texto. \menu{Igualar el fondo} va más
+allá y escribe de nuevo las imágenes (un JPEG sigue siendo JPEG, una imagen
+ya en blanco y negro queda como está): la luz del papel se halla en cada
+parte de la página y se quita, así que una fotocopia gris, la sombra del
+lomo o de una mano quedan blancas; también puede quitar las motas. Medir e
+igualar son dos pasos del historial. Desde la línea de órdenes:
+\texttt{py-pdftools clean-scans ARCHIVO -o SALIDA --split --even}.
+
 \subsection{Vista inicial}
 
 \index{zoom!tamano real@tamaño real}\index{vista al abrir}\index{configuracion@configuración!documentos}%
