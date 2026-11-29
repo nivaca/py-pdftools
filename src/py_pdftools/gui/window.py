@@ -626,6 +626,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_sign_menu(m)
         self.a_print = self._action(m, tr("Print…"), self.print_dialog, QKeySequence.StandardKey.Print,
                                     tr("Print the pages with their annotations"))
+        self.a_reveal = self._action(m, tr("Open the folder it is in"), lambda: self.reveal_document(),
+                                     tip=tr("The folder of the document in the file manager, with the document "
+                                            "chosen there"))
         self.a_doc_props = self._action(m, tr("Document properties…"), self.document_properties,
                                         tip=tr("What the document is: its title, author and dates, its PDF version, "
                                                "pages and size, its security, and the fonts it uses"))
@@ -1145,6 +1148,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
             button.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             button.customContextMenuRequested.connect(
                 lambda pos, t=tool, b=button: self.tool_menu(t, b.mapToGlobal(pos)))
+
+    def reveal_document(self) -> bool:
+        """File > Open the folder it is in: the document chosen in the file manager (core/reveal.py)."""
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+
+        from ..core.reveal import reveal
+
+        if self.path is None:
+            return False
+        return reveal(self.path, lambda folder: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))))
 
     def check_for_updates(self):
         """Help > Check for a new version (see updating.py)."""
@@ -4450,7 +4464,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         has = self.doc is not None
         for w in (self.a_save_as, self.a_first, self.a_last, self.a_fit, self.a_fit_width, self.a_zoom_in,
                   self.a_zoom_out, self.a_page_number, self.a_flat, self.a_bare, self.a_import_json, self.a_import_pdf,
-                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_word_index, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
+                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_word_index, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
                   *self.tool_actions.values()):
             w.setEnabled(has)
         if not has:

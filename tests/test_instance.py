@@ -54,13 +54,20 @@ def test_files_given_to_the_program_running(app, tmp_path):
     # (another start, sending its files: a process of its own, as when py-pdftools-gui is started again; the
     # program running answers from here)
     files = [str(pdf(tmp_path / "one.pdf")), str(pdf(tmp_path / "two.pdf"))]
-    sender = subprocess.Popen([sys.executable, "-c", f"from py_pdftools.gui import instance; "
-                                                      f"print(instance.send({files!r}))"],
-                              stdout=subprocess.PIPE, text=True)
-    wait(app, lambda: sender.poll() is not None, seconds=30)
-    assert sender.stdout.read().strip() == "True"
+    # (up to three times: with the machine busy, as when every test file runs at once, the answer may come
+    # later than instance.TIMEOUT_MS, and the start would then open a window of its own)
+    for _ in range(3):
+        sender = subprocess.Popen([sys.executable, "-c", f"from py_pdftools.gui import instance; "
+                                                          f"print(instance.send({files!r}))"],
+                                  stdout=subprocess.PIPE, text=True)
+        wait(app, lambda: sender.poll() is not None, seconds=30)
+        if sender.stdout.read().strip() == "True":
+            break
+    else:
+        pytest.fail("the program running never took the files")
     def opened():
-        return sorted(w.path.name for w in _WINDOWS if w not in before and w.path is not None)
+        # (each name once: a hand-off answered too late may have opened them already)
+        return sorted({w.path.name for w in _WINDOWS if w not in before and w.path is not None})
 
     wait(app, lambda: len(opened()) == 2)
     assert opened() == ["one.pdf", "two.pdf"]

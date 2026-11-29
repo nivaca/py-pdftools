@@ -237,6 +237,8 @@ class TabHost(QMainWindow):
         other.setEnabled(len(self.windows()) > 1)
         menu.addAction(tr("Move to a window of its own"), lambda: self.detach(win))
         menu.addSeparator()
+        # (la carpeta del documento, con él elegido: core/reveal.py)
+        menu.addAction(tr("Open the folder it is in"), win.reveal_document).setEnabled(win.path is not None)
         menu.addAction(tr("Close"), win.close)
         menu.exec(tabs.tabBar().mapToGlobal(pos))
 

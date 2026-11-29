@@ -16784,4 +16784,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages scanned</en>
     <tr>{count} páginas escaneadas</tr>
   </text>
+  <text>
+    <en>Open the folder it is in</en>
+    <tr>Abrir la carpeta que lo contiene</tr>
+  </text>
+  <text>
+    <en>The folder of the document in the file manager, with the document chosen there</en>
+    <tr>La carpeta del documento en el gestor de archivos, con el documento elegido allí</tr>
+  </text>
 </interface>
