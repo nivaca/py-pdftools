@@ -29,12 +29,13 @@ def test_outlines(doc, tmp_path):
     out = tmp_path / "o.pdf"
     before = ink(pymupdf.open(doc)[0])
     assert O.outline_text(doc, out) == 2
-    d = pymupdf.open(out)
-    assert d[0].get_text().strip() == "" and d[0].get_fonts() == [] and len(d[0].get_images()) == 1
-    assert abs(ink(d[0]) - before) < before * 0.1  # (it looks the same)
+    # (cerrado antes de escribirlo otra vez: Windows no deja reemplazar un archivo abierto)
+    with pymupdf.open(out) as d:
+        assert d[0].get_text().strip() == "" and d[0].get_fonts() == [] and len(d[0].get_images()) == 1
+        assert abs(ink(d[0]) - before) < before * 0.1  # (it looks the same)
     assert O.outline_text(doc, out, pages=[1]) == 1
-    d = pymupdf.open(out)
-    assert "Gallia" in d[0].get_text() and d[1].get_text().strip() == ""
+    with pymupdf.open(out) as d:
+        assert "Gallia" in d[0].get_text() and d[1].get_text().strip() == ""
 
 
 def test_protected(doc, tmp_path):
