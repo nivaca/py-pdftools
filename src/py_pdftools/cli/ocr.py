@@ -28,6 +28,9 @@ def build_parser(prog: str = "py-pdftools ocr") -> argparse.ArgumentParser:
     p.add_argument("--again", action="store_true",
                    help=tr("also read again the pages whose only text is invisible (an earlier OCR): their old "
                            "text is taken out first; pages with visible text are always left as they are"))
+    p.add_argument("--force", action="store_true",
+                   help=tr("read every page chosen, even those with visible text: each is made a picture of "
+                           "itself first (its text, fonts and drawings become pixels), and read"))
     p.add_argument("--rotate", action="store_true",
                    help=tr("turn the pages lying sideways or upside down before reading them (needs "
                            "tesseract's osd model: --download osd)"))
@@ -82,13 +85,13 @@ def _read(a, source: Path) -> None:
             chosen = pagesel.parse_pages(a.pages, doc.page_count)
         except pagesel.PageError as e:
             raise ocr.OcrError(str(e)) from None
-        pages = [n for n in chosen if ocr.to_read(doc[n], a.again)]
+        pages = [n for n in chosen if ocr.to_read(doc[n], a.again, a.force)]
         target = _target(a, source)
         if not pages:
             print(tr("{path}: no page of those chosen is a scan without text", path=source))
             return
         results = ocr.run(source, a.password, pages, _language(a), rotate=a.rotate, doubtful=a.doubtful)
-        words = sum(ocr.write_words(doc[r.number], r) for r in results)
+        words = sum(ocr.write_words(doc[r.number], r, force=a.force) for r in results)
         if a.report:
             for r in results:
                 for w in r.doubtful(a.doubtful):

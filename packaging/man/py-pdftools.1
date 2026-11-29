@@ -2701,10 +2701,10 @@ options:
 .SS ocr
 .nf
 usage: py-pdftools ocr [-h] [-l LANGUAGES] [--pages PAGES] [--again]
-                       [--rotate] [-o FILE | -i | --output-dir FOLDER]
-                       [--report] [--doubtful CONFIDENCE]
-                       [--password PASSWORD] [--languages]
-                       [--download NAME [NAME ...]]
+                       [--force] [--rotate] [-o FILE | -i |
+                       --output-dir FOLDER] [--report]
+                       [--doubtful CONFIDENCE] [--password PASSWORD]
+                       [--languages] [--download NAME [NAME ...]]
                        [PDF ...]
 
 Read the text of the scanned pages of PDFs with tesseract, and write it
@@ -2727,6 +2727,9 @@ options:
                         invisible (an earlier OCR): their old text is taken
                         out first; pages with visible text are always left
                         as they are
+  --force               read every page chosen, even those with visible
+                        text: each is made a picture of itself first (its
+                        text, fonts and drawings become pixels), and read
   --rotate              turn the pages lying sideways or upside down before
                         reading them (needs tesseract's osd model:
                         --download osd)

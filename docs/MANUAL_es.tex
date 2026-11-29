@@ -1784,7 +1784,11 @@ programa o de otro: \index{ocr@OCR!leer otra vez}\menu{Leer también otra
 vez las páginas cuyo único texto es invisible} las lee de nuevo, quitando
 antes su texto viejo (el panel dice cuántas son), y
 \texttt{py-pdftools ocr -{}-again} hace lo mismo. Una página con texto
-visible nunca se lee. Los idiomas se marcan en su lista, el principal primero; leer en los
+visible solo se lee si se fuerza: \menu{Incluso las páginas con texto
+visible} (y \texttt{-{}-force}) vuelve antes cada una de esas páginas una
+imagen de sí misma, porque su texto no puede quitarse sin lo que muestra, y
+la lee; sus anotaciones y campos de formulario se quedan como estaban, pero
+su texto, sus fuentes y sus dibujos se vuelven píxeles. Los idiomas se marcan en su lista, el principal primero; leer en los
 idiomas correctos cambia mucho el resultado. \menu{Girar las páginas que
 estén de lado o al revés} las gira antes (para esto hacen falta los datos
 \enquote{osd} de Tesseract). \menu{Reconocer el texto}

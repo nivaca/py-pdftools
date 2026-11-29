@@ -611,17 +611,33 @@ def read_before(page: pymupdf.Page) -> bool:
     return invisible_only(page, tuple(page.rect))
 
 
-def to_read(page: pymupdf.Page, again: bool = False) -> bool:
-    """Whether OCR reads PAGE: a scan without text; with AGAIN, also one read before (see read_before)."""
-    return scanned(page) or (again and read_before(page))
+def to_read(page: pymupdf.Page, again: bool = False, force: bool = False) -> bool:
+    """Whether OCR reads PAGE: a scan without text; with AGAIN, also one read before (see read_before); with
+    FORCE, any page, also one with visible text (made a picture of itself first: see write_words)."""
+    return force or scanned(page) or (again and read_before(page))
 
 
-def write_words(page: pymupdf.Page, result: PageResult, corrections: dict[int, str] | None = None) -> int:
+def visible_text(page: pymupdf.Page) -> bool:
+    """Whether PAGE has text that is drawn (not only the invisible text of an OCR)."""
+    return bool(page.get_text("text").strip()) and not invisible_only(page, tuple(page.rect))
+
+
+def write_words(page: pymupdf.Page, result: PageResult, corrections: dict[int, str] | None = None,
+                force: bool = False) -> int:
     """Put the words of RESULT on PAGE, invisible, where its picture shows them (turning the page first,
     as it was turned to be read). CORRECTIONS: {index of a word: its text as corrected ('' leaves it
     out)}. Returns how many words were written."""
+    # Forzada, una página con texto visible se vuelve antes una imagen de sí misma, como hace OCRmyPDF: su texto no
+    # puede quitarse sin quitar lo que se ve; sus anotaciones y campos quedan encima, como estaban
+    if force and visible_text(page):
+        from ..pages.rasterize import Options, rasterize_page
+
+        doc, number = page.parent, page.number
+        rasterize_page(doc, number, Options(dpi=setting("ocr_dpi", 300), fmt="jpg", quality=90),
+                       keep_annotations=True)
+        page = doc[number]
     # Leída otra vez: el texto invisible de antes sale primero, o estaría dos veces (una página con texto visible
-    # no llega aquí: see to_read)
+    # no llega aquí sin FORCE: see to_read)
     if read_before(page):
         clear_area(page, tuple(page.rect))
     if result.rotate:

@@ -3256,6 +3256,12 @@ From SumatraPDF again, the form fields outlined on the page, beside the
 links and the pictures of Okular's idea, since many forms draw their fields
 as a line or not at all.
 
+Then I wanted OCR again to be forced on pages with visible
+text. Their text can't be taken out without what it shows, so, as
+OCRmyPDF's `--force-ocr` does, each such page is first made a picture of
+itself at the resolution of OCR, keeping its annotations and fields over
+it, and read.
+
 Testing
 -------
 

@@ -2868,7 +2868,7 @@ opciones:
 .fi
 .SS ocr
 .nf
-uso: py-pdftools ocr [-h] [-l IDIOMAS] [--pages PÁGINAS] [--again]
+uso: py-pdftools ocr [-h] [-l IDIOMAS] [--pages PÁGINAS] [--again] [--force]
                      [--rotate] [-o ARCHIVO | -i | --output-dir CARPETA]
                      [--report] [--doubtful CONFIANZA] [--password PASSWORD]
                      [--languages] [--download NOMBRE [NOMBRE ...]]
@@ -2894,6 +2894,10 @@ opciones:
                         es invisible (un OCR anterior): su texto de antes se
                         quita primero; las páginas con texto visible se
                         dejan siempre como están
+  --force               leer cada página elegida, incluso las de texto
+                        visible: cada una se vuelve antes una imagen de sí
+                        misma (su texto, sus fuentes y sus dibujos se
+                        vuelven píxeles), y se lee
   --rotate              girar las páginas que estén de lado o al revés antes
                         de leerlas (necesita el modelo osd de tesseract:
                         --download osd)

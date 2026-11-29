@@ -16965,10 +16965,6 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Leer también otra vez las páginas cuyo único texto es invisible (un OCR anterior)</tr>
   </text>
   <text>
-    <en>Pages with visible text are left as they are.</en>
-    <tr>Las páginas con texto visible se dejan como están.</tr>
-  </text>
-  <text>
     <en>Read the text of the scanned pages of PDFs with tesseract, and write it under their pictures, invisible, so that it can be found, copied and marked. Pages that have text already are left as they are (but see --again). Each PDF is written as NAME-ocr.pdf beside it, unless -o, -i or --output-dir say otherwise.</en>
     <tr>Lee con tesseract el texto de las páginas escaneadas de los PDF y lo escribe bajo sus imágenes, invisible, para que se pueda buscar, copiar y marcar. Las páginas que ya tienen texto se dejan como están (pero véase --again). Cada PDF se escribe como NOMBRE-ocr.pdf a su lado, salvo que -o, -i o --output-dir digan otra cosa.</tr>
   </text>
@@ -17127,5 +17123,21 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Outline the form fields</en>
     <tr>Enmarcar los campos del formulario</tr>
+  </text>
+  <text>
+    <en>Even the pages with visible text (each made a picture of itself first)</en>
+    <tr>Incluso las páginas con texto visible (cada una vuelta antes una imagen de sí misma)</tr>
+  </text>
+  <text>
+    <en>Pages with visible text are left as they are, unless forced.</en>
+    <tr>Las páginas con texto visible se dejan como están, salvo si se fuerza.</tr>
+  </text>
+  <text>
+    <en>Their text can't be taken out without what it shows: the page becomes a picture, and its text is read again from it. Annotations and form fields stay</en>
+    <tr>Su texto no puede quitarse sin lo que muestra: la página se vuelve una imagen, y su texto se lee de nuevo en ella. Las anotaciones y los campos de formulario se quedan</tr>
+  </text>
+  <text>
+    <en>read every page chosen, even those with visible text: each is made a picture of itself first (its text, fonts and drawings become pixels), and read</en>
+    <tr>leer cada página elegida, incluso las de texto visible: cada una se vuelve antes una imagen de sí misma (su texto, sus fuentes y sus dibujos se vuelven píxeles), y se lee</tr>
   </text>
 </interface>

@@ -18,6 +18,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   (Creative Commons…).
 - Ver > Disposición de página > Enmarcar los campos del formulario: un marco
   naranja alrededor de cada campo, para ver dónde escribir.
+- OCR forzado: Incluso las páginas con texto visible (en el panel OCR,
+  junto a Leer otra vez; `py-pdftools ocr --force`) vuelve cada una de esas
+  páginas una imagen de sí misma y la lee, conservando sus anotaciones y
+  campos de formulario.
 
 ## 1.31.0 — 2026-11-29
 

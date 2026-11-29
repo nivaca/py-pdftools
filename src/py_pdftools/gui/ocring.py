@@ -151,7 +151,7 @@ class OcrMixin:
             return False
         done = self.recognise_and_write(options.page_list(), options.language(), options.rotate.isChecked(),
                                         options.review.isChecked(), options.doubtful.value(),
-                                        again=options.again.isChecked())
+                                        again=options.again.isChecked(), force=options.force.isChecked())
         self.ocr_refresh(full=False)
         return done
 
@@ -175,15 +175,15 @@ class OcrMixin:
             return False
         o = dialog.options
         return self.recognise_and_write(o.page_list(), o.language(), o.rotate.isChecked(), o.review.isChecked(),
-                                        o.doubtful.value(), again=o.again.isChecked())
+                                        o.doubtful.value(), again=o.again.isChecked(), force=o.force.isChecked())
 
     def recognise_and_write(self, pages: list[int], language: str, rotate: bool = False, review: bool = True,
-                            doubtful: float = ocr.DOUBTFUL, again: bool = False) -> bool:
+                            doubtful: float = ocr.DOUBTFUL, again: bool = False, force: bool = False) -> bool:
         """Read PAGES, let the doubtful words (below DOUBTFUL) be checked if REVIEW (ReviewDialog), and write
         the text."""
         from .ocr_dialog import ReviewDialog
 
-        results = self.recognise(pages, language, rotate, doubtful, again)
+        results = self.recognise(pages, language, rotate, doubtful, again, force)
         if results is None:
             return False
         corrections: dict[int, dict[int, str]] = {}
@@ -196,17 +196,18 @@ class OcrMixin:
             # (las marcadas Mi palabra, a la lista del usuario: la próxima lectura las conoce)
             if dialog.words_to_keep():
                 ocr.add_user_words(dialog.words_to_keep())
-        return self.write_recognised(results, corrections)
+        return self.write_recognised(results, corrections, force)
 
     def recognise(self, pages: list[int], language: str, rotate: bool = False,
-                  doubtful: float = ocr.DOUBTFUL, again: bool = False) -> list[ocr.PageResult] | None:
+                  doubtful: float = ocr.DOUBTFUL, again: bool = False,
+                  force: bool = False) -> list[ocr.PageResult] | None:
         """Read PAGES (0-based; those that have text already are left out, but, with AGAIN, those whose only text
         is invisible) with tesseract, showing how far it has got; None if it was stopped or failed (said in the
         status bar)."""
         self.canvas.commit_text()
         self.keep_comment()
         # (a page with text already would have its text twice)
-        pages = [n for n in pages if 0 <= n < self.count and ocr.to_read(self.doc[n], again)]
+        pages = [n for n in pages if 0 <= n < self.count and ocr.to_read(self.doc[n], again, force)]
         if not pages:
             self.status(tr("No page of those chosen is a scan without text"), error=True)
             return None
@@ -231,14 +232,14 @@ class OcrMixin:
             progress.close()
 
     def write_recognised(self, results: list[ocr.PageResult],
-                         corrections: dict[int, dict[int, str]] | None = None) -> bool:
+                         corrections: dict[int, dict[int, str]] | None = None, force: bool = False) -> bool:
         """Write the words of RESULTS into the document (as corrected), as one change of it."""
         corrections = corrections or {}
         written = [0]
 
         def edit(doc):
             for result in results:
-                written[0] += ocr.write_words(doc[result.number], result, corrections.get(result.number))
+                written[0] += ocr.write_words(doc[result.number], result, corrections.get(result.number), force)
 
         turned = sum(1 for r in results if r.rotate)
         message = ntr("Text recognised on {count} page", "Text recognised on {count} pages", len(results))

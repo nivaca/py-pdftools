@@ -81,3 +81,27 @@ def test_the_panel_offers_them(tmp_path, monkeypatch):
     assert options.page_list() == [0, 1] and "(2)" in options.all.text()
     options.set_pages(3, [1], [], 0, read_before=[])
     assert not options.again.isEnabled()
+
+
+def test_forced_a_page_with_visible_text_becomes_a_picture_and_is_read(tmp_path):
+    """FORCE: a page with visible text is made a picture of itself first (its annotations stay), then its text
+    written invisible; without FORCE it is never read."""
+    doc = pymupdf.open(scans(tmp_path))
+    page = doc[2]
+    page.add_text_annot((50, 50), "A note")
+    assert not ocr.to_read(page, again=True) and ocr.to_read(page, force=True)
+    words = (Word("Real", (30, 50, 80, 75), 95, (1, 1, 0)), Word("text", (85, 50, 130, 75), 95, (1, 1, 1)))
+    ocr.write_words(page, PageResult(2, 0, words), force=True)
+    page = doc[2]
+    assert page.get_text().split() == ["Real", "text"] and not ocr.visible_text(page)  # (only the OCR's now)
+    assert page.get_images() and [a.info["content"] for a in page.annots()] == ["A note"]
+
+
+@pytest.mark.skipif(not shutil.which("tesseract"), reason="tesseract is not installed")
+def test_the_command_line_forced(tmp_path):
+    from py_pdftools.cli import main
+
+    out = tmp_path / "forced.pdf"
+    assert main(["ocr", str(scans(tmp_path)), "-l", "eng", "--force", "-o", str(out)]) == 0
+    third = pymupdf.open(out)[2]
+    assert "Real" in third.get_text() and not ocr.visible_text(third)

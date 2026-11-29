@@ -49,9 +49,10 @@ def _empty_stream(doc: pymupdf.Document) -> int:
     return xref
 
 
-def rasterize_page(doc: pymupdf.Document, index: int, options: Options) -> None:
+def rasterize_page(doc: pymupdf.Document, index: int, options: Options, keep_annotations: bool = False) -> None:
     """Page INDEX of DOC drawn as a picture (with its annotations and fields) that takes the place of all it
-    had."""
+    had. KEEP_ANNOTATIONS: the picture without them, and they stay as they are, over it (for OCR forced: see
+    core/ocr.py)."""
     page = doc[index]
     # Se dibuja sin girar y se vuelve a girar al final: la imagen ocupa la página tal como está guardada, y el
     # giro (/Rotate) la sigue mostrando como antes.
@@ -59,12 +60,13 @@ def rasterize_page(doc: pymupdf.Document, index: int, options: Options) -> None:
     if rotation:
         page.set_rotation(0)
     cs = pymupdf.csGRAY if options.gray else pymupdf.csRGB
-    pix = page.get_pixmap(dpi=_dpi_for(page.rect, options.dpi), colorspace=cs, alpha=False, annots=True)
+    pix = page.get_pixmap(dpi=_dpi_for(page.rect, options.dpi), colorspace=cs, alpha=False,
+                          annots=not keep_annotations)
     # The annotations and the fields are in the picture now: as objects they would show twice (and a field
     # keeps its value as text).
-    for widget in list(page.widgets()):
+    for widget in ([] if keep_annotations else list(page.widgets())):
         page.delete_widget(widget)
-    for annot in list(page.annots()):
+    for annot in ([] if keep_annotations else list(page.annots())):
         try:
             page.delete_annot(annot)
         except (RuntimeError, ValueError):  # (a popup goes with its parent)

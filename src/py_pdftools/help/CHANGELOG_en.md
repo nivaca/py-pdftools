@@ -16,6 +16,9 @@ Debian package, the RPM, the wheel and the source, are on
   licence the document declares in its metadata (Creative Commons…).
 - View > Page layout > Outline the form fields: an orange frame around each
   field, to see where to write.
+- OCR forced: Even the pages with visible text (in the OCR panel, beside
+  Read again; `py-pdftools ocr --force`) makes each such page a picture of
+  itself and reads it, keeping its annotations and form fields.
 
 ## 1.31.0 — 2026-11-29
 

@@ -1692,7 +1692,11 @@ OCR, of this program or another: \index{ocr@OCR!reading again}\menu{Also
 read again the pages whose only text is invisible} reads those again,
 taking their old text out first (the panel says how many there are), and
 \texttt{py-pdftools ocr -{}-again} does the same. A page with visible text
-is never read. The languages are ticked in its list, the main
+is read only when forced: \menu{Even the pages with visible text} (and
+\texttt{-{}-force}) makes each such page a picture of itself first, since
+its text can't be taken out without what it shows, and reads it; its
+annotations and form fields stay as they were, but its text, fonts and
+drawings become pixels. The languages are ticked in its list, the main
 one first; reading in the right languages matters a great deal for the
 result. \menu{Turn the pages lying sideways or upside down} turns them
 first (this needs the data \enquote{osd} of Tesseract). \menu{Recognise
