@@ -938,6 +938,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                            tip=tr("To the page halfway between this one and the last place "
                                                   "jumped from (or the start); again, halfway through what is "
                                                   "left"))
+        # Los enlaces desde el teclado, como en Zathura: unas letras sobre cada uno (links.py)
+        self.a_link_hints = self._action(m, tr("Follow a link by its letters"), self.follow_by_letters,
+                                         "Ctrl+Shift+K",
+                                         tip=tr("Letters over each link in view: type those of one to follow it "
+                                                "(Escape: none)"))
         # Una marca por documento, como Marcar página de Skim: ir a ella, y otra vez, volver
         self.a_mark_place = self._action(m, tr("Mark this place"), self.mark_place, "Ctrl+M",
                                          tip=tr("One place of each document, kept when it is closed, to come back "
@@ -3512,6 +3517,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.pick([i for i, a in enumerate(self.annotations) if a.page == self.page], False)
 
     # ----------------------------------------------------------------- the text selected (tool Select text)
+
+    def follow_by_letters(self) -> int:
+        """The letters over the links in view (see PageCanvas.show_hints); how many there are."""
+        count = self.canvas.show_hints() if self.doc is not None else 0
+        if self.doc is not None:
+            self.status(tr("Type the letters of a link to follow it (Escape: none)") if count
+                        else tr("There is no link in view"), error=not count)
+        return count
 
     def _text_selection_changed(self):
         self.a_copy.setEnabled(bool(self.canvas.text_sel) or bool(self.selected))

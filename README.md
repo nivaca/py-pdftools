@@ -348,7 +348,9 @@ height of the window, keeping its last lines in sight (10 % at first:
 Settings > Documents > Overlap when scrolling a screen), and Ctrl+J and
 Ctrl+K go halfway on and halfway back, halving what is left each time, to
 find a page. Ctrl+M marks the place shown (one in each document, kept when
-it is closed), and Ctrl+Alt+M goes to it and, again, back. A document
+it is closed), and Ctrl+Alt+M goes to it and, again, back; Ctrl+Shift+K
+puts letters over the links in view, and typing those of one follows it.
+A document
 opens where it was left, with its pages laid out as they were (two side
 by side, the margins trimmed, the view turned...), or as it asks (its page,
 zoom and thumbnails), and

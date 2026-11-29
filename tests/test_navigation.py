@@ -1205,3 +1205,47 @@ def test_each_document_keeps_its_layout(window, book, tmp_path):
     assert window.open_path(book)
     assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90}
     assert window.a_spread.isChecked() and window.a_trim.isChecked() and not window.a_continuous.isChecked()
+
+
+def test_links_by_their_letters(tmp_path, monkeypatch):
+    """Follow a link by its letters (Ctrl+Shift+K), as Zathura: letters over each link in view; typing them
+    follows it, Escape takes them away."""
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    from py_pdftools.gui.links import hint_labels
+
+    assert hint_labels(3) == ["a", "s", "d"] and len(set(hint_labels(30))) == 30
+    assert all(len(x) == 2 for x in hint_labels(30)) and hint_labels(0) == []
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    path = tmp_path / "links.pdf"
+    doc = pymupdf.open()
+    for i in range(4):
+        doc.new_page()
+    first = doc[0]
+    for i, target in enumerate((2, 3)):
+        first.insert_link({"kind": pymupdf.LINK_GOTO, "from": pymupdf.Rect(72, 100 + 40 * i, 200, 120 + 40 * i),
+                           "page": target})
+    doc.save(path)
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    w.resize(900, 1000)
+    w.show()
+    try:
+        assert w.open_path(path)
+        QApplication.processEvents()
+        assert w.follow_by_letters() == 2
+
+        def key(letter, code):
+            w.canvas.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, code, Qt.KeyboardModifier.NoModifier, letter))
+
+        key("s", Qt.Key.Key_S)  # (the second link: to page 4)
+        assert w.page == 3 and w.canvas._hints is None
+        w.show_page(0)
+        assert w.follow_by_letters() == 2
+        key("", Qt.Key.Key_Escape)
+        assert w.canvas._hints is None and w.page == 0
+    finally:
+        w.annotations = w.saved = []
+        w.close()

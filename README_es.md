@@ -365,7 +365,9 @@ sus últimas líneas (al principio el 10 %: Configuración > Documentos >
 Solapamiento al pasar una pantalla), y Ctrl+J y Ctrl+K van a medio
 camino adelante y atrás, partiendo en dos lo que queda cada vez, para dar
 con una página. Ctrl+M marca el lugar visible (uno en cada documento, que se
-guarda al cerrarlo), y Ctrl+Alt+M va a él y, otra vez, vuelve. Un documento
+guarda al cerrarlo), y Ctrl+Alt+M va a él y, otra vez, vuelve; Ctrl+Mayús+K
+pone letras sobre los enlaces visibles, y escribir las de uno lo sigue. Un
+documento
 se abre donde se dejó, con sus páginas dispuestas como estaban (dos lado a
 lado, los márgenes recortados, la vista girada...), o como pide (su página,
 su zoom y sus miniaturas), y `py-pdftools-gui libro.pdf#page=12` o

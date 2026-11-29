@@ -803,6 +803,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
 
     def set_document(self, doc: pymupdf.Document | None, page: int = 0):
         """Show DOC (None: nothing), at PAGE."""
+        self.hide_hints()
         self.cancel_text()
         self.doc = doc
         self.page = page
@@ -897,6 +898,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
 
     def layout(self):
         """Lay out the pages (all of them, or only the page shown): a PageItem for each."""
+        self.hide_hints()  # (las letras de los enlaces eran de las páginas de antes)
         self.cancel_polygon()
         self._drag = None
         scene = self.scene()
@@ -1957,6 +1959,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
     # ----------------------------------------------------------------- the keys and the mouse
 
     def keyPressEvent(self, event):
+        if self._hints is not None and self.hint_key(event):  # (the letters over the links: see links.py)
+            event.accept()
+            return
         if event.key() == Qt.Key.Key_Escape and self.mode == "signarea":  # (la firma, sin dibujar: cancelada)
             self.sign_drawn.emit(-1, None)
             event.accept()

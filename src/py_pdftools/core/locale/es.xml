@@ -15108,4 +15108,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>Show a small toolbar beside the text selected</en>
     <tr>Mostrar una barra pequeña junto al texto seleccionado</tr>
   </text>
+  <text>
+    <en>Follow a link by its letters</en>
+    <tr>Seguir un enlace por sus letras</tr>
+  </text>
+  <text>
+    <en>Letters over each link in view: type those of one to follow it (Escape: none)</en>
+    <tr>Unas letras sobre cada enlace visible: escriba las de uno para seguirlo (Escape: ninguno)</tr>
+  </text>
+  <text>
+    <en>Type the letters of a link to follow it (Escape: none)</en>
+    <tr>Escriba las letras de un enlace para seguirlo (Escape: ninguno)</tr>
+  </text>
+  <text>
+    <en>There is no link in view</en>
+    <tr>No hay ningún enlace a la vista</tr>
+  </text>
 </interface>
