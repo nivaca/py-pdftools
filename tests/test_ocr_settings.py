@@ -73,6 +73,8 @@ def test_run_takes_the_settings(monkeypatch, tmp_path):
 
     monkeypatch.setattr(ocr, "ProcessPoolExecutor", Pool)
     monkeypatch.setattr(ocr, "available", lambda: True)
+    # (sin tesseract ni sus idiomas, como en Windows en GitHub: la lectura misma es la falsa de arriba)
+    monkeypatch.setattr(ocr, "parse_languages", lambda spec: spec.split("+"))
     monkeypatch.setattr(ocr, "tessdata_for", lambda names, folder, osd=False: folder)
     doc = pymupdf.open()
     doc.new_page()

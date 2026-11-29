@@ -117,6 +117,9 @@ def test_in_the_window(doc, digital_id, tmp_path, monkeypatch):
 
         signed = next(x for x in _WINDOWS if x.path == tmp_path / "signed.pdf")
         assert signed is not w and w.path is not None and w.path.name != "signed.pdf"
+        # (closed: a window left open would be counted by the tests that come after, in one process)
+        signed.annotations = signed.saved = []
+        signed.close()
         assert w.canvas.mode != "signarea"
         assert signatures(tmp_path / "signed.pdf")[0][1] == 0
         # Escape, while the area is to be drawn: not signed
