@@ -361,7 +361,9 @@ filtrar; su clic derecho los añade, renombra, mueve, sangra y les da
 estilo, o los saca de los títulos; Ctrl+B añade uno en el lugar visible, y Ver >
 Ir a tiene el marcador siguiente y el anterior. Los enlaces se siguen con un clic (con
 Seleccionar, Ctrl+clic), también las direcciones web y de correo escritas
-en el texto, y Alt+Izquierda y Alt+Derecha van y vuelven por los lugares
+en el texto; con el puntero sobre un enlace dentro del documento (o un
+marcador), aparece a su lado una imagen de adonde va (una nota, una figura,
+una referencia); Alt+Izquierda y Alt+Derecha van y vuelven por los lugares
 visitados. Mayús+AvPág y Mayús+RePág (Ver > Ir a > Bajar una pantalla,
 Subir una pantalla) desplazan la altura de la ventana dejando a la vista
 sus últimas líneas (al principio el 10 %: Configuración > Documentos >

@@ -345,7 +345,9 @@ shows the document's bookmarks (hidden until it is asked for) as a tree that can
 click adds, renames, moves, indents and styles them, or makes them from
 the headings; Ctrl+B adds one at the place shown, and View > Go to has the
 next and the previous bookmark. Links are followed with a click (with Select, Ctrl+click),
-web and mail addresses written in the text too, and Alt+Left and
+web and mail addresses written in the text too; with the pointer over a link
+inside the document (or a bookmark), a picture of where it goes shows beside
+it (a note, a figure, a reference); Alt+Left and
 Alt+Right go back and forth through the places jumped to. Shift+Page Down
 and Shift+Page Up (View > Go to > Down a screen, Up a screen) scroll the
 height of the window, keeping its last lines in sight (10 % at first:

@@ -1529,7 +1529,24 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
         self.apply_fit()
         self.render_timer.start()
 
+    def preview(self):
+        """The picture of where a link goes (see linkpreview.py), made the first time it is needed."""
+        found = self.__dict__.get("_link_preview")
+        if found is None:
+            from .linkpreview import LinkPreview
+
+            found = self._link_preview = LinkPreview(self)
+        return found
+
+    def leaveEvent(self, event):
+        # (el puntero fuera de las páginas: la imagen del enlace se va)
+        if self.__dict__.get("_link_preview") is not None:
+            self._link_preview.leave()
+        super().leaveEvent(event)
+
     def wheelEvent(self, event):
+        if self.__dict__.get("_link_preview") is not None:
+            self._link_preview.leave()
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             # Ctrl+rueda acerca alrededor del puntero, que se queda sobre lo mismo (animado: ver scrolling.py)
             if event.angleDelta().y():
@@ -2042,6 +2059,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
         event.accept()
 
     def mousePressEvent(self, event):
+        if self.__dict__.get("_link_preview") is not None:
+            self._link_preview.leave()
         # A press on a link, with a tool that follows it (or Ctrl with Select): followed on the release, if the
         # mouse hasn't moved (see mouseReleaseEvent); otherwise the press does what the tool does.
         self._link_press = None
@@ -2305,17 +2324,23 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
             return
         if drag is None and self.doc is not None and self.mode in FOLLOWED_BY + ("select",):
             page, point = self.locate(pos)
-            link = self.link_at(page.number, point) if page is not None else None
+            found = self.link_box_at(page.number, point) if page is not None else None
+            link = found[1] if found is not None else None
             if link is not None:
                 # (a hand, and where it goes; with Select, Ctrl+click follows it)
                 self.viewport().setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-                tip = self.link_target(link)
-                if self.mode == "select":
-                    tip = tr("{target} (Ctrl+click to follow)", target=tip)
-                QToolTip.showText(event.globalPosition().toPoint(), tip, self.viewport())
+                # Un enlace dentro del documento: la imagen de adonde va (linkpreview.py), en lugar del texto
+                if self.preview().over(page.number, found[0], link, event.globalPosition().toPoint()):
+                    QToolTip.hideText()
+                else:
+                    tip = self.link_target(link)
+                    if self.mode == "select":
+                        tip = tr("{target} (Ctrl+click to follow)", target=tip)
+                    QToolTip.showText(event.globalPosition().toPoint(), tip, self.viewport())
                 super().mouseMoveEvent(event)
                 return
             QToolTip.hideText()
+            self.preview().leave()
             if self.mode == "hand":
                 self.viewport().setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
         if drag is None and self.mode == TEXT_SELECT and self.doc is not None:

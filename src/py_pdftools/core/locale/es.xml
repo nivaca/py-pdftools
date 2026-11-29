@@ -15324,4 +15324,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages cropped, what was outside removed</en>
     <tr>{count} páginas recortadas, quitado lo de fuera</tr>
   </text>
+  <text>
+    <en>For the links inside the document: a note, a figure, a reference, without leaving the page</en>
+    <tr>Para los enlaces dentro del documento: una nota, una figura, una referencia, sin dejar la página</tr>
+  </text>
+  <text>
+    <en>Show a picture of where a link goes, with the pointer over it</en>
+    <tr>Mostrar una imagen de adonde va un enlace, con el puntero sobre él</tr>
+  </text>
 </interface>

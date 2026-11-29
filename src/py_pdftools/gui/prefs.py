@@ -493,6 +493,11 @@ class SettingsDialog(QDialog):
         self.ask_links = QCheckBox(tr("Ask before opening a web or mail address"))
         self.ask_links.setChecked(bool(appearance.value("ask_links")))
         form.addRow("", self.ask_links)
+        self.link_preview = QCheckBox(tr("Show a picture of where a link goes, with the pointer over it"))
+        self.link_preview.setToolTip(tr("For the links inside the document: a note, a figure, a reference, "
+                                        "without leaving the page"))
+        self.link_preview.setChecked(bool(appearance.value("link_preview")))
+        form.addRow("", self.link_preview)
         from . import lookup
 
         # Los sitios donde buscar el texto seleccionado, uno por línea: nombre | dirección con {q}
@@ -596,6 +601,7 @@ class SettingsDialog(QDialog):
                   "opening": self.opening.currentData(),
                   "places": self.places.isChecked(), "ask_links": self.ask_links.isChecked(),
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
+                  "link_preview": self.link_preview.isChecked(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData()}
         changed = {k: v for k, v in values.items() if v != appearance.value(k)}
         if changed:

@@ -154,9 +154,15 @@ class LinksMixin:
 
     def link_at(self, number: int, point: QPointF) -> dict | None:
         """The link at POINT of page NUMBER (the document's before the addresses of the text)."""
-        for (x0, y0, x1, y1), link in self.page_links(number):
+        found = self.link_box_at(number, point)
+        return found[1] if found is not None else None
+
+    def link_box_at(self, number: int, point: QPointF) -> tuple[tuple, dict] | None:
+        """(its rectangle, the link) at POINT of page NUMBER."""
+        for rect, link in self.page_links(number):
+            x0, y0, x1, y1 = rect
             if x0 <= point.x() <= x1 and y0 <= point.y() <= y1:
-                return link
+                return rect, link
         return None
 
     def link_target(self, link: dict) -> str:

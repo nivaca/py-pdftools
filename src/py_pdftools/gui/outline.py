@@ -47,6 +47,9 @@ class OutlineMixin:
         # Un clic (o Intro) lleva al sitio del marcador; recorrer el árbol con las flechas no mueve la vista.
         tree.itemClicked.connect(self._outline_go)
         tree.itemActivated.connect(self._outline_go)
+        # Con el puntero sobre un marcador, la imagen de adonde va, como en Skim (linkpreview.py)
+        tree.setMouseTracking(True)
+        tree.itemEntered.connect(self._outline_hover)
         # Editarlos: el menú del botón derecho, F2 para el título, Supr para borrar.
         tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tree.customContextMenuRequested.connect(self._outline_menu)
@@ -288,6 +291,21 @@ class OutlineMixin:
         menu.addSeparator()
         menu.addAction(tr("Bookmarks from the headings…"), self.bookmarks_from_headings).setEnabled(self.doc is not None)
         self.show_menu(menu, tree.viewport().mapToGlobal(pos))
+
+    def _outline_hover(self, item, _column: int = 0):
+        from PySide6.QtGui import QCursor
+
+        import pymupdf
+
+        page, top = item.data(0, PAGE), item.data(0, TOP)
+        preview = self.canvas.preview()
+        if not isinstance(page, int) or page < 0:
+            preview.leave()
+            return
+        # (un enlace hecho a la medida del marcador: su página y su altura)
+        link = {"kind": pymupdf.LINK_GOTO, "page": page, "to": pymupdf.Point(0, float(top or 0))}
+        preview.over(-1, (id(item), page), link, QCursor.pos())
+        preview.watch(self.outline_tree.viewport())
 
     def _view_top(self) -> float:
         """The height (in points, on the page shown) at the top of the view."""

@@ -424,6 +424,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.canvas.double_clicked.connect(self.double_clicked)
         self.canvas.menu_asked.connect(self.annotation_menu)
         self.canvas.area_framed.connect(self.area_menu)  # (la herramienta Imagen de una zona: pictures.py)
+        self.canvas.label_of = self.label_of  # (for the corner of the picture of where a link goes)
         self.canvas.page_changed.connect(self._page_shown)
         self.canvas.text_done.connect(self.text_done)
         self.canvas.escaped.connect(self.leave_tool)
@@ -3521,6 +3522,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.pick([i for i, a in enumerate(self.annotations) if a.page == self.page], False)
 
     # ----------------------------------------------------------------- the text selected (tool Select text)
+
+    def label_of(self, n: int) -> str:
+        """The label of page N (0-based), or its number if it has none."""
+        labels = self.page_labels()
+        return labels[n] if n < len(labels) and labels[n] else str(n + 1)
 
     def follow_by_letters(self) -> int:
         """The letters over the links in view (see PageCanvas.show_hints); how many there are."""
