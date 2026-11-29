@@ -331,6 +331,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_attachments()
         self._build_layers()
         self._init_snapshots()
+        self.show_start()
         self._build_history()
         self._build_form()
         self._build_menus()
@@ -453,6 +454,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         lay = QVBoxLayout(center)
         lay.setContentsMargins(4, 4, 4, 4)
         lay.addWidget(self.canvas, 1)
+        # (sin documento, en lugar de las páginas: los recientes, con su primera página; startscreen.py)
+        from .startscreen import StartScreen
+
+        self.start = StartScreen(self)
+        self.start.opened.connect(self.open_recent)
+        self.start.forget.connect(lambda path: self._set_recent([p for p in self.recent_files() if p != path]))
+        self.start.hide()
+        lay.addWidget(self.start, 1)
         # El consejo de cada modo flota un rato sobre las páginas al elegirlo (y con F1): ya no ocupa una franja
         # fija debajo de ellas.
         self.hint = HintOverlay(self.canvas)
@@ -1944,6 +1953,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.layers_on_load(carry)
         if self.layer_overrides and self.canvas.source is not None:
             self.canvas.source = (*self.canvas.source, self.layer_overrides)
+        # (the pages, not the start screen, before they are laid out: a fitted zoom needs the size of the view)
+        self.show_start()
         self.canvas.set_document(doc, self.page)
         if carry:
             self._keep_view()
@@ -2042,6 +2053,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if self.doc is not None:
             self.doc.close()
             self.doc = None
+        if not carry:
+            self.show_start()  # (no document now: the recent ones)
 
     def _ask_target(self, title: str, suffix: str, ext: str = "pdf") -> Path | None:
         default = Path(self.last_dir()) / f"{self.path.stem}{suffix}.{ext}"
@@ -2345,10 +2358,22 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
             return False
         return True
 
+    def show_start(self):
+        """The start screen in place of the pages when there is no document (if the settings want it)."""
+        from ..core import config
+
+        wanted = self.doc is None and bool(config.get("start_screen"))
+        if wanted:
+            self.start.refresh()
+        self.start.setVisible(wanted)
+        self.canvas.setVisible(not wanted)
+
     def clear_recent(self):
         self._set_recent([])
 
     def _recent_menu(self):
+        if self.__dict__.get("start") is not None and self.start.isVisible():
+            self.start.refresh()  # (the list changed: the start screen too)
         m = self.m_recent
         m.clear()
         paths = self.recent_files()

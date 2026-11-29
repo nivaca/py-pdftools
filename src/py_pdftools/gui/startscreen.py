@@ -1,0 +1,157 @@
+"""La pantalla de inicio, como la de Evince: una ventana sin documento muestra los documentos recientes, cada uno
+con el dibujo de su primera página, su título y su autor; un clic lo abre. Los dibujos se hacen de uno en uno,
+después de mostrarse la pantalla, para que una lista larga no la retrase; un archivo que ya no está no aparece."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pymupdf
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
+from PySide6.QtWidgets import QLabel, QListWidget, QListWidgetItem, QMenu, QVBoxLayout, QWidget
+
+from ..core.interface import tr
+
+PICTURE = 160  # pixels: the longer side of each first page
+_SEEN: dict[tuple[str, float], tuple[QImage | None, str, str]] = {}  # ((path, mtime): picture, title, author)
+
+
+def first_page(path: Path) -> tuple[QImage | None, str, str]:
+    """The first page of PATH drawn small, its title and its author (from its metadata; the title, the file's name
+    if it has none). No picture if it is locked by a password or can't be read."""
+    key = (str(path), path.stat().st_mtime)
+    if key in _SEEN:
+        return _SEEN[key]
+    title, author, image = path.stem, "", None
+    try:
+        with pymupdf.open(path) as doc:
+            if not doc.needs_pass:
+                meta = doc.metadata or {}
+                title = (meta.get("title") or "").strip() or path.stem
+                author = (meta.get("author") or "").strip()
+                if doc.page_count:
+                    page = doc[0]
+                    scale = PICTURE / max(page.rect.width, page.rect.height, 1)
+                    pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False, annots=True)
+                    image = QImage(pix.samples, pix.width, pix.height, pix.stride,
+                                   QImage.Format.Format_RGB888).copy()
+    except Exception:  # (dañado, o no es un PDF: solo el nombre)
+        pass
+    _SEEN[key] = (image, title, author)
+    return _SEEN[key]
+
+
+def framed(image: QImage | None) -> QIcon:
+    """IMAGE on a square of PICTURE pixels, with a thin frame (a grey page if there is none)."""
+    canvas = QPixmap(PICTURE + 8, PICTURE + 8)
+    canvas.fill(Qt.GlobalColor.transparent)
+    p = QPainter(canvas)
+    if image is None:
+        w, h = round(PICTURE * 0.72), PICTURE
+        x, y = (canvas.width() - w) // 2, (canvas.height() - h) // 2
+        p.fillRect(x, y, w, h, QColor("#d8d8d8"))
+    else:
+        w, h = image.width(), image.height()
+        x, y = (canvas.width() - w) // 2, (canvas.height() - h) // 2
+        p.drawImage(x, y, image)
+    p.setPen(QColor(0, 0, 0, 90))
+    p.drawRect(x, y, w - 1, h - 1)
+    p.end()
+    return QIcon(canvas)
+
+
+class StartScreen(QWidget):
+    """The recent documents of WINDOW, as pictures: opened is emitted with the path clicked."""
+
+    opened = Signal(Path)
+    forget = Signal(Path)
+
+    def __init__(self, window, parent=None):
+        super().__init__(parent)
+        self.window_ = window
+        self.title = QLabel(tr("Recent documents"))
+        font = self.title.font()
+        font.setPointSizeF(font.pointSizeF() * 1.3)
+        self.title.setFont(font)
+        self.empty = QLabel(tr("No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here."))
+        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.empty.setWordWrap(True)
+        self.grid = QListWidget()
+        self.grid.setAccessibleName(tr("Recent documents"))
+        self.grid.setViewMode(QListWidget.ViewMode.IconMode)
+        self.grid.setResizeMode(QListWidget.ResizeMode.Adjust)
+        self.grid.setMovement(QListWidget.Movement.Static)
+        self.grid.setIconSize(QSize(PICTURE + 8, PICTURE + 8))
+        self.grid.setGridSize(QSize(PICTURE + 60, PICTURE + 80))
+        self.grid.setWordWrap(True)
+        self.grid.setTextElideMode(Qt.TextElideMode.ElideNone)  # (the title and the author, in two lines)
+        self.grid.setSpacing(8)
+        self.grid.setFrameShape(QListWidget.Shape.NoFrame)
+        # (un clic abre, como un enlace; Intro también)
+        self.grid.itemClicked.connect(self._open)
+        self.grid.itemActivated.connect(self._open)
+        self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.grid.customContextMenuRequested.connect(self._menu)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(24, 18, 24, 12)
+        lay.addWidget(self.title)
+        lay.addWidget(self.grid, 1)
+        lay.addWidget(self.empty, 1)
+        self._waiting: list[QListWidgetItem] = []
+        self.timer = QTimer(self, singleShot=True, interval=0)
+        self.timer.timeout.connect(self._draw_next)
+
+    def refresh(self):
+        """The list again, from the recent files (those still there); the pictures come one by one."""
+        self.grid.clear()
+        self._waiting = []
+        for path in self.window_.recent_files():
+            if not path.is_file():
+                continue
+            item = QListWidgetItem(framed(None), path.stem)
+            item.setData(Qt.ItemDataRole.UserRole, str(path))
+            item.setToolTip(str(path))
+            item.setTextAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
+            self.grid.addItem(item)
+            self._waiting.append(item)
+        has = self.grid.count() > 0
+        self.grid.setVisible(has)
+        self.title.setVisible(has)
+        self.empty.setVisible(not has)
+        self.timer.start()
+
+    def _draw_next(self):
+        while self._waiting:
+            item = self._waiting.pop(0)
+            try:
+                path = Path(item.data(Qt.ItemDataRole.UserRole))
+            except RuntimeError:  # (the list was made again)
+                continue
+            try:
+                image, title, author = first_page(path)
+            except OSError:
+                continue
+            item.setIcon(framed(image))
+            # (un título o un autor muy largo, acortado: la celda tiene sitio para unas tres líneas)
+            short = title if len(title) <= 48 else title[:46].rstrip() + "…"
+            who = author if len(author) <= 30 else author[:28].rstrip() + "…"
+            item.setText(f"{short}\n{who}" if who else short)
+            item.setToolTip(f"{title}\n{author}\n{path}" if author else f"{title}\n{path}")
+            break
+        if self._waiting:
+            self.timer.start()
+
+    def _open(self, item: QListWidgetItem):
+        self.opened.emit(Path(item.data(Qt.ItemDataRole.UserRole)))
+
+    def _menu(self, pos):
+        item = self.grid.itemAt(pos)
+        if item is None:
+            return
+        menu = QMenu(self)
+        menu.addAction(tr("Open"), lambda: self._open(item))
+        path = Path(item.data(Qt.ItemDataRole.UserRole))
+        menu.addAction(tr("Remove from the list"), lambda: self.forget.emit(path))
+        menu.exec(self.grid.viewport().mapToGlobal(pos))
+        menu.deleteLater()

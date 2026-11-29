@@ -15712,4 +15712,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>Underline misspelt words in what I write</en>
     <tr>Subrayar las palabras mal escritas en lo que escribo</tr>
   </text>
+  <text>
+    <en>Each with a picture of its first page, its title and its author; a click opens it</en>
+    <tr>Cada uno con la imagen de su primera página, su título y su autor; un clic lo abre</tr>
+  </text>
+  <text>
+    <en>No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here.</en>
+    <tr>No hay documentos recientes. Abra uno con Archivo ▸ Abrir (Ctrl+O), o suéltelo aquí.</tr>
+  </text>
+  <text>
+    <en>Recent documents</en>
+    <tr>Documentos recientes</tr>
+  </text>
+  <text>
+    <en>Remove from the list</en>
+    <tr>Quitar de la lista</tr>
+  </text>
+  <text>
+    <en>Show the recent files in a window with no document</en>
+    <tr>Mostrar los archivos recientes en una ventana sin documento</tr>
+  </text>
 </interface>

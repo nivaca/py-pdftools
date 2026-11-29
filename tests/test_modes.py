@@ -112,7 +112,7 @@ def test_the_hint_of_a_mode_over_the_pages(app, sample):
     hint = w.hint
     assert shown(hint) and hint.text() == w.hints["read"] and hint.parent() is w.canvas
     assert hint.geometry().bottom() <= w.canvas.height() and hint.geometry().top() > w.canvas.height() // 2
-    assert w.canvas.parentWidget().layout().count() == 1  # (only the pages: the page box is on a toolbar)
+    assert w.canvas.parentWidget().layout().count() == 2  # (only the pages and the start screen: the page box is on a toolbar)
     press = QMouseEvent(QEvent.Type.MouseButtonPress, QPointF(20, 20), QPointF(20, 20), Qt.MouseButton.LeftButton,
                         Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     QApplication.sendEvent(w.canvas.viewport(), press)

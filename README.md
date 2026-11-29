@@ -581,7 +581,8 @@ Appearance also sets the colours of the interface (as the system, light,
 dark or high contrast), its size, how sharp the text of the pages is drawn, the hints shown when a mode is chosen, and how the
 toolbars look; Settings > Documents, how a document opened for the first
 time is shown, whether each opens where it was left, whether to ask before
-opening a web address, how many recent documents File > Open recent shows,
+opening a web address, how many recent documents File > Open recent shows (a window with no
+document shows them too, with their first pages),
 and where the file dialogs start. The settings are kept in a file, `config.toml`,
 in the user's configuration folder: `~/.config/py-pdftools/` on Linux,
 `~/Library/Application Support/py-pdftools/` on macOS, `%APPDATA%\py-pdftools\`

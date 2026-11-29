@@ -700,6 +700,12 @@ class SettingsDialog(QDialog):
         clear = QPushButton(tr("Clear recent files"))
         clear.clicked.connect(self._clear_recent)
         form.addRow("", clear)
+        # (una ventana sin documento muestra los recientes con su primera página: startscreen.py)
+        self.start_screen = QCheckBox(tr("Show the recent files in a window with no document"))
+        self.start_screen.setChecked(bool(appearance.value("start_screen")))
+        self.start_screen.setToolTip(tr("Each with a picture of its first page, its title and its author; a click "
+                                        "opens it"))
+        form.addRow("", self.start_screen)
         self.dialogs = QComboBox()
         for key, name in (("last", N_("The last folder used")), ("document", N_("The folder of the document"))):
             self.dialogs.addItem(tr(name), key)
@@ -843,13 +849,17 @@ class SettingsDialog(QDialog):
                   "places": self.places.isChecked(), "ask_links": self.ask_links.isChecked(),
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
                   "link_preview": self.link_preview.isChecked(),
-                  "recent": self.recent.value(), "dialogs": self.dialogs.currentData()}
+                  "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
+                  "start_screen": self.start_screen.isChecked()}
         changed = {k: v for k, v in values.items() if v != appearance.value(k)}
         if changed:
             try:
                 config.set_many(changed)
             except OSError as e:
                 QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
+        if "start_screen" in changed or "recent" in changed:
+            for win in _WINDOWS:  # (the windows with no document: shown or hidden now)
+                win.show_start()
         if "theme" in changed:
             appearance.apply_theme()  # (and the icons: see apply_icons)
         elif "icons" in changed:
