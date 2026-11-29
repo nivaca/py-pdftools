@@ -17272,4 +17272,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>{file} moved to the trash</en>
     <tr>{file} se mandó a la papelera</tr>
   </text>
+  <text>
+    <en>A PDF must keep at least one page</en>
+    <tr>Un PDF debe conservar al menos una página</tr>
+  </text>
+  <text>
+    <en>Change the keys of any command</en>
+    <tr>Cambiar las teclas de cualquier orden</tr>
+  </text>
+  <text>
+    <en>Delete page {pages} of {file}?</en>
+    <tr>¿Borrar la página {pages} de {file}?</tr>
+  </text>
+  <text>
+    <en>Delete the {count} pages {pages} of {file}?</en>
+    <tr>¿Borrar las {count} páginas {pages} de {file}?</tr>
+  </text>
+  <text>
+    <en>Keybindings…</en>
+    <tr>Atajos de teclado…</tr>
+  </text>
+  <text>
+    <en>Undo brings them back.</en>
+    <tr>Deshacer las devuelve.</tr>
+  </text>
 </interface>

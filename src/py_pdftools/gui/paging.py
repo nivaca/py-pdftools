@@ -20,7 +20,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QDialog, QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog,
-    QLabel, QLineEdit, QListWidgetItem, QMenu, QPushButton, QTableWidget, QVBoxLayout, QWidget,
+    QLabel, QLineEdit, QListWidgetItem, QMenu, QMessageBox, QPushButton, QTableWidget, QVBoxLayout, QWidget,
 )
 
 from ..annotate import annots
@@ -114,9 +114,8 @@ class PagesMixin:
                                     lambda pages: self.arrange_pages(arrange.Duplicate(tuple(pages))),
                                     N_("Duplicate the pages chosen"))
         # A PDF must keep at least one page, so deleting all of them is refused here.
-        self.a_page_delete = act(N_("Delete"), "edit-delete", [],
-                                 lambda pages: len(pages) < self.count
-                                 and self.arrange_pages(arrange.Delete(tuple(pages))), N_("Delete the pages chosen"))
+        self.a_page_delete = act(N_("Delete"), "edit-delete", [], lambda pages: self.delete_pages(pages),
+                                 N_("Delete the pages chosen"))
         self.a_blank = act(N_("Insert blank page after"), "document-new", [],
                            lambda pages: self.arrange_pages(arrange.InsertBlank(pages[-1] + 1)))
         self.a_insert = act(N_("Insert pages from file…"), "document-import", [],
@@ -335,6 +334,24 @@ class PagesMixin:
 
     def current_page(self) -> int:
         return self.page + 1
+
+    def delete_pages(self, pages: list[int], ask: bool = True) -> bool:
+        """Delete PAGES (1-based: one, a range, or pages here and there), after asking (ASK); a PDF keeps at least
+        one page. One step of the history, undone with Undo."""
+        if not pages or self.path is None:
+            return False
+        if len(pages) >= self.count:
+            self.status(tr("A PDF must keep at least one page"), error=True)
+            return False
+        from ..core.docinfo import page_ranges
+
+        if ask and QMessageBox.question(
+                self, tr("Delete pages"),
+                ntr("Delete page {pages} of {file}?", "Delete the {count} pages {pages} of {file}?", len(pages),
+                    pages=page_ranges(pages), file=self.path.name) + "\n\n" + tr("Undo brings them back.")) \
+                != QMessageBox.StandardButton.Yes:
+            return False
+        return self.arrange_pages(arrange.Delete(tuple(pages)))
 
     def selected_pages(self) -> list[int]:
         """The pages chosen (1-based, in order): in the thumbnails, or in Foliate's list (the two are kept

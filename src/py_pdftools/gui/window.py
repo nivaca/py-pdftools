@@ -1115,6 +1115,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                              tip=tr("Every setting of the dialog Settings as it was at first (the "
                                                     "language, the recent files and the places of the documents "
                                                     "stay)"))
+        # (los atajos de teclado: la pestaña Atajos del diálogo de Configuración, abierta ahí)
+        self.a_keybindings = self._action(m, tr("Keybindings…"), lambda: self.settings_dialog(tab=tr("Shortcuts")),
+                                          tip=tr("Change the keys of any command"))
         self.a_customize_bars = self._action(None, tr("Customize the toolbars…"), lambda: self.customize_toolbars(),
                                              tip=tr("Choose the buttons of each toolbar and their order, or add "
                                                     "toolbars of your own"))

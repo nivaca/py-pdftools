@@ -47,12 +47,19 @@ class PageTips(QObject):
 
 
 class SelectAllPages(QObject):
-    """Ctrl+A in the thumbnails selects all the pages: the list takes the key before the window's shortcut
-    (which selects the annotations of the page) gets it."""
+    """Ctrl+A in the thumbnails selects all the pages, and Delete deletes those chosen (after asking): the list
+    takes the key before the window's shortcut (which selects, or deletes, annotations) gets it."""
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Type.ShortcutOverride and event.matches(QKeySequence.StandardKey.SelectAll):
-            event.accept()  # (así la tecla llega a la lista, que la toma como «seleccionar todo»)
+        kind = event.type()
+        if kind == QEvent.Type.ShortcutOverride and (event.matches(QKeySequence.StandardKey.SelectAll)
+                                                     or event.key() == Qt.Key.Key_Delete):
+            event.accept()  # (así la tecla llega a la lista: «seleccionar todo», o borrar las páginas)
+            return True
+        if kind == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Delete and not event.modifiers():
+            window = self.parent()
+            if getattr(window, "count", 0) and getattr(window, "path", None) is not None:
+                window.delete_pages(window.selected_pages())
             return True
         return False
 

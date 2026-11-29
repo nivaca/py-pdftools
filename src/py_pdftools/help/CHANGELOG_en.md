@@ -31,6 +31,10 @@ Debian package, the RPM, the wheel and the source, are on
   its largest heading).
 - The Bookmarks panel opens again the branches left open, for each
   document, and keeps them open after a change of it.
+- Settings > Keybindings… opens the settings at Shortcuts, where the keys of
+  every command are changed.
+- Delete, with the page thumbnails in focus, deletes the pages chosen (one,
+  a range, or here and there), after asking; their menu's Delete asks too.
 
 ## 1.31.0 — 2026-11-29
 

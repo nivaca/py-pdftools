@@ -3286,6 +3286,13 @@ tree anew, keeps them as well. Its first try lost them during a change:
 while a working copy loads, the window names that copy as its file, and
 the tree took it for another document.
 
+Then came Settings > Keybindings, and Delete to delete
+the pages chosen in the thumbnails. The keys of every command could
+already be changed, in a tab of the settings, so the new command opens
+them there. Delete belonged to the annotations, and its action is off
+when none is chosen; the list of thumbnails takes the key first while it
+has the focus, as it did Ctrl+A, and asks before deleting.
+
 Testing
 -------
 

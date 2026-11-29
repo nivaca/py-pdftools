@@ -34,6 +34,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   documento (o su título más grande).
 - El panel Marcadores abre de nuevo las ramas que quedaron abiertas, para
   cada documento, y las conserva tras un cambio de él.
+- Configuración > Atajos de teclado… abre la configuración en Atajos, donde
+  se cambian las teclas de cada orden.
+- Supr, con el foco en las miniaturas de las páginas, borra las páginas
+  elegidas (una, un intervalo o sueltas), después de preguntar; el Borrar
+  de su menú también pregunta.
 
 ## 1.31.0 — 2026-11-29
 
