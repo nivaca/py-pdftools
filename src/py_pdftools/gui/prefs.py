@@ -188,6 +188,15 @@ class SettingsDialog(QDialog):
             self.pen_button.addItem(tr(name), key)
         self.pen_button.setCurrentIndex(max(self.pen_button.findData(prefs.pen_button), 0))
         form.addRow(tr("Pen side button:"), self.pen_button)
+        # (el estabilizador del trazo: cada punto va solo parte del camino hasta el lápiz; canvas.STEADY)
+        self.pen_steady = QComboBox()
+        for key, name in (("off", N_("Off: the stroke as it is drawn")), ("some", N_("A little")),
+                          ("more", N_("More (the line follows the pen more slowly)"))):
+            self.pen_steady.addItem(tr(name), key)
+        self.pen_steady.setCurrentIndex(max(0, self.pen_steady.findData(str(config.get("pen_steady")))))
+        self.pen_steady.setToolTip(tr("A steadier line for the tools Freehand and Freehand highlight, with the "
+                                      "mouse or a pen: a trembling hand draws a calmer stroke"))
+        form.addRow(tr("Steady the stroke:"), self.pen_steady)
         self.reset = QCheckBox(tr("Put the tools back as they were at first"))
         self.reset.setToolTip(tr("The colours, lines, fonts and opacity of the annotations each tool makes, and "
                                  "how it behaves"))
@@ -729,6 +738,8 @@ class SettingsDialog(QDialog):
                 for win in _WINDOWS:  # (every document open, drawn anew with it)
                     if hasattr(win, "set_backend"):
                         win.set_backend(backend)
+            if self.pen_steady.currentData() != config.get("pen_steady"):
+                config.set("pen_steady", self.pen_steady.currentData())
             if self.selection_bar.isChecked() != bool(config.get("selection_bar")):
                 config.set("selection_bar", self.selection_bar.isChecked())
             if self.warn_many.isChecked() != bool(config.get("warn_many")):

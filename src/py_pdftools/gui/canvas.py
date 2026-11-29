@@ -85,6 +85,17 @@ def rgb_image(data, width: int, height: int, stride: int, screen: bool = False) 
     return image.convertToFormat(QImage.Format.Format_RGB32) if screen else image.copy()
 
 
+# the stabilizer of a stroke drawn by hand (Settings > General: pen_steady): how much of the way to the pen each
+# new point does NOT go (0: none, the stroke as drawn)
+STEADY = {"off": 0.0, "some": 0.5, "more": 0.75}
+
+
+def config_value(name: str):
+    from ..core import config
+
+    return config.get(name)
+
+
 # ms: the pause after a scroll or a zoom before the pages are drawn (several of them, one drawing)
 RENDER_MS = 90
 
@@ -1801,9 +1812,15 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
             self.mode, self._pen_tool = self._pen_tool, None
 
     def _ink_to(self, drag: dict, point: QPointF):
-        """The stroke being drawn (DRAG), on to POINT (of its page)."""
+        """The stroke being drawn (DRAG), on to POINT (of its page); steadied, if the settings say so: each
+        point goes only part of the way from the last one to the pen (see STEADY), so that a trembling hand
+        draws a calmer line."""
         page = drag["page"]
         p = self._clamp(page, point)
+        weight, last = drag.get("steady", (0.0, None))
+        if weight and last is not None:
+            p = QPointF(last[0] + (p.x() - last[0]) * (1 - weight), last[1] + (p.y() - last[1]) * (1 - weight))
+            drag["steady"] = (weight, (p.x(), p.y()))
         # Un punto nuevo solo si el lápiz se movió 1,5 píxeles de pantalla: al ir despacio no se llena
         # el trazo de puntos casi iguales.
         if math.hypot(p.x() - drag["points"][-1][0], p.y() - drag["points"][-1][1]) * self.zoom() >= 1.5:
@@ -2258,6 +2275,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
                           "item": self._preview(page, self._new(self.mode, n, (*here, *here), paths)),
                           "points": [here], "pressures": [self._pressure] if self._pressure is not None else [],
                           "at": [self._pressure]}  # (the pressure at each point: None without a pen)
+            if self.mode in DRAWN:
+                # El estabilizador del trazo a mano (Configuración > General), como la inercia de Xournal++
+                self._drag["steady"] = (STEADY.get(str(config_value("pen_steady")), 0.0), here)
         elif self.mode in POLYGONS:
             self._polygon_click(page, point)
             self._drag = None
@@ -2664,6 +2684,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
         elif kind in ("line", "ink"):
             self.scene().removeItem(drag["item"])
             raw, at = drag["points"], drag.get("at", [])
+            if kind == "ink" and drag.get("steady", (0.0,))[0] and len(raw) > 1:
+                # (el trazo estabilizado va detrás del lápiz: acaba donde se soltó)
+                end = self._clamp(page, point)
+                raw, at = raw + [(end.x(), end.y())], at + [at[-1] if at else None]
             # Solo se suavizan los trazos del lápiz de una tableta, que registra el temblor de la mano.
             if kind == "ink" and drag.get("tablet"):
                 raw, at = self.smoothed(raw, at)

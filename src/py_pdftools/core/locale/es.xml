@@ -15404,4 +15404,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path} is not a kind of document that can be opened</en>
     <tr>{path} no es un tipo de documento que se pueda abrir</tr>
   </text>
+  <text>
+    <en>A little</en>
+    <tr>Un poco</tr>
+  </text>
+  <text>
+    <en>More (the line follows the pen more slowly)</en>
+    <tr>Más (la línea sigue al lápiz más despacio)</tr>
+  </text>
+  <text>
+    <en>Off: the stroke as it is drawn</en>
+    <tr>No: el trazo tal como se dibuja</tr>
+  </text>
+  <text>
+    <en>Steady the stroke:</en>
+    <tr>Estabilizar el trazo:</tr>
+  </text>
+  <text>
+    <en>A steadier line for the tools Freehand and Freehand highlight, with the mouse or a pen: a trembling hand draws a calmer stroke</en>
+    <tr>Una línea más firme para las herramientas A mano alzada y Resaltado a mano alzada, con el ratón o un lápiz: una mano temblorosa dibuja un trazo más tranquilo</tr>
+  </text>
 </interface>

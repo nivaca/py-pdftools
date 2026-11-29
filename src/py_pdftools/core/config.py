@@ -43,6 +43,7 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # (Settings > Appearance and Documents: see gui/appearance.py)
             "theme": "system", "icons": "system", "scale": 100, "hints": False, "tooltips": False, "sharpness": "sharper",
             "overlap": 10,
+            "pen_steady": "off",  # (pen_steady: a stroke drawn by hand steadied, "off", "some", "more": gui/canvas.py)
             "link_preview": True,  # (link_preview: a picture of where a link goes, on hover: gui/linkpreview.py)
             "selection_bar": True,  # (selection_bar: the small bar beside the text selected, gui/selectionbar.py)
             "lookup": None,  # (lookup: the sites to look the selection up in, "name | address"; see gui/lookup.py)  # (overlap: per cent of the view kept in sight by Down a screen, gui/scrolling.py)
