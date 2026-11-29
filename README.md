@@ -281,7 +281,10 @@ and how it is arranged:
 * **Annotate**: the tools of py-annotate, in the second toolbar and the
   menu Annotate (a stroke drawn by hand can be steadied: Settings > Annotations >
   Steady the stroke; misspelt words are underlined in what you write, with
-  suggestions); the panel of the annotations on the right (F4; hidden at
+  suggestions); the tool Select objects (Shift+V) works on the page itself:
+  its text blocks, pictures and drawings can be moved, resized, deleted,
+  recoloured, brought to the front or sent to the back, copied or replaced,
+  from a right-click menu; the panel of the annotations on the right (F4; hidden at
   first, unless Settings > Appearance asks for it), which can be searched, filtered and sorted; stamps of one's own, made of a picture or
   of a page of a PDF (a seal, a logo), in the Stamp tool's right-click
   menu, with the standard ones; the annotations saved in the PDF, or, with

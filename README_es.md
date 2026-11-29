@@ -289,7 +289,11 @@ cómo se dispone:
 * **Anotar**: las herramientas de py-annotate, en la segunda barra y en el
   menú Anotar (un trazo a mano alzada puede estabilizarse: Configuración >
   Anotaciones > Estabilizar el trazo; las palabras mal escritas se subrayan
-  en lo que se escribe, con sugerencias); el panel de las anotaciones a la derecha (F4; oculto al
+  en lo que se escribe, con sugerencias); la herramienta Seleccionar objetos
+  (Mayús+V) trabaja sobre la página misma: sus bloques de texto, imágenes y
+  dibujos pueden moverse, cambiar de tamaño, borrarse, cambiar de color,
+  traerse al frente o enviarse al fondo, copiarse o reemplazarse, desde un
+  menú contextual; el panel de las anotaciones a la derecha (F4; oculto al
   principio, salvo que Configuración > Aspecto lo pida), que se puede
   buscar, filtrar y ordenar; sellos propios, hechos de una imagen o de una
   página de un PDF (un sello oficial, un logotipo), en el menú del botón

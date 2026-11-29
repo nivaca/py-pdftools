@@ -712,6 +712,13 @@ def use_gpu(view: QGraphicsView) -> bool:
     view.setViewport(surface)
     return True
 
+def po_at(objects, point):
+    """The object of OBJECTS at POINT (see core/pageobjects.at)."""
+    from ..core.pageobjects import at
+
+    return at(objects, point.x(), point.y())
+
+
 class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, QGraphicsView):
     """The pages and their annotations. The annotations are identified by their
     index in the window's list; what the user does is reported with the signals."""
@@ -769,6 +776,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
         self.gap = GAP  # (between the pages and around them: 0 to hide the gaps, see set_gaps)
         self.turn = 0  # degrees (clockwise) the view turns every page: not the file (see set_turn)
         self._lens = None  # (la lupa, hecha la primera vez que se usa: magnifier.py)
+        from .objecttool import ObjectTool
+
+        self.objects_tool = ObjectTool(self)  # (the tool Select objects: objecttool.py)
         # 'select': selects, moves and resizes; 'hand': dragging scrolls; 'eraser': dragging erases;
         # else the kind of annotation that the tool makes: see annots.KINDS
         self.mode = "select"
@@ -835,10 +845,13 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
 
     field_at = None  # (set by the window: the form field at a place of a page; see forming.py)
     source_at = None  # (set by the window: Ctrl+Shift+click goes to the LaTeX source; see syncing.py)
+    object_handler = None  # (set by the window: the objects of the pages, and what is done to them; objects.py)
 
     def set_document(self, doc: pymupdf.Document | None, page: int = 0):
         """Show DOC (None: nothing), at PAGE."""
         self.hide_hints()
+        if "objects_tool" in self.__dict__:  # (los objetos elegidos eran de las páginas de antes)
+            self.objects_tool.forget()
         self.bar_at = None  # (otro documento: la barra de lectura empieza otra vez arriba)
         self._bar_items = []
         self.cancel_text()
@@ -1663,6 +1676,16 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
         page, point = self.locate(event.pos())
         if page is None:
             return
+        if self.mode == "objects" and self.object_handler is not None:
+            # El menú de los objetos: el de debajo del puntero, elegido antes si no lo estaba
+            tool = self.objects_tool
+            obj = po_at(tool.objects(page.number), point)
+            if obj is not None and (obj not in tool.chosen or tool.page != page.number):
+                tool.choose(page.number, [obj])
+            self.object_handler.object_menu(page.number, list(tool.chosen) if tool.page == page.number else [],
+                                            event.globalPos(), (point.x(), point.y()))
+            event.accept()
+            return
         self.cancel_polygon()
         item, _ = self._hit(event.pos())
         # Un clic derecho sobre una anotación no seleccionada la selecciona antes del menú.
@@ -1738,6 +1761,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
             self._lens.hide()
         if mode != TEXT_SELECT:
             self.clear_text_selection()
+        if mode != "objects" and "objects_tool" in self.__dict__:
+            self.objects_tool.clear()
         self.mode = mode
         # The hand tool uses QGraphicsView's own scroll drag; mousePressEvent hands those clicks to Qt.
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag if mode == "hand"
@@ -2045,6 +2070,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
         if self.space_pressed(event):  # (Space held: Hand, for a moment: see scrolling.py)
             event.accept()
             return
+        if self.mode == "objects" and self.objects_tool.key(event):  # (Supr, las flechas, Escape: objecttool.py)
+            event.accept()
+            return
         key = event.key()
         # Con un polígono a medias, Enter y Escape son suyos; si no, las flechas mueven la selección.
         if self._poly is not None and key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -2138,6 +2166,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
             if page is not None and self.source_at(page.number, point):
                 event.accept()
                 return
+        if self.mode == "objects" and self.doc is not None and event.button() == Qt.MouseButton.LeftButton:
+            # Seleccionar objetos: objecttool.py
+            self.setFocus()
+            page, point = self.locate(event.position().toPoint())
+            if page is not None and self.objects_tool.press(event, page, point):
+                self._drag = {"kind": "objects", "page": page, "start": point}
+            event.accept()
+            return
         if self.doc is not None and event.button() == Qt.MouseButton.LeftButton and self._editor is None:
             ctrl = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
             if self.mode in FOLLOWED_BY and self.field_at is not None:
@@ -2386,6 +2422,13 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
             return
         drag = self._drag
         pos = event.position().toPoint()
+        if self.mode == "objects" and self.doc is not None:
+            page, point = self.locate(pos)
+            if drag is not None and drag["kind"] == "objects":
+                self.objects_tool.move(drag["page"].mapFromScene(self.mapToScene(pos)))
+            elif drag is None:
+                self.objects_tool.hover(page, point)
+            return
         if self._poly is not None:
             # Con un polígono a medias, el lado elástico sigue al ratón aunque no haya arrastre.
             p = self._clamp(self._poly["page"], self._poly["page"].mapFromScene(self.mapToScene(pos)))
@@ -2621,6 +2664,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
             self.link_clicked.emit(pressed[1], pressed[2])
             return
         drag, self._drag = self._drag, None
+        if drag is not None and drag["kind"] == "objects":
+            point = drag["page"].mapFromScene(self.mapToScene(event.position().toPoint()))
+            self.objects_tool.release(point, (point - drag["start"]).manhattanLength() * self.zoom() > 3)
+            return
         if drag is not None and drag["kind"] == "magnifier":
             if self._lens is not None:
                 self._lens.hide()

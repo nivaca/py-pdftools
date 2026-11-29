@@ -16392,4 +16392,236 @@ Should the saved PDF also contain the annotations?</en>
     <en>on this computer</en>
     <tr>en este computador</tr>
   </text>
+  <text>
+    <en>Bring to front</en>
+    <tr>Traer al frente</tr>
+  </text>
+  <text>
+    <en>Brought to the front</en>
+    <tr>Traído al frente</tr>
+  </text>
+  <text>
+    <en>Colour changed</en>
+    <tr>Color cambiado</tr>
+  </text>
+  <text>
+    <en>Colour space</en>
+    <tr>Espacio de color</tr>
+  </text>
+  <text>
+    <en>Compression</en>
+    <tr>Compresión</tr>
+  </text>
+  <text>
+    <en>Copy the text</en>
+    <tr>Copiar el texto</tr>
+  </text>
+  <text>
+    <en>Down:</en>
+    <tr>Hacia abajo:</tr>
+  </text>
+  <text>
+    <en>Fill colour</en>
+    <tr>Color de relleno</tr>
+  </text>
+  <text>
+    <en>Fill colour…</en>
+    <tr>Color de relleno…</tr>
+  </text>
+  <text>
+    <en>Filled</en>
+    <tr>Relleno</tr>
+  </text>
+  <text>
+    <en>Filled and stroked</en>
+    <tr>Relleno y trazado</tr>
+  </text>
+  <text>
+    <en>Group of drawings (form)</en>
+    <tr>Grupo de dibujos (formulario)</tr>
+  </text>
+  <text>
+    <en>Line colour</en>
+    <tr>Color de la línea</tr>
+  </text>
+  <text>
+    <en>Line colour…</en>
+    <tr>Color de la línea…</tr>
+  </text>
+  <text>
+    <en>Line width</en>
+    <tr>Grosor de la línea</tr>
+  </text>
+  <text>
+    <en>Line width changed</en>
+    <tr>Grosor de la línea cambiado</tr>
+  </text>
+  <text>
+    <en>Line width…</en>
+    <tr>Grosor de la línea…</tr>
+  </text>
+  <text>
+    <en>Move by</en>
+    <tr>Mover</tr>
+  </text>
+  <text>
+    <en>Move by…</en>
+    <tr>Mover…</tr>
+  </text>
+  <text>
+    <en>Object resized</en>
+    <tr>Objeto redimensionado</tr>
+  </text>
+  <text>
+    <en>Only pictures and groups of drawings can be brought to the front or sent to the back</en>
+    <tr>Solo las imágenes y los grupos de dibujos pueden traerse al frente o enviarse al fondo</tr>
+  </text>
+  <text>
+    <en>Painted</en>
+    <tr>Pintado</tr>
+  </text>
+  <text>
+    <en>Picture (inline)</en>
+    <tr>Imagen (en línea)</tr>
+  </text>
+  <text>
+    <en>Picture replaced</en>
+    <tr>Imagen reemplazada</tr>
+  </text>
+  <text>
+    <en>Pictures (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.gif *.webp)</en>
+    <tr>Imágenes (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.gif *.webp)</tr>
+  </text>
+  <text>
+    <en>Pixels</en>
+    <tr>Píxeles</tr>
+  </text>
+  <text>
+    <en>Place</en>
+    <tr>Lugar</tr>
+  </text>
+  <text>
+    <en>Properties of the object</en>
+    <tr>Propiedades del objeto</tr>
+  </text>
+  <text>
+    <en>Replace the picture</en>
+    <tr>Reemplazar la imagen</tr>
+  </text>
+  <text>
+    <en>Replace the picture…</en>
+    <tr>Reemplazar la imagen…</tr>
+  </text>
+  <text>
+    <en>Resize</en>
+    <tr>Cambiar el tamaño</tr>
+  </text>
+  <text>
+    <en>Resize…</en>
+    <tr>Cambiar el tamaño…</tr>
+  </text>
+  <text>
+    <en>Resolution</en>
+    <tr>Resolución</tr>
+  </text>
+  <text>
+    <en>Save the picture as it is kept…</en>
+    <tr>Guardar la imagen tal como está guardada…</tr>
+  </text>
+  <text>
+    <en>Scale</en>
+    <tr>Escala</tr>
+  </text>
+  <text>
+    <en>Select all of this kind on the page</en>
+    <tr>Elegir todos los de esta clase en la página</tr>
+  </text>
+  <text>
+    <en>Select none</en>
+    <tr>No elegir ninguno</tr>
+  </text>
+  <text>
+    <en>Select objects</en>
+    <tr>Seleccionar objetos</tr>
+  </text>
+  <text>
+    <en>Select objects of the page itself (text blocks, pictures, drawings): move them, resize them, delete them, change their colour; right-click for more</en>
+    <tr>Seleccionar objetos de la página misma (bloques de texto, imágenes, dibujos): moverlos, cambiarles el tamaño, borrarlos, cambiarles el color; clic derecho para más</tr>
+  </text>
+  <text>
+    <en>Send to back</en>
+    <tr>Enviar al fondo</tr>
+  </text>
+  <text>
+    <en>Sent to the back</en>
+    <tr>Enviado al fondo</tr>
+  </text>
+  <text>
+    <en>Size, in per cent:</en>
+    <tr>Tamaño, en porcentaje:</tr>
+  </text>
+  <text>
+    <en>Stroked</en>
+    <tr>Trazado</tr>
+  </text>
+  <text>
+    <en>Text can be moved, not scaled</en>
+    <tr>El texto puede moverse, no escalarse</tr>
+  </text>
+  <text>
+    <en>Text colour</en>
+    <tr>Color del texto</tr>
+  </text>
+  <text>
+    <en>Text colour…</en>
+    <tr>Color del texto…</tr>
+  </text>
+  <text>
+    <en>The content of the page can't be read: {error}</en>
+    <tr>El contenido de la página no se puede leer: {error}</tr>
+  </text>
+  <text>
+    <en>The object is drawn flat: it can't be changed</en>
+    <tr>El objeto está dibujado plano: no se puede cambiar</tr>
+  </text>
+  <text>
+    <en>This drawing also clips what follows: it can't be changed</en>
+    <tr>Este dibujo también recorta lo que sigue: no se puede cambiar</tr>
+  </text>
+  <text>
+    <en>To the right:</en>
+    <tr>Hacia la derecha:</tr>
+  </text>
+  <text>
+    <en>Width, in points:</en>
+    <tr>Grosor, en puntos:</tr>
+  </text>
+  <text>
+    <en>{count} object deleted</en>
+    <tr>{count} objeto borrado</tr>
+  </text>
+  <text>
+    <en>{count} object moved</en>
+    <tr>{count} objeto movido</tr>
+  </text>
+  <text>
+    <en>{count} objects deleted</en>
+    <tr>{count} objetos borrados</tr>
+  </text>
+  <text>
+    <en>{count} objects moved</en>
+    <tr>{count} objetos movidos</tr>
+  </text>
+  <text>
+    <en>{dpi} dpi</en>
+    <tr>{dpi} ppp</tr>
+  </text>
+  <text>
+    <en>{w} × {h} mm</en>
+    <tr>{w} × {h} mm</tr>
+  </text>
+  <text>
+    <en>{x} × {y} mm from the top left</en>
+    <tr>{x} × {y} mm desde arriba a la izquierda</tr>
+  </text>
 </interface>

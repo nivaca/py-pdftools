@@ -52,6 +52,7 @@ from .pictures import PicturesMixin
 from .snapshots import SnapshotsMixin
 from .syncing import SyncingMixin
 from .asking import AskingMixin
+from .objects import ObjectsMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
 from .results import ResultsMixin
@@ -91,6 +92,8 @@ DISK_SLICE = 0.012  # seconds of looking for thumbnails on disk at each turn of 
 # kinds of annotations they make (annots.KINDS)
 TOOLS = [
     [("select", "edit-select", N_("Select, move and resize annotations; drag around them to select several")),
+     ("objects", "pdftools-objects", N_("Select objects of the page itself (text blocks, pictures, drawings): move "
+                                        "them, resize them, delete them, change their colour; right-click for more")),
      ("selecttext", "edit-select-text", N_("Select text: drag over it (Alt+drag: a column; across pages too), "
                                            "double-click a word, triple-click a line, Shift+click to extend; "
                                            "Ctrl+C copies it, right-click for more")),
@@ -136,7 +139,8 @@ DEFAULT_MODE = "read"  # (the mode of the window the first time; then, the one i
 TOOL_BARS = [("selection", N_("Selection")), ("markup", N_("Text markup")), ("notes", N_("Notes and text")),
              ("shapes", N_("Shapes")), ("drawing", N_("Drawing"))]
 TOOL_NAMES = {"select": N_("Select"), "selecttext": N_("Select text"), "hand": N_("Hand"),
-              "zoomarea": N_("Zoom to area"), "magnifier": N_("Magnifier"), "snapshot": N_("Picture of an area"), "link": N_("Link"), "eraser": N_("Eraser"), "replace": N_("Replace text"),
+              "zoomarea": N_("Zoom to area"), "magnifier": N_("Magnifier"), "snapshot": N_("Picture of an area"),
+              "objects": N_("Select objects"), "link": N_("Link"), "eraser": N_("Eraser"), "replace": N_("Replace text"),
               "typewriter": N_("Typewriter"), "mark": N_("Check mark"), "signature": N_("Signature"),
               "attachment": N_("Attach file")}  # (the tool; the annotation it makes is an "Attached file")
 # the marks of the Check mark tool, drawn in a square of side 1: strokes (a drawing), or None (a dot: a disc)
@@ -272,7 +276,7 @@ class EscapeToDocument(QObject):
         return False
 
 class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
-                 LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin,
+                 LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
@@ -334,6 +338,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_layers()
         self._init_snapshots()
         self._init_syncing()
+        self._init_objects()
         self.show_start()
         self._build_history()
         self._build_form()

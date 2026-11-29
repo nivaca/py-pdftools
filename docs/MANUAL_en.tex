@@ -1297,6 +1297,34 @@ ungroups them (\key{Ctrl+Shift+G}); locks them; and aligns them (left
 sides, centres, tops\ldots), spreads them evenly or makes them the same
 size. \menu{Edit\then Remove annotations} deletes those of the page, or all.
 
+\subsection{The objects of the page}
+
+\index{tools!select objects@Select objects}\index{objects of the page}%
+Annotations lie over the page; the tool Select objects (\key{Shift+V}, in
+the toolbar Selection) works on the page itself: its blocks of text, its
+pictures, its drawings and groups of drawings. The object under the pointer
+is framed in orange; a click chooses it (\key{Ctrl} or \key{Shift}+click
+adds or takes away one more), and a frame dragged round several chooses
+them all. Dragging the objects chosen moves them; the corners of a single
+picture, group or drawing resize it, keeping its proportions. \key{Del}
+deletes them, the arrows move them a point (\key{Shift}: ten), \key{Escape}
+leaves them, and \key{Ctrl+A} chooses every object of the page.
+
+The right click offers the rest: copy the picture, the text, or all as a
+picture; save the picture as it is kept in the file, or replace it with
+another; delete; move by a distance in millimetres, or resize in per cent;
+the fill colour, line colour and line width of drawings, and the colour of
+text; bring a picture to the front or send it to the back; mark for
+redaction, keep in sight as a snapshot, read again by OCR, crop the pages
+to it; choose all on the page, or all of the same kind; and the properties
+of the object (its place and size, its fonts, its pixels and resolution,
+its compression). Each change is one step of the history.
+
+Only what the page's content draws is changed, in place: nothing else of the
+page is touched. Text can be moved and coloured, not edited or scaled; a
+drawing that also clips what follows can't be moved; and what lies inside a
+group of drawings moves with the group.
+
 \subsection{Find and highlight}
 \label{sec:findmark}
 
@@ -2640,6 +2668,7 @@ Key & Action\\
 \key{V}, \key{X}, \key{M}, \key{Z} & Select, Select text, Hand, Zoom to area\\
 \key{Shift+Z} & Magnifier\\
 \key{Shift+X} & Picture of an area\\
+\key{Shift+V} & Select objects (of the page itself)\\
 \key{F1} & tips for this mode\\
 \key{Ctrl+Shift+P}, \key{Ctrl+Alt+I} & find a command\\
 \key{Ctrl+F6}, \key{Ctrl+Shift+F6} & next and previous panel\\

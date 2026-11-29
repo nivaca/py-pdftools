@@ -1368,6 +1368,36 @@ centros, bordes superiores\ldots), las reparte por igual o les da el mismo
 tamaño. \menu{Editar\then Quitar anotaciones} borra las de la página, o
 todas.
 
+\subsection{Los objetos de la página}
+
+\index{herramientas!seleccionar objetos@Seleccionar objetos}\index{objetos de la pagina@objetos de la página}%
+Las anotaciones están sobre la página; la herramienta Seleccionar objetos
+(\key{Mayús+V}, en la barra Selección) trabaja sobre la página misma: sus
+bloques de texto, sus imágenes, sus dibujos y grupos de dibujos. El objeto
+bajo el puntero se enmarca en naranja; un clic lo elige (\key{Ctrl} o
+\key{Mayús}+clic añade o quita uno más), y un marco arrastrado alrededor de
+varios los elige todos. Arrastrar los elegidos los mueve; las esquinas de
+una sola imagen, grupo o dibujo le cambian el tamaño, sin cambiar sus
+proporciones. \key{Supr} los borra, las flechas los mueven un punto
+(\key{Mayús}: diez), \key{Escape} los deja, y \key{Ctrl+A} elige todos los
+objetos de la página.
+
+El clic derecho ofrece lo demás: copiar la imagen, el texto, o todo como
+imagen; guardar la imagen tal como está guardada en el archivo, o
+reemplazarla por otra; borrar; mover una distancia en milímetros, o cambiar
+el tamaño en porcentaje; el color de relleno, el color y el grosor de la
+línea de los dibujos, y el color del texto; traer una imagen al frente o
+enviarla al fondo; marcar para censurar, tener a la vista como
+instantánea, leer de nuevo con el OCR, recortar las páginas a ella; elegir
+todos los de la página, o todos los de la misma clase; y las propiedades
+del objeto (su lugar y tamaño, sus fuentes, sus píxeles y su resolución, su
+compresión). Cada cambio es un paso del historial.
+
+Solo cambia lo que dibuja el contenido de la página, en su sitio: nada más
+de la página se toca. El texto puede moverse y cambiar de color, no
+editarse ni escalarse; un dibujo que también recorta lo que sigue no puede
+moverse; y lo que hay dentro de un grupo de dibujos se mueve con el grupo.
+
 \subsection{Buscar y resaltar}
 \label{sec:findmark}
 
@@ -2782,6 +2812,7 @@ Tecla & Acción\\
 \key{V}, \key{X}, \key{M}, \key{Z} & Seleccionar, Seleccionar texto, Mano, Ampliar una zona\\
 \key{Shift+Z} & Lupa\\
 \key{Shift+X} & Imagen de una zona\\
+\key{Shift+V} & Seleccionar objetos (de la página misma)\\
 \key{F1} & consejos de este modo\\
 \key{Ctrl+Mayús+P}, \key{Ctrl+Alt+I} & buscar una orden\\
 \key{Ctrl+F6}, \key{Ctrl+Shift+F6} & panel siguiente y anterior\\
