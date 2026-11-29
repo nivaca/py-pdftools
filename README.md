@@ -392,7 +392,9 @@ shows what a document is (its metadata, file, pages, security) and the
 fonts it uses. Tools > Compare > Compare visually shows this document and
 another PDF page by page, side by side with what differs framed, or one over
 the other (this one red, the other blue, black where they agree), and goes
-from one page that differs to the next.
+from one page that differs to the next; the pages are first paired by what
+they have, so that one added or taken out doesn't make all the later ones
+differ.
 
 Tools > Word index (from pdf-word-finder; also a button on the toolbar
 Find) finds the words, phrases or

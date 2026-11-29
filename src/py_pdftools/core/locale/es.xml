@@ -15360,4 +15360,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>Photographs, plates and facsimiles as they are, in any reading colours</en>
     <tr>Fotografías, láminas y facsímiles tal como son, con cualquier color de lectura</tr>
   </text>
+  <text>
+    <en>Line up added and removed pages</en>
+    <tr>Alinear las páginas añadidas y quitadas</tr>
+  </text>
+  <text>
+    <en>The pages paired by what they have, so that one added or taken out stands alone and those after it are compared with theirs; unticked, page N with page N</en>
+    <tr>Las páginas emparejadas por lo que tienen, para que una añadida o quitada quede sola y las siguientes se comparen con las suyas; sin marcar, la página N con la página N</tr>
+  </text>
+  <text>
+    <en>{here} here and {there} there</en>
+    <tr>{here} aquí y {there} allí</tr>
+  </text>
 </interface>

@@ -74,3 +74,40 @@ def test_the_window_of_the_comparison(window, tmp_path):
         view.close()
     assert here.is_closed and there.is_closed
     assert window.a_visual_compare.text() == "Compare visually…"
+
+
+def test_pages_lined_up(tmp_path):
+    """As PDF4QT's diff: a page added or taken out stands alone, and those after it are compared with theirs."""
+    a = pymupdf.open(book(tmp_path / "a.pdf", {}))
+    b = pymupdf.open()
+    b.insert_pdf(a, from_page=0, to_page=1)
+    b.new_page().insert_text((72, 100), "A page that the first hasn't", fontsize=14)
+    b.insert_pdf(a, from_page=2, to_page=4)  # (and the last page of A left out)
+    b.save(tmp_path / "b.pdf")
+    pairs = visual.pair_pages(a, b)
+    assert pairs == [(0, 0), (1, 1), (None, 2), (2, 3), (3, 4), (4, 5), (5, None)]
+    assert visual.plain_pairs(a, b)[2] == (2, 2)
+    # Una página cambiada en su sitio sigue emparejada con la suya
+    c = pymupdf.open(book(tmp_path / "c.pdf", {3: "cat"}))
+    assert visual.pair_pages(a, c) == [(n, n) for n in range(6)]
+
+
+def test_lined_up_in_the_window(tmp_path):
+    from py_pdftools.gui.visualcompare import VisualCompare
+
+    QApplication.instance() or QApplication([])
+    a = pymupdf.open(book(tmp_path / "a.pdf", {}))
+    b = pymupdf.open()
+    b.new_page().insert_text((72, 100), "A new first page", fontsize=14)
+    b.insert_pdf(a)
+    holder = MainWindow()
+    try:
+        d = VisualCompare(holder, a, b, "a.pdf", "b.pdf")
+        assert d.count == 7 and d.pairs[0] == (None, 0)
+        d.show_page(1)
+        assert d.said.text() == "Page 1 here and 2 there: no difference"
+        d.lined_up.setChecked(False)
+        assert d.count == 7 and d.pairs[1] == (1, 1)
+        d.close()
+    finally:
+        holder.close()

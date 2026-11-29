@@ -1,6 +1,8 @@
 """La ventana de Comparar visualmente (Archivo > Comparar): dos PDF página a página, con lo que difiere a la vista
 (pages/visual.py). Lado a lado, cada par de páginas con las zonas distintas enmarcadas en las dos; superpuestas,
-este documento en rojo y el otro en azul, en negro lo que coincide. Se pasa de página en página, o a la
+este documento en rojo y el otro en azul, en negro lo que coincide. Las páginas se emparejan antes por lo que
+tienen, como en PDF4QT: una página añadida a uno o quitada del otro queda sola, y las de después vuelven a
+coincidir. Se pasa de par en par, o al
 siguiente (o anterior) página con diferencias, que se buscan al pedirlas. Compara los archivos tal como están
 guardados; ninguno se cambia."""
 
@@ -12,7 +14,7 @@ import pymupdf
 from PySide6.QtCore import QRectF, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
+    QApplication, QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSpinBox, QVBoxLayout,
 )
 
 from ..core.interface import tr
@@ -33,9 +35,17 @@ class VisualCompare(QDialog):
         self.setWindowTitle(tr("Compare visually: {here} and {there}", here=here_name, there=there_name))
         self.here, self.there = here, there
         self.names = (here_name, there_name)
-        self.count = max(here.page_count, there.page_count)
-        self.found: dict[int, list] = {}  # (page -> the rectangles that differ; computed when asked)
+        # (los pares de páginas: emparejadas por lo que tienen, o la N con la N)
+        self.pairs = visual.pair_pages(here, there)
+        self.count = len(self.pairs)
+        self.found: dict[int, list] = {}  # (pair -> the rectangles that differ; computed when asked)
         self.page = 0
+        self.lined_up = QCheckBox(tr("Line up added and removed pages"))
+        self.lined_up.setToolTip(tr("The pages paired by what they have, so that one added or taken out stands "
+                                    "alone and those after it are compared with theirs; unticked, page N with "
+                                    "page N"))
+        self.lined_up.setChecked(True)
+        self.lined_up.toggled.connect(self._pair_again)
         self.how = QComboBox()
         self.how.addItem(tr("Side by side"), "side")
         self.how.addItem(tr("Overlay"), "overlay")
@@ -68,6 +78,7 @@ class VisualCompare(QDialog):
         top.addWidget(self.number)
         top.addWidget(self.b_previous)
         top.addWidget(self.b_next)
+        top.addWidget(self.lined_up)
         top.addStretch(1)
         top.addWidget(self.legend)
         self.picture = QLabel()
@@ -88,9 +99,19 @@ class VisualCompare(QDialog):
 
     # ----------------------------------------------------------------- the pages
 
+    def _pair_again(self, on: bool):
+        self.pairs = visual.pair_pages(self.here, self.there) if on else visual.plain_pairs(self.here, self.there)
+        self.count = len(self.pairs)
+        self.found = {}
+        self.number.blockSignals(True)
+        self.number.setRange(1, self.count)
+        self.number.setSuffix(" / {}".format(self.count))
+        self.number.blockSignals(False)
+        self.show_page(min(self.page, self.count - 1))
+
     def _pages(self, n: int):
-        return (self.here[n] if n < self.here.page_count else None,
-                self.there[n] if n < self.there.page_count else None)
+        a, b = self.pairs[n] if 0 <= n < len(self.pairs) else (None, None)
+        return (self.here[a] if a is not None else None, self.there[b] if b is not None else None)
 
     def differences(self, n: int) -> list:
         """What differs on page N (rectangles in points), computed once."""
@@ -107,13 +128,15 @@ class VisualCompare(QDialog):
             self.number.blockSignals(False)
         rects = self.differences(n)
         here, there = self._pages(n)
+        a, b = self.pairs[n]
         if here is None or there is None:
-            self.said.setText(tr("Page {page} is only in {name}", page=n + 1,
+            self.said.setText(tr("Page {page} is only in {name}", page=(a if a is not None else b) + 1,
                                  name=self.names[0] if here is not None else self.names[1]))
-        elif rects:
-            self.said.setText(tr("Page {page}: {count} places differ", page=n + 1, count=len(rects)))
         else:
-            self.said.setText(tr("Page {page}: no difference", page=n + 1))
+            # (el número de cada documento, si no es el mismo: tras una página añadida, ya no lo es)
+            where = str(a + 1) if a == b else tr("{here} here and {there} there", here=a + 1, there=b + 1)
+            self.said.setText(tr("Page {page}: {count} places differ", page=where, count=len(rects)) if rects
+                              else tr("Page {page}: no difference", page=where))
         image = self.overlay(here, there) if self.how.currentData() == "overlay" else self.side(here, there, rects)
         self.picture.setPixmap(QPixmap.fromImage(image))
 

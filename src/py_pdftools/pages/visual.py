@@ -103,3 +103,47 @@ def tinted(page: pymupdf.Page | None, colour: int, scale: float) -> pymupdf.Pixm
     pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False)
     pix.tint_with(colour, 0xFFFFFF)
     return pix
+
+
+# ----------------------------------------------------------------- the pages paired, as PDF4QT's diff lines them up
+
+def _signature(page: pymupdf.Page) -> str:
+    """What a page is, to know it again in the other document: its words, or, without text (a scan), a coarse
+    picture of it in a few greys."""
+    words = " ".join(page.get_text().split())
+    if words:
+        return words
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(16 / max(page.rect.width, 1), 16 / max(page.rect.height, 1)),
+                          colorspace=pymupdf.csGRAY, alpha=False)
+    # (cuatro grises bastan: dos escaneos de la misma página dan casi lo mismo)
+    return "\x00" + bytes(v // 64 + 48 for v in pix.samples).decode("ascii")
+
+
+def pair_pages(doc: pymupdf.Document, other: pymupdf.Document) -> list[tuple[int | None, int | None]]:
+    """The pages of DOC and of OTHER put side by side by what they have (difflib), so that a page added to
+    one or taken out of the other doesn't make every later pair differ: (page of DOC, page of OTHER), 0-based,
+    None where one has a page the other hasn't. Pages changed, but at the same place, are still paired."""
+    import difflib
+
+    mine = [_signature(doc[n]) for n in range(doc.page_count)]
+    theirs = [_signature(other[n]) for n in range(other.page_count)]
+    pairs: list[tuple[int | None, int | None]] = []
+    for op, a0, a1, b0, b1 in difflib.SequenceMatcher(None, mine, theirs, autojunk=False).get_opcodes():
+        if op == "equal":
+            pairs += list(zip(range(a0, a1), range(b0, b1), strict=True))
+        elif op == "delete":
+            pairs += [(a, None) for a in range(a0, a1)]
+        elif op == "insert":
+            pairs += [(None, b) for b in range(b0, b1)]
+        else:
+            # Cambiadas en el mismo sitio: una con otra, mientras haya de las dos; las que sobran, solas
+            both = min(a1 - a0, b1 - b0)
+            pairs += list(zip(range(a0, a0 + both), range(b0, b0 + both), strict=True))
+            pairs += [(a, None) for a in range(a0 + both, a1)] + [(None, b) for b in range(b0 + both, b1)]
+    return pairs
+
+
+def plain_pairs(doc: pymupdf.Document, other: pymupdf.Document) -> list[tuple[int | None, int | None]]:
+    """Page N with page N, as far as each document goes."""
+    return [(n if n < doc.page_count else None, n if n < other.page_count else None)
+            for n in range(max(doc.page_count, other.page_count))]
