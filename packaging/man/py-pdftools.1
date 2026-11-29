@@ -3101,6 +3101,8 @@ positional arguments:
     show      the bookmarks of a PDF as text
     set       give a PDF the bookmarks of a text file, in place of those it
               has
+    contents  put first a page of contents made of the bookmarks, each line
+              a link to its place
 
 options:
   -h, --help  show this help message and exit
@@ -3129,6 +3131,21 @@ positional arguments:
 options:
   -h, --help           show this help message and exit
   -o, --output FILE    the PDF made
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS bookmarks contents
+.nf
+usage: py-pdftools bookmarks contents [-h] -o FILE [--title TITLE]
+                                      [--password PASSWORD]
+                                      FILE
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
+  --title TITLE        the title of the page (default: Contents)
   --password PASSWORD  the password of the PDFs, if they have one
 .fi
 .SS find-words

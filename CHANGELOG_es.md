@@ -19,6 +19,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Comentarios propios: escritos una vez en Configuración > Anotaciones (Mis
   comentarios), el clic derecho en una página pone uno allí como nota
   (Añadir un comentario aquí).
+- Una página de índice hecha con los marcadores, al principio: con sangría,
+  puntos guía y las etiquetas de las páginas, cada línea un enlace a su
+  lugar (Hacer con ellos una página de índice… en el panel Marcadores,
+  `py-pdftools bookmarks contents`).
 
 ## 1.30.0 — 2026-11-29
 

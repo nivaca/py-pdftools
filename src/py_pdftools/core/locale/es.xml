@@ -17012,4 +17012,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>Write your comments in Settings &gt; Annotations…</en>
     <tr>Escriba sus comentarios en Configuración &gt; Anotaciones…</tr>
   </text>
+  <text>
+    <en>A contents page made of the bookmarks</en>
+    <tr>Una página de índice hecha con los marcadores</tr>
+  </text>
+  <text>
+    <en>Make a contents page</en>
+    <tr>Hacer una página de índice</tr>
+  </text>
+  <text>
+    <en>Make a contents page from them…</en>
+    <tr>Hacer con ellos una página de índice…</tr>
+  </text>
+  <text>
+    <en>The document has no bookmarks</en>
+    <tr>El documento no tiene marcadores</tr>
+  </text>
+  <text>
+    <en>put first a page of contents made of the bookmarks, each line a link to its place</en>
+    <tr>poner al principio una página de índice hecha con los marcadores, cada línea un enlace a su lugar</tr>
+  </text>
+  <text>
+    <en>the title of the page (default: Contents)</en>
+    <tr>el título de la página (por omisión: Contenido)</tr>
+  </text>
+  <text>
+    <en>{count} contents pages made of the bookmarks</en>
+    <tr>{count} páginas de índice hechas con los marcadores</tr>
+  </text>
+  <text>
+    <en>{path} has no bookmarks</en>
+    <tr>{path} no tiene marcadores</tr>
+  </text>
 </interface>

@@ -586,6 +586,7 @@ The command line
                                                        the pages of each term
     $ py-pdftools bookmarks show book.pdf -o outline.txt   the bookmarks as text
     $ py-pdftools bookmarks set book.pdf outline.txt -o new.pdf   and back
+    $ py-pdftools bookmarks contents book.pdf -o new.pdf   a contents page first
 
 `py-pdftools COMMAND -h` explains each command. `py-pdftools completion
 bash|fish|zsh` prints a completion script for the shell. The commands are

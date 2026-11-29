@@ -3214,6 +3214,17 @@ and papers repeats the same remarks; own stamps were pictures, not text.
 The note is added at once, with its text: the usual way of making a note
 opens a field to write it, which here has nothing to do.
 
+The fourth, from cpdf and PDFsam: a page of contents made of the
+bookmarks, put first, each line a link to its place. The page is laid out
+with PyMuPDF in a font of the system that has Greek and Cyrillic (the
+PDF's Helvetica would have turned them to dots again), embedded with only
+the letters it uses. It is inserted as the page tools insert pages, so the
+book keeps its labels, bookmarks and links, and the links and a bookmark
+to the contents are added in the same step. Two things needed care. In a
+book without labels, its numbers move once the contents are before them,
+so they are counted as they will be. In a book with labels, the inserted
+page took the label "1" of a range of its own; it has none now.
+
 Testing
 -------
 

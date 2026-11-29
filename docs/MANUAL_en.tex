@@ -849,6 +849,12 @@ end of a line leaves that bookmark closed. A bookmark that keeps its page
 keeps its place on the page and its style. A wrong line is shown with its
 number, and nothing changes. \texttt{py-pdftools bookmarks show} and
 \texttt{set} do the same from the command line.
+\index{bookmarks!contents page}\menu{Make a contents page from them}
+puts first a page (or more) of contents: the bookmarks, indented by level,
+with dot leaders and the label of each page (or its number, as it is once
+the contents are there), each line a link to its place, and a bookmark to
+it. The book keeps its labels, links and bookmarks; the contents pages
+have no label. \texttt{py-pdftools bookmarks contents} does the same.
 \key{Ctrl+B} adds a bookmark at the place shown from anywhere in the window,
 and \menu{View\then Go to\then Next bookmark} and \menu{Previous bookmark}
 go through them in the order of the pages.

@@ -3273,6 +3273,8 @@ argumentos posicionales:
     show      los marcadores de un PDF como texto
     set       dar a un PDF los marcadores de un archivo de texto, en lugar
               de los que tiene
+    contents  poner al principio una página de índice hecha con los
+              marcadores, cada línea un enlace a su lugar
 
 opciones:
   -h, --help  mostrar esta ayuda y terminar
@@ -3302,6 +3304,21 @@ argumentos posicionales:
 opciones:
   -h, --help            mostrar esta ayuda y terminar
   -o, --output ARCHIVO  el PDF hecho
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS bookmarks contents
+.nf
+uso: py-pdftools bookmarks contents [-h] -o ARCHIVO [--title TITLE]
+                                    [--password PASSWORD]
+                                    ARCHIVO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
+  --title TITLE         el título de la página (por omisión: Contenido)
   --password PASSWORD   la contraseña de los PDF, si la tienen
 .fi
 .SS find-words

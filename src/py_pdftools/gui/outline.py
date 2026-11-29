@@ -12,6 +12,7 @@ others."""
 
 from __future__ import annotations
 
+import dataclasses
 import os
 from collections import Counter
 
@@ -23,7 +24,7 @@ from PySide6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from ..core.interface import tr
+from ..core.interface import ntr, tr
 
 PAGE, TOP = Qt.ItemDataRole.UserRole, Qt.ItemDataRole.UserRole + 1  # (the page, 0-based; the y it points at)
 DEST = Qt.ItemDataRole.UserRole + 2  # (the rest of the bookmark, as PyMuPDF gives it: its kind, colour, style...)
@@ -297,6 +298,9 @@ class OutlineMixin:
         menu.addAction(tr("Save the bookmarks as text…"), self.save_bookmarks_text).setEnabled(
             self.doc is not None and tree.topLevelItemCount() > 0)
         menu.addAction(tr("Bookmarks from a text file…"), self.bookmarks_from_text).setEnabled(self.doc is not None)
+        # (una página de índice al principio, con enlaces: see pages/contents.py)
+        menu.addAction(tr("Make a contents page from them…"), self.contents_page).setEnabled(
+            self.doc is not None and tree.topLevelItemCount() > 0)
         self.show_menu(menu, tree.viewport().mapToGlobal(pos))
 
     def _outline_hover(self, item, _column: int = 0):
@@ -510,6 +514,46 @@ class OutlineMixin:
             return False
         return self.write_outline(toc, message=tr("Bookmarks read from {name} ({count})",
                                                   name=os.path.basename(source), count=len(toc)))
+
+
+    def contents_page(self, title: str | None = None) -> bool:
+        """A page of contents made of the bookmarks, put first, each line a link to its place, with a bookmark
+        to it (see pages/contents.py); TITLE, else asked for. One change of the document."""
+        import tempfile
+
+        from ..pages import contents, labels, view
+
+        toc = self.doc.get_toc(simple=False) if self.doc is not None else []
+        if not toc:
+            self.status(tr("The document has no bookmarks"), error=True)
+            return False
+        if title is None:
+            title, ok = QInputDialog.getText(self, tr("Make a contents page"), tr("Its title:"), text=tr("Contents"))
+            if not ok or not title.strip():
+                return False
+        state = self.pages_state()
+        ranges = list(state.ranges)
+        rect = self.doc[0].rect
+        data, lines, count = contents.make(toc, self.page_labels() if ranges else None, self.count,
+                                           (rect.width, rect.height), title.strip())
+        handle, source = tempfile.mkstemp(suffix=".pdf")
+        try:
+            with os.fdopen(handle, "wb") as f:
+                f.write(data)
+            opening = state.opening
+
+            def apply(pdf):
+                after = contents.insert(pdf, source, lines, count, ranges, title.strip())
+                if ranges:
+                    labels.write_labels(pdf, after)
+                # (la página de apertura, si la hay, sigue siendo la misma, ahora más adelante)
+                if opening.page is not None:
+                    view.write_view(pdf, dataclasses.replace(opening, page=opening.page + count))
+
+            return self.transform(apply, page=0, message=ntr("A contents page made of the bookmarks",
+                                                             "{count} contents pages made of the bookmarks", count))
+        finally:
+            os.remove(source)
 
 
 def _parents(item: QTreeWidgetItem) -> list[QTreeWidgetItem]:

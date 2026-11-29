@@ -622,6 +622,7 @@ La línea de órdenes
                                                        las páginas de cada término
     $ py-pdftools bookmarks show libro.pdf -o indice.txt   los marcadores como texto
     $ py-pdftools bookmarks set libro.pdf indice.txt -o nuevo.pdf   y de vuelta
+    $ py-pdftools bookmarks contents libro.pdf -o nuevo.pdf   una página de índice al principio
 
 `py-pdftools ORDEN -h` explica cada orden. `py-pdftools completion
 bash|fish|zsh` imprime el script de completado del shell. Las órdenes son

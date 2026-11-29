@@ -18,6 +18,10 @@ Debian package, the RPM, the wheel and the source, are on
   with visible text are never read.
 - Your own comments: written once in Settings > Annotations (My comments),
   the right click on a page puts one there as a note (Add a comment here).
+- A contents page made of the bookmarks, put first: indented, with dot
+  leaders and the page labels, each line a link to its place (Make a
+  contents page from them… in the Bookmarks panel,
+  `py-pdftools bookmarks contents`).
 
 ## 1.30.0 — 2026-11-29
 
