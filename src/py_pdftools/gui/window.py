@@ -1796,12 +1796,15 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
     # ----------------------------------------------------------------- documents
 
     def open_dialog(self):
-        from ..core import ebooks
+        from ..core import formats
 
-        # (los PDF, y los libros que se abren hechos PDF: core/ebooks.py)
-        filters = ";;".join((tr("PDF and e-books (*.pdf {patterns})", patterns=ebooks.filter_pattern()),
+        # (los PDF, y los libros y documentos que se abren hechos PDF: core/formats.py)
+        everything = formats.patterns(formats.ASSOCIATED) + " *.txt"
+        filters = ";;".join((tr("Everything it opens ({patterns})", patterns=everything),
                              tr("PDF files (*.pdf)"),
-                             tr("E-books and other documents ({patterns})", patterns=ebooks.filter_pattern())))
+                             tr("E-books and other documents ({patterns})", patterns=formats.patterns(formats.EBOOKS)),
+                             tr("Documents made a PDF by Pandoc ({patterns})",
+                                patterns=formats.patterns(formats.DOCUMENTS) + " *.txt")))
         name, _ = QFileDialog.getOpenFileName(self, tr("Open PDF"), self.last_dir(), filters)
         if name:
             self.open_path(Path(name))
@@ -1850,10 +1853,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if not path.is_file():
             self.status(tr("{path} not found", path=path), error=True)
             return False
-        from ..core import ebooks
+        from ..core import formats
 
-        if ebooks.convertible(path):  # (un libro electrónico: primero se hace un PDF de él)
+        found = formats.kind(path)
+        if found == "ebook":  # (un libro electrónico: primero se hace un PDF de él)
             return self.open_converted(path, place)
+        if found == "document":  # (un documento de Word, Markdown...: Pandoc hace el PDF; files.py)
+            return self.from_document_dialog(path) is not None
         if not self.maybe_discard():
             return False
         if self.path is not None:
@@ -4566,9 +4572,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
 
     @staticmethod
     def _openable(name: str) -> bool:
-        from ..core import ebooks
+        from ..core import formats
 
-        return name.lower().endswith(".pdf") or ebooks.convertible(Path(name))
+        return formats.openable(name)
 
     def dragEnterEvent(self, event):
         if any(self._openable(u.toLocalFile()) for u in event.mimeData().urls()):

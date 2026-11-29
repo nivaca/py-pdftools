@@ -173,6 +173,13 @@ EOF
             <key>CFBundleTypeExtensions</key><array><string>pdf</string></array>
             <key>CFBundleTypeMIMETypes</key><array><string>application/pdf</string></array>
         </dict>
+        <dict>
+            <key>CFBundleTypeName</key><string>Document opened as a PDF</string>
+            <key>CFBundleTypeRole</key><string>Viewer</string>
+            <key>LSHandlerRank</key><string>Alternate</string>
+            <key>CFBundleTypeExtensions</key><array><string>epub</string><string>mobi</string><string>fb2</string><string>fbz</string><string>cbz</string><string>xps</string><string>oxps</string><string>djvu</string><string>djv</string><string>md</string><string>markdown</string><string>docx</string><string>odt</string><string>html</string><string>htm</string><string>tex</string><string>rst</string><string>org</string><string>rtf</string><string>ipynb</string><string>typ</string><string>opml</string></array>
+            <key>CFBundleTypeMIMETypes</key><array><string>application/epub+zip</string><string>application/oxps</string><string>application/rtf</string><string>application/vnd.comicbook+zip</string><string>application/vnd.ms-xpsdocument</string><string>application/vnd.oasis.opendocument.text</string><string>application/vnd.openxmlformats-officedocument.wordprocessingml.document</string><string>application/x-fictionbook+xml</string><string>application/x-ipynb+json</string><string>application/x-mobipocket-ebook</string><string>application/x-zip-compressed-fb2</string><string>image/vnd.djvu</string><string>text/html</string><string>text/markdown</string><string>text/org</string><string>text/x-opml+xml</string><string>text/x-rst</string><string>text/x-tex</string></array>
+        </dict>
     </array>
 </dict>
 </plist>

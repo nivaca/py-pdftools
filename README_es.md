@@ -265,7 +265,9 @@ La ventana
 Un documento se abre con Archivo > Abrir, o soltándolo sobre la ventana; un
 libro electrónico (EPUB, MOBI, FB2, CBZ, XPS, o DjVu con ddjvu, de
 DjVuLibre) se convierte antes en un PDF, guardado donde se le diga, y ese
-es el que se abre. Un documento que el programa hace (el PDF de un libro,
+es el que se abre; también un documento que lea Pandoc (Markdown, Word, ODT,
+HTML, LaTeX...), con Pandoc. Los gestores de archivos de Linux, Windows y
+macOS ofrecen py-pdftools en Abrir con para todos ellos. Un documento que el programa hace (el PDF de un libro,
 una copia buscable o firmada, un archivo combinado) se abre en una pestaña
 nueva: el abierto queda. Sus
 páginas se ven una debajo de otra, con sus miniaturas a la izquierda. La

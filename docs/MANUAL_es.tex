@@ -597,7 +597,13 @@ Cada uno se convierte antes en un PDF, que el programa pregunta dónde
 guardar (junto al libro, al principio), y ese PDF es el que se abre, para
 anotarlo y guardarlo como cualquier otro; el texto de un libro que se
 reacomoda se compone en páginas A5, y se conservan sus marcadores y su
-título. Un documento que el programa hace o al que se llega (este PDF de un
+título. Un documento que lea Pandoc (Markdown, Word, ODT, HTML, LaTeX,
+reStructuredText, Org, RTF, un cuaderno de Jupyter\dots) se abre del mismo
+modo, convertido en PDF por Pandoc, como lo hace \menu{Archivo\then
+Nuevo\then PDF nuevo a partir de un documento}. Los instaladores, el RPM y
+la AppImage ofrecen py-pdftools en el menú \menu{Abrir con} del gestor de
+archivos para todos estos archivos, los PDF y los demás, sin quitarle
+ninguno al programa que lo abre por omisión. Un documento que el programa hace o al que se llega (este PDF de un
 libro, una copia con texto buscable, una copia firmada, un PDF al que lleva
 un enlace, un archivo combinado) se abre en una pestaña nueva junto al
 abierto, que queda como estaba.

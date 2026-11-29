@@ -300,7 +300,19 @@ def build_windows(image: Path, output: Path, arch: str, iscc: str | None) -> Pat
 
 # --------------------------------------------------------------------------- macOS: py-pdftools.app in a .dmg
 
+def _formats():
+    """src/py_pdftools/core/formats.py, read from its file (it imports nothing as it loads): the files offered."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("formats", ROOT / "src" / "py_pdftools" / "core" / "formats.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def info_plist() -> dict:
+    formats = _formats()
+    others = formats.EBOOKS + formats.DOCUMENTS
     return {
         "CFBundleName": APP,
         "CFBundleDisplayName": APP,
@@ -325,6 +337,13 @@ def info_plist() -> dict:
             "LSHandlerRank": "Alternate",
             "CFBundleTypeExtensions": ["pdf"],
             "CFBundleTypeMIMETypes": ["application/pdf"],
+        }, {
+            # (los libros electrónicos y los documentos que se abren hechos PDF: core/formats.py)
+            "CFBundleTypeName": "Document opened as a PDF",
+            "CFBundleTypeRole": "Viewer",
+            "LSHandlerRank": "Alternate",
+            "CFBundleTypeExtensions": formats.extensions(others),
+            "CFBundleTypeMIMETypes": sorted({mime for _, mime in others if mime}),
         }],
     }
 

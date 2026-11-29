@@ -15333,10 +15333,6 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Haciendo un PDF de {name}…</tr>
   </text>
   <text>
-    <en>PDF and e-books (*.pdf {patterns})</en>
-    <tr>PDF y libros electrónicos (*.pdf {patterns})</tr>
-  </text>
-  <text>
     <en>The PDF made of {name}</en>
     <tr>El PDF hecho de {name}</tr>
   </text>
@@ -16807,5 +16803,17 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>A green frame around each picture of the pages</en>
     <tr>Un marco verde alrededor de cada imagen de las páginas</tr>
+  </text>
+  <text>
+    <en>Documents made a PDF by Pandoc ({patterns})</en>
+    <tr>Documentos que Pandoc convierte en PDF ({patterns})</tr>
+  </text>
+  <text>
+    <en>Everything it opens ({patterns})</en>
+    <tr>Todo lo que abre ({patterns})</tr>
+  </text>
+  <text>
+    <en>{path} is made a PDF by {command}, which is not installed</en>
+    <tr>{path} lo convierte en PDF {command}, que no está instalado</tr>
   </text>
 </interface>

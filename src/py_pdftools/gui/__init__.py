@@ -54,10 +54,10 @@ def main(argv: list[str] | None = None) -> int:
     from .navigation import split_place
 
     # (a file may come with a place: book.pdf#page=12, book.pdf#nameddest=intro)
-    from ..core.ebooks import KINDS
+    from ..core.formats import openable
 
-    # (los PDF, y los libros que se abren hechos PDF: core/ebooks.py)
-    files = [a for a in argv if split_place(a)[0].lower().endswith((".pdf", *KINDS))]
+    # (los PDF, y los libros y documentos que se abren hechos PDF: core/formats.py)
+    files = [a for a in argv if openable(split_place(a)[0])]
     # In the background (the setting): if the program runs already, it opens the files, at once, and this
     # start ends here, before Qt's widgets and the window are loaded.
     from . import instance

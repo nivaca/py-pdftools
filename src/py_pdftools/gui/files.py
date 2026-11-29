@@ -1138,14 +1138,18 @@ class FilesMixin:
                                               + tr("All files (*)"))
         return Path(name) if name else None
 
-    def from_document_dialog(self):
-        """File > New > PDF from a document: the document chosen made a PDF by Pandoc, and opened. Returns its
-        window."""
+    def from_document_dialog(self, source: Path | None = None):
+        """File > New > PDF from a document: the document chosen (or SOURCE, one opened, as with Open with)
+        made a PDF by Pandoc, and opened. Returns its window."""
         from ..core import pandoc
         from .redact import background
 
-        source = self.ask_document_source()
+        source = source or self.ask_document_source()
         if source is None:
+            return None
+        if not pandoc.available():
+            self.status(tr("{path} is made a PDF by {command}, which is not installed", path=source.name,
+                           command=pandoc.COMMAND), error=True)
             return None
         if pandoc.input_kind(source) is None:
             self.status(tr("{path}: not a kind of document {command} can read", path=source.name,
