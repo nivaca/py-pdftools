@@ -46,6 +46,8 @@ argumentos posicionales:
                        texto, partir los pliegos, igualar el fondo
     rasterize          hacer una copia de un PDF con páginas como imágenes,
                        sin texto
+    bookmarks          los marcadores de un PDF como texto, para corregirlos
+                       en un editor, y de vuelta
     find-words         en qué páginas (rotuladas) aparece cada palabra,
                        frase o patrón: un índice
     completion         imprimir el script de completado de un shell
@@ -3251,6 +3253,50 @@ opciones:
                         jpg: más pequeño, para fotografías
   --quality QUALITY     la calidad JPEG de las imágenes, 1-100
   --gray                imágenes en gris
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS bookmarks
+.nf
+uso: py-pdftools bookmarks [-h] ORDEN ...
+
+Los marcadores de un PDF como texto, uno por línea (el título, | y la
+página; dos espacios de sangría por nivel), para corregirlos en un editor de
+texto; y un PDF con los marcadores que escribe un archivo así.
+
+argumentos posicionales:
+  ORDEN
+    show      los marcadores de un PDF como texto
+    set       dar a un PDF los marcadores de un archivo de texto, en lugar
+              de los que tiene
+
+opciones:
+  -h, --help  mostrar esta ayuda y terminar
+.fi
+.SS bookmarks show
+.nf
+uso: py-pdftools bookmarks show [-h] [-o ARCHIVO] [--password PASSWORD]
+                                ARCHIVO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  escribirlos allí, no en la pantalla
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS bookmarks set
+.nf
+uso: py-pdftools bookmarks set [-h] -o ARCHIVO [--password PASSWORD]
+                               ARCHIVO TEXTO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+  TEXTO                 el archivo de marcadores
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
   --password PASSWORD   la contraseña de los PDF, si la tienen
 .fi
 .SS find-words

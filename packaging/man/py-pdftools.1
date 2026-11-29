@@ -41,6 +41,8 @@ positional arguments:
                        split spreads, even the background
     rasterize          make a copy of a PDF with pages as pictures, without
                        text
+    bookmarks          the bookmarks of a PDF as text, to edit in an editor,
+                       and back
     find-words         on which (labelled) pages each word, phrase or
                        pattern appears: an index
     completion         print the completion script of a shell
@@ -3078,6 +3080,49 @@ options:
                        for photographs
   --quality QUALITY    the JPEG quality of the pictures, 1-100
   --gray               pictures in grey
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS bookmarks
+.nf
+usage: py-pdftools bookmarks [-h] COMMAND ...
+
+The bookmarks of a PDF as text, one per line (the title, | and the page; two
+spaces of indent for each level), to edit in a text editor; and a PDF given
+the bookmarks such a file writes.
+
+positional arguments:
+  COMMAND
+    show      the bookmarks of a PDF as text
+    set       give a PDF the bookmarks of a text file, in place of those it
+              has
+
+options:
+  -h, --help  show this help message and exit
+.fi
+.SS bookmarks show
+.nf
+usage: py-pdftools bookmarks show [-h] [-o FILE] [--password PASSWORD] FILE
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    write them there, not on the screen
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS bookmarks set
+.nf
+usage: py-pdftools bookmarks set [-h] -o FILE [--password PASSWORD]
+                                 FILE TEXT
+
+positional arguments:
+  FILE                 source PDF
+  TEXT                 the file of bookmarks
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
   --password PASSWORD  the password of the PDFs, if they have one
 .fi
 .SS find-words

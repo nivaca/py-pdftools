@@ -6,18 +6,20 @@ Ctrl+B adds one at the place shown; View > Go to goes to the next or the previou
 
 They are edited there too (its right-click menu, F2, Delete): added at the place shown, renamed, deleted,
 moved, indented, made bold, italic or coloured, pointed at the place shown; or made from the headings of
-the text (the lines in a larger type than the body). Each change is a change of the document itself (see
-working.py), undone like the others."""
+the text (the lines in a larger type than the body); or written as a text file, edited in an editor and read
+back (core/bookmarkfile.py). Each change is a change of the document itself (see working.py), undone like the
+others."""
 
 from __future__ import annotations
 
+import os
 from collections import Counter
 
 import pymupdf
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QColorDialog, QDockWidget, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu, QMessageBox, QToolButton,
+    QColorDialog, QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu, QMessageBox, QToolButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -290,6 +292,11 @@ class OutlineMixin:
         style.addAction(tr("No colour"), lambda: self.style_bookmark("nocolor"))
         menu.addSeparator()
         menu.addAction(tr("Bookmarks from the headings…"), self.bookmarks_from_headings).setEnabled(self.doc is not None)
+        menu.addSeparator()
+        # (a text file, to write a long outline in an editor: see core/bookmarkfile.py)
+        menu.addAction(tr("Save the bookmarks as text…"), self.save_bookmarks_text).setEnabled(
+            self.doc is not None and tree.topLevelItemCount() > 0)
+        menu.addAction(tr("Bookmarks from a text file…"), self.bookmarks_from_text).setEnabled(self.doc is not None)
         self.show_menu(menu, tree.viewport().mapToGlobal(pos))
 
     def _outline_hover(self, item, _column: int = 0):
@@ -455,6 +462,54 @@ class OutlineMixin:
             if answer == QMessageBox.StandardButton.No:
                 toc = self._outline_toc() + toc
         return self.write_outline(toc, message=tr("Bookmarks made from {count} headings", count=len(found)))
+
+
+    def _bookmarks_text_path(self) -> str:
+        path = getattr(self, "path", None)
+        return str(path.with_suffix(".bookmarks.txt")) if path is not None else "bookmarks.txt"
+
+    def save_bookmarks_text(self, target: str | None = None) -> bool:
+        """The bookmarks written as a text file (TARGET, else asked for), one per line (see core/bookmarkfile.py)."""
+        from ..core import bookmarkfile
+
+        if self.doc is None:
+            return False
+        if target is None:
+            target, _ = QFileDialog.getSaveFileName(self, tr("Save the bookmarks as text"),
+                                                    self._bookmarks_text_path(), tr("Text (*.txt)"))
+            if not target:
+                return False
+        name = self.path.name if getattr(self, "path", None) is not None else ""
+        try:
+            with open(target, "w", encoding="utf-8") as f:
+                f.write(bookmarkfile.dump(self.doc.get_toc(simple=False), self.page_labels(), name))
+        except OSError as e:
+            self.status(tr("Could not write {path}: {error}", path=target, error=e), error=True)
+            return False
+        self.status(tr("Wrote {path}", path=target))
+        return True
+
+    def bookmarks_from_text(self, source: str | None = None) -> bool:
+        """The bookmarks a text file writes (SOURCE, else asked for), in place of those there are; those that keep
+        their title and page keep their place and style. A wrong line is said, and nothing changes."""
+        from ..core import bookmarkfile
+
+        if self.doc is None:
+            return False
+        if source is None:
+            source, _ = QFileDialog.getOpenFileName(self, tr("Bookmarks from a text file"),
+                                                    self._bookmarks_text_path(), tr("Text (*.txt);;All files (*)"))
+            if not source:
+                return False
+        try:
+            with open(source, encoding="utf-8-sig") as f:
+                text = f.read()
+            toc = bookmarkfile.parse(text, self.page_labels(), self.doc.page_count, self.doc.get_toc(simple=False))
+        except (OSError, UnicodeDecodeError, bookmarkfile.BookmarkError) as e:
+            QMessageBox.warning(self, tr("Bookmarks from a text file"), str(e))
+            return False
+        return self.write_outline(toc, message=tr("Bookmarks read from {name} ({count})",
+                                                  name=os.path.basename(source), count=len(toc)))
 
 
 def _parents(item: QTreeWidgetItem) -> list[QTreeWidgetItem]:

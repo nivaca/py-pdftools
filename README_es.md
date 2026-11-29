@@ -620,6 +620,8 @@ La línea de órdenes
     $ py-pdftools impose --help                        las órdenes de la imposición
     $ py-pdftools find-words libro.pdf amor "re:virtu(s|tem|tis)" --sort
                                                        las páginas de cada término
+    $ py-pdftools bookmarks show libro.pdf -o indice.txt   los marcadores como texto
+    $ py-pdftools bookmarks set libro.pdf indice.txt -o nuevo.pdf   y de vuelta
 
 `py-pdftools ORDEN -h` explica cada orden. `py-pdftools completion
 bash|fish|zsh` imprime el script de completado del shell. Las órdenes son

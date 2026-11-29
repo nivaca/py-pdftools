@@ -5,6 +5,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Los marcadores como archivo de texto: Guardar los marcadores como texto y
+  Marcadores de un archivo de texto (el clic derecho del panel Marcadores),
+  y `py-pdftools bookmarks show` y `set`. Uno por línea, el título, | y la
+  página como la imprime el libro (o @N), dos espacios de sangría por
+  nivel: un índice largo se escribe rápido en un editor.
+
 ## 1.30.0 — 2026-11-29
 
 - Arreglado: el texto que el OCR escribe en un documento perdía toda letra

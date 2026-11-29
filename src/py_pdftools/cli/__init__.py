@@ -13,6 +13,7 @@
     py-pdftools rasterize                          pages made pictures, without text
     py-pdftools clean-scans                        scanned pages straightened, cropped, split, evened
     py-pdftools form show | fill | table | flatten the data of forms
+    py-pdftools bookmarks show | set               the bookmarks as text, and back
     py-pdftools export pages | images | tables | text  pages as pictures, the pictures, tables, text
     py-pdftools pdf-version                        the version of PDFs, shown or changed; linearized copies
     py-pdftools audit                              what a PDF is made of; one of its objects
@@ -139,6 +140,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub._name_parser_map["rasterize"] = combine_cli.build_rasterize_parser(f"{PROG} rasterize")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "rasterize", (), tr("make a copy of a PDF with pages as pictures, without text")))
+    from . import bookmarks as bookmarks_cli
+
+    sub._name_parser_map["bookmarks"] = bookmarks_cli.build_parser(f"{PROG} bookmarks")
+    sub._choices_actions.append(sub._ChoicesPseudoAction(
+        "bookmarks", (), tr("the bookmarks of a PDF as text, to edit in an editor, and back")))
     from . import findwords as findwords_cli
 
     sub._name_parser_map["find-words"] = findwords_cli.build_parser(f"{PROG} find-words")
@@ -192,6 +198,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import combine as combine_cli
 
         return combine_cli.main_rasterize(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} rasterize")
+    if first and first[1] == "bookmarks":
+        from . import bookmarks as bookmarks_cli
+
+        return bookmarks_cli.main(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} bookmarks")
     if first and first[1] == "find-words":
         from . import findwords as findwords_cli
 

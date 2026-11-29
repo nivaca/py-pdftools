@@ -584,6 +584,8 @@ The command line
     $ py-pdftools impose --help                        the commands of imposition
     $ py-pdftools find-words book.pdf amor "re:virtu(s|tem|tis)" --sort
                                                        the pages of each term
+    $ py-pdftools bookmarks show book.pdf -o outline.txt   the bookmarks as text
+    $ py-pdftools bookmarks set book.pdf outline.txt -o new.pdf   and back
 
 `py-pdftools COMMAND -h` explains each command. `py-pdftools completion
 bash|fish|zsh` prints a completion script for the shell. The commands are

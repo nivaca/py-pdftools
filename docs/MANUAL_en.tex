@@ -829,6 +829,26 @@ word, and the buttons below open or close the whole tree. A click goes to
 the bookmark's place. Their right click adds a bookmark at the place shown,
 renames, deletes, moves and indents them, gives them a colour, bold or
 italics, and can make them from the headings of the text.
+\index{bookmarks!as text}%
+\menu{Save the bookmarks as text} writes them to a text file, one per line:
+the title, a bar and the page, as the book prints it (its label), with two
+spaces of indent for each level:
+
+\begin{verbatim}
+Preface | v
+Part one | 1
+  Chapter 1 | 3
+    A section | 7
+\end{verbatim}
+
+\noindent In a text editor a long outline is quicker to type, copied from
+the printed contents of a scanned book. \menu{Bookmarks from a text file}
+reads such a file back, in place of the bookmarks there are; \texttt{@15}
+is the 15th page of the file, whatever its label, and \texttt{[-]} at the
+end of a line leaves that bookmark closed. A bookmark that keeps its page
+keeps its place on the page and its style. A wrong line is shown with its
+number, and nothing changes. \texttt{py-pdftools bookmarks show} and
+\texttt{set} do the same from the command line.
 \key{Ctrl+B} adds a bookmark at the place shown from anywhere in the window,
 and \menu{View\then Go to\then Next bookmark} and \menu{Previous bookmark}
 go through them in the order of the pages.
@@ -2694,6 +2714,8 @@ $ py-pdftools form fill form.pdf data.json -o filled.pdf
 $ py-pdftools reduce scans.pdf -o smaller.pdf --level medium
 $ py-pdftools find-words book.pdf amor "re:virtu(s|tem|tis)" \
       --words-file names.txt --sort --txt index.txt
+$ py-pdftools bookmarks show book.pdf -o outline.txt
+$ py-pdftools bookmarks set book.pdf outline.txt -o new.pdf
 \end{verbatim}
 
 \noindent\index{page labels}%

@@ -5,6 +5,14 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The bookmarks as a text file: Save the bookmarks as text and Bookmarks
+  from a text file (the Bookmarks panel's right click), and
+  `py-pdftools bookmarks show` and `set`. One per line, the title, | and the
+  page as the book prints it (or @N), two spaces of indent for each level:
+  a long outline is typed quickly in an editor.
+
 ## 1.30.0 — 2026-11-29
 
 - Fixed: the text that OCR writes into a document lost every letter

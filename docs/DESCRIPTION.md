@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and twenty-four stages.
+I explain how it was made, in a hundred and twenty-five stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -3185,6 +3185,21 @@ Python. A word of Hebrew or Arabic is written in the order it is seen,
 since the readers turn it back. The words of a page turned a quarter had
 been stretched across instead of along; they now have their length. All
 this came out as 1.30.0.
+
+125. Ideas from the second survey
+---------------------------------
+
+I chose four ideas of the second survey. The first, from cpdf: the
+bookmarks written as a text file, one per line, and read back, since a
+long outline is typed faster in an editor than one bookmark at a time. The
+page is written as the book prints it, its label, because that is what one
+copies from a printed contents; `@N` names the page of the file. When the
+file is read back, a bookmark that keeps its title and page keeps its
+place on the page and its style, and a corrected title takes the place of
+the next bookmark of the same page. The first try lost the bookmarks of
+the manual: LaTeX writes them as named destinations, which did not
+survive being written again, so every bookmark read back points at its
+page. The same is `py-pdftools bookmarks show` and `set`.
 
 Testing
 -------

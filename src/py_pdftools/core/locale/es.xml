@@ -16884,4 +16884,92 @@ Should the saved PDF also contain the annotations?</en>
     <en>Click or drag to open the panel</en>
     <tr>Haga clic o arrastre para abrir el panel</tr>
   </text>
+  <text>
+    <en>Bookmarks from a text file</en>
+    <tr>Marcadores de un archivo de texto</tr>
+  </text>
+  <text>
+    <en>Bookmarks from a text file…</en>
+    <tr>Marcadores de un archivo de texto…</tr>
+  </text>
+  <text>
+    <en>Bookmarks of {name}, one per line: the title, | and the page.</en>
+    <tr>Marcadores de {name}, uno por línea: el título, | y la página.</tr>
+  </text>
+  <text>
+    <en>Bookmarks read from {name} ({count})</en>
+    <tr>Marcadores leídos de {name} ({count})</tr>
+  </text>
+  <text>
+    <en>Could not write {path}: {error}</en>
+    <tr>No se pudo escribir {path}: {error}</tr>
+  </text>
+  <text>
+    <en>Line {line}: indented more than one level below the bookmark before it</en>
+    <tr>Línea {line}: tiene más de un nivel de sangría por debajo del marcador anterior</tr>
+  </text>
+  <text>
+    <en>Line {line}: no page has the label {page}</en>
+    <tr>Línea {line}: ninguna página tiene la etiqueta {page}</tr>
+  </text>
+  <text>
+    <en>Line {line}: the document has no page {page}</en>
+    <tr>Línea {line}: el documento no tiene página {page}</tr>
+  </text>
+  <text>
+    <en>Line {line}: the page is missing (write | and the page after the title)</en>
+    <tr>Línea {line}: falta la página (escriba | y la página después del título)</tr>
+  </text>
+  <text>
+    <en>Line {line}: the title is missing</en>
+    <tr>Línea {line}: falta el título</tr>
+  </text>
+  <text>
+    <en>Line {line}: {page} is not a page</en>
+    <tr>Línea {line}: {page} no es una página</tr>
+  </text>
+  <text>
+    <en>Save the bookmarks as text</en>
+    <tr>Guardar los marcadores como texto</tr>
+  </text>
+  <text>
+    <en>Save the bookmarks as text…</en>
+    <tr>Guardar los marcadores como texto…</tr>
+  </text>
+  <text>
+    <en>Text (*.txt)</en>
+    <tr>Texto (*.txt)</tr>
+  </text>
+  <text>
+    <en>Text (*.txt);;All files (*)</en>
+    <tr>Texto (*.txt);;Todos los archivos (*)</tr>
+  </text>
+  <text>
+    <en>The bookmarks of a PDF as text, one per line (the title, | and the page; two spaces of indent for each level), to edit in a text editor; and a PDF given the bookmarks such a file writes.</en>
+    <tr>Los marcadores de un PDF como texto, uno por línea (el título, | y la página; dos espacios de sangría por nivel), para corregirlos en un editor de texto; y un PDF con los marcadores que escribe un archivo así.</tr>
+  </text>
+  <text>
+    <en>Two spaces of indent for each level; the page as the book prints it (its label), or @N for the page N of the file; [-] at the end: closed.</en>
+    <tr>Dos espacios de sangría por nivel; la página como la imprime el libro (su etiqueta), o @N para la página N del archivo; [-] al final: cerrado.</tr>
+  </text>
+  <text>
+    <en>Wrote {path} ({count} bookmarks)</en>
+    <tr>Se escribió {path} ({count} marcadores)</tr>
+  </text>
+  <text>
+    <en>give a PDF the bookmarks of a text file, in place of those it has</en>
+    <tr>dar a un PDF los marcadores de un archivo de texto, en lugar de los que tiene</tr>
+  </text>
+  <text>
+    <en>the bookmarks of a PDF as text</en>
+    <tr>los marcadores de un PDF como texto</tr>
+  </text>
+  <text>
+    <en>the bookmarks of a PDF as text, to edit in an editor, and back</en>
+    <tr>los marcadores de un PDF como texto, para corregirlos en un editor, y de vuelta</tr>
+  </text>
+  <text>
+    <en>the file of bookmarks</en>
+    <tr>el archivo de marcadores</tr>
+  </text>
 </interface>
