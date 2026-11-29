@@ -834,6 +834,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
     # ----------------------------------------------------------------- the document and its layout
 
     field_at = None  # (set by the window: the form field at a place of a page; see forming.py)
+    source_at = None  # (set by the window: Ctrl+Shift+click goes to the LaTeX source; see syncing.py)
 
     def set_document(self, doc: pymupdf.Document | None, page: int = 0):
         """Show DOC (None: nothing), at PAGE."""
@@ -2129,6 +2130,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
         if self._editor is None and self.autoscroll_press(event):  # (the middle button: see scrolling.py)
             event.accept()
             return
+        both = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier
+        if self.doc is not None and event.button() == Qt.MouseButton.LeftButton and self._editor is None and \
+                event.modifiers() == both and self.source_at is not None:
+            # Ctrl+Mayús+clic: a la línea de la fuente LaTeX que hizo ese punto (SyncTeX), si el PDF lo permite
+            page, point = self.locate(event.position().toPoint())
+            if page is not None and self.source_at(page.number, point):
+                event.accept()
+                return
         if self.doc is not None and event.button() == Qt.MouseButton.LeftButton and self._editor is None:
             ctrl = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
             if self.mode in FOLLOWED_BY and self.field_at is not None:

@@ -1036,6 +1036,28 @@ filter (an unsharp mask), light in Sharper and stronger in Sharpest. The
 difference shows most when the pages are zoomed out, where a letter is only
 a few pixels tall. Pictures get a little darker and sharper too.
 
+\subsection{LaTeX documents (SyncTeX)}
+\index{SyncTeX}\index{LaTeX}%
+A PDF made by \texttt{pdflatex}, \texttt{xelatex} or \texttt{lualatex}
+with \texttt{-synctex=1} has beside it a file \texttt{.synctex.gz}, which
+ties each part of the pages to a line of the source. With it, and the
+program \texttt{synctex} of TeX Live, \key{Ctrl+Shift+click} on a page (or
+\menu{Go to the source (SyncTeX)} in its right-click menu) opens the
+source in your editor at that line. The editor is chosen in
+\menu{Settings\then Documents\then Editor for SyncTeX}: a known one
+(\texttt{code}, \texttt{emacs}, \texttt{gvim}, \texttt{kate},
+\texttt{texstudio}\dots), or a command of your own, in which
+\texttt{\{file\}} and \texttt{\{line\}} become the file and the line.
+
+The other way, from the editor to the PDF, the editor calls
+\begin{verbatim}
+py-pdftools-gui --synctex-forward LINE:COLUMN:file.tex file.pdf
+\end{verbatim}
+or \texttt{py-pdftools-gui "file.pdf\#src:LINE:file.tex"}: the window
+that has the document open (or a new one) goes to the part of the PDF that
+the line made, and marks it for a moment. A document that LaTeX makes
+again is reloaded by itself.
+
 \section{Annotating}
 \label{sec:annotate}
 

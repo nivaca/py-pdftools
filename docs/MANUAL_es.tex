@@ -1089,6 +1089,29 @@ diferencia se nota sobre todo con las páginas alejadas, donde una letra
 mide unos pocos píxeles. Las imágenes se oscurecen y se enfocan también un
 poco.
 
+\subsection{Documentos de LaTeX (SyncTeX)}
+\index{SyncTeX}\index{LaTeX}%
+Un PDF hecho por \texttt{pdflatex}, \texttt{xelatex} o \texttt{lualatex}
+con \texttt{-synctex=1} tiene a su lado un archivo \texttt{.synctex.gz},
+que liga cada parte de las páginas a una línea de la fuente. Con él, y el
+programa \texttt{synctex} de TeX Live, \key{Ctrl+Mayús+clic} sobre una
+página (o \menu{Ir a la fuente (SyncTeX)} en su menú contextual) abre la
+fuente en el editor, en esa línea. El editor se elige en
+\menu{Configuración\then Documentos\then Editor para SyncTeX}: uno conocido
+(\texttt{code}, \texttt{emacs}, \texttt{gvim}, \texttt{kate},
+\texttt{texstudio}\dots), o una orden propia, en la que
+\texttt{\{file\}} y \texttt{\{line\}} se cambian por el archivo y la
+línea.
+
+En el otro sentido, del editor al PDF, el editor llama a
+\begin{verbatim}
+py-pdftools-gui --synctex-forward LÍNEA:COLUMNA:archivo.tex archivo.pdf
+\end{verbatim}
+o a \texttt{py-pdftools-gui "archivo.pdf\#src:LÍNEA:archivo.tex"}: la
+ventana que tiene abierto el documento (o una nueva) va a la parte del PDF
+que hizo esa línea, y la señala un momento. Un documento que LaTeX vuelve a
+hacer se recarga solo.
+
 \section{Anotar}
 \label{sec:annotate}
 

@@ -29,7 +29,10 @@ def main(argv: list[str] | None = None) -> int:
         print("Usage: py-pdftools-gui [file.pdf]   (the command line: py-pdftools --help)\n"
               "       py-pdftools-gui --background  (in the tray, without a window: documents then open at once)\n"
               "       py-pdftools-gui --no-tray     (this time not in the background, whatever the settings say:\n"
-              "                                      a program of its own, which ends with its last window)")
+              "                                      a program of its own, which ends with its last window)\n"
+              "       py-pdftools-gui --synctex-forward LINE:COLUMN:file.tex file.pdf\n"
+              "                                     (SyncTeX: the part of the PDF that line made; also\n"
+              "                                      'file.pdf#src:LINE:file.tex')")
         return 0
     hidden = "--background" in argv  # (started with the session: in the tray, without a window)
     # --no-tray: esta vez, ni en segundo plano ni pasando los archivos a uno que ya corre (para probar una
@@ -39,6 +42,15 @@ def main(argv: list[str] | None = None) -> int:
         print("py-pdftools-gui: --background and --no-tray can't go together", file=sys.stderr)
         return 2
     argv = [a for a in argv if a not in ("--background", "--no-tray")]
+    # --synctex-forward LÍNEA:COLUMNA:fuente.tex doc.pdf, como en Zathura: el PDF con el lugar #src:...
+    if "--synctex-forward" in argv:
+        at = argv.index("--synctex-forward")
+        given = argv[at + 1:at + 3]
+        if len(given) < 2 or given[0].count(":") < 2:
+            print("py-pdftools-gui: --synctex-forward LINE:COLUMN:file.tex file.pdf", file=sys.stderr)
+            return 2
+        line, column, source = given[0].split(":", 2)
+        argv = argv[:at] + [f"{given[1]}#src:{line}:{column or 0}:{Path(source).resolve()}"] + argv[at + 3:]
     from .navigation import split_place
 
     # (a file may come with a place: book.pdf#page=12, book.pdf#nameddest=intro)
@@ -173,6 +185,13 @@ def open_window(path=None):
     from .navigation import split_place
     from .window import _WINDOWS, MainWindow
 
+    if path is not None:
+        # (un lugar de SyncTeX en un documento que ya está abierto: allí, sin abrirlo otra vez)
+        file, place = split_place(str(path))
+        shown = showing(Path(file)) if "src" in place else None
+        if shown is not None:
+            shown.go_to_place(place)
+            return shown
     if _setting("tabs"):  # (in a tab of the last window of tabs: see tabs.py)
         from .tabs import open_in_tab
 
@@ -189,6 +208,23 @@ def open_window(path=None):
     win.raise_()
     win.activateWindow()
     return win
+
+
+def showing(path: Path):
+    """The window (or tab) that shows the document at PATH, brought to the front; None if none does."""
+    from .window import _WINDOWS
+
+    for w in _WINDOWS:
+        if w.is_open() and w.path is not None and w.path.resolve() == path.resolve():
+            if w.host is not None:
+                w.host.show_window(w)
+                w.host.raise_()
+                w.host.activateWindow()
+            else:
+                w.raise_()
+                w.activateWindow()
+            return w
+    return None
 
 
 def any_window_shown() -> bool:

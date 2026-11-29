@@ -42,19 +42,22 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             "backend": "mupdf", "ask_backend": False,
             # (Settings > Appearance and Documents: see gui/appearance.py)
             "theme": "system", "icons": "system", "scale": 100, "hints": False, "tooltips": False, "sharpness": "sharper",
-            "overlap": 10,
+            "overlap": 10,  # (overlap: per cent of the view kept in sight by Down a screen, gui/scrolling.py)
             # (Settings > OCR: turn the pages, check the doubtful words, below what confidence, at what resolution,
             # how tesseract cuts the page, how many pages at once (0: as many as the processors allow); core/ocr.py)
             "ocr_rotate": False, "ocr_review": True, "ocr_doubtful": 60, "ocr_dpi": 300, "ocr_psm": 3,
-            "ocr_workers": 0, "ocr_skip_blank": True, "ocr_deskew": False,
-            "ocr_despeckle": False, "ocr_binarize": False,  # (ocr_skip_blank: blank pages not read, core/ocr.py)
-            "pen_steady": "off", "spell_check": True, "spell_language": "",
-            # (spell_check, spell_language: the spelling of what is written in annotations, core/spelling.py; ""
-            # is the dictionary closest to the language of the interface)  # (pen_steady: a stroke drawn by hand steadied, "off", "some", "more": gui/canvas.py)
+            "ocr_workers": 0,
+            # (las páginas en blanco no se leen; antes de leer, enderezar, quitar motas, blanco y negro)
+            "ocr_skip_blank": True, "ocr_deskew": False, "ocr_despeckle": False, "ocr_binarize": False,
+            "pen_steady": "off",  # (pen_steady: a stroke drawn by hand steadied, "off", "some", "more": gui/canvas.py)
+            # (la ortografía de lo escrito en las anotaciones, core/spelling.py; "": el diccionario más cercano al
+            # idioma de la interfaz)
+            "spell_check": True, "spell_language": "",
             "start_screen": True,  # (start_screen: the recent documents when a window has none: gui/startscreen.py)
+            "synctex_editor": "",  # (synctex_editor: a name of core/synctex.py's EDITORS, or a command; "": one found)
             "link_preview": True,  # (link_preview: a picture of where a link goes, on hover: gui/linkpreview.py)
             "selection_bar": True,  # (selection_bar: the small bar beside the text selected, gui/selectionbar.py)
-            "lookup": None,  # (lookup: the sites to look the selection up in, "name | address"; see gui/lookup.py)  # (overlap: per cent of the view kept in sight by Down a screen, gui/scrolling.py)
+            "lookup": None,  # (lookup: the sites to look the selection up in, "name | address"; see gui/lookup.py)
             "opening": "document", "places": True, "ask_links": True, "recent": 10, "dialogs": "last",
             "annot_panel": False,  # (annot_panel: the panel Annotations shown on entering Annotate: gui/window.py)
             # (annot_storage: where the annotations of a document without a file of them apart are saved: "pdf" or

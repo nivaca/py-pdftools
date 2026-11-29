@@ -50,6 +50,7 @@ from .attachments import AttachmentsMixin
 from .layers import LayersMixin
 from .pictures import PicturesMixin
 from .snapshots import SnapshotsMixin
+from .syncing import SyncingMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
 from .results import ResultsMixin
@@ -270,7 +271,7 @@ class EscapeToDocument(QObject):
         return False
 
 class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
-                 LayersMixin, PicturesMixin, SnapshotsMixin,
+                 LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
@@ -331,6 +332,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_attachments()
         self._build_layers()
         self._init_snapshots()
+        self._init_syncing()
         self.show_start()
         self._build_history()
         self._build_form()
@@ -3430,6 +3432,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                    lambda: self.find_dialog(word))
                 # (la imagen bajo el puntero, copiada o guardada; la dirección del enlace: pictures.py)
                 self.add_picture_actions(menu, page, point)
+                if self.can_sync():  # (SyncTeX: the line of the LaTeX source that made this place)
+                    menu.addAction(tr("Go to the source (SyncTeX)"), lambda: self.go_to_source(page, point))
                 menu.addSeparator()
             for tool in ("select", "highlight", "note", "freetext", "rect", "ink", "eraser"):
                 menu.addAction(self.tool_actions[tool])

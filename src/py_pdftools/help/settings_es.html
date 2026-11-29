@@ -152,6 +152,13 @@ Logeion, Perseus (latín y griego), el DLE, WorldCat y Google Books.</dd>
 <dt>Archivos recientes que se guardan</dt>
 <dd>Cuántos documentos muestra <b>Archivo &gt; Abrir reciente</b>; <b>Vaciar los archivos recientes</b> vacía
 la lista ahora. <span class="usual">Al principio: 10.</span></dd>
+<dt>Editor para SyncTeX</dt>
+<dd>Para los PDF hechos por LaTeX con <code>-synctex=1</code> (y el programa <code>synctex</code> de TeX Live):
+Ctrl+Mayús+clic sobre una página abre este editor en la línea de la fuente que hizo ese lugar. Un editor conocido
+(code, codium, emacs, gvim, kate, texstudio, texmaker, gedit), o una orden propia, en la que <code>{file}</code>
+y <code>{line}</code> se cambian por el archivo y la línea: <code>nvim-qt +{line} {file}</code>. En el otro
+sentido, el editor llama a <code>py-pdftools-gui --synctex-forward LÍNEA:COLUMNA:archivo.tex archivo.pdf</code>.
+<span class="usual">Al principio: Automático (el primero de esos editores que esté instalado).</span></dd>
 <dt>Mostrar los archivos recientes en una ventana sin documento</dt>
 <dd>Una ventana sin documento muestra los recientes donde irían las páginas, cada uno con la imagen de su primera
 página, su título y su autor (de las propiedades del archivo); un clic lo abre, el clic derecho lo quita de la

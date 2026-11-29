@@ -618,7 +618,10 @@ un modo y cómo se ven las barras de herramientas; Configuración >
 Documentos, cómo se muestra un documento abierto por primera vez, si cada
 uno se abre donde se dejó, si se pregunta antes de abrir una dirección web,
 cuántos documentos recientes muestra Archivo > Abrir reciente (una ventana
-sin documento los muestra también, con su primera página) y dónde
+sin documento los muestra también, con su primera página), el editor para
+SyncTeX (Ctrl+Mayús+clic sobre un PDF hecho por LaTeX abre la fuente en esa
+línea; `py-pdftools-gui --synctex-forward LÍNEA:COLUMNA:archivo.tex
+archivo.pdf` va en el otro sentido) y dónde
 empiezan los diálogos de archivos. La configuración se guarda en un archivo,
 `config.toml`, en la carpeta de configuración del usuario:
 `~/.config/py-pdftools/` en Linux, `~/Library/Application Support/py-pdftools/`

@@ -700,6 +700,24 @@ class SettingsDialog(QDialog):
         clear = QPushButton(tr("Clear recent files"))
         clear.clicked.connect(self._clear_recent)
         form.addRow("", clear)
+        # SyncTeX: el editor que abre la fuente LaTeX (un nombre conocido, o una orden con {file} y {line})
+        from ..core import synctex
+
+        self.synctex_editor = QComboBox()
+        self.synctex_editor.setEditable(True)
+        self.synctex_editor.addItem(tr("Automatic (one that is installed)"), "")
+        for name in synctex.EDITORS:
+            self.synctex_editor.addItem(name, name)
+        current = str(appearance.value("synctex_editor") or "")
+        found = self.synctex_editor.findData(current)
+        if found >= 0:
+            self.synctex_editor.setCurrentIndex(found)
+        else:
+            self.synctex_editor.setEditText(current)
+        self.synctex_editor.setToolTip(tr("Ctrl+Shift+click on a PDF made by LaTeX with -synctex=1 opens this editor "
+                                          "at the line of the source. A command of your own: {file} and {line} "
+                                          "become the file and the line"))
+        form.addRow(tr("Editor for SyncTeX:"), self.synctex_editor)
         # (una ventana sin documento muestra los recientes con su primera página: startscreen.py)
         self.start_screen = QCheckBox(tr("Show the recent files in a window with no document"))
         self.start_screen.setChecked(bool(appearance.value("start_screen")))
@@ -827,6 +845,14 @@ class SettingsDialog(QDialog):
             self.apart_here.setChecked(win.apart())
             self.apart_here.blockSignals(False)
 
+    def _synctex_value(self) -> str:
+        """The editor chosen: a known name, '' (automatic), or the command written."""
+        box = self.synctex_editor
+        text = box.currentText().strip()
+        if box.currentIndex() >= 0 and text == box.itemText(box.currentIndex()):
+            return box.currentData() or ""
+        return text
+
     def _clear_recent(self):
         from .window import _WINDOWS
 
@@ -850,7 +876,7 @@ class SettingsDialog(QDialog):
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
                   "link_preview": self.link_preview.isChecked(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
-                  "start_screen": self.start_screen.isChecked()}
+                  "start_screen": self.start_screen.isChecked(), "synctex_editor": self._synctex_value()}
         changed = {k: v for k, v in values.items() if v != appearance.value(k)}
         if changed:
             try:

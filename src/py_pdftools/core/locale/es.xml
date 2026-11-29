@@ -15732,4 +15732,40 @@ Should the saved PDF also contain the annotations?</en>
     <en>Show the recent files in a window with no document</en>
     <tr>Mostrar los archivos recientes en una ventana sin documento</tr>
   </text>
+  <text>
+    <en>Automatic (one that is installed)</en>
+    <tr>Automático (uno que esté instalado)</tr>
+  </text>
+  <text>
+    <en>Ctrl+Shift+click on a PDF made by LaTeX with -synctex=1 opens this editor at the line of the source. A command of your own: {file} and {line} become the file and the line</en>
+    <tr>Ctrl+Mayús+clic sobre un PDF hecho por LaTeX con -synctex=1 abre este editor en la línea de la fuente. Una orden propia: {file} y {line} se cambian por el archivo y la línea</tr>
+  </text>
+  <text>
+    <en>Editor for SyncTeX:</en>
+    <tr>Editor para SyncTeX:</tr>
+  </text>
+  <text>
+    <en>Go to the source (SyncTeX)</en>
+    <tr>Ir a la fuente (SyncTeX)</tr>
+  </text>
+  <text>
+    <en>SyncTeX doesn't know what made this place</en>
+    <tr>SyncTeX no sabe qué hizo este lugar</tr>
+  </text>
+  <text>
+    <en>SyncTeX doesn't know where line {line} went</en>
+    <tr>SyncTeX no sabe adónde fue la línea {line}</tr>
+  </text>
+  <text>
+    <en>SyncTeX: {error}</en>
+    <tr>SyncTeX: {error}</tr>
+  </text>
+  <text>
+    <en>This document has no SyncTeX file (compile it with -synctex=1)</en>
+    <tr>Este documento no tiene archivo de SyncTeX (compílelo con -synctex=1)</tr>
+  </text>
+  <text>
+    <en>{file}, line {line}</en>
+    <tr>{file}, línea {line}</tr>
+  </text>
 </interface>

@@ -114,6 +114,11 @@ def split_place(arg: str) -> tuple[str, dict]:
     head, sep, fragment = arg.rpartition("#")
     if not sep or not head or Path(arg).is_file() or not Path(head).is_file():
         return arg, {}
+    if fragment.startswith("src:"):  # (SyncTeX: book.pdf#src:LINE:file.tex; see core/synctex.py)
+        from ..core.synctex import parse_place
+
+        found = parse_place(unquote(fragment))
+        return (head, {"src": found}) if found else (arg, {})
     params = {k.lower(): v[-1] for k, v in parse_qs(fragment).items()}
     if "page" in params and params["page"].isdigit():
         return head, {"page": int(params["page"])}
@@ -369,12 +374,22 @@ class NavigationMixin:
         else where it was left the last time; else where it asks to be opened (its page and zoom, and the panel
         it wants: its bookmarks or its thumbnails)."""
         if place:
-            if "page" in place:
+            self.go_to_place(place)
+            return
+        self._open_where_left()
+
+    def go_to_place(self, place: dict):
+        """PLACE of the document shown: a page, a named place, or a line of its LaTeX source (SyncTeX)."""
+        if place:
+            if "src" in place:
+                self.go_to_source_line(*place["src"])
+            elif "page" in place:
                 self.go_place(max(0, min(place["page"] - 1, self.count - 1)), remember=False)
             elif "name" in place:
                 self._follow_named({"name": place["name"]})
                 self.reset_history()
-            return
+
+    def _open_where_left(self):
         from .appearance import value
 
         last = self._places().get(self._file_key(self.path)) if self.path is not None and value("places") \
