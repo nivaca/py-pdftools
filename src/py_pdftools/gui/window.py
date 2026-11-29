@@ -49,6 +49,7 @@ from .watching import WatchMixin
 from .attachments import AttachmentsMixin
 from .layers import LayersMixin
 from .pictures import PicturesMixin
+from .snapshots import SnapshotsMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
 from .results import ResultsMixin
@@ -269,7 +270,7 @@ class EscapeToDocument(QObject):
         return False
 
 class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
-                 LayersMixin, PicturesMixin,
+                 LayersMixin, PicturesMixin, SnapshotsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
@@ -329,6 +330,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_results()
         self._build_attachments()
         self._build_layers()
+        self._init_snapshots()
         self._build_history()
         self._build_form()
         self._build_menus()
@@ -1648,6 +1650,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if self.finder is not None:
             self.finder.close()
         self.remember_file_place()  # (where it was left, to open it there again)
+        self.close_snapshots()  # (kept: they come back with the document)
         from . import _QUITTING, save_session
 
         # The last window closed (not by Quit, which saved them all): its document is the session to reopen.
@@ -1875,6 +1878,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.search.clear()
         self.refresh()
         self.open_at_start(place)
+        self.restore_snapshots()  # (the snapshots this document had: snapshots.py)
         signed = self.signature_count()
         self.status(tr("Opened {path}", path=path) + " (" + ntr("{count} page", "{count} pages", self.count) + ", "
                     + ntr("{count} annotation", "{count} annotations", len(found)) + ")"
@@ -2030,6 +2034,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         elif not carry:
             self.canvas.forget_carried()
             self._carried_thumbs = {}
+            # (otro documento: las instantáneas de este se guardan y se cierran)
+            if self.__dict__.get("snapshots"):
+                self.close_snapshots()
         self.thumb_timer.stop()
         self.canvas.set_document(None)
         if self.doc is not None:

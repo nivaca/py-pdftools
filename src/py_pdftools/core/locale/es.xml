@@ -15664,4 +15664,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>Straighten small tilts (up to 5°)</en>
     <tr>Enderezar inclinaciones pequeñas (hasta 5°)</tr>
   </text>
+  <text>
+    <en>Double-click to go to this place in the document</en>
+    <tr>Doble clic para ir a este lugar del documento</tr>
+  </text>
+  <text>
+    <en>Keep it in sight (snapshot)</en>
+    <tr>Tenerla a la vista (instantánea)</tr>
+  </text>
+  <text>
+    <en>Snapshot, page {page}</en>
+    <tr>Instantánea, página {page}</tr>
+  </text>
+  <text>
+    <en>The page is no longer there</en>
+    <tr>La página ya no está</tr>
+  </text>
 </interface>

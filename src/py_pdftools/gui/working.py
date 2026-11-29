@@ -146,6 +146,8 @@ class WorkingMixin:
             self.work = None if file == path else file
             # (los rótulos de las miniaturas se leyeron cuando la ventana aún no sabía qué archivo muestra)
             self.refresh_captions()
+            # (las instantáneas muestran el documento como quedó)
+            self.redraw_snapshots()
         return found
 
     def _state(self) -> DocState:

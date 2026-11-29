@@ -61,6 +61,8 @@ class PicturesMixin:
         act.setEnabled(bool(text))
         # (la tabla de la zona: su texto por columnas y una tabla HTML, para una hoja de cálculo o un procesador)
         menu.addAction(tr("Copy the table in it"), lambda: self.copy_table(page, rect))
+        # (una ventana pequeña con la zona, a la vista mientras se lee otra parte: snapshots.py)
+        menu.addAction(tr("Keep it in sight (snapshot)"), lambda: self.take_snapshot(page, rect))
         # (leer de nuevo la zona con el OCR, en otro idioma si se quiere: ocring.py)
         menu.addAction(tr("Read it again (OCR)…"), lambda: self.read_area_again(page, rect))
         menu.addSeparator()
