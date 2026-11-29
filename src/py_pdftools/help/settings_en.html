@@ -162,6 +162,16 @@ itself. Changing it saves them at once, when the settings are applied. Reset thi
 <dt>Hide the separate files of annotations</dt>
 <dd>Their name begins with a dot, which Linux and macOS hide, and they are marked hidden on Windows; a file
 already saved changes at its next save. <span class="usual">At first: on.</span></dd>
+<dt>Spelling: underline misspelt words in what I write</dt>
+<dd>A wavy red line under the words the dictionary doesn't know, in the comment of the panel Annotations and in
+the text of notes, text boxes and callouts on the page. The right click on an underlined word offers the
+dictionary's suggestions, and <b>Add to the dictionary</b> for a word of your own (kept in
+<code>spelling-words.txt</code>, beside <code>config.toml</code>). It needs enchant: on Fedora, the packages
+python3-enchant and the hunspell dictionaries (hunspell-es, hunspell-en…); the installers bring it. Without it
+the setting is greyed. <span class="usual">At first: on.</span></dd>
+<dt>Dictionary</dt>
+<dd>The language of the words. <b>Automatic</b> takes the dictionary closest to the language of the interface
+(with the country of the system, if it matches: es_CO). <span class="usual">At first: Automatic.</span></dd>
 <dt>Pen pressure</dt>
 <dd>How the pressure of a tablet's pen counts: once for each drawing, by its first stroke; along each stroke,
 cut into pieces of different widths; or not at all. The eraser end of the pen always erases. <span

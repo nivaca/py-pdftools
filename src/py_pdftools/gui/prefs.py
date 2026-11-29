@@ -742,6 +742,27 @@ class SettingsDialog(QDialog):
         self.hide_notes.setToolTip(tr("Name them .NAME.pdf.pdfnotes, which Linux and macOS hide, and mark them "
                                       "hidden on Windows; a file already saved changes at its next save"))
         form.addRow("", self.hide_notes)
+        # La ortografía de lo escrito en las anotaciones (core/spelling.py; sin enchant, desactivada)
+        from ..core import spelling
+
+        self.spell_check = QCheckBox(tr("Underline misspelt words in what I write"))
+        self.spell_check.setChecked(bool(config.get("spell_check")))
+        self.spell_check.setToolTip(tr("In comments, notes and text boxes: the right click on an underlined word "
+                                       "offers the suggestions of the dictionary"))
+        self.spell_language = QComboBox()
+        self.spell_language.addItem(tr("Automatic (the language of the interface)"), "")
+        for name in spelling.languages():
+            self.spell_language.addItem(name, name)
+        found = self.spell_language.findData(str(config.get("spell_language") or ""))
+        self.spell_language.setCurrentIndex(max(0, found))
+        if not spelling.available():
+            # (sin enchant o sin diccionarios: se dice por qué, y no se puede activar)
+            self.spell_check.setEnabled(False)
+            self.spell_language.setEnabled(False)
+            self.spell_check.setToolTip(tr("Needs enchant (pyenchant) and a dictionary: on Fedora, the packages "
+                                           "python3-enchant and hunspell-es, hunspell-en…"))
+        form.addRow(tr("Spelling:"), self.spell_check)
+        form.addRow(tr("Dictionary:"), self.spell_language)
         # El lápiz y los trazos a mano, en esta página con lo demás de las anotaciones
         heading = QLabel(tr("The pen"))
         font = heading.font()
@@ -966,6 +987,12 @@ class SettingsDialog(QDialog):
                 engine.save_user_words(words)
             if self.pen_steady.currentData() != config.get("pen_steady"):
                 config.set("pen_steady", self.pen_steady.currentData())
+            spell = {"spell_check": self.spell_check.isChecked(), "spell_language": self.spell_language.currentData()}
+            if any(v != config.get(k) for k, v in spell.items()):
+                config.set_many(spell)
+                from .spellcheck import refresh_all
+
+                refresh_all()  # (the editors open, checked again with the new dictionary)
             if self.selection_bar.isChecked() != bool(config.get("selection_bar")):
                 config.set("selection_bar", self.selection_bar.isChecked())
             if self.warn_many.isChecked() != bool(config.get("warn_many")):

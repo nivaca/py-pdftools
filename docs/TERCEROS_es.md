@@ -63,6 +63,22 @@ pypdfium2.
 | [Qt PDF](https://doc.qt.io/qt-6/qtpdf-index.html) (de Qt 6, en el PySide6 de Fedora) | LGPL-3.0-only (o GPL-2.0-only o GPL-3.0-only) | PDFium a través de Qt, donde lo hay |
 
 
+Ortografía (opcional)
+---------------------
+
+La ortografía de lo escrito en las anotaciones (Configuración >
+Anotaciones). El paquete de Fedora recomienda python3-enchant, con los
+diccionarios de hunspell; la AppImage, los instaladores y
+`pip install 'py-pdftools[spelling]'` traen pyenchant, que en Windows trae
+enchant y algunos diccionarios propios.
+
+| Software | Licencia | Qué hace py-pdftools con él |
+|---|---|---|
+| [Enchant](https://rrthomas.github.io/enchant/), de Dom Lachowicz, Reuben Thomas y colaboradores | LGPL-2.1-or-later | Revisa las palabras y sugiere otras, con los diccionarios instalados |
+| [pyenchant](https://github.com/pyenchant/pyenchant) | LGPL-2.1-or-later | Enchant para Python |
+| Diccionarios de [Hunspell](https://hunspell.github.io) (de cada idioma, del sistema) | los suyos (a menudo LGPL, MPL o GPL) | Las palabras de cada idioma |
+
+
 Firmas digitales (opcional)
 ---------------------------
 
@@ -148,7 +164,7 @@ leyó: lo aprendido se escribió de nuevo, en Python, para este programa.
 | [Visual Studio Code](https://github.com/microsoft/vscode) | Microsoft y colaboradores | MIT | Solo una idea: la barra de búsqueda que baja desde arriba, y Ctrl+Shift+P |
 | [KDE Plasma](https://kde.org/plasma-desktop/) (Preferencias del sistema) | KDE | GPL-2.0-or-later | Solo una idea: el botón Aplicar del diálogo de Configuración, desactivado hasta que algo cambia |
 | [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher y colaboradores (pwmt.org) | Zlib | Código leído: A medio camino, adelante y atrás (su *bisect*); los enlaces seguidos por sus letras; las imágenes en sus colores con los colores de lectura |
-| [Evince](https://gitlab.gnome.org/GNOME/evince) | El Proyecto GNOME (Marco Pesenti Gritti, Carlos Garcia Campos y colaboradores) | GPL-2.0-or-later | Código leído: la disposición de las páginas guardada para cada documento; copiar la imagen bajo el puntero y la dirección de un enlace; la imagen de adonde va un enlace, al pasar sobre él |
+| [Evince](https://gitlab.gnome.org/GNOME/evince) | El Proyecto GNOME (Marco Pesenti Gritti, Carlos Garcia Campos y colaboradores) | GPL-2.0-or-later | Código leído: la disposición de las páginas guardada para cada documento; la ortografía en los editores de las notas; copiar la imagen bajo el puntero y la dirección de un enlace; la imagen de adonde va un enlace, al pasar sobre él |
 | [Xournal++](https://xournalpp.github.io) | Andreas Butti y el equipo de Xournal++ | GPL-2.0 | Código leído: una zona elegida copiada como imagen; la barra flotante junto al texto seleccionado; el estabilizador del trazo a mano (su inercia) |
 | [PDF Arranger](https://github.com/pdfarranger/pdfarranger) | Konstantinos Poulios, Jerome Robert y colaboradores | GPL-3.0-or-later | Código leído: los márgenes blancos hallados y recortados |
 | [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka y colaboradores | MIT | Código leído: el panel de las capas de las páginas; las páginas alineadas antes de una comparación visual; una tabla elegida y copiada; las palabras propias del OCR; las páginas en blanco que el OCR salta |

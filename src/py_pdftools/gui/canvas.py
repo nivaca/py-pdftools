@@ -24,7 +24,7 @@ import pymupdf
 from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSizeF, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QBrush, QColor, QCursor, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QPointingDevice,
-    QTextOption, QTransform,
+    QTextCursor, QTextOption, QTransform,
 )
 from PySide6.QtWidgets import (
     QToolTip,
@@ -533,6 +533,9 @@ class TextEditor(QGraphicsTextItem):
         self.busy = False  # (while a dialog of its own is open: losing the focus to it doesn't end the writing)
         self.setTextInteractionFlags(Qt.TextInteractionFlag.TextEditorInteraction)
         self.setZValue(6)
+        from .spellcheck import Speller
+
+        self.speller = Speller(self.document())  # (misspelt words underlined: spellcheck.py)
 
     def sceneEvent(self, event):
         # Ctrl+B, Ctrl+I y Ctrl+U son del editor mientras se escribe: la ventana tiene Ctrl+B (añadir un marcador).
@@ -587,8 +590,25 @@ class TextEditor(QGraphicsTextItem):
         self.setTextCursor(cursor)
 
     def contextMenuEvent(self, event):
+        from .spellcheck import add_suggestions
+
+        # (el cursor donde se hizo clic: allí se busca la palabra mal escrita)
+        at = self.document().documentLayout().hitTest(event.pos(), Qt.HitTestAccuracy.FuzzyHit)
+        clicked = QTextCursor(self.document())
+        clicked.setPosition(max(0, at))
         if not self.rich:
-            super().contextMenuEvent(event)
+            spelling_menu = QMenu()
+            if not add_suggestions(spelling_menu, clicked):
+                super().contextMenuEvent(event)
+                return
+            for name, slot in ((tr("Cut"), self._cut), (tr("Copy"), self._copy), (tr("Paste"), self._paste)):
+                spelling_menu.addAction(name, slot)
+            self.busy = True
+            try:
+                spelling_menu.exec(event.screenPos())
+            finally:
+                self.busy = False
+            self.setFocus()
             return
         from ..annotate.annots import FONTS
 
@@ -605,6 +625,7 @@ class TextEditor(QGraphicsTextItem):
         menu.addSeparator()
         for name, slot in ((tr("Cut"), self._cut), (tr("Copy"), self._copy), (tr("Paste"), self._paste)):
             menu.addAction(name, slot)
+        add_suggestions(menu, clicked)  # (the suggestions on top, if the word there is misspelt)
         # While the menu is open the editor loses the focus; busy keeps focusOutEvent from ending the writing.
         self.busy = True
         try:

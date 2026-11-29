@@ -61,6 +61,21 @@ package uses the Qt PDF of Fedora's PySide6; the AppImage, the installers and
 | [Qt PDF](https://doc.qt.io/qt-6/qtpdf-index.html) (of Qt 6, in Fedora's PySide6) | LGPL-3.0-only (or GPL-2.0-only or GPL-3.0-only) | PDFium through Qt, where it is there |
 
 
+Spelling (optional)
+-------------------
+
+The spelling of what is written in annotations (Settings > Annotations). The
+Fedora package recommends python3-enchant, with the hunspell dictionaries;
+the AppImage, the installers and `pip install 'py-pdftools[spelling]'` bring
+pyenchant, which on Windows has enchant and a few dictionaries of its own.
+
+| Software | Licence | What py-pdftools does with it |
+|---|---|---|
+| [Enchant](https://rrthomas.github.io/enchant/), by Dom Lachowicz, Reuben Thomas and contributors | LGPL-2.1-or-later | Checks the words and suggests others, with the dictionaries installed |
+| [pyenchant](https://github.com/pyenchant/pyenchant) | LGPL-2.1-or-later | Enchant for Python |
+| [Hunspell](https://hunspell.github.io) dictionaries (of each language, from the system) | their own (often LGPL, MPL or GPL) | The words of each language |
+
+
 Digital signatures (optional)
 -----------------------------
 
@@ -147,7 +162,7 @@ read: what was learnt was written anew, in Python, for this program.
 | [Visual Studio Code](https://github.com/microsoft/vscode) | Microsoft and contributors | MIT | An idea only: the find bar that slides down from the top, and Ctrl+Shift+P |
 | [KDE Plasma](https://kde.org/plasma-desktop/) (System Settings) | KDE | GPL-2.0-or-later | An idea only: the button Apply of the Settings dialog, off until something changes |
 | [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher and contributors (pwmt.org) | Zlib | Source read: Halfway on and Halfway back (its bisect); links followed by their letters; the pictures left in their colours by the reading colours |
-| [Evince](https://gitlab.gnome.org/GNOME/evince) | The GNOME Project (Marco Pesenti Gritti, Carlos Garcia Campos and contributors) | GPL-2.0-or-later | Source read: the layout of the pages kept for each document; copying the picture under the pointer and the address of a link; the picture of where a link goes, on hover |
+| [Evince](https://gitlab.gnome.org/GNOME/evince) | The GNOME Project (Marco Pesenti Gritti, Carlos Garcia Campos and contributors) | GPL-2.0-or-later | Source read: the layout of the pages kept for each document; spell checking in the editors of notes; copying the picture under the pointer and the address of a link; the picture of where a link goes, on hover |
 | [Xournal++](https://xournalpp.github.io) | Andreas Butti and the Xournal++ team | GPL-2.0 | Source read: a selected area copied as a picture; the floating toolbar beside the text selected; the stabilizer of a stroke drawn by hand (its inertia) |
 | [PDF Arranger](https://github.com/pdfarranger/pdfarranger) | Konstantinos Poulios, Jerome Robert and contributors | GPL-3.0-or-later | Source read: the white margins found and cropped away |
 | [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka and contributors | MIT | Source read: the panel of the layers of the pages; the pages lined up before a visual compare; a table selected and copied; the user's own words for OCR; blank pages skipped by OCR |

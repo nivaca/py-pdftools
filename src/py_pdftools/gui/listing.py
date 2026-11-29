@@ -132,6 +132,21 @@ class CommentEdit(QPlainTextEdit):
 
     finished = Signal()
 
+    def __init__(self, *args):
+        super().__init__(*args)
+        from .spellcheck import Speller
+
+        self.speller = Speller(self.document())  # (las palabras mal escritas, subrayadas)
+
+    def contextMenuEvent(self, event):
+        # El menú de siempre, con las sugerencias para la palabra bajo el puntero arriba
+        from .spellcheck import add_suggestions
+
+        menu = self.createStandardContextMenu()
+        add_suggestions(menu, self.cursorForPosition(event.pos()), self.finished.emit)
+        menu.exec(event.globalPos())
+        menu.deleteLater()
+
     def focusOutEvent(self, event):
         # Se guarda al salir del campo, no a cada tecla: así cada comentario es un solo paso de deshacer.
         super().focusOutEvent(event)

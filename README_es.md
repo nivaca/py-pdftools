@@ -245,6 +245,10 @@ Configuración > Rendimiento, que también puede preguntarlo al abrir cada
 documento; solo cambia cómo se ven las páginas. PDFium viene con el Qt PDF de
 Fedora, y con pypdfium2 en la AppImage y los instaladores
 (`pip install 'py-pdftools[pdfium]'` en los demás casos).
+La ortografía de lo escrito en las anotaciones necesita enchant: en Fedora,
+`python3-enchant` (el RPM lo recomienda) y los diccionarios de hunspell;
+pyenchant viene en los instaladores (`pip install 'py-pdftools[spelling]'`
+en los demás casos).
 Las firmas digitales necesitan pyHanko: la AppImage y los instaladores lo
 traen; en otro caso, `pip install 'py-pdftools[signatures]'`. Fedora no lo
 empaqueta: con el RPM, `python3 -m pip install --user pyhanko` lo instala
@@ -284,7 +288,8 @@ cómo se dispone:
   códigos de censura y el panel de los recuadros;
 * **Anotar**: las herramientas de py-annotate, en la segunda barra y en el
   menú Anotar (un trazo a mano alzada puede estabilizarse: Configuración >
-  Anotaciones > Estabilizar el trazo); el panel de las anotaciones a la derecha (F4; oculto al
+  Anotaciones > Estabilizar el trazo; las palabras mal escritas se subrayan
+  en lo que se escribe, con sugerencias); el panel de las anotaciones a la derecha (F4; oculto al
   principio, salvo que Configuración > Aspecto lo pida), que se puede
   buscar, filtrar y ordenar; sellos propios, hechos de una imagen o de una
   página de un PDF (un sello oficial, un logotipo), en el menú del botón

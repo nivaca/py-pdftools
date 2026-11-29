@@ -48,7 +48,9 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             "ocr_rotate": False, "ocr_review": True, "ocr_doubtful": 60, "ocr_dpi": 300, "ocr_psm": 3,
             "ocr_workers": 0, "ocr_skip_blank": True, "ocr_deskew": False,
             "ocr_despeckle": False, "ocr_binarize": False,  # (ocr_skip_blank: blank pages not read, core/ocr.py)
-            "pen_steady": "off",  # (pen_steady: a stroke drawn by hand steadied, "off", "some", "more": gui/canvas.py)
+            "pen_steady": "off", "spell_check": True, "spell_language": "",
+            # (spell_check, spell_language: the spelling of what is written in annotations, core/spelling.py; ""
+            # is the dictionary closest to the language of the interface)  # (pen_steady: a stroke drawn by hand steadied, "off", "some", "more": gui/canvas.py)
             "link_preview": True,  # (link_preview: a picture of where a link goes, on hover: gui/linkpreview.py)
             "selection_bar": True,  # (selection_bar: the small bar beside the text selected, gui/selectionbar.py)
             "lookup": None,  # (lookup: the sites to look the selection up in, "name | address"; see gui/lookup.py)  # (overlap: per cent of the view kept in sight by Down a screen, gui/scrolling.py)

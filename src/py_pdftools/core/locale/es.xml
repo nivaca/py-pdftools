@@ -15680,4 +15680,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>The page is no longer there</en>
     <tr>La página ya no está</tr>
   </text>
+  <text>
+    <en>Add “{word}” to the dictionary</en>
+    <tr>Añadir «{word}» al diccionario</tr>
+  </text>
+  <text>
+    <en>Automatic (the language of the interface)</en>
+    <tr>Automático (el idioma de la interfaz)</tr>
+  </text>
+  <text>
+    <en>Dictionary:</en>
+    <tr>Diccionario:</tr>
+  </text>
+  <text>
+    <en>In comments, notes and text boxes: the right click on an underlined word offers the suggestions of the dictionary</en>
+    <tr>En comentarios, notas y cuadros de texto: el clic derecho sobre una palabra subrayada ofrece las sugerencias del diccionario</tr>
+  </text>
+  <text>
+    <en>Needs enchant (pyenchant) and a dictionary: on Fedora, the packages python3-enchant and hunspell-es, hunspell-en…</en>
+    <tr>Necesita enchant (pyenchant) y un diccionario: en Fedora, los paquetes python3-enchant y hunspell-es, hunspell-en…</tr>
+  </text>
+  <text>
+    <en>No suggestions</en>
+    <tr>Sin sugerencias</tr>
+  </text>
+  <text>
+    <en>Spelling:</en>
+    <tr>Ortografía:</tr>
+  </text>
+  <text>
+    <en>Underline misspelt words in what I write</en>
+    <tr>Subrayar las palabras mal escritas en lo que escribo</tr>
+  </text>
 </interface>

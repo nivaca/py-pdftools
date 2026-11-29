@@ -239,6 +239,10 @@ Performance, which can also ask on opening each document; only how the
 pages look changes. PDFium comes with Fedora's Qt PDF, and with pypdfium2 in
 the AppImage and the installers (`pip install 'py-pdftools[pdfium]'`
 elsewhere).
+The spelling of what is written in annotations needs enchant: on Fedora,
+`python3-enchant` (the RPM recommends it) and the hunspell dictionaries;
+pyenchant comes in the installers (`pip install 'py-pdftools[spelling]'`
+elsewhere).
 Digital signatures need pyHanko: the AppImage and the installers bring it;
 elsewhere, `pip install 'py-pdftools[signatures]'`. Fedora doesn't package
 it: with the RPM, `python3 -m pip install --user pyhanko` installs it in
@@ -276,7 +280,8 @@ and how it is arranged:
   panel of the boxes;
 * **Annotate**: the tools of py-annotate, in the second toolbar and the
   menu Annotate (a stroke drawn by hand can be steadied: Settings > Annotations >
-  Steady the stroke); the panel of the annotations on the right (F4; hidden at
+  Steady the stroke; misspelt words are underlined in what you write, with
+  suggestions); the panel of the annotations on the right (F4; hidden at
   first, unless Settings > Appearance asks for it), which can be searched, filtered and sorted; stamps of one's own, made of a picture or
   of a page of a PDF (a seal, a logo), in the Stamp tool's right-click
   menu, with the standard ones; the annotations saved in the PDF, or, with

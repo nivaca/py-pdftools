@@ -50,6 +50,10 @@ speech = [
 pdfium = [
     "pypdfium2>=4.30",
 ]
+# (the spelling of what is written in annotations: needs the C library enchant and its dictionaries)
+spelling = [
+    "pyenchant>=3.2",
+]
 
 [build-system]
 requires = ["uv_build>=0.10,<0.14"]
