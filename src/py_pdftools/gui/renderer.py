@@ -38,7 +38,8 @@ WORKERS = {"view": 2, "thumbs": max(1, min(3, (os.cpu_count() or 2) // 4))}
 
 # path, password, stamp (the file's time and size), and whether to render the pages without the
 # annotations the window draws itself
-Source = tuple[str, str, tuple, bool]
+# (and, if any were changed in the panel Layers, the layers shown or hidden: see core/rendering.apply_layers)
+Source = tuple
 
 
 class Skipped:
@@ -115,8 +116,9 @@ class Renderer(QObject):
         tint = reading.TINT if lane == "view" else None
         # (the sharpness of the text: also only in view)
         sharpness = reading.SHARPEN if lane == "view" else reading.SHARPNESS["drawn"]
+        layers = source[4] if len(source) > 4 else ()
         key = (source[0], source[2], number, scale, source[3], clip, performance.ANTIALIAS, tint, sharpness, words,
-               backend)
+               backend, layers)
         ln.callbacks.setdefault(key, []).append(callback)
         # Already being rendered: the callback is added and will get the same image.
         if ln.rendering(key):
@@ -127,7 +129,7 @@ class Renderer(QObject):
             ln.waiting.remove(entry)
         else:
             entry = (key, (source[0], source[1], source[2], number, scale, source[3], clip, performance.ANTIALIAS,
-                           tint, sharpness, words, backend))
+                           tint, sharpness, words, backend, layers))
         if first:
             ln.waiting.insert(0, entry)
         else:

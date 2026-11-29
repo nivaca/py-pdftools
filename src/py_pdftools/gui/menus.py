@@ -96,7 +96,7 @@ def regroup(window):
         (tr("Remove annotations"), ["a_clear_page", "a_clear_all"]), SEP, "m_links"], skip=moved)
     _fill(window, window.m_view, [
         (tr("Panels"), ["a_thumbs", "a_panel", "a_outline", "a_form", "a_results", "a_attachments",
-                         "a_history"]),
+                         "a_layers", "a_history"]),
         (tr("Annotations"), ["a_show", "a_only_listed", SEP, "a_next_annot", "a_prev_annot"]),
         (tr("Go to"), ["a_prev", "a_next", "a_screen_down", "a_screen_up", "a_first", "a_last", SEP, "a_back", "a_forward", "a_halfway_on", "a_halfway_back", SEP,
                        "a_mark_place", "a_go_mark", SEP,

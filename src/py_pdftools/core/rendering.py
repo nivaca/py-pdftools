@@ -55,6 +55,30 @@ def _document(path: str, password: str, stamp: tuple, bare: bool = False) -> pym
     return doc
 
 
+def apply_layers(doc: pymupdf.Document, layers: tuple = ()) -> None:
+    """The layers (optional content) of DOC shown or hidden as LAYERS says, ((number of its list of layers,
+    shown), ...), those not named as the file has them: only in DOC, in memory, never in the file (the
+    panel Layers: see gui/layers.py)."""
+    base = getattr(doc, "_pdftools_layers", None)
+    if base is None:
+        if not layers:
+            return  # (nada cambiado nunca: como viene el archivo)
+        try:
+            base = {c["number"]: bool(c["on"]) for c in doc.layer_ui_configs() if c.get("type") != "label"}
+        except (RuntimeError, ValueError):
+            return
+        doc._pdftools_layers = base  # (cómo los tiene el archivo, para volver a ello)
+    want = {**base, **dict(layers)}
+    try:
+        for c in doc.layer_ui_configs():
+            n = c["number"]
+            if n in want and bool(c["on"]) != want[n]:
+                # 0 lo muestra, 2 lo oculta (y MuPDF ajusta los grupos de botones de radio)
+                doc.set_layer_ui_config(n, 0 if want[n] else 2)
+    except (RuntimeError, ValueError):
+        pass
+
+
 def ready() -> bool:
     """Nothing: a new process runs this first, so that the time it takes to start (and to import
     PyMuPDF) is not counted against the first page it renders (see renderer.py, LIMIT)."""
@@ -115,7 +139,7 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
            bare: bool = False, clip: tuple | None = None,
            antialias: tuple[int, int] | None = None,
            tint: tuple[int, int] | None = None, sharpness: tuple = AS_DRAWN,
-           words: bool = False, backend: str = "mupdf") -> tuple:
+           words: bool = False, backend: str = "mupdf", layers: tuple = ()) -> tuple:
     """Page NUMBER of the document at PATH rendered at SCALE (BARE: without the annotations that
     the window draws itself): its width, height, bytes per line and RGB pixels. CLIP: only that
     part of the page (x0, y0, x1, y1, in points of the page as shown), for a tile of a deep zoom.
@@ -123,7 +147,8 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
     becomes, the colour white becomes), for reading colours (see gui/reading.py). SHARPNESS: the text made sharper
     (see sharpen; Settings > Appearance). WORDS: also the words of the page, as get_text('words') gives them,
     after the pixels (read here, the window needn't read them itself: see PageCanvas.take_words). BACKEND: the
-    engine that draws the page (see backends.py; the words are always MuPDF's)."""
+    engine that draws the page (see backends.py; the words are always MuPDF's). LAYERS: those shown or hidden
+    in the window (see apply_layers)."""
     if antialias is not None:
         pymupdf.mupdf.fz_set_text_aa_level(antialias[0])
         pymupdf.mupdf.fz_set_graphics_aa_level(antialias[1])
@@ -133,6 +158,7 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
 
         remove_editable(doc, [number])
         _bare[path].add(number)
+    apply_layers(doc, layers)
     from .backends import draw
 
     # Plain RGB, without alpha; the stride (bytes per line) may be more than width * 3.

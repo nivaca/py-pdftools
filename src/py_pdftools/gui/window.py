@@ -47,6 +47,7 @@ from .signing import SignMixin
 from .toolbars import ToolbarsMixin
 from .watching import WatchMixin
 from .attachments import AttachmentsMixin
+from .layers import LayersMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
 from .results import ResultsMixin
@@ -264,7 +265,7 @@ class EscapeToDocument(QObject):
             return True
         return False
 
-class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
+class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin, LayersMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
@@ -323,6 +324,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_outline()
         self._build_results()
         self._build_attachments()
+        self._build_layers()
         self._build_history()
         self._build_form()
         self._build_menus()
@@ -1842,6 +1844,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._by_page = [[] for _ in range(self.count)]
         # Bare only if there are annotations to take out: else the renderers can use the file as it is.
         self.canvas.source = self._source(path, password, bool(found))
+        # (las capas cambiadas en el panel Capas, si el documento sigue teniendo las mismas)
+        self.layers_on_load(carry)
+        if self.layer_overrides and self.canvas.source is not None:
+            self.canvas.source = (*self.canvas.source, self.layer_overrides)
         self.canvas.set_document(doc, self.page)
         if carry:
             self._keep_view()
@@ -3977,6 +3983,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         # (MuPDF's, as they were before there were other engines: those already on disk still serve)
         backend = self.canvas.backend
         drawing = performance.ANTIALIAS if backend == "mupdf" else (performance.ANTIALIAS, backend)
+        if self.layer_overrides:  # (con capas cambiadas en el panel, sus miniaturas son otras)
+            drawing = (drawing, self.layer_overrides)
         return (self.thumb.width(), self.thumb.height()), drawing
 
     def _disk_thumb(self, n: int) -> QImage | None:

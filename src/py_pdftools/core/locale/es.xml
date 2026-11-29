@@ -15020,4 +15020,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path} cannot be repaired: {error}</en>
     <tr>{path} no se puede reparar: {error}</tr>
   </text>
+  <text>
+    <en>As the document has them</en>
+    <tr>Como las tiene el documento</tr>
+  </text>
+  <text>
+    <en>Every layer shown or hidden as the file says</en>
+    <tr>Cada capa visible u oculta como dice el archivo</tr>
+  </text>
+  <text>
+    <en>Only the view changes; the file stays as it is</en>
+    <tr>Solo cambia la vista; el archivo queda como está</tr>
+  </text>
+  <text>
+    <en>The document has no layers</en>
+    <tr>El documento no tiene capas</tr>
+  </text>
+  <text>
+    <en>The layers of the pages' contents, to show or hide them in the view (the file stays as it is)</en>
+    <tr>Las capas del contenido de las páginas, para mostrarlas u ocultarlas en la vista (el archivo queda como está)</tr>
+  </text>
 </interface>

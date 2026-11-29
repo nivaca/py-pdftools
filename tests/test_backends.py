@@ -103,7 +103,8 @@ def test_renderer_keeps_engines_apart():
         r.request("view", source, 0, 1.0, lambda image: None, backend=backends.MUPDF)
         r.request("view", source, 0, 1.0, lambda image: None, backend=backends.POPPLER)
         keys = list(r.lanes["view"].callbacks)
-        assert len(keys) == 2 and {k[-1] for k in keys} == {backends.MUPDF, backends.POPPLER}
+        # (the engine, at its place in the key: the layers come after it)
+        assert len(keys) == 2 and {k[10] for k in keys} == {backends.MUPDF, backends.POPPLER}
     finally:
         r.shutdown()
 

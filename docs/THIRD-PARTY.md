@@ -146,6 +146,7 @@ read: what was learnt was written anew, in Python, for this program.
 | [Visual Studio Code](https://github.com/microsoft/vscode) | Microsoft and contributors | MIT | An idea only: the find bar that slides down from the top, and Ctrl+Shift+P |
 | [KDE Plasma](https://kde.org/plasma-desktop/) (System Settings) | KDE | GPL-2.0-or-later | An idea only: the button Apply of the Settings dialog, off until something changes |
 | [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher and contributors (pwmt.org) | Zlib | Source read: Halfway on and Halfway back (its bisect) |
+| [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka and contributors | MIT | Source read: the panel of the layers of the pages |
 | [Sioyek](https://github.com/ahrm/sioyek) | ahrm and contributors | GPL-3.0 | Source read: finding in the chapter shown, its marks, and its sites to look the selection up in |
 
 
