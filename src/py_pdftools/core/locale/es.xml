@@ -16876,4 +16876,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>Order of the text:</en>
     <tr>Orden del texto:</tr>
   </text>
+  <text>
+    <en>Drag to resize the panel; double-click to close or open it</en>
+    <tr>Arrastre para cambiar el ancho del panel; doble clic para cerrarlo o abrirlo</tr>
+  </text>
 </interface>

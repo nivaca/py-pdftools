@@ -1,30 +1,20 @@
-"""The splitter of the left panel (gui/splitter.py): it can't be folded away by a drag, and a state kept folded
-(by an older version) is opened again, when the window starts and with F7."""
+"""The splitter of the left panel (gui/splitter.py): the panel can be closed by dragging its border, and opened
+again from the handle that stays at the edge (dragging it, or a double click), or with F7."""
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QApplication, QSplitter, QWidget
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtGui import QMouseEvent
+from PySide6.QtWidgets import QApplication, QWidget
 
-from py_pdftools.gui.splitter import OPENED, GripSplitter
+from py_pdftools.gui.splitter import FOLDED, HANDLE, OPENED, GripSplitter
 
 
 def app():
     return QApplication.instance() or QApplication([])
 
 
-def folded_state() -> bytes:
-    """The state an older window kept after its left panel was dragged to nothing."""
-    old = QSplitter()
-    old.addWidget(QWidget())
-    old.addWidget(QWidget())
-    old.resize(1000, 600)
-    old.show()
-    old.setSizes([0, 1000])
-    app().processEvents()
-    return old.saveState()
-
-
-def test_a_folded_state_is_opened_again_and_cant_be_folded():
+def splitter() -> GripSplitter:
     app()
     s = GripSplitter()
     panel = QWidget()
@@ -33,13 +23,36 @@ def test_a_folded_state_is_opened_again_and_cant_be_folded():
     s.addWidget(QWidget())
     s.resize(1000, 600)
     s.show()
-    s.restoreState(folded_state())
-    assert not s.childrenCollapsible()  # (the state kept said otherwise)
-    assert s.sizes()[0] >= 80  # (no longer folded: at least the panel's own minimum)
-    s.moveSplitter(0, 1)  # (the handle dragged to the left edge: the panel keeps its minimum)
-    assert s.sizes()[0] >= 80
-    # A pane without a width of its own, folded: unfold opens it to OPENED, once
-    bare = GripSplitter()
+    s.setSizes([250, 750])
+    app().processEvents()
+    return s
+
+
+def double_click(handle):
+    pos = QPointF(handle.width() / 2, handle.height() / 2)
+    event = QMouseEvent(QMouseEvent.Type.MouseButtonDblClick, pos, handle.mapToGlobal(pos),
+                        Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+    QApplication.sendEvent(handle, event)
+
+
+def test_closed_by_dragging_and_opened_again():
+    s = splitter()
+    assert s.handleWidth() >= HANDLE  # (wide enough to be found at the edge)
+    s.moveSplitter(0, 1)  # (the border dragged to the left edge: the panel closes, all of it)
+    assert s.sizes()[0] == 0 and s.handle(1).isVisible()
+    assert s.handle(1)._closed()  # (the handle shows an arrow)
+    s.moveSplitter(220, 1)  # (dragged back from the edge)
+    assert s.sizes()[0] >= FOLDED and not s.handle(1)._closed()
+
+
+def test_a_double_click_closes_and_opens_at_the_width_it_had():
+    s = splitter()
+    before = s.sizes()[0]
+    double_click(s.handle(1))
+    assert s.sizes()[0] == 0
+    double_click(s.handle(1))
+    assert s.sizes()[0] == before  # (as it was)
+    bare = GripSplitter()  # (closed before it was ever open: OPENED)
     bare.addWidget(QWidget())
     bare.addWidget(QWidget())
     bare.resize(1000, 600)
@@ -49,21 +62,19 @@ def test_a_folded_state_is_opened_again_and_cant_be_folded():
     assert not bare.unfold()
 
 
-def test_the_window_opens_a_folded_panel(tmp_path, monkeypatch):
-    """A panel folded away (a state kept by an older version) is opened again by F7 (Page thumbnails)."""
+def test_f7_opens_a_closed_panel(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setenv("PY_PDFTOOLS_CONFIG", str(tmp_path / "config" / "config.toml"))
+    app()
     from py_pdftools.gui.window import MainWindow
 
     w = MainWindow()
     w.resize(1200, 800)
     w.show()
     app().processEvents()
-    w.splitter.restoreState(folded_state())
-    w.splitter.setChildrenCollapsible(True)  # (as an older version let a drag do)
-    w.splitter.setSizes([0, 1200])
-    assert w.splitter.sizes()[0] == 0
+    w.splitter.moveSplitter(0, 1)
+    assert w.splitter.sizes()[0] == 0  # (closed, and it stays so: the window doesn't open it by itself)
     w.a_thumbs.setChecked(False)
     w.a_thumbs.setChecked(True)
-    assert w.splitter.sizes()[0] >= 40
+    assert w.splitter.sizes()[0] >= FOLDED
     w.close()
