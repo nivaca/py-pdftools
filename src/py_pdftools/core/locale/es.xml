@@ -10261,10 +10261,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Claro sobre gris oscuro</tr>
   </text>
   <text>
-    <en>Only the pages in view change, not the file; the colours of pictures change with them</en>
-    <tr>Solo cambian las páginas a la vista, no el archivo; los colores de las imágenes cambian con ellas</tr>
-  </text>
-  <text>
     <en>Reading colours</en>
     <tr>Colores de lectura</tr>
   </text>
@@ -15347,5 +15343,21 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Reading bar: dim the rest of the page</en>
     <tr>Barra de lectura: atenuar el resto de la página</tr>
+  </text>
+  <text>
+    <en>Dark, keeping the colours</en>
+    <tr>Oscuro, con los colores</tr>
+  </text>
+  <text>
+    <en>Leave the pictures in their colours</en>
+    <tr>Dejar las imágenes en sus colores</tr>
+  </text>
+  <text>
+    <en>Only the pages in view change, not the file</en>
+    <tr>Solo cambian las páginas en pantalla, no el archivo</tr>
+  </text>
+  <text>
+    <en>Photographs, plates and facsimiles as they are, in any reading colours</en>
+    <tr>Fotografías, láminas y facsímiles tal como son, con cualquier color de lectura</tr>
   </text>
 </interface>

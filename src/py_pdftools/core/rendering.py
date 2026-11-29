@@ -13,6 +13,7 @@ only this, annotate/annots.py and PyMuPDF.
 
 from __future__ import annotations
 
+import math
 import os
 import sys
 
@@ -127,12 +128,85 @@ def sharpen(pix: pymupdf.Pixmap, sharpness: tuple = AS_DRAWN) -> tuple[int, byte
     return pix.width * 3, img.tobytes()
 
 
-def tinted(width: int, height: int, stride: int, data: bytes, tint: tuple[int, int]) -> bytes:
-    """DATA (RGB) in the colours TINT (see gui/reading.py), through a pixmap of PyMuPDF."""
-    pix = pymupdf.Pixmap(pymupdf.csRGB, width, height, data[: stride * height] if stride == width * 3 else
-                         b"".join(data[r * stride: r * stride + width * 3] for r in range(height)), False)
-    pix.tint_with(tint[0], tint[1])
-    return bytes(pix.samples)
+HUES = -1  # (as the colour of the text of a tint: the lightness turned over, the hues kept: see tinted)
+
+
+def picture_boxes(page: pymupdf.Page, scale: float, clip: tuple | None = None) -> list[tuple[int, int, int, int]]:
+    """The pictures of PAGE, as rectangles of pixels of its drawing at SCALE (of CLIP, if given)."""
+    try:
+        infos = page.get_image_info()
+    except (RuntimeError, ValueError):
+        return []
+    x, y = (clip[0], clip[1]) if clip else (0.0, 0.0)
+    out = []
+    for info in infos:
+        # (la caja, como se muestra la página; luego en los píxeles del dibujo)
+        r = (pymupdf.Rect(info["bbox"]) * page.rotation_matrix).normalize()
+        out.append((int((r.x0 - x) * scale), int((r.y0 - y) * scale), int(math.ceil((r.x1 - x) * scale)),
+                    int(math.ceil((r.y1 - y) * scale))))
+    return out
+
+
+def tinted(width: int, height: int, stride: int, data: bytes, tint: tuple, boxes=()) -> bytes:
+    """DATA (RGB) in the colours TINT (see gui/reading.py): black and white become its two colours (through a
+    pixmap of PyMuPDF), or, with HUES, the lightness of each pixel is turned over and its hue kept, so that a
+    yellow highlight or red ink stay yellow and red on a dark page (as Okular's Invert lightness). BOXES (see
+    picture_boxes) keep their colours."""
+    plain = data[: stride * height] if stride == width * 3 else \
+        b"".join(data[r * stride: r * stride + width * 3] for r in range(height))
+    if tint[0] == HUES:
+        out = _lightness_turned(width, height, plain)
+    else:
+        pix = pymupdf.Pixmap(pymupdf.csRGB, width, height, plain, False)
+        pix.tint_with(tint[0], tint[1])
+        out = bytes(pix.samples)
+    if not boxes:
+        return out
+    # Las imágenes, como estaban: cada fila de cada caja se copia del dibujo sin teñir
+    result = bytearray(out)
+    line = width * 3
+    for x0, y0, x1, y1 in boxes:
+        x0, x1 = max(0, x0), min(width, x1)
+        y0, y1 = max(0, y0), min(height, y1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        for row in range(y0, y1):
+            at = row * line
+            result[at + x0 * 3: at + x1 * 3] = plain[at + x0 * 3: at + x1 * 3]
+    return bytes(result)
+
+
+def _lightness_turned(width: int, height: int, plain: bytes) -> bytes:
+    """PLAIN (RGB) with each pixel's lightness turned over and its hue kept: inverted, then its hue turned half
+    round (a hue turned keeps the greatest and the least of R, G and B, so their mean, the lightness, too)."""
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:  # (sin Pillow: invertido, sin guardar los tonos)
+        pix = pymupdf.Pixmap(pymupdf.csRGB, width, height, plain, False)
+        pix.invert_irect()
+        return bytes(pix.samples)
+    img = ImageOps.invert(Image.frombytes("RGB", (width, height), plain)).convert("HSV")
+    h, s, v = img.split()
+    h = h.point(lambda value: (value + 128) % 256)
+    return Image.merge("HSV", (h, s, v)).convert("RGB").tobytes()
+
+
+def colour(pix: pymupdf.Pixmap, tint: tuple | None, page: pymupdf.Page, scale: float, clip: tuple | None,
+           sharpness: tuple = AS_DRAWN) -> tuple[int, bytes] | None:
+    """PIX made SHARPNESS sharper and in the colours TINT (with a third element true, its pictures kept as they
+    are): (stride, pixels); None if nothing is to be done (PIX as it is)."""
+    boxes = picture_boxes(page, scale, clip) if tint is not None and len(tint) > 2 and tint[2] else ()
+    if sharpness == AS_DRAWN:
+        if tint is None:
+            return None
+        if tint[0] != HUES and not boxes:
+            pix.tint_with(tint[0], tint[1])
+            return None
+        return pix.width * 3, tinted(pix.width, pix.height, pix.stride, bytes(pix.samples), tint, boxes)
+    stride, data = sharpen(pix, sharpness)
+    if tint is not None:
+        data, stride = tinted(pix.width, pix.height, stride, data, tint, boxes), pix.width * 3
+    return stride, data
 
 
 def render(path: str, password: str, stamp: tuple, number: int, scale: float,
@@ -164,12 +238,9 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
     # Plain RGB, without alpha; the stride (bytes per line) may be more than width * 3.
     pix = draw(doc[number], scale, clip, backend)
     found = (doc[number].get_text("words", sort=False),) if words else ()
-    if sharpness == AS_DRAWN:
-        if tint is not None:
-            pix.tint_with(tint[0], tint[1])
+    # Antes del tinte se afila el texto en sus colores, que luego el tinte cambia (colour hace las dos cosas)
+    done = colour(pix, tint, doc[number], scale, clip, sharpness)
+    if done is None:
         return (pix.width, pix.height, pix.stride, bytes(pix.samples), *found)
-    # Antes del tinte: se afila el texto en sus colores, que luego el tinte cambia
-    stride, data = sharpen(pix, sharpness)
-    if tint is not None:
-        data, stride = tinted(pix.width, pix.height, stride, data, tint), pix.width * 3
+    stride, data = done
     return (pix.width, pix.height, stride, data, *found)

@@ -371,7 +371,8 @@ area, Shift+X, copies or saves a frame dragged on a page as a picture, with its 
 its text, and the right click copies or saves the picture under the pointer and copies a link's
 address), the view turned without changing
 the file (Ctrl+] and Ctrl+[), reading colours (white, yellow or green on
-black, or one's own), a reading bar over the line being read (Ctrl+Shift+B;
+black, dark keeping the colours of highlights, or one's own; pictures can
+keep theirs), a reading bar over the line being read (Ctrl+Shift+B;
 the arrows move it), the gaps between the pages hidden, the margins trimmed (only the
 inked part of each page), and Full screen
 (F11) as a presentation, where B makes the screen black. File > Open in a new tab (Ctrl+T) puts documents

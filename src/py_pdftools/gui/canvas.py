@@ -98,13 +98,11 @@ def page_image(page: pymupdf.Page, scale: float, clip: tuple | None = None, tint
 
     pix = backends.draw(page, scale, clip, backend)
     sharpness = reading.SHARPEN if sharpness is None else sharpness
-    if sharpness == rendering.AS_DRAWN:
-        if tint is not None:
-            pix.tint_with(tint[0], tint[1])
+    # (afilado y teñido como en los procesos que dibujan: core/rendering.colour)
+    done = rendering.colour(pix, tint, page, scale, clip, sharpness)
+    if done is None:
         return rgb_image(pix.samples_mv, pix.width, pix.height, pix.stride, screen)
-    stride, data = rendering.sharpen(pix, sharpness)
-    if tint is not None:
-        data, stride = rendering.tinted(pix.width, pix.height, stride, data, tint), pix.width * 3
+    stride, data = done
     return rgb_image(data, pix.width, pix.height, stride, screen)
 
 

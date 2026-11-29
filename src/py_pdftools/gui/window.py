@@ -910,10 +910,18 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         for name, title, _, _ in [*reading.SCHEMES, ("custom", N_("Colours of my own…"), None, None)]:
             act = colours.addAction(tr(title), lambda n=name: self.set_reading(n, ask=n == "custom"))
             act.setCheckable(True)
-            act.setToolTip(tr("Only the pages in view change, not the file; the colours of pictures change "
-                              "with them"))
+            act.setToolTip(tr("Only the pages in view change, not the file"))
             group.addAction(act)
             self.reading_actions[name] = act
+        colours.addSeparator()
+        # (las imágenes en sus colores, con cualquier esquema: como Zathura y Sioyek)
+        self.a_spare_pictures = QAction(tr("Leave the pictures in their colours"), self, checkable=True)
+        self.a_spare_pictures.setToolTip(tr("Photographs, plates and facsimiles as they are, in any reading "
+                                            "colours"))
+        self.a_spare_pictures.setChecked(self.settings.value("reading_spare", "false") == "true")
+        reading.SPARE = self.a_spare_pictures.isChecked()
+        self.a_spare_pictures.toggled.connect(self.set_spare_pictures)
+        colours.addAction(self.a_spare_pictures)
         # La barra de lectura, como la de Skim: las flechas la mueven por las líneas (readingbar.py)
         self.a_reading_bar = QAction(tr("Reading bar"), self, checkable=True)
         self.a_reading_bar.setShortcut(QKeySequence("Ctrl+Shift+B"))
@@ -3036,6 +3044,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
             self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
             self.show_page(page)
         return True
+
+    def set_spare_pictures(self, on: bool):
+        """The pictures left in their own colours (ON), or tinted with the pages; kept, and the pages drawn
+        again."""
+        self.settings.setValue("reading_spare", "true" if on else "false")
+        reading.SPARE = on
+        self.set_reading(str(self.settings.value("reading", "")))
 
     def redraw_pages(self):
         """The pages drawn again (the reading colours or the sharpness of the text changed)."""

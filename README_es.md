@@ -385,7 +385,9 @@ zona, Z; y la herramienta Lupa, Mayús+Z, un círculo que muestra la parte de la
 bajo el puntero tres veces más cerca; la herramienta Imagen de una zona, Mayús+X, copia o guarda
 como imagen un marco arrastrado sobre una página, con sus anotaciones, o copia su texto, y el clic
 derecho copia o guarda la imagen bajo el puntero y copia la dirección de un enlace), la vista girada sin cambiar el archivo (Ctrl+] y Ctrl+[), los
-colores de lectura (blanco, amarillo o verde sobre negro, o propios), una
+colores de lectura (blanco, amarillo o verde sobre negro, oscuro con los
+colores de los resaltados, o propios; las imágenes pueden conservar los
+suyos), una
 barra de lectura sobre la línea que se lee (Ctrl+Mayús+B; las flechas la
 mueven), el
 espacio entre las páginas, que se puede quitar, los márgenes recortados (solo la parte

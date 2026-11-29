@@ -492,7 +492,7 @@ def test_reading_colours(window, monkeypatch):
 
     assert corner().lightness() > 240
     window.reading_actions["white"].trigger()
-    assert reading.TINT == (0xFFFFFF, 0x000000) and corner().lightness() < 15
+    assert reading.TINT[:2] == (0xFFFFFF, 0x000000) and corner().lightness() < 15
     assert window.reading_actions["white"].isChecked()
     window._thumbs.clear()
     window._draw_thumbnails()
@@ -500,9 +500,9 @@ def test_reading_colours(window, monkeypatch):
     colours = iter([QColor("#ffff00"), QColor("#202060")])
     monkeypatch.setattr(QColorDialog, "getColor", staticmethod(lambda *a, **k: next(colours)))
     window.reading_actions["custom"].trigger()
-    assert reading.TINT == (0xFFFF00, 0x202060) and corner().name() == "#202060"
+    assert reading.TINT[:2] == (0xFFFF00, 0x202060) and corner().name() == "#202060"
     other = MainWindow()  # (the next time: as they were left)
-    assert reading.TINT == (0xFFFF00, 0x202060) and other.reading_actions["custom"].isChecked()
+    assert reading.TINT[:2] == (0xFFFF00, 0x202060) and other.reading_actions["custom"].isChecked()
     other.close()
     window.reading_actions[""].trigger()
     assert reading.TINT is None and corner().lightness() > 240
@@ -1266,3 +1266,32 @@ def test_the_thumbnails_frame_the_part_in_view(window):
     QApplication.processEvents()
     assert window.part_in_view(0) is None
     window.pages.viewport().repaint()  # (the delegate paints without fault)
+
+
+def test_reading_colours_that_keep_hues_and_pictures(tmp_path):
+    """Dark, keeping the colours (as Okular's Invert lightness): white becomes black, yellow stays yellow;
+    Leave the pictures in their colours (as Zathura): a picture is not tinted."""
+    from py_pdftools.core import rendering
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.draw_rect((0, 0, 100, 100), fill=(1, 1, 0))  # (yellow)
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 10, 10), 0)
+    pix.set_rect(pix.irect, (255, 255, 255))
+    page.insert_image((200, 200, 300, 300), pixmap=pix)  # (a white picture)
+    doc.save(tmp_path / "h.pdf")
+    path = str(tmp_path / "h.pdf")
+
+    def px(drawn, x, y):
+        w, h, stride, data = drawn[:4]
+        return tuple(data[y * stride + x * 3: y * stride + x * 3 + 3])
+
+    drawn = rendering.render(path, "", (1, 1), 0, 1.0, tint=(rendering.HUES, 0, 0))
+    assert max(px(drawn, 500, 700)) < 5  # (white paper: black)
+    r, g, b = px(drawn, 50, 50)
+    assert r > 150 and g > 150 and b < 60  # (still yellow)
+    assert max(px(drawn, 250, 250)) < 5  # (the white picture, turned too)
+    drawn = rendering.render(path, "", (1, 1), 0, 1.0, tint=(rendering.HUES, 0, 1))
+    assert min(px(drawn, 250, 250)) > 250  # (spared: as it is)
+    drawn = rendering.render(path, "", (1, 1), 0, 1.0, tint=(0xFFFFFF, 0x000000, 1))
+    assert min(px(drawn, 250, 250)) > 250 and max(px(drawn, 500, 700)) < 5
