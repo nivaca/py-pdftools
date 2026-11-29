@@ -658,6 +658,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_compare = self._action(m, tr("Compare with another version…"), self.compare_dialog,
                                       tip=tr("Mark here what differs from another version of this text (another "
                                              "edition, a draft): its words, in reading order"))
+        self.a_check_file = self._action(None, tr("Check the file…"), lambda: self.check_file_dialog(),
+                                         tip=tr("Whether the file of the document is damaged (its structure, as "
+                                                "qpdf checks it), and a repaired copy if it is"))
         self.a_visual_compare = self._action(m, tr("Compare visually…"), self.visual_compare_dialog,
                                              tip=tr("This document and another PDF page by page, side by side or "
                                                     "one over the other, with what looks different marked"))
@@ -1738,7 +1741,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         tried = bool(password)
         while True:
             try:
-                annots.open_pdf(path, password).close()
+                probe = annots.open_pdf(path, password)
+                # (MuPDF repara al abrir, sin decirlo, un archivo dañado: se avisa abajo)
+                self._damaged = bool(probe.is_repaired)
+                probe.close()
                 break
             except PasswordError:
                 password = self.ask_password(path, again=tried)
@@ -1781,7 +1787,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                     + (" — " + ntr("signed once: File > Digital signatures > Validate signatures",
                                    "signed {count} times: File > Digital signatures > Validate signatures", signed)
                        if signed else "")
-                    + (" — " + self._kept_note if self._kept_note else ""))
+                    + (" — " + self._kept_note if self._kept_note else "")
+                    + (" — " + tr("the file is damaged (MuPDF repaired it to open it): Tools > Check the file")
+                       if self.__dict__.get("_damaged") else ""), error=bool(self.__dict__.get("_damaged")))
         # Una copia de recuperación igual a lo que tiene el archivo no se ofrece: se guardó después.
         kept = recovery.find(path)
         if kept is not None and kept[1] != found:

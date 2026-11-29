@@ -2031,6 +2031,16 @@ anotaciones, están en gris (para imprimir en blanco y negro, o para tener
 un archivo más pequeño), en CMYK (para una imprenta) o en RGB. Los cambia
 MuPDF; la copia conserva la protección del documento.
 
+\index{archivos dañados}\index{reparar un PDF}%
+Un archivo dañado (con su tabla de referencias rota, o cortado) a menudo se
+abre de todos modos: MuPDF lo repara al leerlo, sin decir nada, y lo que se
+cambie luego en él puede salir mal. La barra de estado lo avisa al abrir un
+archivo así. \menu{Herramientas\then Revisar el archivo} hace que qpdf revise
+la estructura del archivo del documento y lista lo que encuentra; para un
+archivo dañado, \menu{Guardar una copia reparada} lo escribe de nuevo con su
+estructura rehecha (con qpdf, o con MuPDF donde qpdf no puede leerlo), y
+revisa la copia.
+
 \subsection{PDF/A y PDF/X}
 \label{sec:pdfa}
 

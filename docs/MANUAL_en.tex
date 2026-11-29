@@ -1924,6 +1924,15 @@ grey (to print in black and white, or for a smaller file), CMYK (for a
 print shop) or RGB. MuPDF changes them; the copy keeps the document's
 protection.
 
+\index{damaged files}\index{repairing a PDF}%
+A damaged file (its table of references broken, or cut short) often opens
+anyway: MuPDF repairs it as it reads it, without a word, and what is then
+changed in it may come out wrong. The status bar says so when such a file
+is opened. \menu{Tools\then Check the file} has qpdf check the structure
+of the file of the document and lists what it finds; for a damaged file,
+\menu{Save a repaired copy} writes it again with its structure made anew
+(by qpdf, or by MuPDF where qpdf can't read it), and checks the copy.
+
 \subsection{PDF/A and PDF/X}
 \label{sec:pdfa}
 

@@ -204,6 +204,53 @@ class FilesMixin:
         self.status(tr(recolor.SAVED[components], path=target))
         return True
 
+    def ask_repair(self, report) -> bool:
+        """Whether to save a repaired copy of the document, damaged as REPORT says."""
+        box = QMessageBox(QMessageBox.Icon.Warning, tr("Check the file"),
+                          tr("{name} is damaged", name=self.path.name), parent=self)
+        lines = list(report.problems[:12]) + (["…"] if len(report.problems) > 12 else [])
+        if report.repaired:
+            lines.insert(0, tr("MuPDF had to repair it to open it: what is changed in it may come out wrong."))
+        box.setInformativeText("\n".join(lines) + "\n\n" + tr("A repaired copy has its structure made anew."))
+        save = box.addButton(tr("Save a repaired copy…"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(QMessageBox.StandardButton.Close)
+        box.exec()
+        return box.clickedButton() is save
+
+    def check_file_dialog(self):
+        """Tools > Check the file: whether the file of the document is damaged (qpdf, MuPDF), and a repaired
+        copy if it is and it is wished. The report, or None."""
+        from ..core import checkfile
+
+        if self.path is None:
+            return None
+        try:
+            report = checkfile.check(self.path, self.password)
+        except checkfile.CheckError as e:
+            self.status(str(e), error=True)
+            return None
+        if not report.damaged:
+            QMessageBox.information(self, tr("Check the file"),
+                                    tr("No damage was found in {name}: qpdf has checked its structure.",
+                                       name=self.path.name))
+            return report
+        if not self.ask_repair(report):
+            return report
+        target = self.ask_new_pdf(tr("Save a repaired copy"), f"{self.path.stem}-repaired.pdf")
+        if target is None or self._same_file(target):
+            return report
+        try:
+            checkfile.repair(self.path, target, self.password)
+            after = checkfile.check(target, self.password)
+        except checkfile.CheckError as e:
+            self.status(str(e), error=True)
+            return report
+        # (lo que quede, si queda algo, se dice: la copia puede no estar entera)
+        self.status(tr("Saved {path}, repaired", path=target) if not after.damaged else
+                    ntr("Saved {path}; it still has {count} problem", "Saved {path}; it still has {count} problems",
+                        len(after.problems), path=target), error=after.damaged)
+        return report
+
     def save_linearized_dialog(self) -> bool:
         """File > Save a copy > Linearized (fast web view): the document as last saved, its first page first."""
         from ..pages import version

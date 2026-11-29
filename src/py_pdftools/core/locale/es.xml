@@ -14964,4 +14964,60 @@ Should the saved PDF also contain the annotations?</en>
     <en>Unknown colours: {components}</en>
     <tr>Colores desconocidos: {components}</tr>
   </text>
+  <text>
+    <en>A repaired copy has its structure made anew.</en>
+    <tr>Una copia reparada tiene su estructura hecha de nuevo.</tr>
+  </text>
+  <text>
+    <en>Check the file</en>
+    <tr>Revisar el archivo</tr>
+  </text>
+  <text>
+    <en>Check the file…</en>
+    <tr>Revisar el archivo…</tr>
+  </text>
+  <text>
+    <en>MuPDF had to repair it to open it: what is changed in it may come out wrong.</en>
+    <tr>MuPDF tuvo que repararlo para abrirlo: lo que se cambie en él puede salir mal.</tr>
+  </text>
+  <text>
+    <en>No damage was found in {name}: qpdf has checked its structure.</en>
+    <tr>No se encontró ningún daño en {name}: qpdf revisó su estructura.</tr>
+  </text>
+  <text>
+    <en>Save a repaired copy</en>
+    <tr>Guardar una copia reparada</tr>
+  </text>
+  <text>
+    <en>Save a repaired copy…</en>
+    <tr>Guardar una copia reparada…</tr>
+  </text>
+  <text>
+    <en>Saved {path}, repaired</en>
+    <tr>Se guardó {path}, reparado</tr>
+  </text>
+  <text>
+    <en>Saved {path}; it still has {count} problem</en>
+    <tr>Se guardó {path}; todavía tiene {count} problema</tr>
+  </text>
+  <text>
+    <en>Saved {path}; it still has {count} problems</en>
+    <tr>Se guardó {path}; todavía tiene {count} problemas</tr>
+  </text>
+  <text>
+    <en>Whether the file of the document is damaged (its structure, as qpdf checks it), and a repaired copy if it is</en>
+    <tr>Si el archivo del documento está dañado (su estructura, como la revisa qpdf), y una copia reparada si lo está</tr>
+  </text>
+  <text>
+    <en>the file is damaged (MuPDF repaired it to open it): Tools &gt; Check the file</en>
+    <tr>el archivo está dañado (MuPDF lo reparó para abrirlo): Herramientas &gt; Revisar el archivo</tr>
+  </text>
+  <text>
+    <en>{name} is damaged</en>
+    <tr>{name} está dañado</tr>
+  </text>
+  <text>
+    <en>{path} cannot be repaired: {error}</en>
+    <tr>{path} no se puede reparar: {error}</tr>
+  </text>
 </interface>

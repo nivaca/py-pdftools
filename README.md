@@ -421,7 +421,9 @@ Save a copy > Linearized (fast web view) writes the document with its first
 page first, so that a browser shows it before the whole file has come;
 Save a copy > In grey or CMYK makes every colour of the pages, their
 pictures and the annotations grey (to print in black and white), CMYK or
-RGB.
+RGB. Tools > Check the file has qpdf check the structure of the file, and
+saves a repaired copy of a damaged one (the status bar says so when one is
+opened: MuPDF repairs such files without a word).
 Pages > Arrange pages > Split cuts a document every so many pages (one per
 page, named after their labels), at given pages, at its bookmarks (each
 part named after its bookmark), or so that no part is bigger than a size.
