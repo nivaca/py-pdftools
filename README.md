@@ -370,7 +370,8 @@ area, Shift+X, copies or saves a frame dragged on a page as a picture, with its 
 its text, and the right click copies or saves the picture under the pointer and copies a link's
 address), the view turned without changing
 the file (Ctrl+] and Ctrl+[), reading colours (white, yellow or green on
-black, or one's own), the gaps between the pages hidden, the margins trimmed (only the
+black, or one's own), a reading bar over the line being read (Ctrl+Shift+B;
+the arrows move it), the gaps between the pages hidden, the margins trimmed (only the
 inked part of each page), and Full screen
 (F11) as a presentation, where B makes the screen black. File > Open in a new tab (Ctrl+T) puts documents
 in tabs of one window (the tabbar shows from the second one on,
@@ -484,7 +485,7 @@ on what can be done in the mode chosen; Settings > Appearance can show it
 whenever a mode is chosen, and can turn on the tooltips (both are off at
 first). The tooltips of the toolbars show always. Help > Find a command
 (Ctrl+Shift+P, or Ctrl+Alt+I) finds any command of the menus by any word of its name or of its
-place in them, and runs it. View > Next panel (Ctrl+F6) takes the keyboard to
+place in them, and runs it. View > Panels > Next panel (Ctrl+F6) takes the keyboard to
 the thumbnails, the pages and each panel in turn, and every field and list has
 a name for screen readers.
 

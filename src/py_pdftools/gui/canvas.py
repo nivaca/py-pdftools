@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 from ..annotate import annots
 from . import reading
 from .links import FOLLOWED_BY, LinksMixin
+from .readingbar import MAX_LINES as MAX_BAR_LINES, ReadingBarMixin
 from .scrolling import MAX_ZOOM, MIN_ZOOM, ScrollingMixin
 from .textselect import TEXT_SELECT, TextSelectMixin
 from ..annotate.annots import (
@@ -680,7 +681,7 @@ def use_gpu(view: QGraphicsView) -> bool:
     view.setViewport(surface)
     return True
 
-class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
+class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, QGraphicsView):
     """The pages and their annotations. The annotations are identified by their
     index in the window's list; what the user does is reported with the signals."""
 
@@ -701,6 +702,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
     link_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new link, drawn with the tool Link
     # page, (x0, y0, x1, y1), the place on the screen: an area framed with the tool Picture of an area (pictures.py)
     area_framed = Signal(int, object, object)
+    bar_resized = Signal(int)  # how many lines the reading bar covers now (Shift+arrows: see readingbar.py)
     link_edit = Signal(int, dict)  # page, a link of the document clicked with the tool Link
     double_clicked = Signal(int, int, tuple)  # index of the annotation (-1: none), page, (x, y) on it
     menu_asked = Signal(int, object, int, object)  # index (-1: none), place on the screen, page, place on it
@@ -756,6 +758,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
         self._words: dict[int, list] = {}
         self._init_text_select()
         self._init_links()
+        self._init_reading_bar()
         self._init_scrolling()
         self._drag: dict | None = None
         self._poly: dict | None = None  # (a polygon being made: its page, its points, and its picture)
@@ -804,6 +807,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
     def set_document(self, doc: pymupdf.Document | None, page: int = 0):
         """Show DOC (None: nothing), at PAGE."""
         self.hide_hints()
+        self.bar_at = None  # (otro documento: la barra de lectura empieza otra vez arriba)
+        self._bar_items = []
         self.cancel_text()
         self.doc = doc
         self.page = page
@@ -949,6 +954,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
         scene.setSceneRect(QRectF(-widest / 2 - self.gap, 0, widest + 2 * self.gap, y))
         self._place_annotations()
         self._place_found()
+        self._bar_items = []  # (sus elementos se fueron con las páginas de antes)
+        if self.bar_on:
+            self.draw_bar()
         self.render_timer.start()
 
     def shown_rect(self, number: int) -> QRectF:
@@ -1999,6 +2007,17 @@ class PageCanvas(TextSelectMixin, LinksMixin, ScrollingMixin, QGraphicsView):
             self.finish_polygon()
         elif self._poly is not None and key == Qt.Key.Key_Escape:
             self.cancel_polygon()
+        elif self.bar_on and key in (Qt.Key.Key_Up, Qt.Key.Key_Down) \
+                and not any(i.chosen for i in self.items_) \
+                and event.modifiers() in (Qt.KeyboardModifier.NoModifier, Qt.KeyboardModifier.KeypadModifier):
+            # La barra de lectura: las flechas la mueven de línea en línea (readingbar.py)
+            self.move_bar(1 if key == Qt.Key.Key_Down else -1)
+        elif self.bar_on and key in (Qt.Key.Key_Up, Qt.Key.Key_Down) \
+                and event.modifiers() == Qt.KeyboardModifier.ShiftModifier:
+            # (Mayús y las flechas: una línea más, o una menos, en la barra)
+            self.bar_lines = max(1, min(self.bar_lines + (1 if key == Qt.Key.Key_Down else -1), MAX_BAR_LINES))
+            self.draw_bar()
+            self.bar_resized.emit(self.bar_lines)
         elif key in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down) \
                 and any(i.chosen for i in self.items_):
             # Shift multiplies the step by ten; the steps are points of the page, not pixels.

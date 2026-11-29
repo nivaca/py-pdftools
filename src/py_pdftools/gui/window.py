@@ -425,6 +425,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.canvas.menu_asked.connect(self.annotation_menu)
         self.canvas.area_framed.connect(self.area_menu)  # (la herramienta Imagen de una zona: pictures.py)
         self.canvas.label_of = self.label_of  # (for the corner of the picture of where a link goes)
+        self.canvas.bar_resized.connect(self._bar_resized)  # (the lines of the reading bar, kept)
         self.canvas.page_changed.connect(self._page_shown)
         self.canvas.text_done.connect(self.text_done)
         self.canvas.escaped.connect(self.leave_tool)
@@ -909,6 +910,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                               "with them"))
             group.addAction(act)
             self.reading_actions[name] = act
+        # La barra de lectura, como la de Skim: las flechas la mueven por las líneas (readingbar.py)
+        self.a_reading_bar = QAction(tr("Reading bar"), self, checkable=True)
+        self.a_reading_bar.setShortcut(QKeySequence("Ctrl+Shift+B"))
+        self.a_reading_bar.setToolTip(tr("A band over the line being read: Down and Up move it, Shift+Down and "
+                                         "Shift+Up cover one line more or less"))
+        self.a_reading_bar.toggled.connect(self.set_reading_bar)
+        m.addAction(self.a_reading_bar)
+        self.a_bar_dim = QAction(tr("Reading bar: dim the rest of the page"), self, checkable=True)
+        self.a_bar_dim.setChecked(self.settings.value("bar_dim", "false") == "true")
+        self.a_bar_dim.toggled.connect(self.set_bar_dim)
+        m.addAction(self.a_bar_dim)
         m.addSeparator()
         self.a_next_annot = self._action(m, tr("Next annotation"), lambda: self.go_annotation(1))
         self.a_prev_annot = self._action(m, tr("Previous annotation"), lambda: self.go_annotation(-1))
@@ -3522,6 +3534,25 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.pick([i for i, a in enumerate(self.annotations) if a.page == self.page], False)
 
     # ----------------------------------------------------------------- the text selected (tool Select text)
+
+    def set_reading_bar(self, on: bool):
+        """The reading bar shown or taken away, with the lines and the dimming it had (see readingbar.py)."""
+        try:
+            lines = int(self.settings.value("bar_lines", 1))
+        except (TypeError, ValueError):
+            lines = 1
+        self.canvas.set_reading_bar(on, lines, self.a_bar_dim.isChecked())
+        if on:
+            self.canvas.setFocus()
+            self.status(tr("Down and Up move the reading bar; Shift+Down and Shift+Up, one line more or less"))
+
+    def set_bar_dim(self, on: bool):
+        self.settings.setValue("bar_dim", "true" if on else "false")
+        self.canvas.bar_dim = on
+        self.canvas.draw_bar()
+
+    def _bar_resized(self, lines: int):
+        self.settings.setValue("bar_lines", lines)
 
     def label_of(self, n: int) -> str:
         """The label of page N (0-based), or its number if it has none."""

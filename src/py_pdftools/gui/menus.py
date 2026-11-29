@@ -96,7 +96,7 @@ def regroup(window):
         (tr("Remove annotations"), ["a_clear_page", "a_clear_all"]), SEP, "m_links"], skip=moved)
     _fill(window, window.m_view, [
         (tr("Panels"), ["a_thumbs", "a_panel", "a_outline", "a_form", "a_results", "a_attachments",
-                         "a_layers", "a_history"]),
+                         "a_layers", "a_history", SEP, "a_next_panel", "a_prev_panel"]),
         (tr("Annotations"), ["a_show", "a_only_listed", SEP, "a_next_annot", "a_prev_annot"]),
         (tr("Go to"), ["a_prev", "a_next", "a_screen_down", "a_screen_up", "a_first", "a_last", SEP, "a_back", "a_forward", "a_halfway_on", "a_halfway_back", SEP,
                        "a_mark_place", "a_go_mark", "a_link_hints", SEP,
@@ -105,5 +105,5 @@ def regroup(window):
                       "a_zoom_in", "a_zoom_out"]),
         (tr("Page layout"), ["a_continuous", "a_spread", "a_cover", "a_gaps", "a_trim", SEP, "a_turn_right",
                              "a_turn_left"]),
-        "m_reading", "m_theme", "m_icons", SEP,
-        (tr("Read aloud"), ["a_read_aloud", "a_read_pause", SEP, "a_read_faster", "a_read_slower"]), "a_split", "a_detach", "a_present", SEP, "a_next_panel", "a_prev_panel"], skip=moved)
+        "m_reading", (tr("Reading bar"), ["a_reading_bar", "a_bar_dim"]), "m_theme", "m_icons", SEP,
+        (tr("Read aloud"), ["a_read_aloud", "a_read_pause", SEP, "a_read_faster", "a_read_slower"]), "a_split", "a_detach", "a_present"], skip=moved)

@@ -15332,4 +15332,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>Show a picture of where a link goes, with the pointer over it</en>
     <tr>Mostrar una imagen de adonde va un enlace, con el puntero sobre él</tr>
   </text>
+  <text>
+    <en>A band over the line being read: Down and Up move it, Shift+Down and Shift+Up cover one line more or less</en>
+    <tr>Una franja sobre la línea que se lee: Abajo y Arriba la mueven, Mayús+Abajo y Mayús+Arriba cubren una línea más o menos</tr>
+  </text>
+  <text>
+    <en>Down and Up move the reading bar; Shift+Down and Shift+Up, one line more or less</en>
+    <tr>Abajo y Arriba mueven la barra de lectura; Mayús+Abajo y Mayús+Arriba, una línea más o menos</tr>
+  </text>
+  <text>
+    <en>Reading bar</en>
+    <tr>Barra de lectura</tr>
+  </text>
+  <text>
+    <en>Reading bar: dim the rest of the page</en>
+    <tr>Barra de lectura: atenuar el resto de la página</tr>
+  </text>
 </interface>

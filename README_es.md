@@ -384,7 +384,9 @@ zona, Z; y la herramienta Lupa, Mayús+Z, un círculo que muestra la parte de la
 bajo el puntero tres veces más cerca; la herramienta Imagen de una zona, Mayús+X, copia o guarda
 como imagen un marco arrastrado sobre una página, con sus anotaciones, o copia su texto, y el clic
 derecho copia o guarda la imagen bajo el puntero y copia la dirección de un enlace), la vista girada sin cambiar el archivo (Ctrl+] y Ctrl+[), los
-colores de lectura (blanco, amarillo o verde sobre negro, o propios), el
+colores de lectura (blanco, amarillo o verde sobre negro, o propios), una
+barra de lectura sobre la línea que se lee (Ctrl+Mayús+B; las flechas la
+mueven), el
 espacio entre las páginas, que se puede quitar, los márgenes recortados (solo la parte
 con tinta de cada página), y Pantalla completa (F11)
 como presentación, donde B deja la pantalla en negro. Archivo > Abrir en una pestaña nueva (Ctrl+T) pone los
@@ -511,7 +513,7 @@ Configuración > Aspecto puede mostrarlo cada vez que se elige un modo, y
 activar las ayudas emergentes (al principio, ambas cosas están
 desactivadas). Las de las barras de herramientas se ven siempre. Ayuda > Buscar
 una orden (Ctrl+Mayús+P, o Ctrl+Alt+I) busca cualquier orden de los menús por cualquier palabra
-de su nombre o de su lugar en ellos, y la ejecuta. Ver > Panel siguiente
+de su nombre o de su lugar en ellos, y la ejecuta. Ver > Paneles > Panel siguiente
 (Ctrl+F6) lleva el teclado a las miniaturas, las páginas y cada panel por turno,
 y cada casilla y lista tiene un nombre para los lectores de pantalla.
 
