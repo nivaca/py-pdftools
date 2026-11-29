@@ -777,6 +777,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.spread = False  # (pages side by side: see rows)
         self.across = 2  # (how many, with spread: 2 as a book, up to 6 as an overview, as Okular's ViewColumns)
         self.cover = False  # (with spread: the first page alone, as the cover of a book)
+        self.rtl = False  # (with spread: the pages of a row from the right, as books in Hebrew or Arabic)
         self.gap = GAP  # (between the pages and around them: 0 to hide the gaps, see set_gaps)
         self.turn = 0  # degrees (clockwise) the view turns every page: not the file (see set_turn)
         self._lens = None  # (la lupa, hecha la primera vez que se usa: magnifier.py)
@@ -1000,6 +1001,11 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 cell = max(shown[n].width() for n in row)
                 left = -(k * cell + (k - 1) * self.gap) / 2
                 xs = [left + i * (cell + self.gap) + (cell - shown[n].width()) / 2 for i, n in enumerate(row)]
+            # De derecha a izquierda (rtl): la fila en espejo, la primera página a la derecha
+            if self.rtl and self.per_row > 1 and len(row) > 1:
+                xs = [-(x + shown[n].width()) for n, x in zip(row, xs)]
+            elif self.rtl and self.per_row > 1 and len(row) == 1 and self.per_row > 2:
+                xs = [-(xs[0] + shown[row[0]].width())]
             # (the top of each row, in order: the pages near a place are found by bisection, see near_pages)
             self._row_tops.append(y)
             self._row_pages.append(row)
@@ -1145,6 +1151,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # (each place as wide as the widest page of the row; a short last row as wide as the others)
         k = max(self.per_row, len(row))
         return k * max(sizes[n].width() for n in row) + (k - 1) * self.gap
+
+    def set_rtl(self, on: bool):
+        """The pages side by side from the right (RTL) or from the left; laid out again."""
+        if on != self.rtl:
+            self.rtl = on
+            if self.doc is not None:
+                self.layout()
+                self.go_to(self.page)
 
     def set_spread(self, on: bool, cover: bool | None = None, across: int | None = None):
         """Pages side by side (ON; ACROSS of them, if given), the first alone if COVER; then the page shown stays
@@ -2189,8 +2203,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             dy = {Qt.Key.Key_Up: -step, Qt.Key.Key_Down: step}.get(key, 0.0)
             self.nudged.emit(dx, dy)
         elif key in (Qt.Key.Key_Left, Qt.Key.Key_Right) and self.turns_pages(event):
-            # La flecha izquierda, la página anterior; la derecha, la siguiente (con dos lado a lado, un par)
-            self.go_to(self.neighbour(self.page, -1 if key == Qt.Key.Key_Left else 1))
+            # La flecha izquierda, la página anterior; la derecha, la siguiente (con dos lado a lado, un par); de
+            # derecha a izquierda, al revés
+            back = (key == Qt.Key.Key_Left) != (self.rtl and self.spread)
+            self.go_to(self.neighbour(self.page, -1 if back else 1))
         else:
             super().keyPressEvent(event)
             return

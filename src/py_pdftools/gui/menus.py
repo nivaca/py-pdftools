@@ -104,7 +104,7 @@ def regroup(window):
                        "a_add_bookmark", "a_next_bookmark", "a_prev_bookmark"]),
         (tr("Zoom"), ["a_fit", "a_fit_width", "a_fit_height", "a_fit_visible", "a_actual", SEP,
                       "a_zoom_in", "a_zoom_out"]),
-        (tr("Page layout"), ["a_continuous", "a_spread", "a_spread3", "a_spread4", "a_spread6", "a_cover", "a_gaps", "a_trim", SEP, "a_turn_right",
-                             "a_turn_left", SEP, "a_box_links", "a_box_images"]),
+        (tr("Page layout"), ["a_continuous", "a_spread", "a_spread3", "a_spread4", "a_spread6", "a_cover", "a_rtl", "a_gaps", "a_trim", SEP, "a_turn_right",
+                             "a_turn_left", SEP, "a_box_links", "a_box_images", "a_box_fields"]),
         "m_reading", (tr("Reading bar"), ["a_reading_bar", "a_bar_dim"]), "m_theme", "m_icons", SEP,
         "a_split", "a_detach", "a_present", "a_present_start"], skip=moved)

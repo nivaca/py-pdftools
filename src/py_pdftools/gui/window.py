@@ -946,6 +946,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_cover.toggled.connect(lambda on: self.set_spread(self.canvas.spread, on))
         self.a_cover.setEnabled(self.canvas.spread)
         m.addAction(self.a_cover)
+        # (de derecha a izquierda, como un libro en hebreo o en árabe; se recuerda, como las demás de esta lista)
+        self.a_rtl = QAction(tr("Right to left"), self, checkable=True,
+                             checked=self.settings.value("rtl", "false") == "true")
+        self.a_rtl.setToolTip(tr("With pages side by side: the first on the right, as a book in Hebrew or Arabic; "
+                                 "the arrow keys turn the pages the other way"))
+        self.a_rtl.toggled.connect(self.set_rtl)
+        self.canvas.rtl = self.a_rtl.isChecked()
+        m.addAction(self.a_rtl)
         self.a_gaps = QAction(tr("Show gaps between pages"), self, checkable=True, checked=bool(self.canvas.gap))
         self.a_gaps.setToolTip(tr("Unticked, the pages follow one another without a gap, as one long sheet"))
         self.a_gaps.toggled.connect(self.set_gaps)
@@ -3402,6 +3410,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.set_spread(True, across=k)
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
+
+    def set_rtl(self, on: bool):
+        """View > Page layout > Right to left (kept for the next time)."""
+        self.settings.setValue("rtl", "true" if on else "false")
+        self.canvas.set_rtl(on)
 
     def set_spread(self, on: bool, cover: bool | None = None, keep: bool = True, across: int | None = None):
         """Pages side by side (ON: ACROSS of them, two at first), the first alone if COVER: kept for the next

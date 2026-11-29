@@ -3293,6 +3293,12 @@ them there. Delete belonged to the annotations, and its action is off
 when none is chosen; the list of thumbnails takes the key first while it
 has the focus, as it did Ctrl+A, and asks before deleting.
 
+From SumatraPDF, the pages side by side read right to left: each row
+mirrored, the first page on the right, and the arrow keys turning the
+other way. Placing it showed that Outline the form fields had gone to the
+top of the View menu, not into Page layout with the other outlines; both
+are there now.
+
 Testing
 -------
 

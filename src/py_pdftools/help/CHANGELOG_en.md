@@ -35,6 +35,8 @@ Debian package, the RPM, the wheel and the source, are on
   every command are changed.
 - Delete, with the page thumbnails in focus, deletes the pages chosen (one,
   a range, or here and there), after asking; their menu's Delete asks too.
+- View > Page layout > Right to left: pages side by side from the right, as
+  a book in Hebrew or Arabic, the arrow keys the other way.
 
 ## 1.31.0 — 2026-11-29
 

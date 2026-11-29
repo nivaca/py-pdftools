@@ -39,6 +39,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Supr, con el foco en las miniaturas de las páginas, borra las páginas
   elegidas (una, un intervalo o sueltas), después de preguntar; el Borrar
   de su menú también pregunta.
+- Ver > Disposición de página > De derecha a izquierda: las páginas lado a
+  lado desde la derecha, como un libro en hebreo o en árabe, las flechas
+  al revés.
 
 ## 1.31.0 — 2026-11-29
 

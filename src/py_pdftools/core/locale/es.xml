@@ -17296,4 +17296,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>Undo brings them back.</en>
     <tr>Deshacer las devuelve.</tr>
   </text>
+  <text>
+    <en>Right to left</en>
+    <tr>De derecha a izquierda</tr>
+  </text>
+  <text>
+    <en>With pages side by side: the first on the right, as a book in Hebrew or Arabic; the arrow keys turn the pages the other way</en>
+    <tr>Con páginas lado a lado: la primera a la derecha, como un libro en hebreo o en árabe; las flechas pasan las páginas al revés</tr>
+  </text>
 </interface>
