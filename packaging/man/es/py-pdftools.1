@@ -31,8 +31,8 @@ argumentos posicionales:
                        escribirlo bajo ellas (OCR)
     combine            combinar varios PDF en uno, o algunas de sus páginas
     from-images        hacer un PDF de imágenes (fotografías, escaneos)
-    export             exportar las páginas como imágenes, las imágenes o el
-                       texto
+    export             exportar las páginas como imágenes, las imágenes, las
+                       tablas o el texto
     pdf-version        mostrar la versión de PDF de archivos, o guardar una
                        copia con otra, o linealizada
     form               los datos de los formularios PDF: mostrar, rellenar,
@@ -2947,13 +2947,14 @@ opciones:
 .nf
 uso: py-pdftools export [-h] ORDEN ...
 
-Exportar las páginas de un PDF como imágenes, las imágenes que contiene o su
-texto.
+Exportar las páginas de un PDF como imágenes, las imágenes que contiene, sus
+tablas o su texto.
 
 argumentos posicionales:
   ORDEN
     pages     las páginas dibujadas como imágenes (PNG, JPEG, TIFF)
     images    las imágenes que muestran las páginas, cada una en un archivo
+    tables    las tablas de las páginas, como Markdown o CSV
     text      el texto, como Markdown, HTML o texto simple
 
 opciones:
@@ -2996,6 +2997,22 @@ opciones:
   -o, --output CARPETA  la carpeta de las imágenes
   --smallest PX         dejar fuera las menores que esto de lado (por
                         omisión: 32)
+.fi
+.SS export tables
+.nf
+uso: py-pdftools export tables [-h] [--pages PÁGINAS] [--password PASSWORD]
+                               -o ARCHIVO
+                               ARCHIVO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  --pages PÁGINAS       qué páginas (por omisión: todas)
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+  -o, --output ARCHIVO  un archivo .md para todas, o una carpeta para un
+                        archivo CSV por tabla
 .fi
 .SS export text
 .nf

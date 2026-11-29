@@ -385,6 +385,36 @@ class FilesMixin:
                     error=not count)
         return target
 
+    def ask_tables_target(self) -> Path | None:
+        """Where to export the tables: a Markdown file, or (a name ending in .csv) a folder of CSV files."""
+        name, chosen = QFileDialog.getSaveFileName(
+            self, tr("Export the tables"), str(Path(self.last_dir()) / f"{self.path.stem}-tables.md"),
+            ";;".join((tr("Markdown, all in one file (*.md)"), tr("CSV, one file for each table, in a folder (*.csv)"))))
+        if not name:
+            return None
+        target = Path(name)
+        if "csv" in chosen or target.suffix.lower() == ".csv":
+            return target.with_suffix("")  # (the folder, named so)
+        return target if target.suffix.lower() in (".md", ".markdown") else target.with_suffix(".md")
+
+    def export_tables_dialog(self) -> Path | None:
+        """File > Export > Tables: every table of the document (as last saved), in Markdown or as CSV files."""
+        from ..pages import tables
+
+        if self.path is None:
+            return None
+        target = self.ask_tables_target()
+        if target is None:
+            return None
+        try:
+            count = tables.export(self.file, target, password=self.password)
+        except tables.TableError as e:
+            self.status(str(e), error=True)
+            return None
+        self.status(ntr("{count} table exported: {path}", "{count} tables exported: {path}", count, path=target)
+                    if count else tr("No table was found in the document"), error=not count)
+        return target if count else None
+
     # ----------------------------------------------------------------- a smaller copy
 
     def ask_reduce(self, found):

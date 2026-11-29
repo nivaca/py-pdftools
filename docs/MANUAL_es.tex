@@ -2090,6 +2090,15 @@ se abre en una pestaña nueva. En la línea de órdenes es
   separadas por un salto de página; cualquiera de los dos diálogos puede
   guardarlo también como HTML, o en el otro formato. Las columnas de una
   página se leen una tras otra, no renglón a renglón a lo ancho;
+\item\index{tablas}sus tablas: \menu{Tablas (Markdown o CSV)} halla cada tabla de
+  las páginas, con reglas o sin ellas, y las escribe todas en un archivo
+  Markdown, o cada una en un archivo CSV, para una hoja de cálculo, en una
+  carpeta (elija CSV en el diálogo); desde la línea de órdenes,
+  \texttt{py-pdftools export tables ARCHIVO -o SALIDA.md} (o una carpeta).
+  Una sola tabla se copia con la herramienta Imagen de una zona: se
+  enmarca, y \menu{Copiar la tabla que contiene} la pone en el
+  portapapeles como texto con tabuladores y como tabla HTML, que una hoja
+  de cálculo o un procesador de textos pegan con sus filas y columnas;
 \item su texto como documento, con Pandoc: \menu{Texto como documento
   (Word, ODT, EPUB\ldots)}, con sus títulos, listas e imágenes, como
   archivo de Word, ODT, EPUB, HTML o LaTeX (un archivo LaTeX lleva sus
@@ -2542,7 +2551,7 @@ Orden & Qué hace\\
 \texttt{ocr} & lee el texto de las páginas escaneadas\\
 \texttt{combine} & combina PDF, o algunas de sus páginas\\
 \texttt{from-images} & hace un PDF de imágenes\\
-\texttt{export} & exporta las páginas como imágenes, las imágenes o el texto\\
+\texttt{export} & exporta las páginas como imágenes, las imágenes, las tablas o el texto\\
 \texttt{pdf-version} & muestra la versión de PDF de los archivos, o guarda una copia con otra, o linealizada (\texttt{--linearize})\\
 \texttt{form} & muestra, llena, tabula y aplana formularios\\
 \texttt{reduce} & hace una copia más pequeña\\

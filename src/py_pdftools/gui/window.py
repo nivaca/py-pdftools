@@ -621,6 +621,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                             lambda: self.export_images_dialog(),
                                             tip=tr("The pictures the pages show, each in a file, as they are "
                                                    "stored"))
+        self.a_export_tables = self._action(None, tr("Tables (Markdown or CSV)…"), lambda: self.export_tables_dialog(),
+                                            tip=tr("Every table found on the pages, with its rows and columns: in "
+                                                   "one Markdown file, or each in a CSV file for a spreadsheet"))
         self.a_export_text = self._action(None, tr("Text (Markdown)…"), lambda: self.export_text_dialog("md"),
                                           tip=tr("The text of the pages as Markdown (headings and lists "
                                                  "guessed), HTML or plain text"))

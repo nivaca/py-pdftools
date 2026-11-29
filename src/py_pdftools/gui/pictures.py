@@ -59,6 +59,8 @@ class PicturesMixin:
         text = self.area_text(page, rect)
         act = menu.addAction(tr("Copy the text in it"), lambda: QApplication.clipboard().setText(text))
         act.setEnabled(bool(text))
+        # (la tabla de la zona: su texto por columnas y una tabla HTML, para una hoja de cálculo o un procesador)
+        menu.addAction(tr("Copy the table in it"), lambda: self.copy_table(page, rect))
         menu.addSeparator()
         # (recortar las páginas a esta zona, como Recortar a la selección de Okular: pages/crop.py)
         menu.addAction(tr("Crop the pages to this area…"), lambda: self.crop_dialog(rect, page))
@@ -68,6 +70,26 @@ class PicturesMixin:
         if self.doc is None or not 0 <= page < self.count:
             return ""
         return annots.text_under(self.doc[page], [tuple(rect)]).strip()
+
+    def copy_table(self, page: int, rect) -> bool:
+        """The table in RECT of PAGE on the clipboard, as text with tabs and as an HTML table (a spreadsheet takes
+        either); the first one found, if there are several."""
+        from PySide6.QtCore import QMimeData
+
+        from ..pages import tables
+
+        found = tables.find(self.doc[page], rect) if self.doc is not None and 0 <= page < self.count else []
+        if not found:
+            self.status(tr("No table was found in the area"), error=True)
+            return False
+        table = found[0]
+        data = QMimeData()
+        data.setText(tables.to_tsv(table))
+        data.setHtml(tables.to_html(table))
+        QApplication.clipboard().setMimeData(data)
+        self.status(tr("A table of {rows} rows and {columns} columns is on the clipboard", rows=len(table),
+                       columns=max(map(len, table))))
+        return True
 
     def copy_area(self, page: int, rect) -> bool:
         image = self.area_image(page, rect)

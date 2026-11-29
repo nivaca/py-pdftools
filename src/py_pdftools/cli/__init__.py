@@ -12,7 +12,7 @@
     py-pdftools reduce                             a PDF made smaller
     py-pdftools rasterize                          pages made pictures, without text
     py-pdftools form show | fill | table | flatten the data of forms
-    py-pdftools export pages | images | text       pages as pictures, the pictures, the text
+    py-pdftools export pages | images | tables | text  pages as pictures, the pictures, tables, text
     py-pdftools pdf-version                        the version of PDFs, shown or changed; linearized copies
     py-pdftools completion | interface
 
@@ -112,7 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub._name_parser_map["export"] = export_cli.build_parser(f"{PROG} export")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
-        "export", (), tr("export the pages as pictures, the pictures, or the text")))
+        "export", (), tr("export the pages as pictures, the pictures, the tables or the text")))
     sub._name_parser_map["pdf-version"] = export_cli.build_version_parser(f"{PROG} pdf-version")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "pdf-version", (), tr("show the PDF version of files, or save a copy with another, or linearized")))

@@ -11725,10 +11725,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Exportar las páginas como imágenes</tr>
   </text>
   <text>
-    <en>Export the pages of a PDF as pictures, the pictures it holds, or its text.</en>
-    <tr>Exportar las páginas de un PDF como imágenes, las imágenes que contiene o su texto.</tr>
-  </text>
-  <text>
     <en>Export the pictures of the document</en>
     <tr>Exportar las imágenes del documento</tr>
   </text>
@@ -11815,10 +11811,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>dpi</en>
     <tr>ppp</tr>
-  </text>
-  <text>
-    <en>export the pages as pictures, the pictures, or the text</en>
-    <tr>exportar las páginas como imágenes, las imágenes o el texto</tr>
   </text>
   <text>
     <en>in grey</en>
@@ -15519,5 +15511,73 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>What each setting of this page does, in a page of the web browser</en>
     <tr>Qué hace cada ajuste de esta página, en una página del navegador web</tr>
+  </text>
+  <text>
+    <en>A table of {rows} rows and {columns} columns is on the clipboard</en>
+    <tr>Una tabla de {rows} filas y {columns} columnas está en el portapapeles</tr>
+  </text>
+  <text>
+    <en>CSV, one file for each table, in a folder (*.csv)</en>
+    <tr>CSV, un archivo por tabla, en una carpeta (*.csv)</tr>
+  </text>
+  <text>
+    <en>Copy the table in it</en>
+    <tr>Copiar la tabla que contiene</tr>
+  </text>
+  <text>
+    <en>Every table found on the pages, with its rows and columns: in one Markdown file, or each in a CSV file for a spreadsheet</en>
+    <tr>Cada tabla hallada en las páginas, con sus filas y columnas: en un archivo Markdown, o cada una en un archivo CSV para una hoja de cálculo</tr>
+  </text>
+  <text>
+    <en>Export the pages of a PDF as pictures, the pictures it holds, its tables, or its text.</en>
+    <tr>Exportar las páginas de un PDF como imágenes, las imágenes que contiene, sus tablas o su texto.</tr>
+  </text>
+  <text>
+    <en>Export the tables</en>
+    <tr>Exportar las tablas</tr>
+  </text>
+  <text>
+    <en>Markdown, all in one file (*.md)</en>
+    <tr>Markdown, todas en un archivo (*.md)</tr>
+  </text>
+  <text>
+    <en>No table was found in the area</en>
+    <tr>No se halló ninguna tabla en la zona</tr>
+  </text>
+  <text>
+    <en>No table was found in the document</en>
+    <tr>No se halló ninguna tabla en el documento</tr>
+  </text>
+  <text>
+    <en>Page {page}, table {number}</en>
+    <tr>Página {page}, tabla {number}</tr>
+  </text>
+  <text>
+    <en>Tables (Markdown or CSV)…</en>
+    <tr>Tablas (Markdown o CSV)…</tr>
+  </text>
+  <text>
+    <en>Wrote {count} tables in {path}</en>
+    <tr>Se escribieron {count} tablas en {path}</tr>
+  </text>
+  <text>
+    <en>a .md file for all of them, or a folder for a CSV file each</en>
+    <tr>un archivo .md para todas, o una carpeta para un archivo CSV por tabla</tr>
+  </text>
+  <text>
+    <en>export the pages as pictures, the pictures, the tables or the text</en>
+    <tr>exportar las páginas como imágenes, las imágenes, las tablas o el texto</tr>
+  </text>
+  <text>
+    <en>the tables of the pages, as Markdown or CSV</en>
+    <tr>las tablas de las páginas, como Markdown o CSV</tr>
+  </text>
+  <text>
+    <en>{count} table exported: {path}</en>
+    <tr>{count} tabla exportada: {path}</tr>
+  </text>
+  <text>
+    <en>{count} tables exported: {path}</en>
+    <tr>{count} tablas exportadas: {path}</tr>
   </text>
 </interface>

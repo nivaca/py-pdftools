@@ -27,8 +27,8 @@ positional arguments:
                        write it under them (OCR)
     combine            combine PDFs into one, or some of their pages
     from-images        make a PDF of pictures (photographs, scans)
-    export             export the pages as pictures, the pictures, or the
-                       text
+    export             export the pages as pictures, the pictures, the
+                       tables or the text
     pdf-version        show the PDF version of files, or save a copy with
                        another, or linearized
     form               the data of PDF forms: show, fill, table, flatten
@@ -2780,12 +2780,14 @@ options:
 .nf
 usage: py-pdftools export [-h] COMMAND ...
 
-Export the pages of a PDF as pictures, the pictures it holds, or its text.
+Export the pages of a PDF as pictures, the pictures it holds, its tables, or
+its text.
 
 positional arguments:
   COMMAND
     pages     the pages drawn as pictures (PNG, JPEG, TIFF)
     images    the pictures the pages show, each in a file
+    tables    the tables of the pages, as Markdown or CSV
     text      the text, as Markdown, HTML or plain text
 
 options:
@@ -2828,6 +2830,22 @@ options:
   -o, --output FOLDER  the folder of the pictures
   --smallest PX        leave out those smaller than this on a side (default:
                        32)
+.fi
+.SS export tables
+.nf
+usage: py-pdftools export tables [-h] [--pages PAGES] [--password PASSWORD]
+                                 -o FILE
+                                 FILE
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  --pages PAGES        which pages (default: all)
+  --password PASSWORD  the password of the PDFs, if they have one
+  -o, --output FILE    a .md file for all of them, or a folder for a CSV
+                       file each
 .fi
 .SS export text
 .nf

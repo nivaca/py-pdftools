@@ -466,7 +466,8 @@ b.pdf:2-5 -o todo.pdf` y `py-pdftools from-images *.jpg -o escaneos.pdf
 Archivo > Exportar guarda las páginas como imágenes (PNG, JPEG o TIFF, a
 una resolución, en gris si se quiere), las imágenes del documento o su
 texto (Texto (Markdown), con sus títulos deducidos y lo tachado, tachado, o
-Texto (simple, UTF-8), sus columnas una tras otra;
+Texto (simple, UTF-8), sus columnas una tras otra; sus tablas, en Markdown
+o como archivos CSV;
 también HTML), y las anotaciones como informe en Markdown o en texto
 simple; Archivo >
 Guardar una copia > Como otra versión de PDF hace una copia que dice ser PDF
@@ -484,7 +485,7 @@ MuPDF repara esos archivos sin decir nada). Páginas > Ordenar páginas > Dividi
 páginas (una por página, con el nombre de su etiqueta), en páginas dadas,
 en sus marcadores (cada parte con el nombre de su marcador) o de modo que
 ninguna parte pase de un tamaño. Desde la línea de órdenes:
-`py-pdftools export pages | images | text`, `py-pdftools pdf-version` (con `--linearize`), y
+`py-pdftools export pages | images | tables | text`, `py-pdftools pdf-version` (con `--linearize`), y
 `py-pdftools pages --split-bookmarks 1` o `--split-size 10`.
 
 Herramientas > Clasificador de páginas (Ctrl+Alt+G) muestra todas las páginas en una

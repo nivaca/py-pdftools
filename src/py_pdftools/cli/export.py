@@ -1,5 +1,5 @@
-"""py-pdftools export: the pages of a PDF as pictures, the pictures it holds, or its text (see
-pages/export.py); and py-pdftools pdf-version, the version of PDFs shown or changed, or a linearized copy (pages/version.py)."""
+"""py-pdftools export: the pages of a PDF as pictures, the pictures it holds, its tables (pages/tables.py), or
+its text (see pages/export.py); and py-pdftools pdf-version, the version of PDFs shown or changed, or a linearized copy (pages/version.py)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from ..pages import export
 
 def build_parser(prog: str = "py-pdftools export") -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog=prog, description=tr("Export the pages of a PDF as pictures, the pictures "
-                                                          "it holds, or its text."))
+                                                          "it holds, its tables, or its text."))
     sub = p.add_subparsers(dest="command", metavar=tr("COMMAND"), required=True)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
@@ -32,6 +32,9 @@ def build_parser(prog: str = "py-pdftools export") -> argparse.ArgumentParser:
                     help=tr("the folder of the pictures"))
     sp.add_argument("--smallest", type=int, default=32, metavar="PX",
                     help=tr("leave out those smaller than this on a side (default: 32)"))
+    sp = sub.add_parser("tables", parents=[common], help=tr("the tables of the pages, as Markdown or CSV"))
+    sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"),
+                    help=tr("a .md file for all of them, or a folder for a CSV file each"))
     sp = sub.add_parser("text", parents=[common], help=tr("the text, as Markdown, HTML or plain text"))
     sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"),
                     help=tr("the file made (.md, .html or .txt: its extension says the format)"))
@@ -54,10 +57,15 @@ def main(argv: list[str] | None = None, prog: str = "py-pdftools export") -> int
         elif a.command == "images":
             made = export.export_images(a.input, a.output, pages, a.smallest, a.password)
             print(tr("Wrote {count} pictures in {folder}", count=len(made), folder=a.output))
+        elif a.command == "tables":
+            from ..pages import tables
+
+            count = tables.export(a.input, a.output, pages, a.password)
+            print(tr("Wrote {count} tables in {path}", count=count, path=a.output))
         else:
             export.export_text(a.input, a.output, pages=pages, password=a.password)
             print(tr("Wrote {path}", path=a.output))
-    except (export.ExportError, PageError, OSError, RuntimeError) as e:
+    except (export.ExportError, PageError, OSError, RuntimeError, ValueError) as e:
         print(f"{prog}: {e}", file=sys.stderr)
         return 1
     return 0

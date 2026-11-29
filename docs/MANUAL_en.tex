@@ -1982,6 +1982,14 @@ saved; once written, it opens in a new tab. On the command line it is
   UTF-8)}, the pages apart by a form feed; either dialog can also save it
   as HTML, or in the other of the two. The columns of a page are read one
   after the other, not line by line across the page;
+\item\index{tables}its tables: \menu{Tables (Markdown or CSV)} finds every table of
+  the pages, with or without rules, and writes them all in one Markdown
+  file, or each in a CSV file, for a spreadsheet, in a folder (choose CSV
+  in the dialog); from the command line, \texttt{py-pdftools export tables
+  FILE -o OUT.md} (or a folder). A single table is copied with the tool
+  Picture of an area: frame it, and \menu{Copy the table in it} puts it on
+  the clipboard as text with tabs and as an HTML table, which a
+  spreadsheet or a word processor pastes with its rows and columns;
 \item its text as a document, with Pandoc: \menu{Text as a document (Word,
   ODT, EPUB\ldots)}, with its headings, lists and pictures, as a Word, ODT,
   EPUB, HTML or LaTeX file (a LaTeX file gets its pictures in a folder
@@ -2414,7 +2422,7 @@ Command & What it does\\
 \texttt{ocr} & reads the text of scanned pages\\
 \texttt{combine} & combines PDFs, or some of their pages\\
 \texttt{from-images} & makes a PDF of pictures\\
-\texttt{export} & exports the pages as pictures, the pictures, or the text\\
+\texttt{export} & exports the pages as pictures, the pictures, the tables or the text\\
 \texttt{pdf-version} & shows the PDF version of files, or saves a copy with another, or linearized (\texttt{--linearize})\\
 \texttt{form} & shows, fills, tabulates and flattens forms\\
 \texttt{reduce} & makes a smaller copy\\
