@@ -2149,7 +2149,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.show_start()  # (no document now: the recent ones)
 
     def _ask_target(self, title: str, suffix: str, ext: str = "pdf") -> Path | None:
-        default = Path(self.last_dir()) / f"{self.path.stem}{suffix}.{ext}"
+        from ..core.filename import suggested
+
+        # Un nombre que no dice nada (download (3)): el título del documento; ese ya no choca con el original, y no
+        # necesita el sufijo
+        stem = suggested(self.doc, self.path.stem) if self.doc is not None else self.path.stem
+        default = Path(self.last_dir()) / (f"{stem}.{ext}" if stem != self.path.stem else f"{stem}{suffix}.{ext}")
         filters = {"pdf": tr("PDF files (*.pdf)"), "json": tr("Annotations (*.json)"),
                    "md": tr("Markdown (*.md)"), "txt": tr("Plain text (*.txt)"), "csv": tr("Tables (*.csv)"), "xfdf": tr("XFDF files (*.xfdf)"),
                    "skim": tr("Notes of Skim (*.skim)")}

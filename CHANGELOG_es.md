@@ -29,6 +29,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   nombre; Renombrar (sigue abierto, y sus anotaciones aparte van
   con él); y Mandar a la papelera, que abre el siguiente. Abrir la carpeta
   que lo contiene está ahí también.
+- Un nombre que diga algo: si el archivo se llama `download (3).pdf` o algo
+  así, Guardar como, las copias y Renombrar proponen el título del
+  documento (o su título más grande).
 
 ## 1.31.0 — 2026-11-29
 

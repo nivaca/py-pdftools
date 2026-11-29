@@ -36,7 +36,13 @@ class FilesMixin:
     # ----------------------------------------------------------------- new documents, from others
 
     def ask_new_pdf(self, title: str, name: str) -> Path | None:
-        """Where to write a new PDF (NAME, in the last folder used, at first)."""
+        """Where to write a new PDF (NAME, in the last folder used, at first; if NAME begins with the name of the
+        document's file and that says nothing, download (3)..., with its title instead: core/filename.py)."""
+        path = getattr(self, "path", None)
+        if path is not None and self.doc is not None and name.startswith(path.stem):
+            from ..core.filename import suggested
+
+            name = suggested(self.doc, path.stem) + name[len(path.stem):]
         chosen, _ = QFileDialog.getSaveFileName(self, title, str(Path(self.last_dir()) / name),
                                                 tr("PDF files (*.pdf)"))
         if not chosen:

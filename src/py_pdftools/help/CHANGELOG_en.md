@@ -26,6 +26,9 @@ Debian package, the RPM, the wheel and the source, are on
   Rename (it stays open, its annotations apart going with it); and Move to
   the trash, which opens the next one. Open the folder it is in is there
   too.
+- A name that says something: when the file is named `download (3).pdf` or
+  the like, Save as, the copies and Rename propose the document's title (or
+  its largest heading).
 
 ## 1.31.0 — 2026-11-29
 

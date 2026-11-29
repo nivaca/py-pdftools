@@ -74,8 +74,11 @@ class ThisFileMixin:
             return False
         old = self.path.resolve()
         if name is None:
+            from ..core.filename import suggested
+
+            # (un nombre que no dice nada, download (3): se propone el título del documento)
             name, ok = QInputDialog.getText(self, tr("Rename"), tr("The new name of {file}:", file=old.name),
-                                            QLineEdit.EchoMode.Normal, old.stem)
+                                            QLineEdit.EchoMode.Normal, suggested(self.doc, old.stem))
             if not ok:
                 return False
         name = name.strip()

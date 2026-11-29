@@ -3273,6 +3273,13 @@ its entry among the recent documents following it; and Move to the trash,
 which opens the next PDF. The file menu was full, so these went into a
 submenu with Open the folder it is in.
 
+From Stirling-PDF, a name that says something: articles downloaded from
+journals are called download (3).pdf or 1-s2.0-S0010482518-main.pdf. When
+the name has no word but such empty ones, Save as, the copies and Rename
+propose the document's title, without the Microsoft Word - and the
+extension some titles carry, or else the largest heading of its first
+page; a good name is left alone.
+
 Testing
 -------
 
