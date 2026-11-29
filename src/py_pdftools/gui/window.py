@@ -587,7 +587,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                        tip=tr("Every letter made a drawn path: it looks the same and needs no "
                                               "fonts (for a print shop), but the text can no longer be found, "
                                               "copied or extracted"))
-        self.a_ocr = self._action(sub, tr("Searchable (OCR)…"), self.save_searchable_dialog,
+        # (en el menú OCR, con lo demás del OCR, no también en Guardar una copia)
+        self.a_ocr = self._action(None, tr("Searchable (OCR)…"), self.save_searchable_dialog,
                                   tip=tr("The text of the scanned pages is read (with Tesseract) and written under "
                                          "their images, invisible: it can be found, copied and marked"))
         sub.addSeparator()

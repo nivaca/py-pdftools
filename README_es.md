@@ -503,7 +503,7 @@ copia > Con las páginas como imágenes convierte algunas páginas, o todas, en
 imágenes de sí mismas: se ven igual, pero su texto ya no se puede buscar,
 copiar ni extraer (`py-pdftools rasterize` lo hace desde la línea de
 órdenes). La herramienta Enlace
-(J, en Anotar) dibuja un enlace a una página, una dirección u otro PDF, y
+(J, en la barra Notas y texto, y en Editar > Enlaces) dibuja un enlace a una página, una dirección u otro PDF, y
 un clic sobre un enlace lo cambia o lo quita; Editar > Enlaces hace enlaces
 de las direcciones del texto.
 

@@ -141,7 +141,7 @@ class LinkEditMixin:
     """(Mixed into MainWindow: it uses its document, its canvas and edit_document.)"""
 
     def _build_link_tool(self, menu, tools_menu):
-        """The tool Link (in the menu of the tools, and in the toolbar of the notes) and Edit > Links."""
+        """The tool Link (in the toolbar of the notes, and in Edit > Links: in one menu only) and Edit > Links."""
         from .window import icon
 
         act = QAction(icon("pdftools-link"), tr("Link"), self, checkable=True)
@@ -150,7 +150,7 @@ class LinkEditMixin:
         act.triggered.connect(lambda: self.set_tool("link"))
         self.tool_actions["select"].actionGroup().addAction(act)
         self.tool_actions["link"] = act
-        tools_menu.addAction(act)
+        # (solo en Editar > Enlaces, con lo demás de los enlaces: el menú Anotar ya no la repite)
         sub = self.m_links = menu.addMenu(tr("Links"))
         sub.setToolTipsVisible(True)
         sub.addAction(act)

@@ -474,7 +474,7 @@ its fonts reduced to the characters used, what nothing uses taken out;
 the dialog shows where the bytes go. File > Save a copy > With pages as
 pictures turns some pages, or all, into pictures of themselves: they look
 the same, but their text can no longer be found, copied or extracted
-(`py-pdftools rasterize` does it from the command line). The tool Link (J, in Annotate) draws
+(`py-pdftools rasterize` does it from the command line). The tool Link (J, on the toolbar Notes and text, and in Edit > Links) draws
 a link to a page, an address or another PDF, and a click on a link changes
 or removes it; Edit > Links makes links of the addresses in the text.
 
