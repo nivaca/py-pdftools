@@ -5,6 +5,14 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.27.1 — 2026-11-29
+
+- Every page of Settings has Help: a page of the web browser that explains
+  each setting, with what it is at first, in English or Spanish as the
+  interface is.
+- Two tests fixed for running all in one process, as the continuous
+  integration does (the program itself is unchanged).
+
 ## 1.27.0 — 2026-11-29
 
 - Pages > Another PDF over or under puts the pages of another PDF under

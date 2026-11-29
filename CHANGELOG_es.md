@@ -5,6 +5,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.27.1 — 2026-11-29
+
+- Cada página de Configuración tiene Ayuda: una página del navegador web que
+  explica cada ajuste, con su valor del principio, en español o en inglés
+  como la interfaz.
+- Dos pruebas corregidas para correr todas en un solo proceso, como lo hace
+  la integración continua (el programa mismo no cambia).
+
 ## 1.27.0 — 2026-11-29
 
 - Páginas > Otro PDF encima o debajo pone las páginas de otro PDF debajo de
