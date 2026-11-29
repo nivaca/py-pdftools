@@ -37,6 +37,7 @@ that the signatures it has stay valid for what they signed.
 
 from __future__ import annotations
 
+import array
 import dataclasses
 import datetime
 import html
@@ -485,15 +486,81 @@ def kind_of(doc: pymupdf.Document, annot: pymupdf.Annot, present: set | None = N
     return kind
 
 
+# The matrices of a page, kept on it while read() goes through its annotations (PyMuPDF works each out again at
+# every call: a page with 40 annotations asked some 200 times). Only read() keeps them, and takes them away after:
+# elsewhere a page may be turned meanwhile.
+_KEPT = "_py_pdftools_matrices"
+
+
+def _rotation(page: pymupdf.Page) -> tuple:
+    kept = getattr(page, _KEPT, None)
+    return kept[0] if kept is not None else tuple(page.rotation_matrix)
+
+
+def _keep_matrices(page: pymupdf.Page) -> None:
+    try:
+        from pymupdf import mupdf
+
+        pdf_page = page.this if isinstance(page.this, mupdf.PdfPage) else mupdf.pdf_page_from_fz_page(page.this)
+        m, box = mupdf.FzMatrix(), mupdf.FzRect()
+        mupdf.pdf_page_transform(pdf_page, box, m)
+        # (la misma que usa Annot.vertices: la de la página, con su giro deshecho)
+        points = pymupdf.Matrix(m.a, m.b, m.c, m.d, m.e, m.f) * page.derotation_matrix
+    except Exception:  # (another PyMuPDF: the points are asked for one by one, as before)
+        points = None
+    setattr(page, _KEPT, (tuple(page.rotation_matrix), points, user_unit(page)))
+
+
+def _vertices(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.Annot, present: set) -> list:
+    """What annot.vertices gives, read in one go: the array written out, and its points turned by the page's matrix
+    (PyMuPDF asks MuPDF for each number and each point; for highlights it was a fifth of the reading)."""
+    kept = getattr(page, _KEPT, None)
+    if kept is None or kept[1] is None:
+        return annot.vertices or []
+    m = kept[1]
+    # (en el orden en que las busca PyMuPDF; un tipo tiene una sola de ellas)
+    for key in ("Vertices", "L", "QuadPoints", "CL", "InkList"):
+        if key not in present:
+            continue
+        kind, value = doc.xref_get_key(annot.xref, key)
+        if kind == "null":
+            continue
+        if kind != "array":  # (an indirect array, or something odd: as PyMuPDF reads it)
+            return annot.vertices or []
+        try:
+            if key == "InkList":
+                strokes = [s for s in value.strip()[1:-1].replace("]", "]\x00").split("\x00") if s.strip()]
+                return [_points(s, m) for s in strokes]
+            return _points(value, m)
+        except ValueError:
+            return annot.vertices or []
+    return []
+
+
+def _points(text: str, m: pymupdf.Matrix) -> list[tuple[float, float]]:
+    # MuPDF lee los números y hace las cuentas en precisión simple (float de C): aquí igual, o un punto que cae
+    # justo entre dos centésimas se redondearía al otro lado
+    nums = array.array("f", [float(x) for x in text.replace("[", " ").replace("]", " ").split()])
+    a, b, c, d, e, f = array.array("f", m)
+    out = array.array("f", [v for x, y in zip(nums[0::2], nums[1::2]) for v in (x * a + y * c + e, x * b + y * d + f)])
+    return list(zip(out[0::2], out[1::2]))
+
+
 def _shown_rect(page: pymupdf.Page, rect) -> Rect:
-    # rotation_matrix lleva de la página sin girar a la página tal como se muestra.
-    r = (pymupdf.Rect(rect) * page.rotation_matrix).normalize()
-    return _r(r.x0), _r(r.y0), _r(r.x1), _r(r.y1)
+    # rotation_matrix lleva de la página sin girar a la página tal como se muestra (las cuentas a mano: los Rect y
+    # Matrix de PyMuPDF, en Python, eran un sexto de la lectura de las anotaciones). En precisión simple, como MuPDF.
+    a, b, c, d, e, f = array.array("f", _rotation(page))
+    x0, y0, x1, y1 = array.array("f", tuple(rect))
+    xs = array.array("f", (x0 * a + y0 * c + e, x1 * a + y0 * c + e, x0 * a + y1 * c + e, x1 * a + y1 * c + e))
+    ys = array.array("f", (x0 * b + y0 * d + f, x1 * b + y0 * d + f, x0 * b + y1 * d + f, x1 * b + y1 * d + f))
+    return _r(min(xs)), _r(min(ys)), _r(max(xs)), _r(max(ys))
 
 
 def _shown_point(page: pymupdf.Page, point) -> Point:
-    p = pymupdf.Point(point) * page.rotation_matrix
-    return _r(p.x), _r(p.y)
+    a, b, c, d, e, f = array.array("f", _rotation(page))
+    x, y = array.array("f", tuple(point))
+    x, y = array.array("f", (x * a + y * c + e, x * b + y * d + f))
+    return _r(x), _r(y)
 
 
 def _real_rect(page: pymupdf.Page, rect: Rect) -> pymupdf.Rect:
@@ -690,6 +757,9 @@ def standard_stamp(name: str) -> tuple[bytes, tuple[float, float]]:
 def user_unit(page: pymupdf.Page) -> float:
     """The size in points of PAGE's unit (/UserUnit: 1 but on some pages of large format, which say "each unit is
     N points" instead of writing large numbers)."""
+    kept = getattr(page, _KEPT, None)  # (while read() goes through the page: see _keep_matrices)
+    if kept is not None:
+        return kept[2]
     kind, value = page.parent.xref_get_key(page.xref, "UserUnit")
     try:
         unit = float(value) if kind in ("int", "real") else 1.0
@@ -747,7 +817,7 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
               "intent": _intent(doc, annot) if "IT" in present else "",
               "group": text(GROUP_KEY)
               or (f"#{_irt(doc, annot.xref)}" if "RT" in present and _grouped(doc, annot.xref) else "")}
-    vertices = annot.vertices or []
+    vertices = _vertices(doc, page, annot, present)
     if kind in MARKUP:
         # The vertices of text markup: four points for each line (a quad).
         quads = [_shown_rect(page, bounds(vertices[i:i + 4])) for i in range(0, len(vertices) - 3, 4)]
@@ -898,45 +968,56 @@ def read(doc: pymupdf.Document, known: dict[int, Annotation] | None = None) -> l
         items = page.annot_xrefs()
         if not items:
             continue
-        roots = _roots(doc, items)
-        found, replies = [], {}
-        # Cada anotación, de un solo recorrido de la página: load_annot(xref) busca desde el principio de la lista
-        # cada vez, y una página con 40 hacía unos 800 pasos en lugar de 40
-        loaded = {}
-
-        def load(xref: int):
-            if not loaded:
-                loaded.update((a.xref, a) for a in page.annots())
-            return loaded.get(xref) or page.load_annot(xref)
-
-        # (by the numbers of their objects: an annotation known is not loaded at all)
-        for xref, kind, _ in items:
-            if kind in (pymupdf.PDF_ANNOT_WIDGET, pymupdf.PDF_ANNOT_POPUP, pymupdf.PDF_ANNOT_LINK):
-                continue  # (_others lists links; form fields and pop-ups are never listed)
-            if xref in roots:
-                # Las respuestas de una anotación conocida ya están en ella: no se vuelven a leer.
-                if roots[xref] not in known:
-                    replies.setdefault(roots[xref], []).append(read_reply(doc, load(xref)))
-                continue
-            if xref in known:
-                found.append(known[xref])
-                continue
-            a = read_annotation(doc, page, load(xref))
-            if a is not None:
-                found.append(a)
-        # Las de otros tipos (enlaces, sonidos, adjuntos ajenos...) van al final de su página.
-        found += _others(doc, page, items, targets)
-        for a in found:
-            if a.xref in replies and a.xref not in known:
-                # Replies in the order they were made; the xref decides between equal or missing dates.
-                thread = sorted(replies[a.xref], key=lambda r: (date_value(r.created) or datetime.datetime.min,
-                                                                 r.xref))
-                a = dataclasses.replace(a, replies=tuple(thread))
-            out.append(a)
+        _keep_matrices(page)
+        try:
+            out += _read_page(doc, page, items, known, targets)
+        finally:
+            delattr(page, _KEPT)
     # (the first of a group made by another program: it has no GROUP_KEY, but the others answer it)
     firsts = {a.group for a in out if a.group.startswith("#")}
     return [dataclasses.replace(a, group=f"#{a.xref}") if not a.group and f"#{a.xref}" in firsts else a
             for a in out]
+
+
+def _read_page(doc: pymupdf.Document, page: pymupdf.Page, items: list, known: dict, targets) -> list[Annotation]:
+    """The annotations of PAGE (see read)."""
+    out = []
+    roots = _roots(doc, items)
+    found, replies = [], {}
+    # Cada anotación, de un solo recorrido de la página: load_annot(xref) busca desde el principio de la lista
+    # cada vez, y una página con 40 hacía unos 800 pasos en lugar de 40
+    loaded = {}
+
+    def load(xref: int):
+        if not loaded:
+            loaded.update((a.xref, a) for a in page.annots())
+        return loaded.get(xref) or page.load_annot(xref)
+
+    # (by the numbers of their objects: an annotation known is not loaded at all)
+    for xref, kind, _ in items:
+        if kind in (pymupdf.PDF_ANNOT_WIDGET, pymupdf.PDF_ANNOT_POPUP, pymupdf.PDF_ANNOT_LINK):
+            continue  # (_others lists links; form fields and pop-ups are never listed)
+        if xref in roots:
+            # Las respuestas de una anotación conocida ya están en ella: no se vuelven a leer.
+            if roots[xref] not in known:
+                replies.setdefault(roots[xref], []).append(read_reply(doc, load(xref)))
+            continue
+        if xref in known:
+            found.append(known[xref])
+            continue
+        a = read_annotation(doc, page, load(xref))
+        if a is not None:
+            found.append(a)
+    # Las de otros tipos (enlaces, sonidos, adjuntos ajenos...) van al final de su página.
+    found += _others(doc, page, items, targets)
+    for a in found:
+        if a.xref in replies and a.xref not in known:
+            # Replies in the order they were made; the xref decides between equal or missing dates.
+            thread = sorted(replies[a.xref], key=lambda r: (date_value(r.created) or datetime.datetime.min,
+                                                             r.xref))
+            a = dataclasses.replace(a, replies=tuple(thread))
+        out.append(a)
+    return out
 
 
 def _editable(doc: pymupdf.Document, annot: pymupdf.Annot) -> bool:
