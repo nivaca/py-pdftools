@@ -819,6 +819,14 @@ class PagesMixin:
                          min(self.doc[n].rect.height, area[3])) for n in pages}
         else:
             boxes = {n: None for n in pages}
+        if options.get("remove"):
+            # Lo de fuera, quitado del contenido (MuPDF): un cambio hecho con PyMuPDF, que deja las anotaciones
+            def cut(doc):
+                crop.remove_outside(doc, boxes)
+
+            count = sum(1 for b in boxes.values() if b is not None)
+            return self.edit_document(cut, message=ntr("{count} page cropped, what was outside removed",
+                                                       "{count} pages cropped, what was outside removed", count))
         # (a las coordenadas del PDF antes de cambiar nada: las calcula PyMuPDF con la página como se ve ahora)
         in_pdf = {n: crop.pdf_box(self.doc[n], b) if b is not None else None for n, b in boxes.items()}
         done: list[int] = []

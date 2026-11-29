@@ -276,7 +276,8 @@ and how it is arranged:
   in their right-click menu; headers and footers, watermarks, another PDF
   over or under the pages (a letterhead: its first page on the first, its
   second on the others), the pages cropped in the file (to their content,
-  one box for all, margins, an area framed) and the view when the document
+  one box for all, margins, an area framed; what lies outside only hidden,
+or removed for good) and the view when the document
   is opened, in the menu Pages;
 * **Impose**: py-imposition's workspace, with its basic form, the forms of
   every command, the sequence and the log, in place of the pages.

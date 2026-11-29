@@ -15304,4 +15304,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages cropped</en>
     <tr>{count} páginas recortadas</tr>
   </text>
+  <text>
+    <en>Remove what is outside, for good</en>
+    <tr>Quitar lo de fuera, para siempre</tr>
+  </text>
+  <text>
+    <en>What lies outside is taken out of the pages: nothing of it stays in the file.</en>
+    <tr>Lo de fuera se quita de las páginas: nada de ello queda en el archivo.</tr>
+  </text>
+  <text>
+    <en>Without it, what is cropped away is only hidden: it stays in the file, and its text can be copied. With it, it is taken out of the pages (Undo brings it back until the document is saved)</en>
+    <tr>Sin esto, lo recortado solo se oculta: sigue en el archivo, y su texto puede copiarse. Con esto, se quita de las páginas (Deshacer lo devuelve hasta que el documento se guarda)</tr>
+  </text>
+  <text>
+    <en>{count} page cropped, what was outside removed</en>
+    <tr>{count} página recortada, quitado lo de fuera</tr>
+  </text>
+  <text>
+    <en>{count} pages cropped, what was outside removed</en>
+    <tr>{count} páginas recortadas, quitado lo de fuera</tr>
+  </text>
 </interface>

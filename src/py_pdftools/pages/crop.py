@@ -3,7 +3,8 @@ alrededor de lo impreso (para que el texto no salte de una página a otra, como 
 unos márgenes dados, o a una zona enmarcada en la vista (como Recortar a la selección de Okular); y las páginas
 enteras otra vez. Lo impreso se busca en un dibujo pequeño de la página, sin sus anotaciones, como hace PDF
 Arranger con sus bordes blancos. Recortar solo esconde lo de fuera: sigue en el archivo, y su texto puede
-copiarse."""
+copiarse; con remove_outside, como «mutool trim», lo de fuera se quita del contenido de la página
+(pdf_clip_page de MuPDF), y ya no está."""
 
 from __future__ import annotations
 
@@ -77,6 +78,25 @@ def pdf_box(page: pymupdf.Page, box: Box) -> Box:
     x0, x1 = media.x0 + at.x + r.x0, media.x0 + at.x + r.x1
     y0, y1 = media.y1 - (at.y + r.y1), media.y1 - (at.y + r.y0)
     return (round(x0, 3), round(y0, 3), round(x1, 3), round(y1, 3))
+
+
+def remove_outside(doc: pymupdf.Document, boxes: dict[int, Box | None]) -> int:
+    """Each page of BOXES of DOC cropped to its box (as it is shown), and what lies outside taken out of its
+    content for good (text, pictures, drawings), as mutool trim does. How many pages changed."""
+    done = 0
+    for n, box in boxes.items():
+        if box is None or not 0 <= n < doc.page_count:
+            continue
+        page = doc[n]
+        # (la caja del PDF antes de cortar: el corte no cambia la geometría de la página)
+        x0, y0, x1, y1 = pdf_box(page, box)
+        # MuPDF corta en las coordenadas de la página sin girar, desde la esquina de su caja visible
+        r = (pymupdf.Rect(box) * page.derotation_matrix).normalize()
+        pymupdf.mupdf.pdf_clip_page(pymupdf.mupdf.pdf_page_from_fz_page(page.this),
+                                    pymupdf.mupdf.FzRect(r.x0, r.y0, r.x1, r.y1))
+        doc.xref_set_key(page.xref, "CropBox", f"[{x0:g} {y0:g} {x1:g} {y1:g}]")
+        done += 1
+    return done
 
 
 def set_crops(pdf: pikepdf.Pdf, boxes: dict[int, Box | None], reset: bool = False) -> int:

@@ -105,3 +105,50 @@ def test_the_dialog():
     d = CropDialog(3, True)
     assert d.chosen_how() == "area" and d.only_chosen.isChecked()
     d.deleteLater()
+
+
+def test_removing_what_is_outside(tmp_path):
+    """As mutool trim: what lies outside the box is taken out of the content, not only hidden."""
+    d = pymupdf.open()
+    for rotation in (0, 90):
+        p = d.new_page()
+        p.insert_text((100, 100), "KEEPME", fontsize=14)
+        p.insert_text((100, 700), "SECRET", fontsize=14)
+        p.set_rotation(rotation)
+    d.save(tmp_path / "s.pdf")
+    d = pymupdf.open(tmp_path / "s.pdf")
+    boxes = {0: (50, 50, 400, 300), 1: (0, 0, d[1].rect.width / 2, d[1].rect.height)}
+    # (the second page is turned: its words run down the left half as it is shown)
+    assert C.remove_outside(d, boxes) == 2
+    d.save(tmp_path / "t.pdf", garbage=3)
+    out = pymupdf.open(tmp_path / "t.pdf")
+    assert "KEEPME" in out[0].get_text() and "SECRET" not in out[0].get_text()
+    assert abs(out[0].rect.width - 350) < 1 and abs(out[0].rect.height - 250) < 1
+    # Sin el texto en el archivo: ni con la caja quitada vuelve
+    out[0].set_cropbox(out[0].mediabox)
+    assert "SECRET" not in out[0].get_text()
+    assert abs(out[1].rect.width - 421) < 1  # (half of the turned page, 842 wide as it is shown)
+    assert b"SECRET" not in (tmp_path / "t.pdf").read_bytes()
+
+
+def test_removing_in_the_window(doc, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    try:
+        assert w.open_path(doc)
+        w.ask_crop = lambda chosen, area: {"how": "margins", "pad": 0, "chosen": False, "remove": True,
+                                           "top": 0, "bottom": 0, "left": 100, "right": 0}
+        assert w.crop_dialog()
+        assert abs(w.doc[0].rect.width - (595 - 100 * C.MM)) < 1
+        w.undo()
+        assert w.doc[0].rect.width == 595
+    finally:
+        w.annotations = w.saved = []
+        w.drop_work()
+        w.close()

@@ -286,7 +286,7 @@ cómo se dispone:
   de agua, otro PDF encima o debajo de las páginas (un membrete: su primera
   página en la primera, la segunda en las demás), las páginas recortadas en
   el archivo (a su contenido, una caja para todas, márgenes, una zona
-  enmarcada) y la vista al abrir el documento, en el menú Páginas;
+  enmarcada; lo de fuera solo oculto, o quitado para siempre) y la vista al abrir el documento, en el menú Páginas;
 * **Imponer**: el espacio de trabajo de py-imposition, con su formulario
   básico, los formularios de cada orden, la secuencia y el registro, en
   lugar de las páginas.

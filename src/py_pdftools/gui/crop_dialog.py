@@ -4,7 +4,7 @@ enmarcada, o enteras otra vez), con qué margen alrededor de lo impreso y en qu�
 from __future__ import annotations
 
 from PySide6.QtWidgets import (
-    QButtonGroup, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGridLayout, QLabel, QRadioButton,
+    QButtonGroup, QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QGridLayout, QLabel, QRadioButton,
     QVBoxLayout, QWidget,
 )
 
@@ -49,10 +49,17 @@ class CropDialog(QDialog):
         form.addRow(tr("Pages:"), self.all_pages)
         form.addRow("", self.only_chosen)
         lay.addLayout(form)
-        note = QLabel(tr("What is cropped away is only hidden: it stays in the file, and its text can be copied."))
-        note.setWordWrap(True)
-        note.setStyleSheet("color: palette(placeholder-text);")
-        lay.addWidget(note)
+        # Quitar lo de fuera, como «mutool trim»: no tiene vuelta atrás una vez guardado
+        self.remove = QCheckBox(tr("Remove what is outside, for good"))
+        self.remove.setToolTip(tr("Without it, what is cropped away is only hidden: it stays in the file, and its "
+                                  "text can be copied. With it, it is taken out of the pages (Undo brings it back "
+                                  "until the document is saved)"))
+        lay.addWidget(self.remove)
+        self.note = QLabel()
+        self.note.setWordWrap(True)
+        self.note.setStyleSheet("color: palette(placeholder-text);")
+        lay.addWidget(self.note)
+        self.remove.toggled.connect(self._enable)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -78,10 +85,17 @@ class CropDialog(QDialog):
         for spin in self.margins.values():
             spin.setEnabled(how == "margins")
         self.pad.setEnabled(how in ("each", "combined"))
+        self.remove.setEnabled(how != "reset")
+        removing = self.remove.isChecked() and how != "reset"
+        self.note.setText(tr("What lies outside is taken out of the pages: nothing of it stays in the file.")
+                          if removing else
+                          tr("What is cropped away is only hidden: it stays in the file, and its text can be "
+                             "copied."))
 
     def chosen_how(self) -> str:
         return HOWS[max(0, self.how.checkedId())]
 
     def options(self) -> dict:
         return {"how": self.chosen_how(), "pad": self.pad.value(), "chosen": self.only_chosen.isChecked(),
+                "remove": self.remove.isChecked() and self.chosen_how() != "reset",
                 **{k: s.value() for k, s in self.margins.items()}}
