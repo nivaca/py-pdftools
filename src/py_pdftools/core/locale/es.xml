@@ -15580,4 +15580,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} tables exported: {path}</en>
     <tr>{count} tablas exportadas: {path}</tr>
   </text>
+  <text>
+    <en>Add it to your words (Settings &gt; OCR): it won't be doubtful again</en>
+    <tr>Añadirla a sus palabras (Configuración &gt; OCR): no volverá a ser dudosa</tr>
+  </text>
+  <text>
+    <en>My word</en>
+    <tr>Mi palabra</tr>
+  </text>
+  <text>
+    <en>My words:</en>
+    <tr>Mis palabras:</tr>
+  </text>
+  <text>
+    <en>One on each line: names, Latin words, old spellings…</en>
+    <tr>Una en cada línea: nombres, palabras latinas, grafías antiguas…</tr>
+  </text>
+  <text>
+    <en>Words tesseract should know: it prefers them when it reads, and they are never doubtful. The review of doubtful words can add to them</en>
+    <tr>Palabras que tesseract debe conocer: las prefiere al leer, y nunca son dudosas. La revisión de las palabras dudosas puede añadir otras</tr>
+  </text>
 </interface>

@@ -169,6 +169,9 @@ class OcrMixin:
                 self.status(tr("Nothing was written"))
                 return False
             corrections = dialog.corrections()
+            # (las marcadas Mi palabra, a la lista del usuario: la próxima lectura las conoce)
+            if dialog.words_to_keep():
+                ocr.add_user_words(dialog.words_to_keep())
         return self.write_recognised(results, corrections)
 
     def recognise(self, pages: list[int], language: str, rotate: bool = False,

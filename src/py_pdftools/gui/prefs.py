@@ -350,9 +350,10 @@ class SettingsDialog(QDialog):
         return found
 
     def _kept_when_reset(self) -> set:
-        """The widgets that a reset leaves alone: the language (going back to English would surprise), and how
-        the document open keeps its annotations (a fact of that document, not a setting)."""
-        return {self.language, self.apart_here}
+        """The widgets that a reset leaves alone: the language (going back to English would surprise), how the
+        document open keeps its annotations (a fact of that document, not a setting), and the user's own words
+        of OCR (a list they made)."""
+        return {self.language, self.apart_here, self.ocr_words}  # (and the user's own words, a list of theirs)
 
     def reset_page(self, index: int, ask: bool = True) -> bool:
         """The settings of page INDEX as they were at first (after asking, if ASK); in effect with OK or Apply.
@@ -616,6 +617,13 @@ class SettingsDialog(QDialog):
         self.ocr_workers.setValue(engine.setting("ocr_workers", 0))
         self.ocr_workers.setToolTip(tr("How many pages are read at once, each in a process of its own"))
         form.addRow(tr("Pages read at once:"), self.ocr_workers)
+        # Las palabras propias: nombres, latín, grafías antiguas; tesseract las prefiere y nunca son dudosas
+        self.ocr_words = QPlainTextEdit("\n".join(engine.user_words()))
+        self.ocr_words.setPlaceholderText(tr("One on each line: names, Latin words, old spellings…"))
+        self.ocr_words.setToolTip(tr("Words tesseract should know: it prefers them when it reads, and they are "
+                                     "never doubtful. The review of doubtful words can add to them"))
+        self.ocr_words.setFixedHeight(self.ocr_words.fontMetrics().lineSpacing() * 6)
+        form.addRow(tr("My words:"), self.ocr_words)
         return page
 
     def _documents_tab(self) -> QWidget:
@@ -928,6 +936,11 @@ class SettingsDialog(QDialog):
             changed = {k: v for k, v in ocr_values.items() if v != config.get(k)}
             if changed:
                 config.set_many(changed)
+            from ..core import ocr as engine
+
+            words = [w.strip() for w in self.ocr_words.toPlainText().splitlines() if w.strip()]
+            if words != engine.user_words():
+                engine.save_user_words(words)
             if self.pen_steady.currentData() != config.get("pen_steady"):
                 config.set("pen_steady", self.pen_steady.currentData())
             if self.selection_bar.isChecked() != bool(config.get("selection_bar")):

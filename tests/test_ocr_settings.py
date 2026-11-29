@@ -57,7 +57,7 @@ def test_run_takes_the_settings(monkeypatch, tmp_path):
 
     seen = []
 
-    def fake(path, password, number, language, tessdata, rotate, dpi, doubtful, psm):
+    def fake(path, password, number, language, tessdata, rotate, dpi, doubtful, psm, words=""):
         seen.append((dpi, psm))
         return ocr.PageResult(number, 0, ())
 
@@ -95,4 +95,39 @@ def test_system_check_only_in_help(window):
     texts = [b.text() for b in d.findChild(QDialogButtonBox).buttons()]
     assert "System check…" not in texts
     assert window.a_check.text() == "System check…"
+    d.deleteLater()
+
+
+def test_my_words(window, tmp_path, monkeypatch):
+    """The user's own words: kept in a file of the configuration, given to tesseract, never doubtful; the
+    review of doubtful words adds to them; Settings > OCR shows and changes them, and a reset leaves them."""
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    assert ocr.user_words() == []
+    ocr.save_user_words(["Vergilius", " Vergilius ", "", "Aeneas"])
+    assert ocr.user_words() == ["Vergilius", "Aeneas"] and ocr.words_path().is_file()
+    assert ocr.known("«vergilius,", {"vergilius"}) and not ocr.known("Virgil", {"vergilius"})
+    ocr.add_user_words(["Dido"])
+    assert ocr.user_words() == ["Vergilius", "Aeneas", "Dido"]
+    d = SettingsDialog(window.prefs, window)
+    assert d.ocr_words.toPlainText().splitlines() == ["Vergilius", "Aeneas", "Dido"]
+    d.reset_page(4, ask=False)
+    assert d.ocr_words.toPlainText().splitlines() == ["Vergilius", "Aeneas", "Dido"]  # (kept)
+    d.ocr_words.setPlainText("Turnus\n")
+    d.apply()
+    assert ocr.user_words() == ["Turnus"]
+    d.deleteLater()
+    ocr.save_user_words([])
+    assert not ocr.words_path().exists()
+
+
+def test_the_review_adds_words(window):
+    from py_pdftools.gui.ocr_dialog import ReviewDialog
+
+    word = ocr.Word("Aeneas", (0, 0, 10, 10), 30.0, (1, 1, 1), b"")
+    d = ReviewDialog(window, [ocr.PageResult(0, 0, (word,))], 60)
+    field, box = d.keep[0]
+    field.setText("Aeneas")
+    box.setChecked(True)
+    assert d.words_to_keep() == ["Aeneas"]
     d.deleteLater()

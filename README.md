@@ -266,7 +266,8 @@ and how it is arranged:
 * **OCR**: the text of scanned pages, read by tesseract; its panel chooses
   the pages, the languages and how to read them (see below), and Settings >
   OCR keeps the languages and how the pages are read (resolution, how the
-  page is cut into lines, how many pages at once);
+  page is cut into lines, how many pages at once) and a list of your own
+  words, which tesseract prefers and never takes for doubtful;
 * **Redact**: the tool Redact (dragging over text marks it; elsewhere, or
   with Ctrl, it draws a box), Find and redact, redaction codes, and the
   panel of the boxes;

@@ -77,6 +77,20 @@ def test_doubtful_words_come_with_their_picture(tmp_path):
 
 
 @needs_tesseract
+def test_my_words_are_never_doubtful(tmp_path):
+    """A word of the user's own list (Settings > OCR) is given to tesseract and is never doubtful."""
+    path = scan(tmp_path / "scan.pdf")
+    words = tmp_path / "words.txt"
+    words.write_text("Sphinx\nquartz\n", encoding="utf-8")
+    with __import__("tempfile").TemporaryDirectory() as folder:
+        tessdata = str(ocr.tessdata_for(["eng"], Path(folder)))
+        result = ocr.read_page(str(path), "", 0, "eng", tessdata, doubtful=101, words=str(words))
+    sphinx = [w for w in result.words if w.text.strip(".,") in ("Sphinx", "quartz")]
+    assert sphinx and all(w.confidence >= 100 for w in sphinx)
+    assert any(w.confidence < 100 for w in result.words if w.text.strip(".,") not in ("Sphinx", "quartz"))
+
+
+@needs_tesseract
 @pytest.mark.skipif(not ocr.has_osd(), reason="needs tesseract's osd model")
 @pytest.mark.parametrize("rotation", [90, 180, 270])
 def test_a_page_lying_sideways_is_turned(tmp_path, rotation):

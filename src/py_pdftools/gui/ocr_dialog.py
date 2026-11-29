@@ -177,6 +177,7 @@ class ReviewDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("Doubtful words"))
         self.fields: list[tuple[int, int, str, QLineEdit]] = []  # (page, index, as read, its field)
+        self.keep: list[tuple[QLineEdit, QCheckBox]] = []  # (a field, and its box Add to my words)
         grid = QGridLayout()
         grid.setColumnStretch(3, 1)
         row = 0
@@ -197,6 +198,11 @@ class ReviewDialog(QDialog):
                 grid.addWidget(picture, row, 1)
                 grid.addWidget(QLabel(f"{word.confidence:.0f} %"), row, 2)
                 grid.addWidget(field, row, 3)
+                # (marcada, la palabra, como quede escrita, pasa a las del usuario: no volverá a ser dudosa)
+                mine = QCheckBox(tr("My word"))
+                mine.setToolTip(tr("Add it to your words (Settings > OCR): it won't be doubtful again"))
+                grid.addWidget(mine, row, 4)
+                self.keep.append((field, mine))
                 self.fields.append((result.number, index, word.text, field))
                 row += 1
         inner = QWidget()
@@ -218,6 +224,10 @@ class ReviewDialog(QDialog):
         lay.addWidget(scroll, 1)
         lay.addWidget(buttons)
         self.resize(560, 520)
+
+    def words_to_keep(self) -> list[str]:
+        """The words ticked My word, as they are written now."""
+        return [field.text().strip() for field, box in self.keep if box.isChecked() and field.text().strip()]
 
     def corrections(self) -> dict[int, dict[int, str]]:
         out: dict[int, dict[int, str]] = {}

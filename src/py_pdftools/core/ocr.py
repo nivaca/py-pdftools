@@ -114,6 +114,55 @@ class PageResult:
 
 # ----------------------------------------------------------------- tesseract and its languages
 
+# ----------------------------------------------------------------- the user's own words
+
+WORDS_FILE = "ocr-words.txt"  # (in the folder of the configuration: one word on each line)
+_EDGES = "\"'“”‘’«»()[]{}.,;:!?¡¿-–—*"  # (what is taken off a word before it is looked up)
+
+
+def words_path() -> Path:
+    from .config import config_dir
+
+    return config_dir() / WORDS_FILE
+
+
+def user_words() -> list[str]:
+    """The user's own words (Settings > OCR), as they were written."""
+    try:
+        text = words_path().read_text(encoding="utf-8")
+    except OSError:
+        return []
+    return [w for w in (line.strip() for line in text.splitlines()) if w]
+
+
+def save_user_words(words: list[str]) -> None:
+    """WORDS kept as the user's own (each once, in their order); none: the file goes."""
+    seen, out = set(), []
+    for w in (" ".join(str(w).split()) for w in words):
+        if w and w not in seen:
+            seen.add(w)
+            out.append(w)
+    path = words_path()
+    if not out:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def add_user_words(words: list[str]) -> None:
+    save_user_words(user_words() + list(words))
+
+
+def known(text: str, words: set[str]) -> bool:
+    """Whether TEXT, without its punctuation around it and its case, is one of WORDS (folded the same)."""
+    return text.strip(_EDGES).casefold() in words
+
+
+def _folded(words) -> set[str]:
+    return {w.strip(_EDGES).casefold() for w in words}
+
+
 def setting(name: str, usual: int) -> int:
     """A number of Settings > OCR (the configuration file), USUAL if it is missing or wrong."""
     from .config import get
@@ -289,7 +338,7 @@ def orientation(page: pymupdf.Page, tessdata: str) -> int:
 
 
 def read_page(path: str, password: str, number: int, language: str, tessdata: str, rotate: bool = False,
-              dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3) -> PageResult:
+              dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3, words: str = "") -> PageResult:
     """Page NUMBER of the PDF at PATH read by tesseract in LANGUAGE ('lat+spa'), with the models of TESSDATA;
     turned first, if ROTATE and it lies sideways or upside down. (Run in a process of its own: see run.)"""
     doc = pymupdf.open(path)
@@ -304,8 +353,11 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
         pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
         # (the table of words asked for with -c, not with the config file 'tsv': that one is in tesseract's own
         # tessdata folder, not in the folder of links given with --tessdata-dir)
+        # Las palabras del usuario (WORDS, un archivo): tesseract las prefiere, y no cuentan como dudosas
+        mine = _folded(Path(words).read_text(encoding="utf-8").splitlines()) if words else set()
+        extra = ["--user-words", words] if words else []
         tsv = _tesseract(pix.tobytes("png"), ["-l", language, "--tessdata-dir", tessdata, "--psm", str(psm),
-                                              "-c", "tessedit_create_tsv=1"])
+                                              *extra, "-c", "tessedit_create_tsv=1"])
         scale = 72 / dpi
         words = []
         for row in csv.DictReader(io.StringIO(tsv), delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -319,6 +371,8 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
             # Nivel 5: una palabra. Una confianza de -1 marca bloques sin texto.
             if level != 5 or not text or confidence < 0:
                 continue
+            if mine and known(text, mine):
+                confidence = max(confidence, 100.0)  # (one of the user's own: never doubtful)
             crop = b""
             if confidence < doubtful:
                 # (the word with a margin around it, as it is on the page: to be checked)
@@ -358,11 +412,16 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
     results: dict[int, PageResult] = {}
     with tempfile.TemporaryDirectory(prefix="py-pdftools-tessdata-") as folder:
         tessdata = str(tessdata_for(names, Path(folder), osd=rotate))
+        # (las palabras del usuario, en una copia junto a los modelos: los procesos la leen de allí)
+        words = ""
+        if user_words():
+            words = str(Path(folder) / WORDS_FILE)
+            Path(words).write_text("\n".join(user_words()) + "\n", encoding="utf-8")
         # Spawn, not fork: the program may have Qt running, whose state a forked child would inherit.
         pool = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"))
         try:
             futures = {pool.submit(read_page, str(path), password, n, "+".join(names), tessdata, rotate,
-                                   dpi, doubtful, psm): n for n in pages}
+                                   dpi, doubtful, psm, words): n for n in pages}
             waiting = set(futures)
             while waiting:
                 if progress is not None and not progress(len(results), len(pages)):

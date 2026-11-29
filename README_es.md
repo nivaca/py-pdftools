@@ -274,7 +274,9 @@ cómo se dispone:
 * **OCR**: el texto de las páginas escaneadas, leído por tesseract; su
   panel elige las páginas, los idiomas y cómo leerlas (véase abajo), y
   Configuración > OCR guarda los idiomas y cómo se leen las páginas (la
-  resolución, cómo se corta la página en líneas, cuántas páginas a la vez);
+  resolución, cómo se corta la página en líneas, cuántas páginas a la vez) y
+  una lista de palabras propias, que tesseract prefiere y nunca toma por
+  dudosas;
 * **Censurar**: la herramienta Censurar (arrastrar sobre un texto lo marca;
   en otra parte, o con Ctrl, dibuja un recuadro), Buscar y censurar, los
   códigos de censura y el panel de los recuadros;
