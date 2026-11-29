@@ -1120,6 +1120,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_check = self._action(m, tr("System check…"), self.check_configuration,
                                     tip=tr("Whether py-pdftools has what it needs (Python, its libraries, "
                                            "tesseract, Ghostscript), and whether its settings are right"))
+        self.a_whatsnew = self._action(m, tr("What's new"), self.whats_new,
+                                       tip=tr("The changes of the latest versions of py-pdftools"))
         self.a_updates = self._action(m, tr("Check for updates…"), self.check_for_updates,
                                       tip=tr("Ask GitHub for the latest version of py-pdftools (only now, never "
                                              "by itself), and say how to install it"))
@@ -3186,6 +3188,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._enable()
         self._start_autosave()
         self._show_panel()
+
+    def whats_new(self):
+        """Help > What's new: the changes of the latest versions (see whatsnew.py)."""
+        from .whatsnew import WhatsNew
+
+        WhatsNew(self).exec()
 
     def settings_dialog(self, tab: str = ""):
         """Settings; TAB: the name of the page to open it at (as its tab says it, translated)."""

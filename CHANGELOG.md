@@ -24,6 +24,8 @@ Debian package, the RPM, the wheel and the source, are on
   `py-pdftools bookmarks contents`).
 - Clear the list, a button beside the recent documents of a window
   without a document (as at the end of File ▸ Open recent).
+- Help > What's new: the changes of the latest versions, in the language of
+  the interface.
 
 ## 1.30.0 — 2026-11-29
 

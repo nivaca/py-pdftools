@@ -17048,4 +17048,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>Forget the recent documents (the files stay where they are)</en>
     <tr>Olvidar los documentos recientes (los archivos siguen donde están)</tr>
   </text>
+  <text>
+    <en>The changes of the latest versions of py-pdftools</en>
+    <tr>Los cambios de las últimas versiones de py-pdftools</tr>
+  </text>
+  <text>
+    <en>The list of changes is not installed.</en>
+    <tr>La lista de cambios no está instalada.</tr>
+  </text>
+  <text>
+    <en>The older changes are in [the full list]({address}).</en>
+    <tr>Los cambios anteriores están en [la lista completa]({address}).</tr>
+  </text>
+  <text>
+    <en>What's new</en>
+    <tr>Novedades</tr>
+  </text>
+  <text>
+    <en>What's new in py-pdftools {version}</en>
+    <tr>Novedades de py-pdftools {version}</tr>
+  </text>
 </interface>

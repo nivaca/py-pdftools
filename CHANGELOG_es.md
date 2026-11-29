@@ -25,6 +25,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   `py-pdftools bookmarks contents`).
 - Vaciar la lista, un botón junto a los documentos recientes de una ventana
   sin documento (como al final de Archivo ▸ Abrir reciente).
+- Ayuda > Novedades: los cambios de las últimas versiones, en el idioma de
+  la interfaz.
 
 ## 1.30.0 — 2026-11-29
 

@@ -3229,6 +3229,10 @@ Meanwhile I wanted a button to clear the recent documents. The
 menu File > Open recent already ended with Clear the list, and the
 settings had one; the window without a document, which shows the recent
 documents as pictures, had none, and has it now, beside their title.
+Then Help > What's new, which shows the changes of the latest versions.
+The changelogs are at the root of the project, which is not installed, so
+the package carries copies of them, and a test fails if a copy falls
+behind its changelog.
 
 Testing
 -------
