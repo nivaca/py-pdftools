@@ -454,7 +454,9 @@ tiene; Guardar una copia > Linealizada (vista web rápida) escribe el
 documento con su primera página al principio, para que un navegador la
 muestre antes de que llegue todo el archivo; Guardar una copia > En gris o
 CMYK pone en gris (para imprimir en blanco y negro), en CMYK o en RGB todos
-los colores de las páginas, sus imágenes y las anotaciones. Herramientas >
+los colores de las páginas, sus imágenes y las anotaciones; Guardar una
+copia > Con el texto como contornos hace de cada letra un trazado, que no
+necesita fuentes (pero ya no se puede buscar ni copiar). Herramientas >
 Revisar el archivo hace que qpdf revise la estructura del archivo, y guarda
 una copia reparada de uno dañado (la barra de estado lo avisa al abrirlo:
 MuPDF repara esos archivos sin decir nada). Páginas > Ordenar páginas > Dividir corta un documento cada tantas

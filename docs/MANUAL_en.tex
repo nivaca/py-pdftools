@@ -1957,6 +1957,14 @@ grey (to print in black and white, or for a smaller file), CMYK (for a
 print shop) or RGB. MuPDF changes them; the copy keeps the document's
 protection.
 
+\index{text as outlines}\index{fonts!outlines}%
+\menu{File\then Save a copy\then With text as outlines} makes every letter
+of the pages a drawn path, as \texttt{mutool clean -v} does. The copy looks
+the same and stays sharp at any size, but needs none of its fonts: for a
+print shop, or for a font whose licence doesn't allow it to be embedded.
+Its text can then no longer be found, copied or extracted; the
+annotations stay as they are.
+
 \index{damaged files}\index{repairing a PDF}%
 A damaged file (its table of references broken, or cut short) often opens
 anyway: MuPDF repairs it as it reads it, without a word, and what is then

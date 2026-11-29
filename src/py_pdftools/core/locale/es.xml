@@ -15124,4 +15124,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>There is no link in view</en>
     <tr>No hay ningún enlace a la vista</tr>
   </text>
+  <text>
+    <en>Every letter made a drawn path: it looks the same and needs no fonts (for a print shop), but the text can no longer be found, copied or extracted</en>
+    <tr>Cada letra hecha un trazado: se ve igual y no necesita fuentes (para una imprenta), pero el texto ya no se puede buscar, copiar ni extraer</tr>
+  </text>
+  <text>
+    <en>Making the text outlines…</en>
+    <tr>Haciendo contornos del texto…</tr>
+  </text>
+  <text>
+    <en>Save a copy with text as outlines</en>
+    <tr>Guardar una copia con el texto como contornos</tr>
+  </text>
+  <text>
+    <en>Saved {path}, its text made outlines</en>
+    <tr>Se guardó {path}, con su texto hecho contornos</tr>
+  </text>
+  <text>
+    <en>The text could not be made outlines: {error}</en>
+    <tr>No se pudo hacer contornos del texto: {error}</tr>
+  </text>
+  <text>
+    <en>With text as outlines…</en>
+    <tr>Con el texto como contornos…</tr>
+  </text>
 </interface>

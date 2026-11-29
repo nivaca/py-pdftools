@@ -577,6 +577,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                         tip=tr("Some or all pages become pictures of themselves: they look the "
                                                "same, but their text is gone (it can't be found, copied or "
                                                "extracted)"))
+        self.a_outlines = self._action(sub, tr("With text as outlines…"), lambda: self.save_outlined_dialog(),
+                                       tip=tr("Every letter made a drawn path: it looks the same and needs no "
+                                              "fonts (for a print shop), but the text can no longer be found, "
+                                              "copied or extracted"))
         self.a_ocr = self._action(sub, tr("Searchable (OCR)…"), self.save_searchable_dialog,
                                   tip=tr("The text of the scanned pages is read (with Tesseract) and written under "
                                          "their images, invisible: it can be found, copied and marked"))

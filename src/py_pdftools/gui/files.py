@@ -251,6 +251,26 @@ class FilesMixin:
                         len(after.problems), path=target), error=after.damaged)
         return report
 
+    def save_outlined_dialog(self) -> bool:
+        """File > Save a copy > With text as outlines: the document as last saved, its text made paths."""
+        from ..pages import outlines
+        from .redact import background
+
+        if self.path is None:
+            return False
+        target = self.ask_new_pdf(tr("Save a copy with text as outlines"), f"{self.path.stem}-outlines.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            count = background.run(self, tr("Making the text outlines…"), outlines.outline_text, self.file, target,
+                                   self.password)
+        except outlines.OutlinesError as e:
+            self.status(str(e), error=True)
+            return False
+        self.status(tr("Saved {path}, its text made outlines", path=target) + " ("
+                    + ntr("{count} page", "{count} pages", count) + ")")
+        return True
+
     def save_linearized_dialog(self) -> bool:
         """File > Save a copy > Linearized (fast web view): the document as last saved, its first page first."""
         from ..pages import version

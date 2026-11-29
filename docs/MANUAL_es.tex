@@ -2065,6 +2065,14 @@ anotaciones, están en gris (para imprimir en blanco y negro, o para tener
 un archivo más pequeño), en CMYK (para una imprenta) o en RGB. Los cambia
 MuPDF; la copia conserva la protección del documento.
 
+\index{texto como contornos}\index{fuentes!contornos}%
+\menu{Archivo\then Guardar una copia\then Con el texto como contornos} hace
+de cada letra de las páginas un trazado dibujado, como \texttt{mutool clean
+-v}. La copia se ve igual y sigue nítida a cualquier tamaño, pero no
+necesita ninguna de sus fuentes: para una imprenta, o para una fuente cuya
+licencia no permite incrustarla. Su texto ya no se puede buscar, copiar ni
+extraer; las anotaciones quedan como están.
+
 \index{archivos dañados}\index{reparar un PDF}%
 Un archivo dañado (con su tabla de referencias rota, o cortado) a menudo se
 abre de todos modos: MuPDF lo repara al leerlo, sin decir nada, y lo que se
