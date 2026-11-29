@@ -3266,6 +3266,13 @@ From cpdf, the pictures with their resolution as placed: the width in
 pixels over the width in inches of the place they take, measured along
 the picture, so that a turned one is right too.
 
+Then File > This file, from SumatraPDF: the next or the previous PDF of the
+folder, in the natural order of their names; Rename, after which the
+document stays open where it was, its annotations kept apart, its place and
+its entry among the recent documents following it; and Move to the trash,
+which opens the next PDF. The file menu was full, so these went into a
+submenu with Open the folder it is in.
+
 Testing
 -------
 

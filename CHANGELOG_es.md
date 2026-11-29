@@ -25,6 +25,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Herramientas > Imágenes y su resolución: cada imagen con su página, sus
   píxeles y su resolución tal como está puesta, en rojo las que se
   imprimirían borrosas (`py-pdftools audit --pictures --below 300`).
+- Archivo > Este archivo: el PDF siguiente o el anterior de la carpeta, por
+  nombre; Renombrar (sigue abierto, y sus anotaciones aparte van
+  con él); y Mandar a la papelera, que abre el siguiente. Abrir la carpeta
+  que lo contiene está ahí también.
 
 ## 1.31.0 — 2026-11-29
 

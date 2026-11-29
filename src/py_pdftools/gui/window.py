@@ -55,6 +55,7 @@ from .asking import AskingMixin
 from .objects import ObjectsMixin
 from .history import HistoryMixin
 from .outline import OutlineMixin
+from .thisfile import ThisFileMixin
 from .results import ResultsMixin
 from .imposing import ImposeMixin
 from .paging import PagesMixin
@@ -275,7 +276,7 @@ class EscapeToDocument(QObject):
             return True
         return False
 
-class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ResultsMixin, AttachmentsMixin,
+class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
@@ -639,6 +640,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_reveal = self._action(m, tr("Open the folder it is in"), lambda: self.reveal_document(),
                                      tip=tr("The folder of the document in the file manager, with the document "
                                             "chosen there"))
+        # Este archivo, en su carpeta: el siguiente y el anterior, otro nombre, la papelera (thisfile.py)
+        self.a_next_file = self._action(None, tr("Next PDF in the folder"), lambda: self.open_neighbour(1),
+                                        tip=tr("The PDF after this one in its folder, by name, in its place"))
+        self.a_prev_file = self._action(None, tr("Previous PDF in the folder"), lambda: self.open_neighbour(-1),
+                                        tip=tr("The PDF before this one in its folder, by name, in its place"))
+        self.a_rename_file = self._action(None, tr("Rename…"), lambda: self.rename_file(),
+                                          tip=tr("Another name for the file, which stays open (its annotations "
+                                                 "apart go with it)"))
+        self.a_trash_file = self._action(None, tr("Move to the trash…"), lambda: self.trash_file(),
+                                         tip=tr("The file to the trash of the system, and the next PDF of its "
+                                                "folder opened"))
         self.a_doc_props = self._action(m, tr("Document properties…"), self.document_properties,
                                         tip=tr("What the document is: its title, author and dates, its PDF version, "
                                                "pages and size, its security, and the fonts it uses"))
@@ -4603,7 +4615,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         has = self.doc is not None
         for w in (self.a_save_as, self.a_first, self.a_last, self.a_fit, self.a_fit_width, self.a_zoom_in,
                   self.a_zoom_out, self.a_page_number, self.a_flat, self.a_bare, self.a_import_json, self.a_import_pdf,
-                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_word_index, self.a_word_count, self.a_image_res, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
+                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_next_file, self.a_prev_file, self.a_rename_file, self.a_trash_file, self.a_word_index, self.a_word_count, self.a_image_res, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
                   *self.tool_actions.values()):
             w.setEnabled(has)
         if not has:

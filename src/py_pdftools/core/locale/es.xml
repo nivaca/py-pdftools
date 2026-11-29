@@ -17184,4 +17184,92 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pictures</en>
     <tr>{count} imágenes</tr>
   </text>
+  <text>
+    <en>Another name for the file, which stays open (its annotations apart go with it)</en>
+    <tr>Otro nombre para el archivo, que sigue abierto (sus anotaciones aparte van con él)</tr>
+  </text>
+  <text>
+    <en>Could not move {file} to the trash</en>
+    <tr>No se pudo mandar {file} a la papelera</tr>
+  </text>
+  <text>
+    <en>Could not rename {file}: {error}</en>
+    <tr>No se pudo cambiar el nombre de {file}: {error}</tr>
+  </text>
+  <text>
+    <en>Its changes not saved are lost.</en>
+    <tr>Sus cambios sin guardar se pierden.</tr>
+  </text>
+  <text>
+    <en>Move to the trash</en>
+    <tr>Mandar a la papelera</tr>
+  </text>
+  <text>
+    <en>Move to the trash…</en>
+    <tr>Mandar a la papelera…</tr>
+  </text>
+  <text>
+    <en>Move {file} to the trash, and open the next PDF of its folder?</en>
+    <tr>¿Mandar {file} a la papelera y abrir el PDF siguiente de su carpeta?</tr>
+  </text>
+  <text>
+    <en>Next PDF in the folder</en>
+    <tr>PDF siguiente de la carpeta</tr>
+  </text>
+  <text>
+    <en>Previous PDF in the folder</en>
+    <tr>PDF anterior de la carpeta</tr>
+  </text>
+  <text>
+    <en>Renamed to {file}</en>
+    <tr>Ahora se llama {file}</tr>
+  </text>
+  <text>
+    <en>Rename…</en>
+    <tr>Renombrar…</tr>
+  </text>
+  <text>
+    <en>That is not a name of a file</en>
+    <tr>Ese no es un nombre de archivo</tr>
+  </text>
+  <text>
+    <en>The PDF after this one in its folder, by name, in its place</en>
+    <tr>El PDF que sigue a este en su carpeta, por nombre, en su lugar</tr>
+  </text>
+  <text>
+    <en>The PDF before this one in its folder, by name, in its place</en>
+    <tr>El PDF que precede a este en su carpeta, por nombre, en su lugar</tr>
+  </text>
+  <text>
+    <en>The file to the trash of the system, and the next PDF of its folder opened</en>
+    <tr>El archivo a la papelera del sistema, y abierto el PDF siguiente de su carpeta</tr>
+  </text>
+  <text>
+    <en>The new name of {file}:</en>
+    <tr>El nombre nuevo de {file}:</tr>
+  </text>
+  <text>
+    <en>This file</en>
+    <tr>Este archivo</tr>
+  </text>
+  <text>
+    <en>This is the first PDF of the folder</en>
+    <tr>Este es el primer PDF de la carpeta</tr>
+  </text>
+  <text>
+    <en>This is the last PDF of the folder</en>
+    <tr>Este es el último PDF de la carpeta</tr>
+  </text>
+  <text>
+    <en>{file} exists already</en>
+    <tr>{file} ya existe</tr>
+  </text>
+  <text>
+    <en>{file} has changes not saved: save them first?</en>
+    <tr>{file} tiene cambios sin guardar: ¿guardarlos primero?</tr>
+  </text>
+  <text>
+    <en>{file} moved to the trash</en>
+    <tr>{file} se mandó a la papelera</tr>
+  </text>
 </interface>

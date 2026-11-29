@@ -22,6 +22,10 @@ Debian package, the RPM, the wheel and the source, are on
 - Tools > Pictures and their resolution: each picture with its page, pixels
   and resolution as placed, those that would print blurred in red
   (`py-pdftools audit --pictures --below 300`).
+- File > This file: the next or the previous PDF in the folder, by name;
+  Rename (it stays open, its annotations apart going with it); and Move to
+  the trash, which opens the next one. Open the folder it is in is there
+  too.
 
 ## 1.31.0 — 2026-11-29
 
