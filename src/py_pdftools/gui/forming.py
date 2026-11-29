@@ -24,13 +24,26 @@ from ..forms.fields import OFF, Field
 
 
 class PlainEdit(QPlainTextEdit):
-    """A text of several lines, which says when it is left (as QLineEdit does), and lets Tab go on."""
+    """A text of several lines, which says when it is left (as QLineEdit does), and lets Tab go on; its misspelt
+    words underlined, as in annotations (as GNOME Papers does in the multiline fields of forms)."""
 
     def __init__(self, done):
         super().__init__()
         self.done = done
         self.setTabChangesFocus(True)
         self.setFixedHeight(64)
+        from .spellcheck import Speller
+
+        self.speller = Speller(self.document())  # (las respuestas largas de un formulario, revisadas)
+
+    def contextMenuEvent(self, event):
+        # (las sugerencias para la palabra bajo el puntero, arriba del menú de siempre)
+        from .spellcheck import add_suggestions
+
+        menu = self.createStandardContextMenu()
+        add_suggestions(menu, self.cursorForPosition(event.pos()), self.done)
+        menu.exec(event.globalPos())
+        menu.deleteLater()
 
     def focusOutEvent(self, event):
         super().focusOutEvent(event)

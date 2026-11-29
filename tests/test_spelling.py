@@ -92,3 +92,16 @@ def test_with_enchant(monkeypatch, tmp_path):
     assert d.check("Vergilius") and "Vergilius" in spelling.words_path().read_text(encoding="utf-8")
     spelling.forget()
     assert spelling.best_language("en_US") == "en_US"
+
+
+def test_in_the_long_fields_of_forms(fake):
+    """The text fields of several lines of a form (gui/forming.py PlainEdit) are checked too."""
+    from py_pdftools.gui.forming import PlainEdit
+
+    done = []
+    edit = PlainEdit(lambda: done.append(True))
+    edit.setPlainText("The brown fxo")
+    block = edit.document().firstBlock()
+    under = [f for f in block.layout().formats() if f.format.underlineStyle() ==
+             f.format.underlineStyle().SpellCheckUnderline]
+    assert [(f.start, f.length) for f in under] == [(10, 3)]

@@ -3344,6 +3344,9 @@ The annotations the program copies are on the clipboard too, so Ctrl+V
 pastes a picture only when another program copied last, which Qt knows
 (the program no longer owns the clipboard).
 
+From Papers, the misspelt words of the long fields of a form underlined,
+with the same highlighter as the annotations.
+
 Testing
 -------
 

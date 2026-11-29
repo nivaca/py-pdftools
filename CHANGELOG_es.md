@@ -65,6 +65,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   solo con su texto y sus dibujos.
 - Ctrl+V pega como sello una imagen copiada en otro programa, en medio de
   la página, de media página de ancho a lo sumo.
+- La ortografía en los campos de varias líneas de los formularios (el panel
+  Campos del formulario), con las sugerencias del diccionario en el clic
+  derecho.
 
 ## 1.31.0 — 2026-11-29
 

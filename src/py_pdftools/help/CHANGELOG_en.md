@@ -57,6 +57,8 @@ Debian package, the RPM, the wheel and the source, are on
   drawings only.
 - Ctrl+V pastes a picture copied in another program as a stamp, in the
   middle of the page, at most half its width.
+- Spelling in the fields of several lines of forms (the Form fields panel),
+  with the dictionary's suggestions on the right click.
 
 ## 1.31.0 — 2026-11-29
 
