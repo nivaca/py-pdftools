@@ -5,6 +5,14 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.29.1 — 2026-11-29
+
+- The installers for Windows, Linux and macOS use Python 3.14 when it is
+  there, and a newer one only without it: with Python 3.15, installing
+  failed on Windows, since a library py-pdftools needs (lxml) has no
+  package for it yet.
+- A test fixed for macOS.
+
 ## 1.29.0 — 2026-11-29
 
 - File > Revert (F5): the document as it was last saved, after asking if

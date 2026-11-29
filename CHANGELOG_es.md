@@ -5,6 +5,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.29.1 — 2026-11-29
+
+- Los instaladores para Windows, Linux y macOS usan Python 3.14 cuando
+  está, y uno más nuevo solo si no está: con Python 3.15, la instalación
+  fallaba en Windows, porque una biblioteca que py-pdftools necesita
+  (lxml) aún no tiene paquete para él.
+- Una prueba arreglada para macOS.
+
 ## 1.29.0 — 2026-11-29
 
 - Archivo > Revertir (F5): el documento como se guardó la última vez,

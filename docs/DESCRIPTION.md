@@ -3122,6 +3122,15 @@ and the processes still drawing are killed when it closes. I tried
 all this on a file made for it, of 300 pages with pictures, 5,000
 annotations and a page of a million shapes. All this came out as 1.29.0.
 
+The continuous integration of its tag then found two things. On macOS the
+test that had waited for ever now ended, so the fix worked; but GitHub's
+Mac took more than the test's 0.15 seconds to draw even the simple page,
+and now only the slow page has that short limit. On Windows the install
+failed: the installer took the newest Python on the machine, now 3.15,
+for which lxml (that pikepdf needs) had no package yet, and pip couldn't
+compile it. A user with 3.15 would have met the same, so the installers
+now try 3.14 first. These came out as 1.29.1.
+
 Testing
 -------
 
