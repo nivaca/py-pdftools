@@ -4242,6 +4242,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         every = menu.addAction(tr("Select all the pages"), self.select_all_pages)
         every.setShortcut(QKeySequence.StandardKey.SelectAll)  # (que se vea: la tecla la toma la lista)
         every.setEnabled(len(pages) < self.count)
+        # Elegir por lo que tienen (core/pagepick.py): luego se borran con Supr, se extraen...
+        pick = menu.addMenu(tr("Choose the pages"))
+        for kind, text in (("blank", tr("Blank")), ("pictures", tr("With pictures")), ("no_text", tr("Without text")),
+                           ("landscape", tr("Landscape")), ("word", tr("Containing a word…"))):
+            pick.addAction(text, lambda k=kind: self.choose_pages(k))
         a = menu.addAction(tr("Recognise the text of these pages (OCR)…") if len(pages) > 1
                            else tr("Recognise the text of this page (OCR)…"),
                            lambda: self.recognise_dialog(chosen=True))
@@ -4250,6 +4255,31 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
         a.setEnabled(self.path is not None and ocr.available())
         self.show_menu(menu, self.pages.viewport().mapToGlobal(pos))
+
+    def choose_pages(self, kind: str, word: str | None = None) -> list[int]:
+        """The pages of KIND chosen in the thumbnails (see core/pagepick.py); for 'word', WORD (else asked for)."""
+        from ..core import pagepick
+
+        if self.doc is None:
+            return []
+        if kind == "word" and word is None:
+            word, ok = QInputDialog.getText(self, tr("Choose the pages"), tr("The pages that contain:"))
+            if not ok or not word.strip():
+                return []
+        found = pagepick.pick(self.doc, kind, word or "")
+        self.pages.blockSignals(True)
+        self.pages.clearSelection()
+        for n in found:
+            item = self.pages.item(n)
+            if item is not None:
+                item.setSelected(True)
+        self.pages.blockSignals(False)
+        self._thumbs_selection_changed()
+        if found:
+            self.pages.scrollToItem(self.pages.item(found[0]))
+            self.pages.setFocus()  # (así Supr las borra enseguida)
+        self.status(ntr("{count} page chosen", "{count} pages chosen", len(found)))
+        return found
 
     def select_all_pages(self):
         """Every page chosen in the thumbnails (and in Foliate's list, which follows them)."""

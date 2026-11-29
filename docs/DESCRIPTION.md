@@ -3351,6 +3351,11 @@ From SumatraPDF, an area framed with Picture of an area printed alone,
 fitted to the sheet: it is drawn at the resolution that fills the sheet,
 up to 1,200 dots an inch, so a small table comes out sharp.
 
+From Stirling-PDF, pages chosen by what they hold, in the thumbnails, so
+that Delete removes the blank backs of a scan at once. A blank page here
+has no text and hardly any ink: the test of OCR, which only skips what is
+not worth reading, let a page of one line pass.
+
 Testing
 -------
 

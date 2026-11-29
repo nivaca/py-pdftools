@@ -61,6 +61,9 @@ Debian package, the RPM, the wheel and the source, are on
   with the dictionary's suggestions on the right click.
 - Print this area (the menu of Picture of an area): only the area, fitted to
   the sheet.
+- Choose the pages (the thumbnails' right click): the blank ones, those with
+  pictures, without text, lying across, or containing a word; then Delete
+  deletes them.
 
 ## 1.31.0 — 2026-11-29
 

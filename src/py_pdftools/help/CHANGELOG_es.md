@@ -70,6 +70,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   derecho.
 - Imprimir esta zona (el menú de Imagen de una zona): solo la zona, ajustada
   a la hoja.
+- Elegir las páginas (el clic derecho de las miniaturas): las que están en
+  blanco, las que tienen imágenes, las que no tienen texto, las apaisadas o
+  las que contienen una palabra; luego Supr las borra.
 
 ## 1.31.0 — 2026-11-29
 

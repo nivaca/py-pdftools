@@ -17580,4 +17580,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>Print this area…</en>
     <tr>Imprimir esta zona…</tr>
   </text>
+  <text>
+    <en>Blank</en>
+    <tr>En blanco</tr>
+  </text>
+  <text>
+    <en>Choose the pages</en>
+    <tr>Elegir las páginas</tr>
+  </text>
+  <text>
+    <en>Containing a word…</en>
+    <tr>Que contienen una palabra…</tr>
+  </text>
+  <text>
+    <en>The pages that contain:</en>
+    <tr>Las páginas que contienen:</tr>
+  </text>
+  <text>
+    <en>With pictures</en>
+    <tr>Con imágenes</tr>
+  </text>
+  <text>
+    <en>Without text</en>
+    <tr>Sin texto</tr>
+  </text>
+  <text>
+    <en>{count} page chosen</en>
+    <tr>{count} página elegida</tr>
+  </text>
+  <text>
+    <en>{count} pages chosen</en>
+    <tr>{count} páginas elegidas</tr>
+  </text>
 </interface>
