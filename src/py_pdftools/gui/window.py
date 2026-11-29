@@ -523,7 +523,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.b_props.clicked.connect(self.properties_dialog)
         self.b_delete.clicked.connect(self.delete_selected)
 
-        self.splitter = QSplitter()
+        # (a handle with a grip, and the panel can't be folded away by dragging it: see splitter.py)
+        from .splitter import GripSplitter
+
+        self.splitter = GripSplitter()
         self.splitter.addWidget(left)
         self.splitter.addWidget(center)
         self.splitter.setStretchFactor(0, 0)
@@ -1628,6 +1631,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         split = self.settings.value(f"arrangement/{key}/splitter")
         if isinstance(split, QByteArray):
             self.splitter.restoreState(split)
+            self.splitter.unfold()  # (folded away in an older version: opened again)
         thumbs = self.settings.value(f"arrangement/{key}/thumbnails")
         if thumbs is not None:
             on = thumbs in (True, "true")
@@ -1658,6 +1662,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         split = self.settings.value("splitter2")
         if isinstance(split, QByteArray):
             self.splitter.restoreState(split)
+            self.splitter.unfold()  # (folded away by a drag in an older version: opened again)
         self.a_thumbs.setChecked(self.settings.value("thumbnails", True, type=bool))
         self.show_thumbnails(self.a_thumbs.isChecked())
         mark = self.settings.value("mark", "check")
@@ -4172,6 +4177,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
     def show_thumbnails(self, on: bool):
         """Show or hide the thumbnails of the pages (View menu)."""
         self.thumbs_box.setVisible(on)
+        if on:  # (the panel, folded away to nothing by an older version: F7 opens it again)
+            self.splitter.unfold()
         if self.a_thumbs.isChecked() != on:
             self.a_thumbs.setChecked(on)
         if on and self.doc is not None:
