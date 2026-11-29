@@ -29,7 +29,7 @@ def test_the_properties(tmp_path):
     assert found["Title"] == "A test" and found["Author"] == "Ana Gómez"
     assert found["Created"] == "2026-11-21 10:30:00 −05:00"
     assert found["Name"] == "t.pdf" and found["Pages"] == "3" and found["Bookmarks"] == "2"
-    assert found["Page size"].startswith("210 × 297 mm")
+    assert found["Page size"] == "A4 (210 × 297 mm)"
     assert "AES" in found["Encrypted"] and "Copy text and pictures" in found["Not allowed"]
     assert "Print" not in found["Not allowed"].split(", ")
     fonts = docinfo.fonts(doc)

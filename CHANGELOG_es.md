@@ -12,6 +12,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Arreglado: en Windows, Hacer con ellos una página de índice (y
   `py-pdftools bookmarks contents`) fallaba, porque su archivo temporal
   seguía abierto.
+- Propiedades del documento: el nombre del papel (A4, US Letter,
+  apaisado) y, si las páginas difieren, cada tamaño con cuántas páginas lo
+  tienen; y la licencia que el documento declara en sus metadatos
+  (Creative Commons…).
 
 ## 1.31.0 — 2026-11-29
 

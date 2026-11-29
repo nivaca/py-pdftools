@@ -3247,6 +3247,11 @@ on Windows: the page tools keep a PDF they insert from open until the
 document is saved, and Windows will not remove a file held open. The
 temporary file is now let go once the document is saved.
 
+From GNOME Papers came two lines of Document properties: the paper's name
+(A4, US Letter, landscape), with each size and how many pages have it when
+they differ, which finds the one odd page of a scan; and the licence the
+document declares in its XMP, as articles of open repositories do.
+
 Testing
 -------
 

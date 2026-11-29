@@ -12217,10 +12217,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>{count} byte</tr>
   </text>
   <text>
-    <en>{size}, and others</en>
-    <tr>{size}, y otros</tr>
-  </text>
-  <text>
     <en>Last changed</en>
     <tr>Último cambio</tr>
   </text>
@@ -17099,5 +17095,29 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Words</en>
     <tr>Palabras</tr>
+  </text>
+  <text>
+    <en>Licence</en>
+    <tr>Licencia</tr>
+  </text>
+  <text>
+    <en>others: {count} page</en>
+    <tr>otros: {count} página</tr>
+  </text>
+  <text>
+    <en>others: {count} pages</en>
+    <tr>otros: {count} páginas</tr>
+  </text>
+  <text>
+    <en>{paper}, landscape</en>
+    <tr>{paper}, apaisado</tr>
+  </text>
+  <text>
+    <en>{size}: {count} page</en>
+    <tr>{size}: {count} página</tr>
+  </text>
+  <text>
+    <en>{size}: {count} pages</en>
+    <tr>{size}: {count} páginas</tr>
   </text>
 </interface>

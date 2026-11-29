@@ -11,6 +11,9 @@ Debian package, the RPM, the wheel and the source, are on
   the page shown and of the whole document.
 - Fixed: on Windows, Make a contents page (and `py-pdftools bookmarks
   contents`) failed, as its temporary file was still held open.
+- Document properties: the paper's name (A4, US Letter, landscape) and,
+  when the pages differ, each size with how many pages have it; and the
+  licence the document declares in its metadata (Creative Commons…).
 
 ## 1.31.0 — 2026-11-29
 

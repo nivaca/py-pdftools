@@ -49,10 +49,95 @@ def file_size(size: int) -> str:
     return ntr("{count} byte", "{count} bytes", size)
 
 
+# Los nombres del papel, como los muestra la ventana (las medidas, las de la imposición: impose/units.py)
+PAPER_NAMES = {"a0": "A0", "a1": "A1", "a2": "A2", "a3": "A3", "a4": "A4", "a5": "A5", "a6": "A6", "b4": "B4",
+               "b5": "B5", "sra3": "SRA3", "letter": "US Letter", "legal": "US Legal", "tabloid": "Tabloid",
+               "executive": "Executive", "statement": "Statement"}
+SIZES_LISTED = 4  # (when the pages differ: the commonest sizes, with how many pages have each)
+
+
+def paper_name(width: float, height: float) -> tuple[str, bool]:
+    """The name of the paper of a page WIDTH × HEIGHT points ('' if it has none), and whether it lies across
+    (landscape). Within two points, as sizes are often rounded."""
+    from ..impose.units import PAPER_SIZES
+
+    for key, name in PAPER_NAMES.items():
+        w, h = PAPER_SIZES[key]
+        if abs(width - w) <= 2 and abs(height - h) <= 2:
+            return name, False
+        if abs(width - h) <= 2 and abs(height - w) <= 2:
+            return name, True
+    return "", False
+
+
+def _inch(points: float) -> str:
+    return f"{points / 72:.2f}".rstrip("0").rstrip(".")  # (8.5, 11, 8.27)
+
+
 def page_size(rect: pymupdf.Rect) -> str:
-    """The size of a page as 210 × 297 mm (8.27 × 11.69 in)."""
+    """The size of a page as A4 (210 × 297 mm), US Letter (8.5 × 11 in), or 200 × 300 mm (7.87 × 11.81 in)."""
     w, h = rect.width, rect.height
-    return f"{w * 25.4 / 72:.0f} × {h * 25.4 / 72:.0f} mm ({w / 72:.2f} × {h / 72:.2f} in)"
+    mm = f"{w * 25.4 / 72:.0f} × {h * 25.4 / 72:.0f} mm"
+    inches = f"{_inch(w)} × {_inch(h)} in"
+    name, across = paper_name(w, h)
+    if not name:
+        return f"{mm} ({inches})"
+    name = tr("{paper}, landscape", paper=name) if across else name
+    # (los papeles de América, en pulgadas; los demás, en milímetros)
+    return f"{name} ({inches if name.startswith(('US', 'Tabloid', 'Executive', 'Statement')) else mm})"
+
+
+def page_sizes(doc: pymupdf.Document) -> str:
+    """The size of the pages of DOC; when they differ, the commonest, each with how many pages have it."""
+    found: dict[tuple[int, int], list] = {}
+    for page in doc:
+        r = page.rect
+        found.setdefault((round(r.width), round(r.height)), [r, 0])[1] += 1
+    if len(found) == 1:
+        return page_size(next(iter(found.values()))[0])
+    ranked = sorted(found.values(), key=lambda item: -item[1])
+    parts = [ntr("{size}: {count} page", "{size}: {count} pages", count, size=page_size(r))
+             for r, count in ranked[:SIZES_LISTED]]
+    rest = sum(count for _, count in ranked[SIZES_LISTED:])
+    if rest:
+        parts.append(ntr("others: {count} page", "others: {count} pages", rest))
+    return "; ".join(parts)
+
+
+def licence(xmp: str) -> str:
+    """The licence a document declares in its XMP (XMP): its rights (dc:rights), its terms of use
+    (xmpRights:UsageTerms) and the address of the licence (xmpRights:WebStatement, or Creative Commons'
+    cc:license); '' if it declares none."""
+    import xml.etree.ElementTree as ET
+
+    if not xmp.strip():
+        return ""
+    try:
+        root = ET.fromstring(xmp.encode("utf-8") if isinstance(xmp, str) else xmp)
+    except ET.ParseError:
+        return ""
+    found: list[str] = []
+
+    def texts(tag: str) -> list[str]:
+        out = []
+        for el in root.iter():
+            if el.tag.endswith("}" + tag):
+                # (un texto propio, o los de su lista: rdf:Alt de idiomas, rdf:Bag...)
+                out += [t.strip() for t in [el.text or "", *(li.text or "" for li in el.iter() if li is not el)]
+                        if t and t.strip()]
+                for key, value in el.attrib.items():
+                    if key.endswith("}resource") and value.strip():
+                        out.append(value.strip())
+            for key, value in el.attrib.items():
+                if key.endswith("}" + tag) and value.strip():
+                    out.append(value.strip())
+        return out
+
+    for tag in ("rights", "UsageTerms", "WebStatement", "license"):
+        for text in texts(tag):
+            if text not in found:
+                found.append(text)
+    return " · ".join(found)
 
 
 def _catalog_has(doc: pymupdf.Document, key: str) -> str:
@@ -71,6 +156,14 @@ def properties(doc: pymupdf.Document, path: str | Path | None = None) -> list[tu
              (DOCUMENT, N_("Turned into PDF by"), meta.get("producer", "")),
              (DOCUMENT, N_("Created"), pdf_date(meta.get("creationDate", ""))),
              (DOCUMENT, N_("Last changed"), pdf_date(meta.get("modDate", "")))]
+    # (la licencia que declara su XMP: la de los artículos de los repositorios abiertos, por ejemplo)
+    if doc.is_pdf:
+        try:
+            declared = licence(doc.get_xml_metadata() or "")
+        except (RuntimeError, ValueError):
+            declared = ""
+        if declared:
+            items.append((DOCUMENT, N_("Licence"), declared))
     if path is not None:
         p = Path(path)
         items.append((FILE, N_("Name"), p.name))
@@ -84,10 +177,7 @@ def properties(doc: pymupdf.Document, path: str | Path | None = None) -> list[tu
     items.append((FILE, N_("Linearized (fast web view)"), yes if pdf and doc.is_fast_webaccess else no))
     items.append((CONTENTS, N_("Pages"), str(doc.page_count)))
     if doc.page_count:
-        sizes = {(round(p.rect.width), round(p.rect.height)) for p in doc}
-        first = page_size(doc[0].rect)
-        items.append((CONTENTS, N_("Page size"), first if len(sizes) == 1 else
-                      tr("{size}, and others", size=first)))
+        items.append((CONTENTS, N_("Page size"), page_sizes(doc)))
     if pdf:
         items.append((CONTENTS, N_("Tagged (structure for accessibility)"),
                       yes if "/Marked true" in _catalog_has(doc, "MarkInfo") or _catalog_has(doc, "StructTreeRoot")
