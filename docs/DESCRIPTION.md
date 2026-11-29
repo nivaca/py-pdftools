@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and twenty-two stages.
+I explain how it was made, in a hundred and twenty-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -3068,10 +3068,64 @@ splitting of a command keeps the quotes, which the editor of SyncTeX would
 have received; on macOS a `#!` line can't hold a path with a space. These
 fixes came out as 1.28.1.
 
+123. Ideas of other readers, and a program made faster
+-----------------------------------------------------
+
+The list of ideas had a few left without a level; I crossed out two
+and took up the others. From Okular came three: three, four or six pages
+side by side, an overview of the document (its ViewColumns); a dashed frame
+around each link and each picture (HighlightLinks, HighlightImages); and
+the order of the text by columns, by its XY cut. That cut divides the page
+at its widest blank band, across or down, and goes on in each part, so a
+title over two columns comes first and then each column whole. It failed
+at first on lines that cross the gutter, since MuPDF may give them as one
+line; so each line is first cut into runs where its words are far apart.
+From Xournal++ came a formula written in LaTeX and set as a stamp: LuaLaTeX
+(or pdflatex) makes it in the class standalone, in the colour of the tool,
+and it is kept with its LaTeX as the text of the stamp. From Evince came
+File > Open the folder it is in. The field of a note took the note's
+colour, with its text black or white by WCAG's formula of contrast.
+
+Then came some things of my own. Everything py-pdftools opens
+and converts (e-books, Markdown, Word...) is now offered by the file
+managers of the three systems; one module lists these formats, and a test
+checks the desktop file, the Windows installer and the two lists of macOS
+against it. File > Revert has F5; the Bookmarks panel went to F12. I first
+offered F6 and then F12 as free, and both were taken (by the Form panel and
+Read aloud), because I had looked for them in the source and not in the
+running window; now I ask the window. I didn't want Read aloud, and
+it was removed, as was Help > Reset all settings. Full screen started at
+the first page by an error (the action gave its "checked", False, which was
+taken for page 0); now it starts at the page in view, and Shift+F11 starts
+from the first.
+
+Then came a refactoring aimed at performance. Everything was
+measured before and after, the old and the new versions run by turns from
+a second working tree, by their medians. The start went from about 530 to
+510 ms: the spelling dictionary loads when there is text to check, and some
+modules only when they are used. Opening 5,000 pages went from 218 to
+179 ms: the size of each page is read once, pages without annotations are
+not loaded to look for them, and the page labels are made once for each
+state of the file, not five times. In scrolling, the window itself
+computed the fingerprint of each page (by which a picture is kept across an
+edit), up to 20 ms for a page with large pictures, and that showed as
+stutters; now the process that draws the page computes it, as it already
+read its words. A page change also updated all 126 actions of the window,
+where only Previous and Next depend on the page: the window's work per step
+went from 3.4 to 1.9 ms. The annotations are read asking only for the keys
+each one has, which took 3,700 of them from about 560 to 480 ms; there an
+emptied reply link, still among the keys, broke the groups at first, and
+the tests found it. Last, a test on macOS had waited for ever: a process
+stopped for taking too long never gave its page back, as the executor
+didn't notice. Now the window gives the page up itself after some seconds,
+and the processes still drawing are killed when it closes. I tried
+all this on a file made for it, of 300 pages with pictures, 5,000
+annotations and a page of a million shapes. All this came out as 1.29.0.
+
 Testing
 -------
 
-The program has 1,081 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,101 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -3083,7 +3137,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, scanning (with a scanimage made in the test), the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, scanning (with a scanimage made in the test), the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redacted copy is also written
 in a process of its own, as the window does it, and imposition runs its
@@ -3092,5 +3146,5 @@ each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
-program has 232 files of Python, around 63,800 lines (about a tenth of them
-comments), and 4,162 texts of the interface in Spanish.
+program has 238 files of Python, around 64,300 lines (about a tenth of them
+comments), and 4,175 texts of the interface in Spanish.

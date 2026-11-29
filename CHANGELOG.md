@@ -5,6 +5,32 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.29.0 — 2026-11-29
+
+- File > Revert (F5): the document as it was last saved, after asking if
+  there are changes. The Bookmarks panel moved to F12.
+- Full screen (F11) starts at the page in view; Shift+F11 starts a
+  presentation from the first page.
+- View > Page layout: three, four or six pages side by side
+  (Ctrl+Shift+3, 4, 6), and Outline the links and Outline the pictures.
+- A formula (LaTeX) as a stamp, with a preview (needs LuaLaTeX or
+  pdflatex).
+- The text of a page is read by columns, so selecting, copying and the
+  caret go one column after the other (Settings > Documents > Order of the
+  text).
+- File > Open the folder it is in (also in a tab's right-click menu).
+- The field where a note is written has the note's colour, with black or
+  white text, whichever reads better.
+- Open with, on every system, for all that py-pdftools opens: e-books,
+  Markdown, Word and the other documents it converts.
+- Faster: the start and the opening of large documents, scrolling (no
+  more stutters on pages with large pictures), and the reading of
+  documents with thousands of annotations.
+- A page that takes too long to draw can no longer stop the others from
+  being drawn, nor make closing wait.
+- Read aloud and Help > Reset all settings were removed (Settings > Reset
+  to defaults remains).
+
 ## 1.28.1 — 2026-11-29
 
 - Copying a table no longer makes the program crash as it closes, on some

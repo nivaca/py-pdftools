@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.28.1
+Version:        1.29.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -113,6 +113,9 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.29.0-1
+- Revert, F11 from the page in view, 3-6 pages across, LaTeX formula stamps, text by columns; faster
+
 * Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.28.1-1
 - No crash at exit after copying a table (1.28.0's %check failed on Copr there)
 - SyncTeX editor commands with quotes work on Windows

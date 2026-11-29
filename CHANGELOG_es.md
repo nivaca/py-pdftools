@@ -5,6 +5,33 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.29.0 — 2026-11-29
+
+- Archivo > Revertir (F5): el documento como se guardó la última vez,
+  preguntando antes si hay cambios. El panel Marcadores pasó a F12.
+- La pantalla completa (F11) empieza en la página que se ve; Mayús+F11
+  empieza una presentación desde la primera página.
+- Ver > Disposición de página: tres, cuatro o seis páginas lado a lado
+  (Ctrl+Mayús+3, 4, 6), y Enmarcar los enlaces y Enmarcar las imágenes.
+- Una fórmula (LaTeX) como sello, con vista previa (necesita LuaLaTeX o
+  pdflatex).
+- El texto de una página se lee por columnas: seleccionar, copiar y el
+  cursor van de una columna a la siguiente (Configuración > Documentos >
+  Orden del texto).
+- Archivo > Abrir la carpeta que lo contiene (también en el menú del clic
+  derecho de una pestaña).
+- La casilla donde se escribe una nota tiene el color de la nota, con el
+  texto en negro o en blanco, el que mejor se lea.
+- Abrir con, en todos los sistemas, para todo lo que py-pdftools abre:
+  libros electrónicos, Markdown, Word y los demás documentos que convierte.
+- Más rápido: el arranque y la apertura de documentos grandes, el
+  desplazamiento (sin tirones en páginas con imágenes grandes) y la lectura
+  de documentos con miles de anotaciones.
+- Una página que tarda demasiado en dibujarse ya no impide dibujar las
+  demás, ni hace esperar al cerrar.
+- Se quitaron Leer en voz alta y Ayuda > Restablecer todos los ajustes
+  (queda Configuración > Restablecer los valores de fábrica).
+
 ## 1.28.1 — 2026-11-29
 
 - Copiar una tabla ya no hace que el programa caiga al cerrarse, en algunos
