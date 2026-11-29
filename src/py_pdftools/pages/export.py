@@ -168,15 +168,31 @@ def export_images(source: Path, folder: Path, pages: list[int] | None = None, sm
 # ----------------------------------------------------------------- the text
 
 SMALLEST_PICTURE = 32  # pixels: pictures narrower or lower than this (rules, ornaments) are left out of the text
+# Las banderas más nuevas de MuPDF (1.27): las columnas de una página leídas una tras otra (SEGMENT), y los
+# tachados y subrayados de cada tramo (COLLECT_STYLES, en char_flags). Un PyMuPDF más viejo no las tiene.
+SEGMENT = getattr(pymupdf, "TEXT_SEGMENT", 0)
+STYLES = getattr(pymupdf, "TEXT_COLLECT_STYLES", 0)
+STRUCK = 1  # (the bit of a struck out span, in char_flags)
+
+
+def _flat(blocks: list):
+    """The blocks of text and pictures of BLOCKS, in order: those inside a block of structure (type 2, as
+    TEXT_SEGMENT gives the columns of a page) taken out of it."""
+    for block in blocks:
+        if block.get("type") == 2:
+            yield from _flat(block.get("blocks", []))
+        else:
+            yield block
 
 
 def _markdown(page: pymupdf.Page, body: float, pictures: Path | None = None) -> str:
     """The text of PAGE as Markdown: headings for the lines in letters larger than the body's (BODY), bold
-    and italic kept, lists of bullets as lists, words cut at the end of a line joined again. With PICTURES (a
-    folder), the pictures of the page too, written there and named in the text where they are."""
+    and italic kept, what is struck out struck out (~~), lists of bullets as lists, words cut at the end of a line
+    joined again, columns one after the other. With PICTURES (a folder), the pictures of the page too, written
+    there and named in the text where they are."""
     out = []
-    flags = pymupdf.TEXTFLAGS_TEXT | (pymupdf.TEXT_PRESERVE_IMAGES if pictures is not None else 0)
-    for block in page.get_text("dict", flags=flags)["blocks"]:
+    flags = pymupdf.TEXTFLAGS_TEXT | SEGMENT | STYLES | (pymupdf.TEXT_PRESERVE_IMAGES if pictures is not None else 0)
+    for block in _flat(page.get_text("dict", flags=flags)["blocks"]):
         if block.get("type") == 1 and pictures is not None:
             data, ext = block.get("image") or b"", block.get("ext") or "png"
             if data and min(block.get("width", 0), block.get("height", 0)) >= SMALLEST_PICTURE:
@@ -196,8 +212,10 @@ def _markdown(page: pymupdf.Page, body: float, pictures: Path | None = None) -> 
                     continue
                 sizes.append((span["size"], len(text)))
                 bold, italic = span["flags"] & 16, span["flags"] & 2
+                struck = span.get("char_flags", 0) & STRUCK if STYLES else 0
                 core = text.strip()
-                mark = "**" if bold else ""
+                mark = "~~" if struck else ""
+                mark += "**" if bold else ""
                 mark += "*" if italic else ""
                 lead, tail = text[:len(text) - len(text.lstrip())], text[len(text.rstrip()):]
                 parts.append(f"{lead}{mark}{core}{mark[::-1]}{tail}" if mark else text)
@@ -256,7 +274,8 @@ def export_text(source: Path, target: Path, fmt: str = "", pages: list[int] | No
         pages = list(range(doc.page_count)) if pages is None else pages
         if fmt == "html":
             title = html.escape((doc.metadata or {}).get("title") or source.stem)
-            body = "\n".join(f'<section class="page" id="page-{n + 1}">\n{doc[n].get_text("xhtml")}\n</section>'
+            body = "\n".join(f'<section class="page" id="page-{n + 1}">\n'
+                             f'{doc[n].get_text("xhtml", flags=pymupdf.TEXTFLAGS_XHTML | SEGMENT)}\n</section>'
                              for n in pages)
             text = (f'<!DOCTYPE html>\n<html>\n<head>\n<meta charset="utf-8">\n<title>{title}</title>\n</head>\n'
                     f"<body>\n{body}\n</body>\n</html>\n")
@@ -267,7 +286,8 @@ def export_text(source: Path, target: Path, fmt: str = "", pages: list[int] | No
             text = "\n\n".join(p for p in parts if p) + "\n"
             count = len(text)
         else:
-            parts = [doc[n].get_text() for n in pages]
+            # (las columnas, una tras otra: no renglón a renglón a lo ancho de la página)
+            parts = [doc[n].get_text(flags=pymupdf.TEXTFLAGS_TEXT | SEGMENT) for n in pages]
             text = "\f".join(parts)
             count = sum(map(len, parts))
     try:

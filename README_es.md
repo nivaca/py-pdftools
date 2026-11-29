@@ -460,7 +460,8 @@ b.pdf:2-5 -o todo.pdf` y `py-pdftools from-images *.jpg -o escaneos.pdf
 
 Archivo > Exportar guarda las páginas como imágenes (PNG, JPEG o TIFF, a
 una resolución, en gris si se quiere), las imágenes del documento o su
-texto (Texto (Markdown), con sus títulos deducidos, o Texto (simple, UTF-8);
+texto (Texto (Markdown), con sus títulos deducidos y lo tachado, tachado, o
+Texto (simple, UTF-8), sus columnas una tras otra;
 también HTML), y las anotaciones como informe en Markdown o en texto
 simple; Archivo >
 Guardar una copia > Como otra versión de PDF hace una copia que dice ser PDF

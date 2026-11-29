@@ -23,7 +23,7 @@ The libraries py-pdftools needs
 
 | Software | Version | Licence | What py-pdftools does with it |
 |---|---|---|---|
-| [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (with MuPDF) | 2.1 | AGPL-3.0 (or a commercial licence from Artifex) | Draws the pages, reads and writes annotations, redacts, OCR layers, forms, links, exports, copies in grey or CMYK (as `mutool recolor`), text made outlines (as `mutool clean -v`), what lies outside a crop removed (as `mutool trim`), e-books made PDFs |
+| [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (with MuPDF) | 2.1 | AGPL-3.0 (or a commercial licence from Artifex) | Draws the pages, reads and writes annotations, redacts, OCR layers, forms, links, exports, copies in grey or CMYK (as `mutool recolor`), text made outlines (as `mutool clean -v`), what lies outside a crop removed (as `mutool trim`), e-books made PDFs, the text exported in columns and with what is struck out |
 | [pikepdf](https://github.com/pikepdf/pikepdf) (with qpdf) | 10.18 | MPL-2.0 (qpdf: Apache-2.0) | Page labels, headers and footers, layers, the order of pages, imposition, passwords, linearized copies, checking and repairing files, another PDF over or under the pages (as `qpdf --overlay`, `--underlay`) |
 | [PySide6](https://pyside.org) and Shiboken6 (with Qt 6) | 6.12 | LGPL-3.0-only (or GPL-2.0-only or GPL-3.0-only) | The window |
 | [reportlab](https://www.reportlab.com/) | 5.1 | BSD-3-Clause | The text of imposition (marks, slugs) |

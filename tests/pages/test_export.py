@@ -105,3 +105,25 @@ def test_in_the_window(doc, tmp_path, monkeypatch):
         assert asked == ["txt"] and "\f" in (tmp_path / "x" / "t.txt").read_text(encoding="utf-8")
     finally:
         w.close()
+
+
+def test_columns_and_struck_text(tmp_path):
+    """MuPDF's newer flags: the columns of a page one after the other, and what is struck out struck out."""
+    from py_pdftools.pages import export as E
+
+    d = pymupdf.open()
+    p = d.new_page()
+    p.insert_text((72, 100), "struck words", fontsize=12)
+    p.draw_line((72, 96), (150, 96))
+    for i in range(4):
+        p.insert_text((72, 300 + 14 * i), f"Left {i}", fontsize=10)
+        p.insert_text((330, 300 + 14 * i), f"Right {i}", fontsize=10)
+    d.save(tmp_path / "c.pdf")
+    E.export_text(tmp_path / "c.pdf", tmp_path / "c.txt")
+    text = (tmp_path / "c.txt").read_text(encoding="utf-8")
+    assert text.index("Left 3") < text.index("Right 0")  # (the left column whole, then the right)
+    E.export_text(tmp_path / "c.pdf", tmp_path / "c.md")
+    md = (tmp_path / "c.md").read_text(encoding="utf-8")
+    if E.STYLES:
+        assert "~~struck words~~" in md
+    assert md.index("Left 3") < md.index("Right 0")
