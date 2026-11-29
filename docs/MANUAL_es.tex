@@ -1664,6 +1664,16 @@ firmarse de nuevo (un documento firmado que se cambia aparece como
 alterado). La orden hace lo mismo con \texttt{form lock}, \texttt{unlock}
 (\texttt{-{}-fields} para algunos) y \texttt{unsign}.
 
+\index{formularios!llenar desde una tabla}%
+\menu{Llenar desde una tabla}, en el panel, llena el formulario una vez por
+cada fila de una tabla (un CSV cuya primera fila nombra los campos, o una
+lista JSON), cada copia un PDF en una carpeta, con el nombre de una columna
+(el de una persona) o numerado: certificados, cartas o recibos para una
+lista de personas. \texttt{py-pdftools form fill-many} hace lo mismo, y
+puede poner todas las copias en un solo PDF (\texttt{-{}-single},
+aplanadas, porque las copias de los mismos campos en un archivo
+compartirían sus valores).
+
 \index{formularios}\index{formularios!linea de ordenes@línea de órdenes}\index{linea de ordenes@línea de órdenes}%
 La orden \texttt{py-pdftools form} hace lo mismo desde la línea de órdenes:
 muestra los campos de un formulario, lo llena desde un archivo de datos,

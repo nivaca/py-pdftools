@@ -3119,19 +3119,21 @@ campos.
 
 argumentos posicionales:
   ORDEN
-    show      los valores de los campos de un formulario
-    fill      rellenar un formulario con los valores de un archivo (JSON,
-              CSV, XFDF, FDF)
-    table     los formularios de muchos PDF en una tabla (CSV), una fila por
-              cada uno
-    lock      volver de solo lectura los campos (todos, o los de --fields)
-    unlock    volver editables los campos de solo lectura
-    unsign    quitar las firmas digitales, para que el documento pueda
-              firmarse de nuevo
-    flatten   hacer que los campos formen parte de las páginas
+    show       los valores de los campos de un formulario
+    fill       rellenar un formulario con los valores de un archivo (JSON,
+               CSV, XFDF, FDF)
+    table      los formularios de muchos PDF en una tabla (CSV), una fila
+               por cada uno
+    lock       volver de solo lectura los campos (todos, o los de --fields)
+    unlock     volver editables los campos de solo lectura
+    fill-many  llenar un formulario una vez por cada fila de una tabla (CSV
+               o JSON): un PDF cada una, o todas en uno
+    unsign     quitar las firmas digitales, para que el documento pueda
+               firmarse de nuevo
+    flatten    hacer que los campos formen parte de las páginas
 
 opciones:
-  -h, --help  mostrar esta ayuda y terminar
+  -h, --help   mostrar esta ayuda y terminar
 .fi
 .SS form show
 .nf
@@ -3208,6 +3210,26 @@ opciones:
   -h, --help            mostrar esta ayuda y terminar
   -o, --output ARCHIVO  el PDF hecho
   --fields NOMBRES      solo estos campos, sus nombres separados por comas
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS form fill-many
+.nf
+uso: py-pdftools form fill-many [-h] (--output-dir CARPETA |
+                                --single ARCHIVO) [--name COLUMNA]
+                                [--flatten] [--password PASSWORD]
+                                ARCHIVO TABLA
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+  TABLA                 la tabla de valores: una fila por cada copia
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  --output-dir CARPETA  un PDF por cada fila, en esta carpeta
+  --single ARCHIVO      todas las copias en este único PDF (aplanadas)
+  --name COLUMNA        nombrar cada PDF según esta columna (si no, se
+                        numeran)
+  --flatten             aplanar los campos una vez rellenados
   --password PASSWORD   la contraseña de los PDF, si la tienen
 .fi
 .SS form unsign

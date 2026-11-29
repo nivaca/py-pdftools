@@ -315,3 +315,67 @@ def unsign_file(source: Path, target: Path, password: str = "") -> int:
     finally:
         if not doc.is_closed:
             doc.close()
+
+
+def load_rows(path: Path) -> list[dict[str, str]]:
+    """The rows of a table of values (as pdfcpu fills a form many times): a CSV whose first row names the fields,
+    or a JSON list of objects; each row the values of one copy of the form."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as e:
+        raise DataError(tr("{path} cannot be read: {error}", path=path, error=e)) from None
+    try:
+        if path.suffix.lower() == ".json" or text.lstrip().startswith("["):
+            found = json.loads(text)
+            if not isinstance(found, list) or not all(isinstance(r, dict) for r in found):
+                raise ValueError(tr("not a list of objects of names and values"))
+            rows = [{str(k): "" if v is None else str(v) for k, v in r.items()} for r in found]
+        else:
+            table = list(csv.reader(io.StringIO(text)))
+            rows = [dict(zip(table[0], r, strict=False)) for r in table[1:] if any(c.strip() for c in r)]
+    except (ValueError, IndexError) as e:
+        raise DataError(tr("{path} cannot be read as a table of values: {error}", path=path, error=e)) from None
+    if not rows:
+        raise DataError(tr("{path} has no rows of values", path=path))
+    return rows
+
+
+def fill_many(source: Path, rows: list[dict[str, str]], folder: Path | None, name: str = "",
+              single: Path | None = None, password: str = "", flatten: bool = False, formatted: bool = True,
+              progress=None) -> list[Path]:
+    """SOURCE filled once for each of ROWS: a PDF each in FOLDER, named after the column NAME of its row (else
+    numbered), or all of them in SINGLE, one after another (flattened, as copies of the same fields in one file
+    would share their values). PROGRESS(done, of), if given, stops it by returning False. Returns the files made."""
+    import tempfile as _tempfile
+
+    from ..core.filename import safe
+
+    made: list[Path] = []
+    work = Path(_tempfile.mkdtemp()) if single is not None else None
+    try:
+        width = len(str(len(rows)))
+        for i, row in enumerate(rows, 1):
+            if progress is not None and progress(i - 1, len(rows)) is False:
+                break
+            stem = safe(row.get(name, "")) if name else ""
+            stem = stem or f"{source.stem}-{i:0{width}d}"
+            target = (work or folder) / f"{stem}.pdf"
+            k = 2
+            while target in made or (single is None and target.exists() and target != source):
+                target = target.with_name(f"{stem} ({k}).pdf")
+                k += 1
+            fill_file(source, row, target, password, flatten or single is not None, formatted)
+            made.append(target)
+        if single is None:
+            return made
+        doc = pymupdf.open()
+        for part in made:
+            with pymupdf.open(part) as one:
+                doc.insert_pdf(one)
+        _save(doc, single)
+        return [single]
+    finally:
+        if work is not None:
+            import shutil as _shutil
+
+            _shutil.rmtree(work, ignore_errors=True)

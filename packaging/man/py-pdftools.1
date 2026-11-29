@@ -2950,17 +2950,19 @@ forms in one table, or flatten the fields.
 
 positional arguments:
   COMMAND
-    show      the values of the fields of a form
-    fill      fill a form with the values of a file (JSON, CSV, XFDF, FDF)
-    table     the forms of many PDFs in one table (CSV), a row for each
-    lock      make the fields read-only (all, or those of --fields)
-    unlock    make read-only fields editable again
-    unsign    take out the digital signatures, so that the document can be
-              signed again
-    flatten   make the fields part of the pages
+    show       the values of the fields of a form
+    fill       fill a form with the values of a file (JSON, CSV, XFDF, FDF)
+    table      the forms of many PDFs in one table (CSV), a row for each
+    lock       make the fields read-only (all, or those of --fields)
+    unlock     make read-only fields editable again
+    fill-many  fill a form once for each row of a table (CSV or JSON): a PDF
+               each, or all in one
+    unsign     take out the digital signatures, so that the document can be
+               signed again
+    flatten    make the fields part of the pages
 
 options:
-  -h, --help  show this help message and exit
+  -h, --help   show this help message and exit
 .fi
 .SS form show
 .nf
@@ -3037,6 +3039,26 @@ options:
   -h, --help           show this help message and exit
   -o, --output FILE    the PDF made
   --fields NAMES       only these fields, their names separated by commas
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS form fill-many
+.nf
+usage: py-pdftools form fill-many [-h] (--output-dir FOLDER | --single FILE)
+                                  [--name COLUMN] [--flatten]
+                                  [--password PASSWORD]
+                                  FILE TABLE
+
+positional arguments:
+  FILE                 source PDF
+  TABLE                the table of values: a row for each copy
+
+options:
+  -h, --help           show this help message and exit
+  --output-dir FOLDER  a PDF for each row, in this folder
+  --single FILE        all the copies in this one PDF (flattened)
+  --name COLUMN        name each PDF after this column (else they are
+                       numbered)
+  --flatten            flatten the fields once filled
   --password PASSWORD  the password of the PDFs, if they have one
 .fi
 .SS form unsign

@@ -1573,6 +1573,15 @@ altered). The command does the same with \texttt{form lock},
 \texttt{unlock} (\texttt{-{}-fields} for some of them) and
 \texttt{unsign}.
 
+\index{forms!filling from a table}%
+\menu{Fill from a table}, in the panel, fills the form once for each row of
+a table (a CSV whose first row names the fields, or a JSON list), each copy
+a PDF in a folder, named after a column (a person's name) or numbered:
+certificates, letters or receipts for a list of people.
+\texttt{py-pdftools form fill-many} does the same, and can put every copy
+in one PDF instead (\texttt{-{}-single}, flattened, since copies of the same
+fields in one file would share their values).
+
 \index{forms}\index{forms!command line}\index{command line}%
 The command \texttt{py-pdftools form} does the same from the command line:
 it shows the fields of a form, fills it from a data file, makes a table of

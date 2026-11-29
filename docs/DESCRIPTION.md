@@ -3316,6 +3316,11 @@ whole: an incremental save would keep the signed revisions. PyMuPDF's
 widgets did not write the read-only flag, so it is set in the field's
 object itself, or in its parent when the box is only a part of it.
 
+From pdfcpu, a form filled once for each row of a table, for certificates
+or letters to a list of people: each copy named after a column, a name
+that comes twice numbered, and all of them in one file only flattened,
+since copies of the same fields in one file would share their values.
+
 Testing
 -------
 

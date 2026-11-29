@@ -17408,4 +17408,76 @@ Should the saved PDF also contain the annotations?</en>
     <en>take out the digital signatures, so that the document can be signed again</en>
     <tr>quitar las firmas digitales, para que el documento pueda firmarse de nuevo</tr>
   </text>
+  <text>
+    <en>(numbered)</en>
+    <tr>(numerados)</tr>
+  </text>
+  <text>
+    <en>COLUMN</en>
+    <tr>COLUMNA</tr>
+  </text>
+  <text>
+    <en>Fill from a table</en>
+    <tr>Llenar desde una tabla</tr>
+  </text>
+  <text>
+    <en>Fill from a table…</en>
+    <tr>Llenar desde una tabla…</tr>
+  </text>
+  <text>
+    <en>TABLE</en>
+    <tr>TABLA</tr>
+  </text>
+  <text>
+    <en>Tables of values (*.csv *.json)</en>
+    <tr>Tablas de valores (*.csv *.json)</tr>
+  </text>
+  <text>
+    <en>The folder of the filled forms</en>
+    <tr>La carpeta de los formularios llenos</tr>
+  </text>
+  <text>
+    <en>This form filled once for each row of a table (CSV or JSON): a PDF each, for certificates or letters to a list of people</en>
+    <tr>Este formulario lleno una vez por cada fila de una tabla (CSV o JSON): un PDF cada una, para certificados o cartas a una lista de personas</tr>
+  </text>
+  <text>
+    <en>Wrote {count} filled forms</en>
+    <tr>Se escribieron {count} formularios llenos</tr>
+  </text>
+  <text>
+    <en>a PDF for each row, in this folder</en>
+    <tr>un PDF por cada fila, en esta carpeta</tr>
+  </text>
+  <text>
+    <en>all the copies in this one PDF (flattened)</en>
+    <tr>todas las copias en este único PDF (aplanadas)</tr>
+  </text>
+  <text>
+    <en>fill a form once for each row of a table (CSV or JSON): a PDF each, or all in one</en>
+    <tr>llenar un formulario una vez por cada fila de una tabla (CSV o JSON): un PDF cada una, o todas en uno</tr>
+  </text>
+  <text>
+    <en>name each PDF after this column (else they are numbered)</en>
+    <tr>nombrar cada PDF según esta columna (si no, se numeran)</tr>
+  </text>
+  <text>
+    <en>not a list of objects of names and values</en>
+    <tr>no es una lista de objetos de nombres y valores</tr>
+  </text>
+  <text>
+    <en>the table of values: a row for each copy</en>
+    <tr>la tabla de valores: una fila por cada copia</tr>
+  </text>
+  <text>
+    <en>{count} rows. Name each PDF after:</en>
+    <tr>{count} filas. Nombrar cada PDF según:</tr>
+  </text>
+  <text>
+    <en>{path} cannot be read as a table of values: {error}</en>
+    <tr>{path} no puede leerse como una tabla de valores: {error}</tr>
+  </text>
+  <text>
+    <en>{path} has no rows of values</en>
+    <tr>{path} no tiene filas de valores</tr>
+  </text>
 </interface>

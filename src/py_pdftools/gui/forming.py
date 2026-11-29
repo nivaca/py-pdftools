@@ -13,7 +13,8 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDockWidget, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QPlainTextEdit,
+    QCheckBox, QComboBox, QDockWidget, QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QListWidget, QPlainTextEdit,
     QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
@@ -65,10 +66,15 @@ class FormMixin:
         self.b_form_import = QPushButton(tr("Import…"))
         self.b_form_import.setToolTip(tr("Fill the form with the values of a file (JSON, CSV, XFDF, FDF)"))
         self.b_form_import.clicked.connect(lambda: self.import_form_dialog())
+        self.b_form_many = QPushButton(tr("Fill from a table…"))
+        self.b_form_many.setToolTip(tr("This form filled once for each row of a table (CSV or JSON): a PDF each, "
+                                       "for certificates or letters to a list of people"))
+        self.b_form_many.clicked.connect(lambda: self.fill_many_dialog())
         self.form_buttons = QHBoxLayout()
         self.form_buttons.addWidget(self.b_form_reset)
         self.form_buttons.addWidget(self.b_form_export)
         self.form_buttons.addWidget(self.b_form_import)
+        self.form_buttons.addWidget(self.b_form_many)
         self.form_buttons.addStretch(1)
         inner = QWidget()
         lay = QVBoxLayout(inner)
@@ -349,6 +355,45 @@ class FormMixin:
         elif not done:
             self.status(tr("{file} has no values for this form", file=source.name))
         return done
+
+    def fill_many_dialog(self, table: Path | None = None, folder: Path | None = None, name: str | None = None) -> bool:
+        """Fill from a table: the form (as it is now) filled once for each row of TABLE, a PDF each in FOLDER,
+        named after the column NAME (asked for, with the columns of the table)."""
+        from ..forms import data
+
+        if self.path is None:
+            return False
+        if table is None:
+            chosen, _ = QFileDialog.getOpenFileName(self, tr("Fill from a table"), self.last_dir(),
+                                                    tr("Tables of values (*.csv *.json)"))
+            if not chosen:
+                return False
+            table = Path(chosen)
+        try:
+            rows = data.load_rows(table)
+        except data.DataError as e:
+            self.status(str(e), error=True)
+            return False
+        if name is None:
+            columns = [tr("(numbered)")] + list(rows[0])
+            picked, ok = QInputDialog.getItem(self, tr("Fill from a table"),
+                                              tr("{count} rows. Name each PDF after:", count=len(rows)), columns, 0,
+                                              False)
+            if not ok:
+                return False
+            name = "" if picked == columns[0] else picked
+        if folder is None:
+            chosen = QFileDialog.getExistingDirectory(self, tr("The folder of the filled forms"), self.last_dir())
+            if not chosen:
+                return False
+            folder = Path(chosen)
+        try:
+            made = data.fill_many(self.file, rows, folder, name, password=self.password)
+        except (data.DataError, OSError) as e:
+            self.status(str(e), error=True)
+            return False
+        self.status(tr("Wrote {count} filled forms", count=len(made)) + f" ({folder})")
+        return True
 
     def save_form_copy(self, how: str) -> bool:
         """File > Save a copy > With the form fields locked (HOW "lock") or unlocked ("unlock"), or Without its

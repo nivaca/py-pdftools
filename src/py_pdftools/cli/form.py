@@ -42,6 +42,17 @@ def build_parser(prog: str = "py-pdftools form") -> argparse.ArgumentParser:
         sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
         sp.add_argument("--fields", metavar=tr("NAMES"), help=tr("only these fields, their names separated by commas"))
         sp.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
+    sp = sub.add_parser("fill-many", help=tr("fill a form once for each row of a table (CSV or JSON): a PDF each, "
+                                             "or all in one"))
+    sp.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+    sp.add_argument("values", type=Path, metavar=tr("TABLE"), help=tr("the table of values: a row for each copy"))
+    where = sp.add_mutually_exclusive_group(required=True)
+    where.add_argument("--output-dir", type=Path, metavar=tr("FOLDER"), help=tr("a PDF for each row, in this folder"))
+    where.add_argument("--single", type=Path, metavar=tr("FILE"), help=tr("all the copies in this one PDF (flattened)"))
+    sp.add_argument("--name", default="", metavar=tr("COLUMN"),
+                    help=tr("name each PDF after this column (else they are numbered)"))
+    sp.add_argument("--flatten", action="store_true", help=tr("flatten the fields once filled"))
+    sp.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
     sp = sub.add_parser("unsign", help=tr("take out the digital signatures, so that the document can be signed again"))
     sp.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
     sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
@@ -77,6 +88,12 @@ def main(argv: list[str] | None = None, prog: str = "py-pdftools form") -> int:
             names = {n.strip() for n in a.fields.split(",") if n.strip()} if a.fields else None
             count = data.lock_file(a.input, a.output, a.command == "lock", names, a.password)
             print(tr("Wrote {path} ({count} fields changed)", path=a.output, count=count))
+        elif a.command == "fill-many":
+            rows = data.load_rows(a.values)
+            if a.output_dir:
+                a.output_dir.mkdir(parents=True, exist_ok=True)
+            made = data.fill_many(a.input, rows, a.output_dir, a.name, a.single, a.password, a.flatten)
+            print(tr("Wrote {count} filled forms", count=len(rows)) + f" ({made[0].parent if a.output_dir else made[0]})")
         elif a.command == "unsign":
             count = data.unsign_file(a.input, a.output, a.password)
             print(tr("Wrote {path} ({count} signatures taken out)", path=a.output, count=count))

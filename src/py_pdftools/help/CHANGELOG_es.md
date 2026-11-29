@@ -52,6 +52,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   (de solo lectura, con sus valores) o desbloqueados, y Sin sus firmas
   digitales (los campos de firma vaciados, para firmar de nuevo);
   `py-pdftools form lock`, `unlock`, `unsign`.
+- Llenar desde una tabla (el panel Campos del formulario;
+  `py-pdftools form fill-many`): el formulario lleno una vez por cada fila
+  de una tabla CSV o JSON, un PDF cada una, con el nombre de una columna, o
+  todas en uno.
 
 ## 1.31.0 — 2026-11-29
 

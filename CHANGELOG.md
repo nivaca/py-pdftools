@@ -45,6 +45,9 @@ Debian package, the RPM, the wheel and the source, are on
   kept) or unlocked, and Without its digital signatures (the signature
   fields emptied, to sign again); `py-pdftools form lock`, `unlock`,
   `unsign`.
+- Fill from a table (the Form fields panel; `py-pdftools form fill-many`):
+  the form filled once for each row of a CSV or JSON table, a PDF each,
+  named after a column, or all in one.
 
 ## 1.31.0 — 2026-11-29
 
