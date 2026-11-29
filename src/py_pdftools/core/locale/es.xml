@@ -12081,10 +12081,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Los diálogos de abrir y guardar empiezan en:</tr>
   </text>
   <text>
-    <en>Restore the last page and zoom of each document</en>
-    <tr>Recordar la página y el zoom de cada documento</tr>
-  </text>
-  <text>
     <en>Over the pages, for a few seconds; Help &gt; Tips for this mode (F1) shows it always</en>
     <tr>Sobre las páginas, unos segundos; Ayuda &gt; Consejos de este modo (F1) lo muestra siempre</tr>
   </text>
@@ -15039,5 +15035,13 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>The layers of the pages' contents, to show or hide them in the view (the file stays as it is)</en>
     <tr>Las capas del contenido de las páginas, para mostrarlas u ocultarlas en la vista (el archivo queda como está)</tr>
+  </text>
+  <text>
+    <en>Restore the last page, zoom and layout of each document</en>
+    <tr>Recordar la página, el zoom y la disposición de cada documento</tr>
+  </text>
+  <text>
+    <en>Its page and zoom, and whether its pages were one under another, two side by side, with their margins trimmed or the view turned</en>
+    <tr>Su página y su zoom, y si sus páginas estaban una debajo de otra, dos lado a lado, con los márgenes recortados o la vista girada</tr>
   </text>
 </interface>

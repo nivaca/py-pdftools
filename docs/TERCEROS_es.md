@@ -147,6 +147,7 @@ leyó: lo aprendido se escribió de nuevo, en Python, para este programa.
 | [Visual Studio Code](https://github.com/microsoft/vscode) | Microsoft y colaboradores | MIT | Solo una idea: la barra de búsqueda que baja desde arriba, y Ctrl+Shift+P |
 | [KDE Plasma](https://kde.org/plasma-desktop/) (Preferencias del sistema) | KDE | GPL-2.0-or-later | Solo una idea: el botón Aplicar del diálogo de Configuración, desactivado hasta que algo cambia |
 | [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher y colaboradores (pwmt.org) | Zlib | Código leído: A medio camino, adelante y atrás (su *bisect*) |
+| [Evince](https://gitlab.gnome.org/GNOME/evince) | El Proyecto GNOME (Marco Pesenti Gritti, Carlos Garcia Campos y colaboradores) | GPL-2.0-or-later | Código leído: la disposición de las páginas guardada para cada documento |
 | [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka y colaboradores | MIT | Código leído: el panel de las capas de las páginas |
 | [Sioyek](https://github.com/ahrm/sioyek) | ahrm y colaboradores | GPL-3.0 | Código leído: buscar en el capítulo visible, sus marcas y sus sitios donde buscar la selección |
 

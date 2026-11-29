@@ -958,7 +958,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_actual = self._action(m, tr("Actual size"), self.canvas.actual_size, "Ctrl+Shift+0",
                                      tip=tr("The page at its printed size on this screen"))
         m.addSeparator()
-        # Girar la vista, no el archivo: las páginas se ven giradas hasta abrir otro documento.
+        # Girar la vista, no el archivo: el documento se abre otra vez girado como se dejó (view_state).
         self.a_turn_right = self._action(m, tr("Rotate view clockwise"), lambda: self.turn_view(90), "Ctrl+]",
                                          tip=tr("Every page is shown turned; the file stays as it is (to turn pages "
                                                 "for good: Foliate, Rotate)"))
@@ -3091,9 +3091,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.presentation.start()
         return self.presentation
 
-    def set_trim(self, on: bool):
-        """The margins of the pages trimmed or not: kept for the next time."""
-        self.settings.setValue("trim", "true" if on else "false")
+    def set_trim(self, on: bool, keep: bool = True):
+        """The margins of the pages trimmed or not: kept for the next time (KEEP; not for a document that
+        had its own: see view_state)."""
+        if keep:
+            self.settings.setValue("trim", "true" if on else "false")
         self.canvas.set_trim(on)
 
     def set_gaps(self, on: bool):
@@ -3130,8 +3132,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.show_page(page)
 
-    def set_continuous(self, on: bool):
-        self.settings.setValue("continuous", "true" if on else "false")
+    def set_continuous(self, on: bool, keep: bool = True):
+        if keep:
+            self.settings.setValue("continuous", "true" if on else "false")
         # The page in view is kept across the switch: set_continuous lays the pages out anew.
         page = self.page
         self.canvas.set_continuous(on)

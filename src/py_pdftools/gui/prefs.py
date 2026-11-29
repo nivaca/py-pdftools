@@ -470,7 +470,9 @@ class SettingsDialog(QDialog):
         self.opening.setToolTip(tr("The zoom of a document opened for the first time (one opened before opens "
                                    "where it was left, if that is remembered)"))
         form.addRow(tr("Default zoom:"), self.opening)
-        self.places = QCheckBox(tr("Restore the last page and zoom of each document"))
+        self.places = QCheckBox(tr("Restore the last page, zoom and layout of each document"))
+        self.places.setToolTip(tr("Its page and zoom, and whether its pages were one under another, two side by "
+                                  "side, with their margins trimmed or the view turned"))
         self.places.setChecked(bool(appearance.value("places")))
         form.addRow("", self.places)
         from .scrolling import MAX_OVERLAP

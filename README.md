@@ -347,7 +347,9 @@ Settings > Documents > Overlap when scrolling a screen), and Ctrl+J and
 Ctrl+K go halfway on and halfway back, halving what is left each time, to
 find a page. Ctrl+M marks the place shown (one in each document, kept when
 it is closed), and Ctrl+Alt+M goes to it and, again, back. A document
-opens where it was left, or as it asks (its page, zoom and thumbnails), and
+opens where it was left, with its pages laid out as they were (two side
+by side, the margins trimmed, the view turned...), or as it asks (its page,
+zoom and thumbnails), and
 `py-pdftools-gui book.pdf#page=12` or `#nameddest=intro` opens it at a
 place. The menu View has two pages side by side (Ctrl+Shift+2, with the
 first alone as a cover if wished), the zooms (fit the page, the width, the

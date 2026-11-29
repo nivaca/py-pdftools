@@ -290,8 +290,9 @@ class NavigationMixin:
         return places if isinstance(places, dict) else {}
 
     def remember_file_place(self):
-        """Keep the place shown of the document (its page, the height at the top of the view, the zoom), to
-        open it there the next time (the last PLACES files); not if Settings > Documents says not to."""
+        """Keep the place shown of the document (its page, the height at the top of the view, the zoom, and how
+        its pages are laid out: see view_state), to open it so the next time (the last PLACES files); not if
+        Settings > Documents says not to."""
         from .appearance import value
 
         if self.doc is None or self.path is None or not value("places"):
@@ -299,7 +300,8 @@ class NavigationMixin:
         places = self._places()
         key = self._file_key(self.path)
         places.pop(key, None)
-        places[key] = [self.page, round(self._resume_top(), 1), round(self.canvas.zoom(), 4), self.canvas.fit]
+        places[key] = [self.page, round(self._resume_top(), 1), round(self.canvas.zoom(), 4), self.canvas.fit,
+                       self.view_state()]
         while len(places) > PLACES:
             places.pop(next(iter(places)))
         self.settings.setValue("places", json.dumps(places))
@@ -319,8 +321,11 @@ class NavigationMixin:
 
         last = self._places().get(self._file_key(self.path)) if self.path is not None and value("places") \
             else None
-        if isinstance(last, list) and len(last) == 4:
-            page, top, zoom, fit = last
+        # (con el lugar, la disposición de sus páginas, si se guardó: desde la versión 1.26)
+        self.set_view_state(last[4] if isinstance(last, list) and len(last) == 5 and isinstance(last[4], dict)
+                            else self.usual_view_state())
+        if isinstance(last, list) and len(last) in (4, 5):
+            page, top, zoom, fit = last[:4]
             if fit in ("page", "width"):
                 self._fit(fit)
             elif isinstance(zoom, (int, float)) and zoom > 0:
@@ -334,6 +339,45 @@ class NavigationMixin:
             self._fit(how)
         elif how == "actual":
             self.canvas.set_zoom(1.0)
+
+    # ----------------------------------------------------------------- how the pages of a document are laid out
+
+    def view_state(self) -> dict:
+        """How the pages are laid out now, to show the document so again (with its place: see
+        remember_file_place): one under another, two side by side and the cover, the margins trimmed, the view
+        turned."""
+        c = self.canvas
+        return {"continuous": bool(c.continuous), "spread": bool(c.spread), "cover": bool(c.cover),
+                "trim": bool(c.trim), "turn": int(c.turn) % 360}
+
+    def usual_view_state(self) -> dict:
+        """The layout of a document without its own: as the menu View last left it."""
+        s = self.settings
+        return {"continuous": s.value("continuous", "true") != "false",
+                "spread": s.value("spread", "false") == "true", "cover": s.value("cover", "false") == "true",
+                "trim": s.value("trim", "false") == "true", "turn": 0}
+
+    def set_view_state(self, state: dict) -> None:
+        """The pages laid out as STATE says (see view_state), the menu View with them; the settings for the
+        next document are not changed."""
+        c = self.canvas
+        want = self.usual_view_state() | {k: v for k, v in state.items() if k in ("continuous", "spread", "cover",
+                                                                              "trim", "turn")}
+        # Cada casilla del menú, puesta sin avisar: las funciones de abajo hacen el cambio, sin guardarlo
+        for act, key in ((self.a_continuous, "continuous"), (self.a_trim, "trim")):
+            act.blockSignals(True)
+            act.setChecked(bool(want[key]))
+            act.blockSignals(False)
+        if bool(want["continuous"]) != c.continuous:
+            self.set_continuous(bool(want["continuous"]), keep=False)
+        if (bool(want["spread"]), bool(want["cover"])) != (c.spread, c.cover):
+            self.set_spread(bool(want["spread"]), bool(want["cover"]), keep=False)
+        if bool(want["trim"]) != c.trim:
+            self.set_trim(bool(want["trim"]), keep=False)
+        turn = int(want.get("turn") or 0) % 360
+        if turn in (90, 180, 270) and turn != c.turn % 360:
+            c.set_turn(turn)
+            c.set_annotations(self.canvas_items(self.shown()), self.selected)
 
     def _open_as_asked(self):
         """The document's own view on opening: its page, its zoom, and the thumbnails if it asks for them (not

@@ -364,8 +364,9 @@ Solapamiento al pasar una pantalla), y Ctrl+J y Ctrl+K van a medio
 camino adelante y atrás, partiendo en dos lo que queda cada vez, para dar
 con una página. Ctrl+M marca el lugar visible (uno en cada documento, que se
 guarda al cerrarlo), y Ctrl+Alt+M va a él y, otra vez, vuelve. Un documento
-se abre donde se dejó, o como pide (su página, su
-zoom y sus miniaturas), y `py-pdftools-gui libro.pdf#page=12` o
+se abre donde se dejó, con sus páginas dispuestas como estaban (dos lado a
+lado, los márgenes recortados, la vista girada...), o como pide (su página,
+su zoom y sus miniaturas), y `py-pdftools-gui libro.pdf#page=12` o
 `#nameddest=intro` lo abre en un lugar. El menú Ver tiene dos páginas lado
 a lado (Ctrl+Mayús+2, con la primera sola como portada si se quiere), los
 zooms (ajustar a la página, al ancho, al alto o a lo impreso; tamaño real;

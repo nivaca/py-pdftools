@@ -470,7 +470,9 @@ def test_rotating_the_view(window, book):
     window.a_turn_left.trigger()
     window.a_turn_left.trigger()
     assert canvas.turn == 270
-    assert window.open_path(book)
+    assert window.open_path(book)  # (the same document: turned as it was left, see view_state)
+    assert canvas.turn == 270
+    window.a_turn_right.trigger()
     assert canvas.turn == 0
 
 
@@ -1181,3 +1183,25 @@ def test_near_in_the_dialog(window):
     assert [m.page for m in finder.matches] == [5]
     finder.near.setChecked(False)
     finder.close()
+
+
+def test_each_document_keeps_its_layout(window, book, tmp_path):
+    """A document opens with its pages laid out as it was left (continuous, two pages, trimmed, turned),
+    as Evince keeps them; another, without its own, as the menu View last left them."""
+    other = tmp_path / "other.pdf"
+    doc = pymupdf.open()
+    for _ in range(3):
+        doc.new_page()
+    doc.save(other)
+    window.a_spread.setChecked(True)  # (two pages, kept as the usual layout too)
+    window.a_spread.setChecked(False)
+    window.set_view_state({"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90})
+    assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90}
+    assert window.usual_view_state()["spread"] is False  # (the settings for the others unchanged)
+    assert window.open_path(other)  # (book's layout is kept as it leaves)
+    assert window.view_state() == {"continuous": True, "spread": False, "cover": False, "trim": False,
+                                   "turn": 0}
+    assert window.a_continuous.isChecked() and not window.a_spread.isChecked()
+    assert window.open_path(book)
+    assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90}
+    assert window.a_spread.isChecked() and window.a_trim.isChecked() and not window.a_continuous.isChecked()
