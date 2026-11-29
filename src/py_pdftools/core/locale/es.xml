@@ -17304,4 +17304,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>With pages side by side: the first on the right, as a book in Hebrew or Arabic; the arrow keys turn the pages the other way</en>
     <tr>Con páginas lado a lado: la primera a la derecha, como un libro en hebreo o en árabe; las flechas pasan las páginas al revés</tr>
   </text>
+  <text>
+    <en>Pages at one width</en>
+    <tr>Páginas a un mismo ancho</tr>
+  </text>
+  <text>
+    <en>A page wider or narrower than most is shown at their width, so that a scan of uneven pages doesn't jump as it scrolls</en>
+    <tr>Una página más ancha o más estrecha que la mayoría se muestra a su ancho, para que un escaneo de páginas desiguales no salte al desplazarse</tr>
+  </text>
 </interface>

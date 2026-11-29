@@ -17,7 +17,7 @@ import dataclasses
 import math
 import time
 import uuid
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from collections.abc import Callable
 
 import pymupdf
@@ -778,6 +778,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.across = 2  # (how many, with spread: 2 as a book, up to 6 as an overview, as Okular's ViewColumns)
         self.cover = False  # (with spread: the first page alone, as the cover of a book)
         self.rtl = False  # (with spread: the pages of a row from the right, as books in Hebrew or Arabic)
+        # (one width: a page wider or narrower than most is shown at their width, as SumatraPDF's uniformPageWidth;
+        # _factor: page -> how much larger it is shown than the zoom says, 1 for most)
+        self.one_width = False
+        self._factor: dict[int, float] = {}
         self.gap = GAP  # (between the pages and around them: 0 to hide the gaps, see set_gaps)
         self.turn = 0  # degrees (clockwise) the view turns every page: not the file (see set_turn)
         self._lens = None  # (la lupa, hecha la primera vez que se usa: magnifier.py)
@@ -984,6 +988,15 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         across = self.turn in (90, 270)
         shown = {n: QRectF(0, 0, r.height(), r.width()) if across else QRectF(0, 0, r.width(), r.height())
                  for n, r in ((n, trims.get(n, sizes[n])) for n in sizes)}
+        # Todas al ancho de la mayoría: una página más ancha o más estrecha se muestra a esa escala (y se dibuja a
+        # ella: see factor); las demás, como son
+        self._factor = {}
+        if self.one_width and len(shown) > 1:
+            common = Counter(round(r.width()) for r in shown.values()).most_common(1)[0][0]
+            for n, r in shown.items():
+                if r.width() and abs(r.width() - common) > 1:
+                    self._factor[n] = common / r.width()
+                    shown[n] = QRectF(0, 0, common, r.height() * self._factor[n])
         # (kept: the fit reads them, instead of asking MuPDF for every page again at each resize)
         self.shown_sizes = shown
         widest = max(self._row_width(row, shown) for row in rows)
@@ -1012,7 +1025,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             for n, x in zip(row, xs):
                 item = PageItem(n, sizes[n], trims.get(n))
                 scene.addItem(item)
-                if self.turn:
+                if n in self._factor:
+                    item.setScale(self._factor[n])
+                if self.turn or n in self._factor:
                     # (turned about its corner: then moved so that what shows starts at (x, y))
                     item.setRotation(self.turn)
                     corner = item.mapRectToScene(item.rect()).topLeft()
@@ -1151,6 +1166,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # (each place as wide as the widest page of the row; a short last row as wide as the others)
         k = max(self.per_row, len(row))
         return k * max(sizes[n].width() for n in row) + (k - 1) * self.gap
+
+    def set_one_width(self, on: bool):
+        """Every page at the width of most (ON), or each as it is; laid out again."""
+        if on != self.one_width:
+            self.one_width = on
+            if self.doc is not None:
+                self.layout()
+                self.go_to(self.page)
 
     def set_rtl(self, on: bool):
         """The pages side by side from the right (RTL) or from the left; laid out again."""
@@ -1292,20 +1315,25 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         for item in self.items_:
             item.rezoom()
 
-    def _full_scale(self) -> float:
-        """The scale of the zoom on this screen (on HiDPI screens, in physical pixels)."""
-        return round(self.zoom() * self.devicePixelRatioF(), 3)
+    def factor(self, number: int) -> float:
+        """How much larger than the zoom says page NUMBER is shown (see one_width); 1 for most."""
+        return self._factor.get(number, 1.0)
+
+    def _full_scale(self, number: int | None = None) -> float:
+        """The scale of the zoom on this screen (on HiDPI screens, in physical pixels); of page NUMBER, with its
+        factor."""
+        return round(self.zoom() * self.devicePixelRatioF() * (self.factor(number) if number is not None else 1), 3)
 
     def _tiled(self, number: int) -> bool:
         """Whether page NUMBER is drawn in tiles at this zoom (see TILE_ABOVE)."""
         r = self.doc[number].rect
-        return max(r.width, r.height) * self._full_scale() > TILE_ABOVE
+        return max(r.width, r.height) * self._full_scale(number) > TILE_ABOVE
 
     def _scale_for(self, number: int) -> float:
         """The scale to render page NUMBER at, whole, for the zoom and the screen (for a page drawn in
         tiles, that of its backdrop, at most BACKDROP_SIDE pixels long)."""
         # En pantallas HiDPI se renderiza a la resolución física (devicePixelRatio), no a la lógica.
-        scale = self.zoom() * self.devicePixelRatioF()
+        scale = self.zoom() * self.devicePixelRatioF() * self.factor(number)
         r = self.doc[number].rect
         if max(r.width, r.height) * scale > TILE_ABOVE:
             return round(min(scale, BACKDROP_SIDE / max(r.width, r.height)), 3)
@@ -1449,8 +1477,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         """For the pages in view drawn in tiles (see TILE_ABOVE), ask for the tiles of the part in view
         that are missing; take away those of other zooms, and those of pages no longer in view."""
         view = self.mapToScene(self.viewport().rect()).boundingRect()
-        full = self._full_scale()
         for n, item in self.pages.items():
+            full = self._full_scale(n)
             try:
                 tiled = n in wanted and self._tiled(n)
             except (RuntimeError, ValueError):  # (the document was closed meanwhile)
@@ -1504,7 +1532,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self._tile_cache.popitem(last=False)
         item = self.pages.get(n)
         # Solo si sigue haciendo falta: la página puede haber salido de la vista, o el zoom cambiado.
-        if item is not None and scale == self._full_scale() and n in self.visible_pages():
+        if item is not None and scale == self._full_scale(n) and n in self.visible_pages():
             item.show_tile((scale, column, row), pixmap, clip, scale)
 
     def _render_next_here(self):

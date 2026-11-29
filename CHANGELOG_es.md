@@ -42,6 +42,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Disposición de página > De derecha a izquierda: las páginas lado a
   lado desde la derecha, como un libro en hebreo o en árabe, las flechas
   al revés.
+- Ver > Disposición de página > Páginas a un mismo ancho: una página más
+  ancha o más estrecha que la mayoría se muestra a su ancho, y se dibuja
+  nítida a él.
 
 ## 1.31.0 — 2026-11-29
 

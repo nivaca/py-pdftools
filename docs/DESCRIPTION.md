@@ -3299,6 +3299,12 @@ other way. Placing it showed that Outline the form fields had gone to the
 top of the View menu, not into Page layout with the other outlines; both
 are there now.
 
+Also from SumatraPDF, pages at one width, for scans whose pages differ a
+little: a page wider or narrower than most is scaled to their width, and
+drawn at that scale, its tiles too, so that it is as sharp as the others.
+Only those pages are touched; everything on them, words and annotations,
+goes with them, being part of the page's item.
+
 Testing
 -------
 

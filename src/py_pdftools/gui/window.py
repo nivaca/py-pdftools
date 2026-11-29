@@ -954,6 +954,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_rtl.toggled.connect(self.set_rtl)
         self.canvas.rtl = self.a_rtl.isChecked()
         m.addAction(self.a_rtl)
+        # (las páginas de otro tamaño, al ancho de las demás: los escaneos de páginas desiguales no saltan)
+        self.a_one_width = QAction(tr("Pages at one width"), self, checkable=True,
+                                   checked=self.settings.value("one_width", "false") == "true")
+        self.a_one_width.setToolTip(tr("A page wider or narrower than most is shown at their width, so that a scan "
+                                       "of uneven pages doesn't jump as it scrolls"))
+        self.a_one_width.toggled.connect(self.set_one_width)
+        self.canvas.one_width = self.a_one_width.isChecked()
+        m.addAction(self.a_one_width)
         self.a_gaps = QAction(tr("Show gaps between pages"), self, checkable=True, checked=bool(self.canvas.gap))
         self.a_gaps.setToolTip(tr("Unticked, the pages follow one another without a gap, as one long sheet"))
         self.a_gaps.toggled.connect(self.set_gaps)
@@ -3410,6 +3418,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.set_spread(True, across=k)
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
+
+    def set_one_width(self, on: bool):
+        """View > Page layout > Pages at one width (kept for the next time)."""
+        self.settings.setValue("one_width", "true" if on else "false")
+        self.canvas.set_one_width(on)
 
     def set_rtl(self, on: bool):
         """View > Page layout > Right to left (kept for the next time)."""

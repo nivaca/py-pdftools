@@ -37,6 +37,8 @@ Debian package, the RPM, the wheel and the source, are on
   a range, or here and there), after asking; their menu's Delete asks too.
 - View > Page layout > Right to left: pages side by side from the right, as
   a book in Hebrew or Arabic, the arrow keys the other way.
+- View > Page layout > Pages at one width: a page wider or narrower than
+  most is shown at their width, and drawn sharp at it.
 
 ## 1.31.0 — 2026-11-29
 
