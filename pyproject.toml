@@ -43,9 +43,6 @@ py-pdftools-gui = "py_pdftools.gui:main"
 signatures = [
     "pyhanko>=0.29",
 ]
-speech = [
-    "pyside6-addons>=6.10",
-]
 # (PDFium, one of the engines that can draw the pages: Settings > Performance; the RPM uses Fedora's Qt PDF)
 pdfium = [
     "pypdfium2>=4.30",
