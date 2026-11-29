@@ -17120,4 +17120,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>{size}: {count} pages</en>
     <tr>{size}: {count} páginas</tr>
   </text>
+  <text>
+    <en>An orange frame around each field of a form, to see where to write</en>
+    <tr>Un marco naranja alrededor de cada campo de un formulario, para ver dónde escribir</tr>
+  </text>
+  <text>
+    <en>Outline the form fields</en>
+    <tr>Enmarcar los campos del formulario</tr>
+  </text>
 </interface>

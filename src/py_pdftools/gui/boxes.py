@@ -1,6 +1,7 @@
 """Los enlaces y las imágenes de las páginas, enmarcados (Ver > Disposición de página), como HighlightLinks y
 HighlightImages de Okular: un marco azul de trazos alrededor de cada enlace (también de las direcciones escritas en
-el texto) y uno verde alrededor de cada imagen. Se dibujan solo en las páginas que llegan a la vista, cada una una
+el texto) y uno verde alrededor de cada imagen; y, como highlightFormFields de SumatraPDF, uno naranja alrededor de
+cada campo de formulario, que muchos formularios dibujan como una línea o no dibujan. Se dibujan solo en las páginas que llegan a la vista, cada una una
 vez, como los resaltados de Buscar."""
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from PySide6.QtWidgets import QGraphicsRectItem
 
 LINK_COLOUR = QColor(30, 110, 230)
 IMAGE_COLOUR = QColor(30, 160, 60)
+FIELD_COLOUR = QColor(235, 130, 20)
 
 
 class BoxesMixin:
@@ -20,14 +22,17 @@ class BoxesMixin:
     def _init_boxes(self):
         self.box_links = False
         self.box_images = False
+        self.box_fields = False
         self._boxes_drawn: set[int] = set()
 
-    def set_boxes(self, links: bool | None = None, images: bool | None = None):
+    def set_boxes(self, links: bool | None = None, images: bool | None = None, fields: bool | None = None):
         """Which are framed; the frames drawn again on the pages in view."""
         if links is not None:
             self.box_links = links
         if images is not None:
             self.box_images = images
+        if fields is not None:
+            self.box_fields = fields
         for n in list(self._boxes_drawn):
             item = self.pages.get(n)
             if item is not None:
@@ -54,9 +59,25 @@ class BoxesMixin:
                 out.append((r.x0, r.y0, r.x1, r.y1))
         return out
 
+    def field_boxes(self, number: int) -> list[tuple]:
+        """The boxes of the form fields of page NUMBER, as it is shown."""
+        if self.doc is None or not self.doc.is_form_pdf:
+            return []
+        page = self.doc[number]
+        turn = page.rotation_matrix
+        out = []
+        try:
+            for widget in page.widgets() or []:
+                r = (pymupdf.Rect(widget.rect) * turn).normalize()
+                if not r.is_empty:
+                    out.append((r.x0, r.y0, r.x1, r.y1))
+        except (RuntimeError, ValueError):
+            return []
+        return out
+
     def more_boxes(self):
         """The frames of the pages that came into view (each page once, until the next layout)."""
-        if not (self.box_links or self.box_images) or self.doc is None or not self.pages:
+        if not (self.box_links or self.box_images or self.box_fields) or self.doc is None or not self.pages:
             return
         for n in self.visible_pages():
             if n in self._boxes_drawn or n not in self.pages:
@@ -68,6 +89,8 @@ class BoxesMixin:
                 boxes += [(rect, LINK_COLOUR, Qt.PenStyle.DashLine) for rect, _link in self.page_links(n)]
             if self.box_images:
                 boxes += [(rect, IMAGE_COLOUR, Qt.PenStyle.SolidLine) for rect in self.image_boxes(n)]
+            if self.box_fields:
+                boxes += [(rect, FIELD_COLOUR, Qt.PenStyle.SolidLine) for rect in self.field_boxes(n)]
             for (x0, y0, x1, y1), colour, style in boxes:
                 item = QGraphicsRectItem(QRectF(x0, y0, x1 - x0, y1 - y0), page)
                 pen = QPen(colour, 1.5, style)

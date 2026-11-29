@@ -955,11 +955,15 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                        "their text"))
         self.a_box_images = QAction(tr("Outline the pictures"), self, checkable=True)
         self.a_box_images.setToolTip(tr("A green frame around each picture of the pages"))
-        for act, key in ((self.a_box_links, "box_links"), (self.a_box_images, "box_images")):
+        self.a_box_fields = QAction(tr("Outline the form fields"), self, checkable=True)
+        self.a_box_fields.setToolTip(tr("An orange frame around each field of a form, to see where to write"))
+        for act, key in ((self.a_box_links, "box_links"), (self.a_box_images, "box_images"),
+                         (self.a_box_fields, "box_fields")):
             act.setChecked(self.settings.value(key, "false") == "true")
             act.toggled.connect(lambda on, k=key: self.set_boxes(k, on))
             m.addAction(act)
-        self.canvas.set_boxes(self.a_box_links.isChecked(), self.a_box_images.isChecked())
+        self.canvas.set_boxes(self.a_box_links.isChecked(), self.a_box_images.isChecked(),
+                              self.a_box_fields.isChecked())
         self.a_split = self._action(m, tr("Split the view"), self.split_tab, "Ctrl+\\",
                                     tip=tr("This tab beside the others, on the other side of the window, to read two "
                                            "documents side by side; again, to bring it back"))
@@ -1189,7 +1193,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                 lambda pos, t=tool, b=button: self.tool_menu(t, b.mapToGlobal(pos)))
 
     def set_boxes(self, key: str, on: bool):
-        """View > Page layout > Outline the links / the pictures (boxes.py), kept for the next time."""
+        """View > Page layout > Outline the links / the pictures / the form fields (boxes.py), kept for the next
+        time."""
         self.settings.setValue(key, "true" if on else "false")
         self.canvas.set_boxes(**{key.split("_")[1]: on})
 

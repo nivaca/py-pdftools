@@ -14,6 +14,8 @@ Debian package, the RPM, the wheel and the source, are on
 - Document properties: the paper's name (A4, US Letter, landscape) and,
   when the pages differ, each size with how many pages have it; and the
   licence the document declares in its metadata (Creative Commons…).
+- View > Page layout > Outline the form fields: an orange frame around each
+  field, to see where to write.
 
 ## 1.31.0 — 2026-11-29
 

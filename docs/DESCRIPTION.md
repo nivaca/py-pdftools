@@ -3252,6 +3252,10 @@ From GNOME Papers came two lines of Document properties: the paper's name
 they differ, which finds the one odd page of a scan; and the licence the
 document declares in its XMP, as articles of open repositories do.
 
+From SumatraPDF again, the form fields outlined on the page, beside the
+links and the pictures of Okular's idea, since many forms draw their fields
+as a line or not at all.
+
 Testing
 -------
 

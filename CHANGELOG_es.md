@@ -16,6 +16,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   apaisado) y, si las páginas difieren, cada tamaño con cuántas páginas lo
   tienen; y la licencia que el documento declara en sus metadatos
   (Creative Commons…).
+- Ver > Disposición de página > Enmarcar los campos del formulario: un marco
+  naranja alrededor de cada campo, para ver dónde escribir.
 
 ## 1.31.0 — 2026-11-29
 
