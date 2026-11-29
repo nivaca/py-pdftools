@@ -14848,4 +14848,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>To the page halfway between this one and the last place jumped from (or the start); again, halfway through what is left</en>
     <tr>A la página que está a medio camino entre esta y el último lugar del que se saltó (o el principio); otra vez, a la mitad de lo que queda</tr>
   </text>
+  <text>
+    <en>The document has no bookmarks to make chapters of</en>
+    <tr>El documento no tiene marcadores de los que hacer capítulos</tr>
+  </text>
+  <text>
+    <en>The pages of the bookmark of the first level the page shown is in</en>
+    <tr>Las páginas del marcador de primer nivel en que está la página visible</tr>
+  </text>
+  <text>
+    <en>This chapter</en>
+    <tr>Este capítulo</tr>
+  </text>
+  <text>
+    <en>This chapter: {title}</en>
+    <tr>Este capítulo: {title}</tr>
+  </text>
 </interface>

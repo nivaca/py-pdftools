@@ -336,7 +336,8 @@ siguiente con Intro, o con F3 (Mayús+F3, hacia atrás) desde cualquier parte
 de la ventana; las mayúsculas y los acentos cuentan solo si se pide. Es
 instantánea: se detiene en el primer lugar y cuenta los demás después.
 Buscar > Buscar y resaltar (Ctrl+Mayús+F) es la búsqueda con todas las
-opciones.
+opciones, en todas las páginas, en la visible, de ella al final o solo en
+su capítulo (su marcador de primer nivel).
 Configuración > Barras de herramientas > Restablecer las barras de
 herramientas devuelve cada barra a como era al principio, en todos los
 modos; los paneles quedan donde están.

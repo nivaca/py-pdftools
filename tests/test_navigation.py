@@ -1090,3 +1090,27 @@ def test_halfway(window):
     assert window.page == 5
     assert [s.toString() for s in window.a_halfway_on.shortcuts()] == ["Ctrl+J"]
     assert [s.toString() for s in window.a_halfway_back.shortcuts()] == ["Ctrl+K"]
+
+
+def test_find_in_this_chapter(window):
+    """Find > Where: This chapter: the pages of the bookmark of the first level that the page shown is in."""
+    from py_pdftools.gui.finder import chapter_of
+
+    toc = [[1, "One", 1], [2, "One, a", 2], [1, "Two", 4], [1, "Two again", 4], [1, "Bad", 99]]
+    assert chapter_of(toc, 0, 6) == ("One", 0, 2) and chapter_of(toc, 2, 6) == ("One", 0, 2)
+    assert chapter_of(toc, 5, 6) == ("Two again", 3, 5)
+    assert chapter_of([[1, "Late", 3]], 0, 6) is None and chapter_of([], 0, 6) is None
+    window.show_page(4)
+    window.find_dialog("Page")
+    finder = window.finder
+    finder.scope.setCurrentIndex(finder.scope.findData("chapter"))
+    assert finder.scope.currentText() == "This chapter: Chapter 2"
+    finder.search()
+    assert sorted({m.page for m in finder.matches}) == [3, 4, 5]
+    finder.close()
+    # Sin marcadores, la opción está apagada
+    window.doc.set_toc([])
+    window.find_dialog("Page")
+    index = finder.scope.findData("chapter")
+    assert not finder.scope.model().item(index).isEnabled() and finder.scope.currentData() == "all"
+    finder.close()

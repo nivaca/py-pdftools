@@ -1,6 +1,7 @@
 """Find and highlight: look for a word, a phrase, words with wildcards or a
 regular expression (without minding accents, if asked; with u and v, i and j as
-one, for Latin and medieval texts), on all the pages or on the page shown, go
+one, for Latin and medieval texts), on all the pages, on the page shown, from it
+to the end, or in the chapter it is in (its bookmark of the first level), go
 from one place found to the next, and highlight (or underline, strike out...)
 all the places found, or those chosen. The searches made are remembered."""
 
@@ -21,7 +22,24 @@ from ..annotate.search import Match, find_text
 
 HISTORY = 20  # searches remembered
 # N_ solo marca los nombres para traducir; tr() los traduce al llenar el desplegable.
-SCOPES = [("all", N_("All pages")), ("page", N_("This page")), ("from", N_("From this page to the end"))]
+SCOPES = [("all", N_("All pages")), ("page", N_("This page")), ("from", N_("From this page to the end")),
+          ("chapter", N_("This chapter"))]
+
+
+def chapter_of(toc: list, page: int, count: int) -> tuple[str, int, int] | None:
+    """The chapter PAGE (0-based) is in, of a document of COUNT pages: (its title, its first page, its last), from
+    the bookmarks of the first level of TOC (as get_toc gives it: level, title, page from 1); None if no
+    such bookmark comes at or before PAGE."""
+    # (solo los del primer nivel, con página válida, en el orden de sus páginas)
+    starts = sorted((p - 1, title) for level, title, p, *_ in toc if level == 1 and 1 <= p <= count)
+    found = None
+    for i, (first, title) in enumerate(starts):
+        if first > page:
+            break
+        # El capítulo acaba donde empieza el siguiente que no empiece en la misma página
+        nexts = [f for f, _ in starts[i + 1:] if f > first]
+        found = (title, first, (nexts[0] - 1) if nexts else count - 1)
+    return found
 
 
 def _history(value) -> list[str]:
@@ -135,6 +153,7 @@ class FindDialog(QDialog):
     def start(self, text: str = ""):
         if text:
             self.query.setText(text)
+        self._chapter_choice()
         self.show()
         self.raise_()
         self.activateWindow()
@@ -168,8 +187,33 @@ class FindDialog(QDialog):
         self.mark_all.setEnabled(bool(self.matches) and not self.searching)
         self.mark_chosen.setEnabled(bool(self.matches) and not self.searching)
 
+    def _chapter(self) -> tuple[str, int, int] | None:
+        doc = self.window.doc
+        return chapter_of(doc.get_toc(simple=True), self.window.page, self.window.count) if doc is not None \
+            else None
+
+    def _chapter_choice(self):
+        """The choice This chapter named after the chapter shown (its bookmark), or off without one."""
+        index = self.scope.findData("chapter")
+        found = self._chapter()
+        item = self.scope.model().item(index)
+        title = " ".join(found[0].split()) if found else ""
+        short = title if len(title) <= 40 else title[:39] + "…"
+        self.scope.setItemText(index, tr("This chapter: {title}", title=short) if found else tr("This chapter"))
+        # (sin marcadores del primer nivel no hay capítulo: la opción queda apagada)
+        item.setEnabled(found is not None)
+        self.scope.setItemData(index, tr("The pages of the bookmark of the first level the page shown is in")
+                               if found else tr("The document has no bookmarks to make chapters of"),
+                               Qt.ItemDataRole.ToolTipRole)
+        if found is None and self.scope.currentData() == "chapter":
+            self.scope.setCurrentIndex(0)
+
     def pages(self) -> list[int] | None:
         scope = self.scope.currentData()
+        if scope == "chapter":
+            found = self._chapter()
+            # (sin capítulo, todas: no debería pasar, la opción está apagada)
+            return list(range(found[1], found[2] + 1)) if found else None
         if scope == "page":
             return [self.window.page]
         if scope == "from":
