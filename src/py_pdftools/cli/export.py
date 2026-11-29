@@ -1,5 +1,5 @@
 """py-pdftools export: the pages of a PDF as pictures, the pictures it holds, or its text (see
-pages/export.py); and py-pdftools pdf-version, the version of PDFs shown or changed (pages/version.py)."""
+pages/export.py); and py-pdftools pdf-version, the version of PDFs shown or changed, or a linearized copy (pages/version.py)."""
 
 from __future__ import annotations
 
@@ -72,7 +72,11 @@ def build_version_parser(prog: str = "py-pdftools pdf-version") -> argparse.Argu
     p.add_argument("inputs", nargs="+", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
     p.add_argument("--set", choices=version.VERSIONS, metavar=tr("VERSION"),
                    help=tr("the version of the copy: {versions}", versions=", ".join(version.VERSIONS)))
-    p.add_argument("-o", "--output", type=Path, metavar=tr("FILE"), help=tr("the PDF made (with --set; one file)"))
+    p.add_argument("--linearize", action="store_true",
+                   help=tr("a linearized copy (fast web view): its first page shows before the whole file has "
+                           "been downloaded"))
+    p.add_argument("-o", "--output", type=Path, metavar=tr("FILE"),
+                   help=tr("the PDF made (with --set or --linearize; one file)"))
     p.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
     return p
 
@@ -82,17 +86,25 @@ def main_version(argv: list[str] | None = None, prog: str = "py-pdftools pdf-ver
 
     a = build_version_parser(prog).parse_args(argv)
     try:
-        if a.set is None:
+        if a.set is None and not a.linearize:
             for path in a.inputs:
-                print(f"{path}: PDF {version.version_of(path, a.password)}")
+                # Se dice también si está linealizado, como en las propiedades del documento
+                fast = ", " + tr("linearized") if version.is_linearized(path, a.password) else ""
+                print(f"{path}: PDF {version.version_of(path, a.password)}{fast}")
             return 0
         if a.output is None or len(a.inputs) != 1:
-            print(f"{prog}: " + tr("--set saves one file: give one PDF and -o"), file=sys.stderr)
+            print(f"{prog}: " + tr("--set and --linearize save one file: give one PDF and -o"), file=sys.stderr)
             return 1
-        for text in version.newer_than(a.inputs[0], a.set, a.password):
-            print(tr("Note: it uses {what}", what=text), file=sys.stderr)
-        before = version.set_version(a.inputs[0], a.output, a.set, a.password)
-        print(tr("Wrote {path}, as PDF {version} (it was {before})", path=a.output, version=a.set, before=before))
+        if a.set is not None:
+            for text in version.newer_than(a.inputs[0], a.set, a.password):
+                print(tr("Note: it uses {what}", what=text), file=sys.stderr)
+            before = version.set_version(a.inputs[0], a.output, a.set, a.password)
+            print(tr("Wrote {path}, as PDF {version} (it was {before})", path=a.output, version=a.set,
+                     before=before))
+        if a.linearize:
+            # (con --set, se linealiza la copia ya hecha, en su sitio)
+            version.linearize(a.output if a.set is not None else a.inputs[0], a.output, a.password)
+            print(tr("Wrote {path}, linearized (fast web view)", path=a.output))
     except version.VersionError as e:
         print(f"{prog}: {e}", file=sys.stderr)
         return 1

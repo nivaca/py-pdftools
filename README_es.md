@@ -429,11 +429,13 @@ también HTML), y las anotaciones como informe en Markdown o en texto
 simple; Archivo >
 Guardar una copia > Como otra versión de PDF hace una copia que dice ser PDF
 1.3 a 2.0, y nombra lo que el documento usa que la versión elegida no
-tiene. Páginas > Ordenar páginas > Dividir corta un documento cada tantas
+tiene; Guardar una copia > Linealizada (vista web rápida) escribe el
+documento con su primera página al principio, para que un navegador la
+muestre antes de que llegue todo el archivo. Páginas > Ordenar páginas > Dividir corta un documento cada tantas
 páginas (una por página, con el nombre de su etiqueta), en páginas dadas,
 en sus marcadores (cada parte con el nombre de su marcador) o de modo que
 ninguna parte pase de un tamaño. Desde la línea de órdenes:
-`py-pdftools export pages | images | text`, `py-pdftools pdf-version`, y
+`py-pdftools export pages | images | text`, `py-pdftools pdf-version` (con `--linearize`), y
 `py-pdftools pages --split-bookmarks 1` o `--split-size 10`.
 
 Herramientas > Clasificador de páginas (Ctrl+Alt+G) muestra todas las páginas en una

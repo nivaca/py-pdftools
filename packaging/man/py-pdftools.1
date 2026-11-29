@@ -30,7 +30,7 @@ positional arguments:
     export             export the pages as pictures, the pictures, or the
                        text
     pdf-version        show the PDF version of files, or save a copy with
-                       another
+                       another, or linearized
     form               the data of PDF forms: show, fill, table, flatten
     reduce             make a smaller copy of a PDF
     rasterize          make a copy of a PDF with pages as pictures, without
@@ -2847,7 +2847,7 @@ options:
 .fi
 .SS pdf-version
 .nf
-usage: py-pdftools pdf-version [-h] [--set VERSION] [-o FILE]
+usage: py-pdftools pdf-version [-h] [--set VERSION] [--linearize] [-o FILE]
                                [--password PASSWORD]
                                FILE [FILE ...]
 
@@ -2860,7 +2860,9 @@ positional arguments:
 options:
   -h, --help           show this help message and exit
   --set VERSION        the version of the copy: 1.3, 1.4, 1.5, 1.6, 1.7, 2.0
-  -o, --output FILE    the PDF made (with --set; one file)
+  --linearize          a linearized copy (fast web view): its first page
+                       shows before the whole file has been downloaded
+  -o, --output FILE    the PDF made (with --set or --linearize; one file)
   --password PASSWORD  the password of the PDFs, if they have one
 .fi
 .SS form

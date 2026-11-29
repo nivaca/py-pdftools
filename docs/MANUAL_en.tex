@@ -1870,6 +1870,14 @@ below 1.7).
 
 \shot{version_en}{0.5}{Saving a copy as PDF 1.3.}
 
+\index{linearized@linearized PDF}\index{fast web view}%
+\menu{File\then Save a copy\then Linearized (fast web view)} writes the
+same document with the objects of its first page at the beginning, and
+tables that tell a reader where the others are. A browser that opens it
+from a web page can then show the first page before the whole file has
+been downloaded. qpdf makes the copy; its version and its protection stay
+as they were. Document properties say whether a file is linearized.
+
 \subsection{PDF/A and PDF/X}
 \label{sec:pdfa}
 
@@ -2205,7 +2213,7 @@ Command & What it does\\
 \texttt{combine} & combines PDFs, or some of their pages\\
 \texttt{from-images} & makes a PDF of pictures\\
 \texttt{export} & exports the pages as pictures, the pictures, or the text\\
-\texttt{pdf-version} & shows the PDF version of files, or saves a copy with another\\
+\texttt{pdf-version} & shows the PDF version of files, or saves a copy with another, or linearized (\texttt{--linearize})\\
 \texttt{form} & shows, fills, tabulates and flattens forms\\
 \texttt{reduce} & makes a smaller copy\\
 \texttt{rasterize} & makes a copy with pages as pictures, without text\\

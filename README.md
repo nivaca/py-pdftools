@@ -406,12 +406,14 @@ resolution, in grey if wished), the pictures of the document, or its text
 (Text (Markdown), with its headings guessed, or Text (plain, UTF-8); HTML
 too), and the annotations as a report in Markdown or in plain text; File > Save a
 copy > As another PDF version makes a copy that says it is PDF 1.3 to
-2.0, naming what the document uses that the version chosen doesn't have.
+2.0, naming what the document uses that the version chosen doesn't have;
+Save a copy > Linearized (fast web view) writes the document with its first
+page first, so that a browser shows it before the whole file has come.
 Pages > Arrange pages > Split cuts a document every so many pages (one per
 page, named after their labels), at given pages, at its bookmarks (each
 part named after its bookmark), or so that no part is bigger than a size.
 From the command line: `py-pdftools export pages | images | text`,
-`py-pdftools pdf-version`, and `py-pdftools pages --split-bookmarks 1` or
+`py-pdftools pdf-version` (with `--linearize`), and `py-pdftools pages --split-bookmarks 1` or
 `--split-size 10`.
 
 Tools > Page sorter (Ctrl+Alt+G) shows every page in a grid of large

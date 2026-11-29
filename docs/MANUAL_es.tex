@@ -1974,6 +1974,15 @@ cifrado AES; un documento cifrado con AES-256 no puede bajar de 1.7).
 
 \shot{version_es}{0.5}{Guardar una copia como PDF 1.3.}
 
+\index{linealizado@PDF linealizado}\index{vista web rapida@vista web rápida}%
+\menu{Archivo\then Guardar una copia\then Linealizada (vista web rápida)}
+escribe el mismo documento con los objetos de su primera página al
+principio, y unas tablas que le dicen al lector dónde están los demás. Un
+navegador que lo abra desde una página web puede mostrar así la primera
+página antes de haber descargado todo el archivo. La copia la hace qpdf;
+su versión y su protección quedan como estaban. Las propiedades del
+documento dicen si un archivo está linealizado.
+
 \subsection{PDF/A y PDF/X}
 \label{sec:pdfa}
 
@@ -2325,7 +2334,7 @@ Orden & Qué hace\\
 \texttt{combine} & combina PDF, o algunas de sus páginas\\
 \texttt{from-images} & hace un PDF de imágenes\\
 \texttt{export} & exporta las páginas como imágenes, las imágenes o el texto\\
-\texttt{pdf-version} & muestra la versión de PDF de los archivos, o guarda una copia con otra\\
+\texttt{pdf-version} & muestra la versión de PDF de los archivos, o guarda una copia con otra, o linealizada (\texttt{--linearize})\\
 \texttt{form} & muestra, llena, tabula y aplana formularios\\
 \texttt{reduce} & hace una copia más pequeña\\
 \texttt{rasterize} & hace una copia con páginas como imágenes, sin texto\\

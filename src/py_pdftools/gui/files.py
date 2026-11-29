@@ -169,6 +169,26 @@ class FilesMixin:
                        before=current))
         return True
 
+    def save_linearized_dialog(self) -> bool:
+        """File > Save a copy > Linearized (fast web view): the document as last saved, its first page first."""
+        from ..pages import version
+        from .redact import background
+
+        if self.path is None:
+            return False
+        target = self.ask_new_pdf(tr("Save a linearized copy"), f"{self.path.stem}-web.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            # (qpdf es rápido, pero un documento grande tarda: en segundo plano, con su aviso)
+            background.run(self, tr("Writing the linearized copy…"), version.linearize, self.file, target,
+                           self.password)
+        except version.VersionError as e:
+            self.status(str(e), error=True)
+            return False
+        self.status(tr("Saved {path}, linearized (fast web view)", path=target))
+        return True
+
     # ----------------------------------------------------------------- exports
 
     def ask_export(self, kind: str):

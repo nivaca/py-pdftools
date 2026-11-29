@@ -2,7 +2,8 @@
 and a copy saved as another. Raising it is always safe. Lowering it is safe only if the document uses
 nothing newer than the version asked: features() says what it uses and since which version; the copy writes
 no object streams below 1.5 (they came with it), and a document encrypted with AES-256 can't go below 1.7
-(that encryption came with its extension level 3)."""
+(that encryption came with its extension level 3). Also a linearized copy ("fast web view"), whose first
+page shows before the whole file has been downloaded: qpdf makes it, through pikepdf."""
 
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from pathlib import Path
 import pikepdf
 
 from ..core.interface import N_, tr
+from ..core.replacing import replace
 
 VERSIONS = ("1.3", "1.4", "1.5", "1.6", "1.7", "2.0")
 
@@ -115,5 +117,26 @@ def set_version(source: Path, target: Path, version: str, password: str = "") ->
         except (pikepdf.PdfError, OSError) as e:
             Path(tmp).unlink(missing_ok=True)
             raise VersionError(tr("{path} cannot be written: {error}", path=target, error=e)) from None
-    os.replace(tmp, target)
+    replace(tmp, target)
     return before
+
+
+def is_linearized(path: Path, password: str = "") -> bool:
+    """Whether the PDF at PATH is linearized ("fast web view")."""
+    with _open(path, password) as pdf:
+        return bool(pdf.is_linearized)
+
+
+def linearize(source: Path, target: Path, password: str = "") -> None:
+    """SOURCE saved as TARGET (which may be SOURCE) linearized, for fast web view: the objects of the first
+    page first, with the hint tables a reader uses to fetch the others; its version and protection kept."""
+    with _open(source, password) as pdf:
+        fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
+        os.close(fd)
+        try:
+            # La protección se conserva tal cual (encryption=True); qpdf escribe las tablas de pistas
+            pdf.save(tmp, linearize=True, encryption=True if pdf.is_encrypted else None)
+        except (pikepdf.PdfError, OSError) as e:
+            Path(tmp).unlink(missing_ok=True)
+            raise VersionError(tr("{path} cannot be written: {error}", path=target, error=e)) from None
+    replace(tmp, target)

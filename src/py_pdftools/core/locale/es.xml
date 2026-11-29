@@ -11921,10 +11921,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>diga cómo partir: cada tantas páginas, en qué páginas, en los marcadores o por tamaño</tr>
   </text>
   <text>
-    <en>--set saves one file: give one PDF and -o</en>
-    <tr>--set guarda un archivo: dé un PDF y -o</tr>
-  </text>
-  <text>
     <en>A document encrypted with AES-256 can't be below PDF 1.7</en>
     <tr>Un documento cifrado con AES-256 no puede estar por debajo de PDF 1.7</tr>
   </text>
@@ -11999,14 +11995,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Wrote {path}, as PDF {version} (it was {before})</en>
     <tr>Se escribió {path}, como PDF {version} (era {before})</tr>
-  </text>
-  <text>
-    <en>show the PDF version of files, or save a copy with another</en>
-    <tr>mostrar la versión de PDF de archivos, o guardar una copia con otra</tr>
-  </text>
-  <text>
-    <en>the PDF made (with --set; one file)</en>
-    <tr>el PDF hecho (con --set; un archivo)</tr>
   </text>
   <text>
     <en>the version of the copy: {versions}</en>
@@ -14779,5 +14767,49 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>{name} is chosen, but it isn't here: MuPDF draws the pages</en>
     <tr>{name} está elegido, pero no está aquí: MuPDF dibuja las páginas</tr>
+  </text>
+  <text>
+    <en>--set and --linearize save one file: give one PDF and -o</en>
+    <tr>--set y --linearize guardan un archivo: dé un PDF y -o</tr>
+  </text>
+  <text>
+    <en>Linearized (fast web view)…</en>
+    <tr>Linealizada (vista web rápida)…</tr>
+  </text>
+  <text>
+    <en>Save a linearized copy</en>
+    <tr>Guardar una copia linealizada</tr>
+  </text>
+  <text>
+    <en>Saved {path}, linearized (fast web view)</en>
+    <tr>Se guardó {path}, linealizado (vista web rápida)</tr>
+  </text>
+  <text>
+    <en>The same document written with its first page first, so that a browser shows it before the whole file has been downloaded</en>
+    <tr>El mismo documento escrito con su primera página al principio, para que un navegador la muestre antes de haber descargado todo el archivo</tr>
+  </text>
+  <text>
+    <en>Writing the linearized copy…</en>
+    <tr>Escribiendo la copia linealizada…</tr>
+  </text>
+  <text>
+    <en>Wrote {path}, linearized (fast web view)</en>
+    <tr>Se escribió {path}, linealizado (vista web rápida)</tr>
+  </text>
+  <text>
+    <en>a linearized copy (fast web view): its first page shows before the whole file has been downloaded</en>
+    <tr>una copia linealizada (vista web rápida): su primera página se ve antes de haber descargado todo el archivo</tr>
+  </text>
+  <text>
+    <en>linearized</en>
+    <tr>linealizado</tr>
+  </text>
+  <text>
+    <en>show the PDF version of files, or save a copy with another, or linearized</en>
+    <tr>mostrar la versión de PDF de archivos, o guardar una copia con otra, o linealizada</tr>
+  </text>
+  <text>
+    <en>the PDF made (with --set or --linearize; one file)</en>
+    <tr>el PDF hecho (con --set o --linearize; un archivo)</tr>
   </text>
 </interface>

@@ -34,7 +34,7 @@ argumentos posicionales:
     export             exportar las páginas como imágenes, las imágenes o el
                        texto
     pdf-version        mostrar la versión de PDF de archivos, o guardar una
-                       copia con otra
+                       copia con otra, o linealizada
     form               los datos de los formularios PDF: mostrar, rellenar,
                        tabla, aplanar
     reduce             hacer una copia más pequeña de un PDF
@@ -3015,7 +3015,7 @@ opciones:
 .fi
 .SS pdf-version
 .nf
-uso: py-pdftools pdf-version [-h] [--set VERSIÓN] [-o ARCHIVO]
+uso: py-pdftools pdf-version [-h] [--set VERSIÓN] [--linearize] [-o ARCHIVO]
                              [--password PASSWORD]
                              ARCHIVO [ARCHIVO ...]
 
@@ -3028,7 +3028,10 @@ argumentos posicionales:
 opciones:
   -h, --help            mostrar esta ayuda y terminar
   --set VERSIÓN         la versión de la copia: 1.3, 1.4, 1.5, 1.6, 1.7, 2.0
-  -o, --output ARCHIVO  el PDF hecho (con --set; un archivo)
+  --linearize           una copia linealizada (vista web rápida): su primera
+                        página se ve antes de haber descargado todo el
+                        archivo
+  -o, --output ARCHIVO  el PDF hecho (con --set o --linearize; un archivo)
   --password PASSWORD   la contraseña de los PDF, si la tienen
 .fi
 .SS form
