@@ -63,16 +63,19 @@ class ImposeMixin:
     def _impose_entered(self):
         # El área central pasa de las páginas al espacio de trabajo de Imponer, y vuelve al salir.
         self.central.setCurrentWidget(self.workspace)
-        # Bookmarks lead to pages, which Impose doesn't show; and F5 is its Preview here (two actions with one
-        # key: Qt would run neither). Their panel comes back, as it was, on leaving.
+        # Bookmarks lead to pages, which Impose doesn't show; their panel comes back, as it was, on leaving. And
+        # F5 is its Preview here: Revert (F5 elsewhere) stands aside, or with two actions on one key Qt would run
+        # neither.
         self._outline_before_impose = self.outline_dock.isVisibleTo(self)
         self.outline_dock.hide()
         self.a_outline.setEnabled(False)
+        self.a_revert.setEnabled(False)
         self.give_impose_source()
 
     def _impose_left(self):
         self.central.setCurrentWidget(self.splitter)
         self.a_outline.setEnabled(True)
+        self.a_revert.setEnabled(self.path is not None)
         self.outline_dock.setVisible(getattr(self, "_outline_before_impose", False))
 
     def impose_source(self) -> Path | None:

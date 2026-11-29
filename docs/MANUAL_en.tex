@@ -429,7 +429,7 @@ bottom, the status bar, where the program says what it has just done.
 \index{thumbnails!part in view}When a page is only partly in view (zoomed
 in), a frame over its thumbnail shows which part.
 
-\shot{read_en}{1}{The window in the mode Read, with the bookmarks (F5) and
+\shot{read_en}{1}{The window in the mode Read, with the bookmarks (F12) and
   the thumbnails (F7).}
 
 \subsection{The modes}
@@ -615,7 +615,10 @@ yet applied), the form, and the changes of the modes Foliate and Impose.
 Those changes are made at once on a working copy, and shown, but the file
 stays as it was until it is saved. Saving keeps the signatures of a signed
 document valid for what they signed. \menu{File\then Save as}
-(\key{Ctrl+Shift+S}) writes a copy and goes on with it.
+(\key{Ctrl+Shift+S}) writes a copy and goes on with it. \menu{File\then
+Revert} (\key{F5}) goes back to the document as it was last saved: its file
+is opened again, at the same page, and every change made since is
+dropped, after asking if there is any (this can't be undone).
 
 \index{modes}\index{undo and redo}\index{annotations}\index{page labels}\index{imposition}%
 \menu{Edit\then Undo} (\key{Ctrl+Z}) and \menu{Redo} (\key{Ctrl+Shift+Z})
@@ -815,7 +818,7 @@ jumped to: links, bookmarks, pages typed, places found.
 \subsection{Bookmarks}
 
 \index{bookmarks}\index{annotations!filtering}\index{page labels}%
-\menu{View\then Panels\then Bookmarks} (\key{F5}) shows the bookmarks of
+\menu{View\then Panels\then Bookmarks} (\key{F12}) shows the bookmarks of
 the document (its outline) as a tree, with the label of the page each one
 goes to (figure~\ref{fig:read_en}). The box at the top filters them by a
 word, and the buttons below open or close the whole tree. A click goes to
@@ -828,9 +831,9 @@ go through them in the order of the pages.
 
 The panel is hidden each time the program starts, and opening a document
 doesn't show it, even when the document asks for its bookmarks to be
-shown: only \key{F5} or the menu opens it. Once open, it stays in every
-mode until it is closed, except Impose, which shows no pages (there
-\key{F5} is \menu{Preview}); it comes back on leaving Impose.
+shown: only \key{F12} or the menu opens it. Once open, it stays in every
+mode until it is closed, except Impose, which shows no pages; it comes back
+on leaving Impose.
 
 \subsection{Finding text}
 
@@ -1055,11 +1058,11 @@ and \key{Esc} ends it. While it lasts, the screen is kept on: the system
 neither dims it nor starts the screen saver.
 
 \index{reading aloud}%
-\menu{View\then Read aloud\then Read aloud} (\key{F12}) reads the text
+\menu{View\then Read aloud\then Read aloud} (\key{Ctrl+F12}) reads the text
 with the system's voice, from the page in view on, page after page, one
 sentence at a time: the sentence said is highlighted, and the view
 follows it (where the voice says which word it is saying, on Windows and
-macOS, the word too). \key{F12} again stops it; \menu{Pause reading}
+macOS, the word too). \key{Ctrl+F12} again stops it; \menu{Pause reading}
 (\key{Shift+F12}) pauses it, and \menu{Read faster} and \menu{Read
 slower} change the speed, which is kept. It needs Qt's QtTextToSpeech and
 a voice of the system (on Linux, speech-dispatcher); without them, the
@@ -2725,7 +2728,8 @@ Key & Action\\
 \key{F1} & tips for this mode\\
 \key{Ctrl+Shift+P}, \key{Ctrl+Alt+I} & find a command\\
 \key{Ctrl+F6}, \key{Ctrl+Shift+F6} & next and previous panel\\
-\key{F7}, \key{F4}, \key{F5}, \key{F6} & thumbnails, annotations, bookmarks, form\\
+\key{F7}, \key{F4}, \key{F12}, \key{F6} & thumbnails, annotations, bookmarks, form\\
+\key{F5} & revert the document to how it was last saved\\
 \key{F8} & search results\\
 \key{F9} & attached files\\
 \key{Ctrl+Shift+A} & show or hide the annotations\\

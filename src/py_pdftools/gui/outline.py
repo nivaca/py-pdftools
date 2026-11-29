@@ -79,7 +79,7 @@ class OutlineMixin:
         dock.hide()
         self.a_outline = dock.toggleViewAction()
         self.a_outline.setText(tr("Bookmarks"))
-        self.a_outline.setShortcut(QKeySequence("F5"))
+        self.a_outline.setShortcut(QKeySequence("F12"))  # (F5 is Revert)
         self.a_outline.setToolTip(tr("The bookmarks of the document (its outline), to go to its parts"))
         # Añadir uno (Ctrl+B, como en Okular) e ir al siguiente o al anterior, desde el menú Ver > Ir a.
         self.a_add_bookmark = QAction(tr("Add a bookmark here…"), self, shortcut=QKeySequence("Ctrl+B"))

@@ -385,7 +385,7 @@ Ver > Paneles > Archivos adjuntos (F9) hace la lista de los archivos adjuntos al
 documento o a sus páginas, para abrirlos, guardarlos, añadirlos o quitarlos;
 Ver > Paneles > Capas muestra u oculta las capas del contenido de las
 páginas, solo en la vista. Ver > Marcadores
-(F5) muestra los marcadores del documento (ocultos hasta que se piden) como un árbol que se puede
+(F12) muestra los marcadores del documento (ocultos hasta que se piden) como un árbol que se puede
 filtrar; su clic derecho los añade, renombra, mueve, sangra y les da
 estilo, o los saca de los títulos; Ctrl+B añade uno en el lugar visible, y Ver >
 Ir a tiene el marcador siguiente y el anterior. Los enlaces se siguen con un clic (con

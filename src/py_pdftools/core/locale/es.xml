@@ -14133,8 +14133,8 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>El sistema no tiene una voz con la cual leer (en Linux: speech-dispatcher)</tr>
   </text>
   <text>
-    <en>The text, from the page in view on, with the system's voice; the word said is highlighted. F12 again stops it</en>
-    <tr>El texto, desde la página a la vista, con la voz del sistema; la palabra que se dice se resalta. F12 otra vez la detiene</tr>
+    <en>The text, from the page in view on, with the system's voice; the word said is highlighted. Ctrl+F12 again stops it</en>
+    <tr>El texto, desde la página a la vista, con la voz del sistema; la palabra que se dice se resalta. Ctrl+F12 otra vez la detiene</tr>
   </text>
   <text>
     <en>The voice stopped: {error}</en>
@@ -16815,5 +16815,29 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>{path} is made a PDF by {command}, which is not installed</en>
     <tr>{path} lo convierte en PDF {command}, que no está instalado</tr>
+  </text>
+  <text>
+    <en>Revert</en>
+    <tr>Revertir</tr>
+  </text>
+  <text>
+    <en>The document as it was last saved: its file opened again, and what was changed since then dropped (after asking)</en>
+    <tr>El documento como se guardó la última vez: su archivo, abierto otra vez, y lo cambiado desde entonces, descartado (tras preguntar)</tr>
+  </text>
+  <text>
+    <en>Drop every change made to {file} since it was last saved, and open it again as it is on disk?</en>
+    <tr>¿Descartar todos los cambios hechos en {file} desde que se guardó la última vez, y abrirlo de nuevo tal como está en el disco?</tr>
+  </text>
+  <text>
+    <en>This can't be undone.</en>
+    <tr>Esto no se puede deshacer.</tr>
+  </text>
+  <text>
+    <en>{file} as it was last saved</en>
+    <tr>{file}, como se guardó la última vez</tr>
+  </text>
+  <text>
+    <en>Tabs</en>
+    <tr>Pestañas</tr>
   </text>
 </interface>

@@ -718,6 +718,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                              tip=tr("This document and another PDF page by page, side by side or "
                                                     "one over the other, with what looks different marked"))
         m.addSeparator()
+        self.a_revert = self._action(m, tr("Revert"), lambda: self.revert_document(), "F5",
+                                     tip=tr("The document as it was last saved: its file opened again, and what was "
+                                            "changed since then dropped (after asking)"))
         self.a_close = self._action(m, tr("Close document"), self.close_document,
                                     _keys(QKeySequence.StandardKey.Close, "Ctrl+W"),
                                     tip=tr("This document (its tab) only; the program stays open, with an empty "
@@ -940,9 +943,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                              "click turn them, Escape ends it"))
         # Leer en voz alta (véase readaloud.py): F12 empieza y termina; Mayús+F12 pausa
         self._voice = None
-        self.a_read_aloud = self._action(m, tr("Read aloud"), self.read_aloud, "F12",
+        # (Ctrl+F12: F12 opens the bookmarks, and Shift+F12 pauses the reading)
+        self.a_read_aloud = self._action(m, tr("Read aloud"), self.read_aloud, "Ctrl+F12",
                                          tip=tr("The text, from the page in view on, with the system's voice; the "
-                                                "word said is highlighted. F12 again stops it"))
+                                                "word said is highlighted. Ctrl+F12 again stops it"))
         self.a_read_aloud.setCheckable(True)
         self.a_read_pause = self._action(m, tr("Pause reading"), self.pause_reading, "Shift+F12")
         self.a_read_pause.setCheckable(True)
@@ -1164,6 +1168,28 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         """View > Page layout > Outline the links / the pictures (boxes.py), kept for the next time."""
         self.settings.setValue(key, "true" if on else "false")
         self.canvas.set_boxes(**{key.split("_")[1]: on})
+
+    def revert_document(self, ask: bool = True) -> bool:
+        """File > Revert (F5): the document opened again from its file, as it was last saved; with changes not
+        saved, after asking (ASK), since they are lost (Undo can't bring them back)."""
+        if self.path is None:
+            return False
+        self.canvas.commit_text()
+        self.keep_comment()
+        if self.is_modified() and ask and QMessageBox.question(
+                self, tr("Revert"),
+                tr("Drop every change made to {file} since it was last saved, and open it again as it is on disk?",
+                   file=self.path.name) + "\n\n" + tr("This can't be undone."),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                QMessageBox.StandardButton.Cancel) != QMessageBox.StandardButton.Yes:
+            return False
+        page = self.page
+        self.annotations, self.layers = list(self.saved), dict(self.saved_layers)
+        self.drop_work()  # (los cambios sin guardar se van: no hay nada que preguntar en open_path)
+        done = self.open_path(self.path, {"page": page + 1})
+        if done:
+            self.status(tr("{file} as it was last saved", file=self.path.name))
+        return done
 
     def reveal_document(self) -> bool:
         """File > Open the folder it is in: the document chosen in the file manager (core/reveal.py)."""
