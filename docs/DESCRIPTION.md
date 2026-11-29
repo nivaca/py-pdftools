@@ -3347,6 +3347,10 @@ pastes a picture only when another program copied last, which Qt knows
 From Papers, the misspelt words of the long fields of a form underlined,
 with the same highlighter as the annotations.
 
+From SumatraPDF, an area framed with Picture of an area printed alone,
+fitted to the sheet: it is drawn at the resolution that fills the sheet,
+up to 1,200 dots an inch, so a small table comes out sharp.
+
 Testing
 -------
 

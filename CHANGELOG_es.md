@@ -68,6 +68,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - La ortografía en los campos de varias líneas de los formularios (el panel
   Campos del formulario), con las sugerencias del diccionario en el clic
   derecho.
+- Imprimir esta zona (el menú de Imagen de una zona): solo la zona, ajustada
+  a la hoja.
 
 ## 1.31.0 — 2026-11-29
 

@@ -61,8 +61,29 @@ def print_document(parent, source: Path, annotations: list[Annotation], password
         doc.close()
 
 
-def render(printer, doc: pymupdf.Document, numbers: list[int]) -> bool:
-    """Draw pages NUMBERS of DOC on PRINTER (any QPagedPaintDevice: a QPdfWriter too), one on each sheet."""
+AREA_DPI = 1200  # (an area framed, fitted to the paper, is drawn at most at this resolution)
+
+
+def print_area(parent, source: Path, annotations: list[Annotation], password: str, page: int, rect,
+               with_them: bool = True) -> bool:
+    """Ask for a printer, and print only RECT of PAGE (in points of the page as shown), fitted to the paper, as
+    SumatraPDF prints a selection: a table, a figure, a column of a large page."""
+    printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+    printer.setDocName(source.name)
+    dialog = QPrintDialog(printer, parent)
+    dialog.setWindowTitle(tr("Print the area"))
+    if dialog.exec() != QPrintDialog.DialogCode.Accepted:
+        return False
+    doc = printable(source, annotations, password, with_them)
+    try:
+        return render(printer, doc, [page], clip=tuple(rect))
+    finally:
+        doc.close()
+
+
+def render(printer, doc: pymupdf.Document, numbers: list[int], clip: tuple | None = None) -> bool:
+    """Draw pages NUMBERS of DOC on PRINTER (any QPagedPaintDevice: a QPdfWriter too), one on each sheet; only
+    CLIP of them (points of the page as shown), if given, at the resolution that fills the sheet."""
     painter = QPainter()
     if not painter.begin(printer):
         return False
@@ -73,7 +94,15 @@ def render(printer, doc: pymupdf.Document, numbers: list[int]) -> bool:
             if i:
                 printer.newPage()
             # Sin .copy(): pix sigue vivo hasta que drawImage termina en esta misma vuelta.
-            pix = doc[n].get_pixmap(dpi=dpi, alpha=False)
+            if clip is not None:
+                # Una zona, a la resolución que llena la hoja (agrandada), con un tope
+                area = painter.viewport()
+                width, height = max(clip[2] - clip[0], 1), max(clip[3] - clip[1], 1)
+                fit = min(area.width() / (width / 72 * dpi), area.height() / (height / 72 * dpi))
+                pix = doc[n].get_pixmap(dpi=int(min(dpi * max(fit, 1), AREA_DPI)), alpha=False,
+                                        clip=pymupdf.Rect(clip))
+            else:
+                pix = doc[n].get_pixmap(dpi=dpi, alpha=False)
             image = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
             area = painter.viewport()
             # TODO: a landscape page on a portrait sheet is only shrunk, not turned; rotating it would

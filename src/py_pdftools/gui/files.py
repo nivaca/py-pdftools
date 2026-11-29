@@ -993,6 +993,24 @@ class FilesMixin:
         box.exec()
         return box.clickedButton() is flatten
 
+    def print_area_dialog(self, page: int, rect) -> bool:
+        """Print only RECT of PAGE (the menu of an area framed with Picture of an area), fitted to the paper."""
+        from .printing import print_area
+
+        if self.path is None:
+            return False
+        self.canvas.commit_text()
+        self.keep_comment()
+        try:
+            chosen = [self.annotations[i] for i in self.shown() if self.annotations[i].kind != "redact"]
+            done = print_area(self, self.file, chosen, self.password, page, rect)
+        except (AnnotateError, RuntimeError, ValueError) as e:
+            self.status(str(e), error=True)
+            return False
+        if done:
+            self.status(tr("Sent to the printer"))
+        return done
+
     def print_dialog(self) -> bool:
         if self.path is None:
             return False

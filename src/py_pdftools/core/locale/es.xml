@@ -17572,4 +17572,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>Pasted picture</en>
     <tr>Imagen pegada</tr>
   </text>
+  <text>
+    <en>Print the area</en>
+    <tr>Imprimir la zona</tr>
+  </text>
+  <text>
+    <en>Print this area…</en>
+    <tr>Imprimir esta zona…</tr>
+  </text>
 </interface>

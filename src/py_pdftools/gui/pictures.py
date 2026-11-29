@@ -63,6 +63,8 @@ class PicturesMixin:
         menu.addAction(tr("Copy the table in it"), lambda: self.copy_table(page, rect))
         # (una ventana pequeña con la zona, a la vista mientras se lee otra parte: snapshots.py)
         menu.addAction(tr("Keep it in sight (snapshot)"), lambda: self.take_snapshot(page, rect))
+        # (solo la zona, en la hoja entera: una tabla, una figura, una columna de una página grande)
+        menu.addAction(tr("Print this area…"), lambda: self.print_area_dialog(page, rect))
         # (leer de nuevo la zona con el OCR, en otro idioma si se quiere: ocring.py)
         menu.addAction(tr("Read it again (OCR)…"), lambda: self.read_area_again(page, rect))
         menu.addSeparator()

@@ -59,6 +59,8 @@ Debian package, the RPM, the wheel and the source, are on
   middle of the page, at most half its width.
 - Spelling in the fields of several lines of forms (the Form fields panel),
   with the dictionary's suggestions on the right click.
+- Print this area (the menu of Picture of an area): only the area, fitted to
+  the sheet.
 
 ## 1.31.0 — 2026-11-29
 

@@ -47,7 +47,7 @@ def test_the_picture_of_an_area(window, tmp_path, monkeypatch):
     drag(window, (60, 60), (150, 70), (290, 95))
     assert framed and framed[0][0] == 0
     assert menus == [["Copy as a picture", "Save as a picture…", "Copy the text in it", "Copy the table in it",
-                      "Keep it in sight (snapshot)", "Read it again (OCR)…", "",
+                      "Keep it in sight (snapshot)", "Print this area…", "Read it again (OCR)…", "",
                       "Crop the pages to this area…"]]
     page, rect = framed[0]
     assert abs(rect[0] - 60) < 2 and abs(rect[3] - 95) < 2
