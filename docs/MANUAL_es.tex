@@ -2010,6 +2010,13 @@ corta el documento en varios archivos: cada tantas páginas (una por
 página, con el nombre de su etiqueta), en páginas dadas, en sus marcadores
 de un nivel (cada parte con el nombre de su marcador: los capítulos de un
 libro, por ejemplo) o de modo que ninguna parte pase de un tamaño.
+\menu{Nombres} da a las partes nombres propios, con un patrón:
+\texttt{\{name\}} el del documento, \texttt{\{n\}} el número de la parte,
+\texttt{\{first\}} y \texttt{\{last\}} sus páginas, \texttt{\{label\}} la
+etiqueta de su primera página, \texttt{\{bookmark\}} su marcador y
+\texttt{\{date\}} la fecha de hoy; \texttt{\{name\}-cap\{n\}-p\{label\}}
+da \texttt{Smith-cap03-p45.pdf} (en la línea de órdenes,
+\texttt{-{}-split-names}).
 
 \shot{split_es}{0.45}{Dividir un documento.}
 

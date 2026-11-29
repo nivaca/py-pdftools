@@ -236,12 +236,18 @@ class ArrangeDialog(QDialog):
         self.most.setSpecialValueText(tr("no"))
         self.most.setToolTip(tr("No part bigger than this (to send by mail, to upload): each is measured as it is "
                                 "written"))
+        self.pattern = QLineEdit()
+        self.pattern.setPlaceholderText(tr("e.g. {name}-ch{n}-p{label} (empty: as usual)"))
+        self.pattern.setToolTip(tr("The names of the parts: {name} the document's, {n} the part's number, {first} "
+                                   "and {last} its pages, {label} its first page's label, {bookmark} its "
+                                   "bookmark, {date} today"))
         if mode == "split":
             form.addRow(tr("Every so many pages:"), self.every)
             form.addRow(tr("Or starting at pages:"), self.at)
             form.addRow(tr("Or at the bookmarks of level:"), self.at_level)
             form.addRow(tr("Or at most, each:"), self.most)
             form.addRow(tr("In the folder:"), self.target_folder)
+            form.addRow(tr("Names:"), self.pattern)
         self.labels = QComboBox()
         for code, text in arrange.LABEL_CHOICES.items():
             self.labels.addItem(tr(text), code)
@@ -311,15 +317,16 @@ class ArrangeDialog(QDialog):
             # (ver arrange.split_parts).
             at = arrange.parse_page_list(self.at.text(), n) if self.at.text().strip() else None
             folder = Path(self.target_folder.text().strip() or ".")
+            named = {"pattern": self.pattern.text().strip()} if self.pattern.text().strip() else {}
             # (lo primero que se dé manda: cada N páginas, las páginas de inicio, los marcadores, el tamaño)
             if self.every.value():
-                return {"every": self.every.value()}, folder
+                return {"every": self.every.value()} | named, folder
             if at:
-                return {"at": at}, folder
+                return {"at": at} | named, folder
             if self.at_level.value():
-                return {"bookmarks": self.at_level.value()}, folder
+                return {"bookmarks": self.at_level.value()} | named, folder
             if self.most.value():
-                return {"size": int(self.most.value() * 1_000_000)}, folder
+                return {"size": int(self.most.value() * 1_000_000)} | named, folder
             raise LabelError(tr("say how to split: every so many pages, at which pages, at the bookmarks, or "
                                 "by size"))
         raise LabelError(mode)

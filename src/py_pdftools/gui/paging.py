@@ -1072,7 +1072,11 @@ class PagesMixin:
             self.status(str(e), error=True)
             return False
         whole.unlink(missing_ok=True)
-        names = split.file_names(self.path.stem, parts)
+        try:
+            names = split.file_names(self.path.stem, parts, spec.get("pattern", ""), self.page_labels())
+        except LabelError as e:
+            self.status(str(e), error=True)
+            return False
         return self.write_parts([(folder / name, list(range(first, last + 1)))
                                  for name, (first, last, _) in zip(names, parts, strict=True)])
 

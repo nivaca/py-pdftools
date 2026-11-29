@@ -99,13 +99,37 @@ def plan(spec: dict, source: Path | bytes, password: str = "") -> list[Part]:
     return [(f, last, "") for f, last in arrange.split_parts(n, int(spec.get("every", 0)), spec.get("at"))]
 
 
-def file_names(stem: str, parts: list[Part]) -> list[str]:
-    """The names of the files of PARTS: STEM-1.pdf, STEM-2.pdf..., or STEM-01-Its name.pdf when it has one;
-    two parts never get the same name."""
+PATTERN_FIELDS = ("name", "n", "first", "last", "label", "bookmark", "date")
+
+
+def from_pattern(pattern: str, stem: str, k: int, width: int, part: Part, labels: list[str] | None) -> str:
+    """The name PATTERN makes of part K (as PDFsam and cpdf name the parts of a split): {name} the original's
+    name, {n} the part's number (with zeros: 01), {first} and {last} its pages, {label} its first page's label,
+    {bookmark} its bookmark (or what names it), {date} today (2026-11-29)."""
+    import datetime
+
+    first, last, name = part
+    label = labels[first - 1] if labels and 0 < first <= len(labels) and labels[first - 1] else str(first)
+    values = {"name": stem, "n": f"{k:0{width}}", "first": str(first), "last": str(last), "label": label,
+              "bookmark": name or f"{k:0{width}}", "date": datetime.date.today().isoformat()}
+    try:
+        made = pattern.format(**values)
+    except (KeyError, IndexError, ValueError) as e:
+        raise LabelError(tr("the pattern of the names is wrong: {error}; it may use {fields}", error=e,
+                            fields=", ".join("{" + f + "}" for f in PATTERN_FIELDS))) from None
+    return safe_name(made, 120)
+
+
+def file_names(stem: str, parts: list[Part], pattern: str = "", labels: list[str] | None = None) -> list[str]:
+    """The names of the files of PARTS: STEM-1.pdf, STEM-2.pdf..., or STEM-01-Its name.pdf when it has one; or as
+    PATTERN says (see from_pattern; LABELS: those of the pages); two parts never get the same name."""
     width = len(str(len(parts)))
     out, used = [], set()
     for k, (_, _, name) in enumerate(parts, 1):
-        base = f"{stem}-{k:0{width}}-{name}" if name else f"{stem}-{k}"
+        if pattern:
+            base = from_pattern(pattern, stem, k, width, parts[k - 1], labels)
+        else:
+            base = f"{stem}-{k:0{width}}-{name}" if name else f"{stem}-{k}"
         candidate, j = base, 2
         while candidate.lower() in used:
             candidate, j = f"{base}-{j}", j + 1

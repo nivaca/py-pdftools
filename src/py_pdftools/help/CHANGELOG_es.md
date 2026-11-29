@@ -76,6 +76,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - OCR: una nota para cada página leída, la parte de sus palabras leídas con
   confianza; las páginas mal leídas se nombran y quedan elegidas en las
   miniaturas (`py-pdftools ocr --report` escribe las notas).
+- Dividir: los nombres de las partes con un patrón ({name}, {n}, {first},
+  {last}, {label}, {bookmark}, {date}), en el diálogo y como
+  `--split-names`.
 
 ## 1.31.0 — 2026-11-29
 

@@ -598,11 +598,11 @@ usage: py-pdftools pages [-h] [--interface {en,es}] [--order PAGES]
                          [--replace PAGES PDF [FIRST] [PAGES PDF [FIRST] ...]]
                          [--extract PAGES] [--labels {follow,position}]
                          [--source-password PASSWORD] [--split-every N]
-                         [--split-at PAGES] [--split-bookmarks LEVEL]
-                         [--split-size MB] [-o OUTPUT | -i |
-                         --output-dir FOLDER] [--name-prefix TEXT]
-                         [--name-suffix TEXT] [-n] [--conform STANDARD]
-                         [--password PASSWORD]
+                         [--split-names PATTERN] [--split-at PAGES]
+                         [--split-bookmarks LEVEL] [--split-size MB]
+                         [-o OUTPUT | -i | --output-dir FOLDER]
+                         [--name-prefix TEXT] [--name-suffix TEXT] [-n]
+                         [--conform STANDARD] [--password PASSWORD]
                          FILE [FILE ...]
 
 Arrange the pages of PDFs: move, delete, duplicate, reverse or rotate them, put them in a new order, insert pages of another PDF or replace pages by them, and save some of them as a new file, or the whole as several.
@@ -662,6 +662,11 @@ the labels and the result:
   --source-password PASSWORD
                         the password of the PDFs of --insert and --replace
   --split-every N       save the result as files of N pages each
+  --split-names PATTERN
+                        the names of the parts of a split: {name}, {n} (its
+                        number), {first}, {last}, {label} (of its first
+                        page), {bookmark}, {date}; e.g.
+                        {name}-ch{n}-p{label}
   --split-at PAGES      save the result as files that start at PAGES
   --split-bookmarks LEVEL
                         save the result as files that start at its bookmarks

@@ -650,11 +650,11 @@ uso: py-pdftools pages [-h] [--interface {en,es}] [--order PÁGINAS]
                        [--replace PÁGINAS PDF [PRIMERA] [PÁGINAS PDF [PRIMERA] ...]]
                        [--extract PÁGINAS] [--labels {follow,position}]
                        [--source-password CONTRASEÑA] [--split-every N]
-                       [--split-at PÁGINAS] [--split-bookmarks NIVEL]
-                       [--split-size MB] [-o OUTPUT | -i |
-                       --output-dir CARPETA] [--name-prefix TEXTO]
-                       [--name-suffix TEXTO] [-n] [--conform NORMA]
-                       [--password CONTRASEÑA]
+                       [--split-names PATRÓN] [--split-at PÁGINAS]
+                       [--split-bookmarks NIVEL] [--split-size MB]
+                       [-o OUTPUT | -i | --output-dir CARPETA]
+                       [--name-prefix TEXTO] [--name-suffix TEXTO] [-n]
+                       [--conform NORMA] [--password CONTRASEÑA]
                        ARCHIVO [ARCHIVO ...]
 
 Ordena las páginas de los PDF: las mueve, borra, duplica, invierte o gira, las pone en un orden nuevo, inserta páginas de otro PDF o reemplaza páginas por ellas, y guarda algunas como un archivo nuevo, o el todo como varios.
@@ -721,6 +721,10 @@ las etiquetas y el resultado:
                         la contraseña de los PDF de --insert y --replace
   --split-every N       guardar el resultado en archivos de N páginas cada
                         uno
+  --split-names PATRÓN  los nombres de las partes de una división: {name},
+                        {n} (su número), {first}, {last}, {label} (de su
+                        primera página), {bookmark}, {date}; p. ej.
+                        {name}-cap{n}-p{label}
   --split-at PÁGINAS    guardar el resultado en archivos que empiezan en
                         PÁGINAS
   --split-bookmarks NIVEL

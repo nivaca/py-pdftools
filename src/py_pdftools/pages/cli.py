@@ -397,6 +397,9 @@ def build_parser(prog: str = "py-pdftools") -> argparse.ArgumentParser:
     g.add_argument("--source-password", default="", metavar=tr("PASSWORD"),
                    help=tr("the password of the PDFs of --insert and --replace"))
     g.add_argument("--split-every", type=int, metavar="N", help=tr("save the result as files of N pages each"))
+    g.add_argument("--split-names", metavar=tr("PATTERN"),
+                   help=tr("the names of the parts of a split: {name}, {n} (its number), {first}, {last}, {label} "
+                           "(of its first page), {bookmark}, {date}; e.g. {name}-ch{n}-p{label}"))
     g.add_argument("--split-at", metavar=tr("PAGES"), help=tr("save the result as files that start at PAGES"))
     g.add_argument("--split-bookmarks", type=int, metavar=tr("LEVEL"),
                    help=tr("save the result as files that start at its bookmarks of LEVEL (1: the chapters), named "
@@ -791,7 +794,12 @@ def split_command(a, make, write) -> int:
             else:
                 spec = {"size": int(a.split_size * 1_000_000)}
             parts = split.plan(spec, data.getvalue(), a.password)
-            names = split.file_names(f"{a.name_prefix}{path.stem}{a.name_suffix or ''}", parts)
+            from .labels import page_labels, read_labels
+
+            with pikepdf.open(io.BytesIO(data.getvalue()), password=a.password) as one:
+                names_of_pages = page_labels(read_labels(one), len(one.pages))
+            names = split.file_names(f"{a.name_prefix}{path.stem}{a.name_suffix or ''}", parts,
+                                     a.split_names or "", names_of_pages)
             folder = a.output_dir or path.parent
             for name, (first, last, _) in zip(names, parts, strict=True):
                 # Las partes se numeran desde 1: libro-1.pdf, libro-2.pdf... (o con su nombre: libro-01-Prólogo.pdf)

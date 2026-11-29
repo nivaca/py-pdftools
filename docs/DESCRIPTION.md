@@ -3362,6 +3362,11 @@ found in a dictionary; here it is the share of words Tesseract read with
 confidence, which needs no dictionary of the language, and the pages read
 poorly are chosen in the thumbnails, where Read again takes them.
 
+From PDFsam and cpdf, the names of the parts of a split from a pattern,
+with the original's name, the part's number, its pages, its first page's
+label, its bookmark and the date; two parts with the same name are still
+numbered apart.
+
 Testing
 -------
 

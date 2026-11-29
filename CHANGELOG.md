@@ -67,6 +67,9 @@ Debian package, the RPM, the wheel and the source, are on
 - OCR: a mark for each page read, the share of its words read with
   confidence; the pages read poorly are named and chosen in the thumbnails
   (`py-pdftools ocr --report` prints the marks).
+- Split: the names of the parts from a pattern ({name}, {n}, {first},
+  {last}, {label}, {bookmark}, {date}), in the dialog and as
+  `--split-names`.
 
 ## 1.31.0 — 2026-11-29
 

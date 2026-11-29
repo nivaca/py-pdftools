@@ -1902,7 +1902,13 @@ least one page). \menu{Arrange pages\then Extract pages} does what
 document into several files: every so many pages (one per page, named
 after its label), at given pages, at its bookmarks of a level (each part
 named after its bookmark: the chapters of a book, for instance), or so
-that no part is bigger than a size.
+that no part is bigger than a size. \menu{Names} gives the parts names of
+your own, from a pattern: \texttt{\{name\}} the document's, \texttt{\{n\}}
+the part's number, \texttt{\{first\}} and \texttt{\{last\}} its pages,
+\texttt{\{label\}} its first page's label, \texttt{\{bookmark\}} its
+bookmark and \texttt{\{date\}} today; \texttt{\{name\}-ch\{n\}-p\{label\}}
+makes \texttt{Smith-ch03-p45.pdf} (on the command line,
+\texttt{-{}-split-names}).
 
 \shot{split_en}{0.45}{Splitting a document.}
 

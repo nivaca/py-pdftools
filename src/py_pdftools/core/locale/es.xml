@@ -17624,4 +17624,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>pages {pages} read poorly (chosen in the thumbnails)</en>
     <tr>páginas {pages} mal leídas (elegidas en las miniaturas)</tr>
   </text>
+  <text>
+    <en>Names:</en>
+    <tr>Nombres:</tr>
+  </text>
+  <text>
+    <en>PATTERN</en>
+    <tr>PATRÓN</tr>
+  </text>
+  <text>
+    <en>The names of the parts: {name} the document's, {n} the part's number, {first} and {last} its pages, {label} its first page's label, {bookmark} its bookmark, {date} today</en>
+    <tr>Los nombres de las partes: {name} el del documento, {n} el número de la parte, {first} y {last} sus páginas, {label} la etiqueta de su primera página, {bookmark} su marcador, {date} la fecha de hoy</tr>
+  </text>
+  <text>
+    <en>e.g. {name}-ch{n}-p{label} (empty: as usual)</en>
+    <tr>p. ej. {name}-cap{n}-p{label} (vacío: como siempre)</tr>
+  </text>
+  <text>
+    <en>the names of the parts of a split: {name}, {n} (its number), {first}, {last}, {label} (of its first page), {bookmark}, {date}; e.g. {name}-ch{n}-p{label}</en>
+    <tr>los nombres de las partes de una división: {name}, {n} (su número), {first}, {last}, {label} (de su primera página), {bookmark}, {date}; p. ej. {name}-cap{n}-p{label}</tr>
+  </text>
+  <text>
+    <en>the pattern of the names is wrong: {error}; it may use {fields}</en>
+    <tr>el patrón de los nombres está mal: {error}; puede usar {fields}</tr>
+  </text>
 </interface>
