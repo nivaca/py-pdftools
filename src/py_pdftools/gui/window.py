@@ -549,6 +549,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_version = self._action(sub, tr("As another PDF version…"), lambda: self.save_version_dialog(),
                                       tip=tr("The same document, saying it is another version of PDF (1.3 to "
                                              "2.0), for programs that ask for one"))
+        self.a_recolor = self._action(sub, tr("In grey or CMYK…"), lambda: self.save_recolored_dialog(),
+                                      tip=tr("Every colour of the pages, of their pictures and of the "
+                                             "annotations made grey (to print in black and white), CMYK or "
+                                             "RGB"))
         self.a_linearize = self._action(sub, tr("Linearized (fast web view)…"),
                                         lambda: self.save_linearized_dialog(),
                                         tip=tr("The same document written with its first page first, so that a "

@@ -418,7 +418,10 @@ too), and the annotations as a report in Markdown or in plain text; File > Save 
 copy > As another PDF version makes a copy that says it is PDF 1.3 to
 2.0, naming what the document uses that the version chosen doesn't have;
 Save a copy > Linearized (fast web view) writes the document with its first
-page first, so that a browser shows it before the whole file has come.
+page first, so that a browser shows it before the whole file has come;
+Save a copy > In grey or CMYK makes every colour of the pages, their
+pictures and the annotations grey (to print in black and white), CMYK or
+RGB.
 Pages > Arrange pages > Split cuts a document every so many pages (one per
 page, named after their labels), at given pages, at its bookmarks (each
 part named after its bookmark), or so that no part is bigger than a size.

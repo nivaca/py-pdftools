@@ -14916,4 +14916,52 @@ Should the saved PDF also contain the annotations?</en>
     <en>words</en>
     <tr>palabras</tr>
   </text>
+  <text>
+    <en>CMYK</en>
+    <tr>CMYK</tr>
+  </text>
+  <text>
+    <en>RGB</en>
+    <tr>RGB</tr>
+  </text>
+  <text>
+    <en>Changing the colours…</en>
+    <tr>Cambiando los colores…</tr>
+  </text>
+  <text>
+    <en>Every colour of the pages, of their pictures and of the annotations made grey (to print in black and white), CMYK or RGB</en>
+    <tr>Todos los colores de las páginas, de sus imágenes y de las anotaciones, en gris (para imprimir en blanco y negro), CMYK o RGB</tr>
+  </text>
+  <text>
+    <en>Every colour of the pages, their pictures and the annotations, in:</en>
+    <tr>Todos los colores de las páginas, sus imágenes y las anotaciones, en:</tr>
+  </text>
+  <text>
+    <en>In grey or CMYK…</en>
+    <tr>En gris o CMYK…</tr>
+  </text>
+  <text>
+    <en>Save a copy in other colours</en>
+    <tr>Guardar una copia en otros colores</tr>
+  </text>
+  <text>
+    <en>Saved {path}, in grey</en>
+    <tr>Se guardó {path}, en gris</tr>
+  </text>
+  <text>
+    <en>Saved {path}, in RGB</en>
+    <tr>Se guardó {path}, en RGB</tr>
+  </text>
+  <text>
+    <en>Saved {path}, in CMYK</en>
+    <tr>Se guardó {path}, en CMYK</tr>
+  </text>
+  <text>
+    <en>The colours could not be changed: {error}</en>
+    <tr>No se pudieron cambiar los colores: {error}</tr>
+  </text>
+  <text>
+    <en>Unknown colours: {components}</en>
+    <tr>Colores desconocidos: {components}</tr>
+  </text>
 </interface>

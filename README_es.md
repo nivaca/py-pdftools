@@ -443,7 +443,9 @@ Guardar una copia > Como otra versión de PDF hace una copia que dice ser PDF
 1.3 a 2.0, y nombra lo que el documento usa que la versión elegida no
 tiene; Guardar una copia > Linealizada (vista web rápida) escribe el
 documento con su primera página al principio, para que un navegador la
-muestre antes de que llegue todo el archivo. Páginas > Ordenar páginas > Dividir corta un documento cada tantas
+muestre antes de que llegue todo el archivo; Guardar una copia > En gris o
+CMYK pone en gris (para imprimir en blanco y negro), en CMYK o en RGB todos
+los colores de las páginas, sus imágenes y las anotaciones. Páginas > Ordenar páginas > Dividir corta un documento cada tantas
 páginas (una por página, con el nombre de su etiqueta), en páginas dadas,
 en sus marcadores (cada parte con el nombre de su marcador) o de modo que
 ninguna parte pase de un tamaño. Desde la línea de órdenes:

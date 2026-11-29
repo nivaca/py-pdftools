@@ -169,6 +169,41 @@ class FilesMixin:
                        before=current))
         return True
 
+    def ask_colours(self) -> int | None:
+        """The colours of the copy (1 grey, 3 RGB, 4 CMYK); None if cancelled."""
+        from PySide6.QtWidgets import QInputDialog
+
+        from ..pages.recolor import SPACES
+
+        names = [tr(name) for name in SPACES.values()]
+        name, ok = QInputDialog.getItem(self, tr("Save a copy in other colours"),
+                                        tr("Every colour of the pages, their pictures and the annotations, in:"),
+                                        names, 0, False)
+        return list(SPACES)[names.index(name)] if ok else None
+
+    def save_recolored_dialog(self) -> bool:
+        """File > Save a copy > In grey or CMYK: the document as last saved, its colours changed."""
+        from ..pages import recolor
+        from .redact import background
+
+        if self.path is None:
+            return False
+        components = self.ask_colours()
+        if components is None:
+            return False
+        suffix = {1: "grey", 3: "rgb", 4: "cmyk"}[components]
+        target = self.ask_new_pdf(tr("Save a copy in other colours"), f"{self.path.stem}-{suffix}.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            background.run(self, tr("Changing the colours…"), recolor.recolor, self.file, target, components,
+                           self.password)
+        except recolor.RecolorError as e:
+            self.status(str(e), error=True)
+            return False
+        self.status(tr(recolor.SAVED[components], path=target))
+        return True
+
     def save_linearized_dialog(self) -> bool:
         """File > Save a copy > Linearized (fast web view): the document as last saved, its first page first."""
         from ..pages import version
