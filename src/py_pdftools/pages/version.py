@@ -33,6 +33,9 @@ def _open(path: Path, password: str) -> pikepdf.Pdf:
         return pikepdf.open(path, password=password)
     except pikepdf.PasswordError:
         raise VersionError(tr("{path} is protected by a password", path=path)) from None
+    except FileNotFoundError:
+        # (un archivo que no existe no es un PDF ilegible: se dice tal cual)
+        raise VersionError(tr("{path} not found", path=path)) from None
     except (pikepdf.PdfError, OSError) as e:
         raise VersionError(tr("{path} cannot be read as a PDF: {error}", path=path, error=e)) from None
 

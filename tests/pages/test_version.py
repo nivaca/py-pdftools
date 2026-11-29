@@ -68,6 +68,9 @@ def test_command_line(doc, tmp_path, capsys):
     assert main(["pdf-version", str(doc), "--set", "1.4", "-o", str(tmp_path / "o.pdf")]) == 0
     assert "Layers" in capsys.readouterr().err and V.version_of(tmp_path / "o.pdf") == "1.4"
     assert main(["pdf-version", str(doc), "--set", "1.4"]) == 1
+    capsys.readouterr()
+    assert main(["pdf-version", str(tmp_path / "none.pdf")]) == 1
+    assert capsys.readouterr().err.strip().endswith("none.pdf not found")
 
 
 def test_linearized(doc, tmp_path):
