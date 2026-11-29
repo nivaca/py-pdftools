@@ -11,7 +11,9 @@ from py_pdftools.core import rendering
 def sample(path):
     doc = pymupdf.open()
     page = doc.new_page(width=200, height=200)
-    page.insert_image(pymupdf.Rect(0, 0, 200, 100), pixmap=pymupdf.Pixmap(pymupdf.csRGB, (0, 0, 8, 8), 0))
+    black = pymupdf.Pixmap(pymupdf.csRGB, (0, 0, 8, 8), 0)
+    black.clear_with(0)  # (a new pixmap's pixels are whatever was in memory: black, surely)
+    page.insert_image(pymupdf.Rect(0, 0, 200, 100), pixmap=black)
     page.insert_text((20, 150), "Text", fontsize=30)
     doc.save(path)
     return path

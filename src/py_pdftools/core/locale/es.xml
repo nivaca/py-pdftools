@@ -17612,4 +17612,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages chosen</en>
     <tr>{count} páginas elegidas</tr>
   </text>
+  <text>
+    <en>page {pages} read poorly (chosen in the thumbnails)</en>
+    <tr>página {pages} mal leída (elegida en las miniaturas)</tr>
+  </text>
+  <text>
+    <en>page {page}: {share}% of its words read with confidence</en>
+    <tr>página {page}: {share}% de sus palabras leídas con confianza</tr>
+  </text>
+  <text>
+    <en>pages {pages} read poorly (chosen in the thumbnails)</en>
+    <tr>páginas {pages} mal leídas (elegidas en las miniaturas)</tr>
+  </text>
 </interface>

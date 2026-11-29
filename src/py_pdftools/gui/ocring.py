@@ -247,8 +247,22 @@ class OcrMixin:
         if done:
             words = ntr("{count} word", "{count} words", written[0])
             extra = ", " + ntr("{count} page turned", "{count} pages turned", turned) if turned else ""
+            # Las páginas mal leídas (pocas palabras leídas con confianza), elegidas en las miniaturas: para
+            # revisarlas o leerlas de nuevo, sin leer todo el libro
+            poor = ocr.poor_pages(results, self._ocr_doubtful())
+            if poor:
+                from ..core.docinfo import page_ranges
+
+                self._choose_rows(poor)
+                extra += "; " + ntr("page {pages} read poorly (chosen in the thumbnails)",
+                                    "pages {pages} read poorly (chosen in the thumbnails)", len(poor),
+                                    pages=page_ranges([n + 1 for n in poor]))
             self.status(f"{message}: {words}{extra}")
         return done
+
+    def _ocr_doubtful(self) -> float:
+        options = getattr(self, "ocr_options", None)
+        return float(options.doubtful.value()) if options is not None else float(ocr.setting("ocr_doubtful", 60))
 
     def ask_area_language(self) -> str | None:
         """The language to read an area in (that of the settings, at first); None if cancelled."""

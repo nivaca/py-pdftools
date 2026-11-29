@@ -64,6 +64,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Choose the pages (the thumbnails' right click): the blank ones, those with
   pictures, without text, lying across, or containing a word; then Delete
   deletes them.
+- OCR: a mark for each page read, the share of its words read with
+  confidence; the pages read poorly are named and chosen in the thumbnails
+  (`py-pdftools ocr --report` prints the marks).
 
 ## 1.31.0 — 2026-11-29
 

@@ -1779,6 +1779,14 @@ Tesseract was not sure of are shown, each beside its picture, to be
 corrected before the text is written; how sure is sure enough is set in
 \menu{Doubtful below}.
 
+\index{ocr@OCR!quality of the pages}%
+Each page read gets a mark: the share of its words read with confidence.
+The pages read poorly (fewer than four words in five) are named in the
+status bar and chosen in the thumbnails, to check them or read them again
+(in another language, or with their scans cleaned first), without reading
+the whole book. \texttt{py-pdftools ocr -{}-report} prints each page's
+mark.
+
 \index{tesseract@Tesseract}\index{ocr@OCR}\index{ocr@OCR!languages}\index{ocr@OCR!models}\index{ocr@OCR!turning pages}\index{language of the interface}%
 \menu{OCR\then Languages} (figure~\ref{fig:ocr_languages_en}) lists every
 language Tesseract can read, and downloads, updates or removes its more

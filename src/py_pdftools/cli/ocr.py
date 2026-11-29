@@ -96,6 +96,10 @@ def _read(a, source: Path) -> None:
             for r in results:
                 for w in r.doubtful(a.doubtful):
                     print(f"{r.number + 1}\t{w.confidence:.0f}\t{w.text}")
+            # (la nota de cada página: la parte de sus palabras leídas con confianza)
+            for r in results:
+                print(tr("page {page}: {share}% of its words read with confidence", page=r.number + 1,
+                         share=round(r.quality(a.doubtful) * 100)))
         target.parent.mkdir(parents=True, exist_ok=True)
         annots.save_doc(doc, target)
         doubtful = sum(len(r.doubtful(a.doubtful)) for r in results)

@@ -4267,19 +4267,23 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             if not ok or not word.strip():
                 return []
         found = pagepick.pick(self.doc, kind, word or "")
+        self._choose_rows(found)
+        self.status(ntr("{count} page chosen", "{count} pages chosen", len(found)))
+        return found
+
+    def _choose_rows(self, rows: list[int]):
+        """Pages ROWS (0-based) chosen in the thumbnails, the first in view, the focus there (Delete deletes them)."""
         self.pages.blockSignals(True)
         self.pages.clearSelection()
-        for n in found:
+        for n in rows:
             item = self.pages.item(n)
             if item is not None:
                 item.setSelected(True)
         self.pages.blockSignals(False)
         self._thumbs_selection_changed()
-        if found:
-            self.pages.scrollToItem(self.pages.item(found[0]))
+        if rows and self.pages.item(rows[0]) is not None:
+            self.pages.scrollToItem(self.pages.item(rows[0]))
             self.pages.setFocus()  # (así Supr las borra enseguida)
-        self.status(ntr("{count} page chosen", "{count} pages chosen", len(found)))
-        return found
 
     def select_all_pages(self):
         """Every page chosen in the thumbnails (and in Foliate's list, which follows them)."""

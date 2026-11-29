@@ -1879,6 +1879,14 @@ palabras de las que Tesseract no estuvo seguro se muestran, cada una junto
 a su imagen, para corregirlas antes de escribir el texto; cuánta seguridad
 basta se fija en \menu{Dudosa por debajo de}.
 
+\index{ocr@OCR!calidad de las páginas}%
+Cada página leída recibe una nota: la parte de sus palabras leídas con
+confianza. Las páginas mal leídas (menos de cuatro palabras de cada cinco)
+se nombran en la barra de estado y quedan elegidas en las miniaturas, para
+revisarlas o leerlas de nuevo (en otro idioma, o con sus escaneos limpios
+antes), sin leer todo el libro. \texttt{py-pdftools ocr -{}-report}
+escribe la nota de cada página.
+
 \index{tesseract@Tesseract}\index{ocr@OCR}\index{ocr@OCR!idiomas}\index{ocr@OCR!modelos}\index{ocr@OCR!girar paginas@girar páginas}\index{idioma de la interfaz}%
 \menu{OCR\then Idiomas} (figura~\ref{fig:ocr_languages_es}) lista todos
 los idiomas que Tesseract puede leer, y descarga, actualiza o quita sus

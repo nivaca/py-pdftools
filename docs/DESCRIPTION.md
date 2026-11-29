@@ -3356,6 +3356,12 @@ that Delete removes the blank backs of a scan at once. A blank page here
 has no text and hardly any ink: the test of OCR, which only skips what is
 not worth reading, let a page of one line pass.
 
+From OCRmyPDF, a mark of how well each page was read, to find the bad
+pages of a long book without reading it all. OCRmyPDF counts the words
+found in a dictionary; here it is the share of words Tesseract read with
+confidence, which needs no dictionary of the language, and the pages read
+poorly are chosen in the thumbnails, where Read again takes them.
+
 Testing
 -------
 

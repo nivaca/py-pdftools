@@ -105,3 +105,12 @@ def test_the_command_line_forced(tmp_path):
     assert main(["ocr", str(scans(tmp_path)), "-l", "eng", "--force", "-o", str(out)]) == 0
     third = pymupdf.open(out)[2]
     assert "Real" in third.get_text() and not ocr.visible_text(third)
+
+
+def test_the_quality_of_each_page():
+    """The share of the words of a page read with confidence; the pages below POOR are read poorly."""
+    good = PageResult(0, 0, tuple(Word("a", (0, 0, 1, 1), 95, (1, 1, i)) for i in range(10)))
+    bad = PageResult(1, 0, tuple(Word("a", (0, 0, 1, 1), 95 if i < 6 else 20, (1, 1, i)) for i in range(10)))
+    empty = PageResult(2, 0, ())
+    assert good.quality() == 1.0 and abs(bad.quality() - 0.6) < 1e-9 and empty.quality() == 1.0
+    assert ocr.poor_pages([good, bad, empty]) == [1]

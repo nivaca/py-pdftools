@@ -73,6 +73,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Elegir las páginas (el clic derecho de las miniaturas): las que están en
   blanco, las que tienen imágenes, las que no tienen texto, las apaisadas o
   las que contienen una palabra; luego Supr las borra.
+- OCR: una nota para cada página leída, la parte de sus palabras leídas con
+  confianza; las páginas mal leídas se nombran y quedan elegidas en las
+  miniaturas (`py-pdftools ocr --report` escribe las notas).
 
 ## 1.31.0 — 2026-11-29
 

@@ -112,6 +112,19 @@ class PageResult:
     def doubtful(self, below: float = DOUBTFUL) -> list[Word]:
         return [w for w in self.words if w.confidence < below]
 
+    def quality(self, below: float = DOUBTFUL) -> float:
+        """The share of the words of the page read with confidence (not doubtful), 0 to 1: a mark of how well the
+        page was read, as OCRmyPDF's; 1 for a page without words."""
+        return 1.0 - len(self.doubtful(below)) / len(self.words) if self.words else 1.0
+
+
+POOR = 0.8  # (a page with fewer of its words read with confidence than this was read poorly: see PageResult.quality)
+
+
+def poor_pages(results: list[PageResult], below: float = DOUBTFUL) -> list[int]:
+    """The pages (0-based) of RESULTS read poorly (see POOR), to check them, or to read them again."""
+    return [r.number for r in results if r.quality(below) < POOR]
+
 
 # ----------------------------------------------------------------- tesseract and its languages
 
