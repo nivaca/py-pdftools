@@ -397,6 +397,13 @@ def _open_source(path: str, password: str = "") -> Pdf:
     return _SOURCES[key]
 
 
+def forget_source(path: str) -> None:
+    """Close the PDF at PATH kept open as a source (once the document that copied from it is saved): on Windows a
+    file held open can't be removed, and a temporary source must be."""
+    for key in [k for k in _SOURCES if k[0] == Path(path).resolve()]:
+        _SOURCES.pop(key).close()
+
+
 def source_count(path: str, password: str = "") -> int:
     return len(_open_source(path, password).pages)
 

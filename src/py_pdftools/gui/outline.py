@@ -521,7 +521,7 @@ class OutlineMixin:
         to it (see pages/contents.py); TITLE, else asked for. One change of the document."""
         import tempfile
 
-        from ..pages import contents, labels, view
+        from ..pages import arrange, contents, labels, view
 
         toc = self.doc.get_toc(simple=False) if self.doc is not None else []
         if not toc:
@@ -553,7 +553,12 @@ class OutlineMixin:
             return self.transform(apply, page=0, message=ntr("A contents page made of the bookmarks",
                                                              "{count} contents pages made of the bookmarks", count))
         finally:
-            os.remove(source)
+            # (guardado ya el documento: la fuente se cierra, y en Windows puede borrarse)
+            arrange.forget_source(source)
+            try:
+                os.remove(source)
+            except OSError:
+                pass
 
 
 def _parents(item: QTreeWidgetItem) -> list[QTreeWidgetItem]:

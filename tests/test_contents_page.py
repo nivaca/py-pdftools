@@ -71,3 +71,13 @@ def test_the_panel_makes_it_as_one_change(tmp_path, monkeypatch):
     assert w.count == 10
     w.maybe_discard = lambda: True
     w.close()
+
+
+def test_the_temporary_source_is_let_go(tmp_path):
+    """(on Windows a file held open can't be removed: the source of the contents is closed once saved)"""
+    from py_pdftools.cli import main
+    from py_pdftools.pages import arrange
+
+    source = book(tmp_path / "book.pdf", False)
+    assert main(["bookmarks", "contents", str(source), "-o", str(tmp_path / "out.pdf")]) == 0
+    assert not arrange._SOURCES

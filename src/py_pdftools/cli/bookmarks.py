@@ -51,7 +51,7 @@ def _contents(a, doc, prog: str) -> int:
 
     import pikepdf
 
-    from ..pages import contents, labels
+    from ..pages import arrange, contents, labels
 
     toc = doc.get_toc(simple=False)
     if not toc:
@@ -71,7 +71,12 @@ def _contents(a, doc, prog: str) -> int:
                 labels.write_labels(pdf, after)
             pdf.save(a.output)
         finally:
-            os.remove(source)
+            # (la fuente, abierta hasta guardar, se cierra: en Windows no se borra un archivo abierto)
+            arrange.forget_source(source)
+            try:
+                os.remove(source)
+            except OSError:
+                pass
     print(tr("Wrote {path} ({count} bookmarks)", path=a.output, count=len(lines)))
     return 0
 
