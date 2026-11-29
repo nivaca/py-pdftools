@@ -15148,4 +15148,72 @@ Should the saved PDF also contain the annotations?</en>
     <en>With text as outlines…</en>
     <tr>Con el texto como contornos…</tr>
   </text>
+  <text>
+    <en>Another PDF over or under the pages</en>
+    <tr>Otro PDF encima o debajo de las páginas</tr>
+  </text>
+  <text>
+    <en>Another PDF over or under…</en>
+    <tr>Otro PDF encima o debajo…</tr>
+  </text>
+  <text>
+    <en>Its first page on every page</en>
+    <tr>Su primera página en todas las páginas</tr>
+  </text>
+  <text>
+    <en>Its first page on the first, its second on all the others (a letterhead)</en>
+    <tr>Su primera página en la primera, la segunda en todas las demás (un membrete)</tr>
+  </text>
+  <text>
+    <en>Its pages over and over: the first, the second… and again</en>
+    <tr>Sus páginas una y otra vez: la primera, la segunda… y otra vez</tr>
+  </text>
+  <text>
+    <en>Over the pages (a stamp, a form filled in)</en>
+    <tr>Encima de las páginas (un sello, un formulario lleno)</tr>
+  </text>
+  <text>
+    <en>PDF:</en>
+    <tr>PDF:</tr>
+  </text>
+  <text>
+    <en>Page by page: its first on the first, its second on the second…</en>
+    <tr>Página por página: su primera en la primera, su segunda en la segunda…</tr>
+  </text>
+  <text>
+    <en>Scaled to fit each page</en>
+    <tr>A escala para caber en cada página</tr>
+  </text>
+  <text>
+    <en>The PDF to put over or under</en>
+    <tr>El PDF que va encima o debajo</tr>
+  </text>
+  <text>
+    <en>The PDF whose pages go on these</en>
+    <tr>El PDF cuyas páginas van sobre estas</tr>
+  </text>
+  <text>
+    <en>The pages of another PDF over or under these, page by page: a letterhead, a background, a form</en>
+    <tr>Las páginas de otro PDF encima o debajo de estas, página por página: un membrete, un fondo, un formulario</tr>
+  </text>
+  <text>
+    <en>Under the pages (a letterhead, a background)</en>
+    <tr>Debajo de las páginas (un membrete, un fondo)</tr>
+  </text>
+  <text>
+    <en>Unknown way of giving the pages: {mapping}</en>
+    <tr>Manera desconocida de repartir las páginas: {mapping}</tr>
+  </text>
+  <text>
+    <en>Unticked, at its own size, from the top left corner of the page</en>
+    <tr>Sin marcar, a su tamaño, desde la esquina superior izquierda de la página</tr>
+  </text>
+  <text>
+    <en>{name} over the pages</en>
+    <tr>{name} encima de las páginas</tr>
+  </text>
+  <text>
+    <en>{name} under the pages</en>
+    <tr>{name} debajo de las páginas</tr>
+  </text>
 </interface>

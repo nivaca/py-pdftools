@@ -25,7 +25,7 @@ Las bibliotecas que py-pdftools necesita
 | Software | Versión | Licencia | Qué hace py-pdftools con él |
 |---|---|---|---|
 | [PyMuPDF](https://github.com/pymupdf/PyMuPDF) (con MuPDF) | 2.1 | AGPL-3.0 (o una licencia comercial de Artifex) | Dibuja las páginas, lee y escribe anotaciones, censura, capas de OCR, formularios, enlaces, exportaciones, copias en gris o CMYK (como «mutool recolor»), el texto hecho contornos (como «mutool clean -v») |
-| [pikepdf](https://github.com/pikepdf/pikepdf) (con qpdf) | 10.18 | MPL-2.0 (qpdf: Apache-2.0) | Etiquetas de página, encabezados y pies, capas, orden de las páginas, imposición, contraseñas, copias linealizadas, revisar y reparar archivos |
+| [pikepdf](https://github.com/pikepdf/pikepdf) (con qpdf) | 10.18 | MPL-2.0 (qpdf: Apache-2.0) | Etiquetas de página, encabezados y pies, capas, orden de las páginas, imposición, contraseñas, copias linealizadas, revisar y reparar archivos, otro PDF encima o debajo de las páginas (como «qpdf --overlay», «--underlay») |
 | [PySide6](https://pyside.org) y Shiboken6 (con Qt 6) | 6.12 | LGPL-3.0-only (o GPL-2.0-only o GPL-3.0-only) | La ventana |
 | [reportlab](https://www.reportlab.com/) | 5.1 | BSD-3-Clause | El texto de la imposición (marcas, rótulos) |
 

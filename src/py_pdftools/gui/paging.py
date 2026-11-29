@@ -169,6 +169,10 @@ class PagesMixin:
         self.m_headfoot.aboutToShow.connect(lambda: self._fill_stamp_menu(self.m_headfoot, stamps.HEADER_FOOTER))
         self.m_watermark = m.addMenu(tr("Watermark"))
         self.m_watermark.aboutToShow.connect(lambda: self._fill_stamp_menu(self.m_watermark, stamps.WATERMARK))
+        # (otro PDF encima o debajo, página por página: un membrete, un fondo; pages/overlay.py)
+        self.a_overlay = self._action(m, tr("Another PDF over or under…"), lambda: self.overlay_dialog(),
+                                      tip=tr("The pages of another PDF over or under these, page by page: a "
+                                             "letterhead, a background, a form"))
         m.addAction(self.a_pages_copy)
         m.addAction(self.a_pages_move)
         m.addSeparator()
@@ -755,6 +759,29 @@ class PagesMixin:
             view.write_view(pdf, opening)
 
         return self.transform(apply, page=(page or 1) - 1, message=op.describe())
+
+    def ask_overlay(self) -> dict | None:
+        """The options of Another PDF over or under; None if cancelled."""
+        from .overlay_dialog import OverlayDialog
+
+        dialog = OverlayDialog(self.last_dir(), self)
+        return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
+
+    def overlay_dialog(self) -> bool:
+        """Pages > Another PDF over or under: its pages on these, as a step of the history."""
+        from ..pages import overlay
+
+        if self.path is None:
+            return False
+        options = self.ask_overlay()
+        if options is None:
+            return False
+        def apply(pdf):
+            overlay.stick(pdf, options["other"], options["under"], options["mapping"], fit=options["fit"])
+
+        name = options["other"].name
+        return self.transform(apply, message=tr("{name} under the pages", name=name) if options["under"]
+                              else tr("{name} over the pages", name=name))
 
     def page_sorter(self) -> bool:
         """View > Page sorter: every page, large, to put in order, turn, duplicate or delete; what is done there
