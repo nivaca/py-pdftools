@@ -3183,7 +3183,8 @@ its glyph and another says that each code is that character, so any reader
 gets the text back. The widths come from the font's own tables, read in
 Python. A word of Hebrew or Arabic is written in the order it is seen,
 since the readers turn it back. The words of a page turned a quarter had
-been stretched across instead of along; they now have their length.
+been stretched across instead of along; they now have their length. All
+this came out as 1.30.0.
 
 Testing
 -------

@@ -5,7 +5,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.30.0 — 2026-11-29
 
 - Arreglado: el texto que el OCR escribe en un documento perdía toda letra
   fuera de Latin-1. El griego, el cirílico, el hebreo o el árabe que
