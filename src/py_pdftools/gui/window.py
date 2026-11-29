@@ -338,6 +338,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._build_layers()
         self._init_snapshots()
         self._init_syncing()
+        from ..core import config as _config
+
+        self.canvas.text_order = str(_config.get("text_order") or "columns")  # (core/readingorder.py)
         self._init_objects()
         self.show_start()
         self._build_history()

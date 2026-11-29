@@ -53,6 +53,7 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # (la ortografía de lo escrito en las anotaciones, core/spelling.py; "": el diccionario más cercano al
             # idioma de la interfaz)
             "spell_check": True, "spell_language": "",
+            "text_order": "columns",  # (text_order: words by columns, XY cut, or as the file has them: core/readingorder.py)
             "start_screen": True,  # (start_screen: the recent documents when a window has none: gui/startscreen.py)
             "synctex_editor": "",  # (synctex_editor: a name of core/synctex.py's EDITORS, or a command; "": one found)
             # (ask_*: preguntar por la selección a un modelo de lenguaje, desactivado al principio; core/ask.py)

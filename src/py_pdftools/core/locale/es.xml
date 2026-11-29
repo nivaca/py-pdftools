@@ -16860,4 +16860,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>The formula is empty</en>
     <tr>La fórmula está vacía</tr>
   </text>
+  <text>
+    <en>By columns (one after the other)</en>
+    <tr>Por columnas (una tras otra)</tr>
+  </text>
+  <text>
+    <en>As the file has it</en>
+    <tr>Como lo tiene el archivo</tr>
+  </text>
+  <text>
+    <en>The order in which text is selected, copied and gone through with the caret. By columns: a page in two columns reads one column, then the other, whatever order the file keeps its text in</en>
+    <tr>El orden en que el texto se selecciona, se copia y se recorre con el cursor. Por columnas: una página de dos columnas se lee una columna y luego la otra, sea cual sea el orden en que el archivo guarda su texto</tr>
+  </text>
+  <text>
+    <en>Order of the text:</en>
+    <tr>Orden del texto:</tr>
+  </text>
 </interface>

@@ -851,7 +851,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
 
     field_at = None  # (set by the window: the form field at a place of a page; see forming.py)
     source_at = None  # (set by the window: Ctrl+Shift+click goes to the LaTeX source; see syncing.py)
-    object_handler = None  # (set by the window: the objects of the pages, and what is done to them; objects.py)
+    object_handler = None
+    text_order = "columns"  # (the order of the words of a page: "columns", by XY cut, or "file": see take_words)  # (set by the window: the objects of the pages, and what is done to them; objects.py)
 
     def set_document(self, doc: pymupdf.Document | None, page: int = 0):
         """Show DOC (None: nothing), at PAGE."""
@@ -1729,11 +1730,22 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self.take_words(number, self.doc[number].get_text("words", sort=False) if self.doc is not None else [])
         return self._words[number]
 
+    def set_text_order(self, order: str):
+        """The words of the pages in ORDER ('columns' or 'file'): read again when they are next needed."""
+        self.text_order = order
+        self.clear_text_selection()
+        self._words, self._word_texts, self._links = {}, {}, {}
+
     def take_words(self, number: int, found: list):
         """FOUND, the words of page NUMBER as get_text('words') gives them (read here, or by the process that drew
         the page: see renderer.py), kept as both page_words and word_texts want them: one reading for both."""
         if self.doc is None or not 0 <= number < self.doc.page_count:
             return
+        if self.text_order == "columns":
+            # Por columnas (el corte XY de core/readingorder.py): la selección y el cursor van columna tras columna
+            from ..core.readingorder import by_columns
+
+            found = by_columns(list(found))
         # Las cajas se pasan a la página tal como se muestra, como todo lo que dibuja la ventana (ver annots.words).
         turn = self.doc[number].rotation_matrix
         boxes = []

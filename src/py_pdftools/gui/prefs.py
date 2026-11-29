@@ -682,6 +682,15 @@ class SettingsDialog(QDialog):
                                         "without leaving the page"))
         self.link_preview.setChecked(bool(appearance.value("link_preview")))
         form.addRow("", self.link_preview)
+        # El orden de las palabras para seleccionar y para el cursor de texto (core/readingorder.py)
+        self.text_order = QComboBox()
+        self.text_order.addItem(tr("By columns (one after the other)"), "columns")
+        self.text_order.addItem(tr("As the file has it"), "file")
+        self.text_order.setCurrentIndex(max(0, self.text_order.findData(appearance.value("text_order"))))
+        self.text_order.setToolTip(tr("The order in which text is selected, copied and gone through with the caret. "
+                                      "By columns: a page in two columns reads one column, then the other, "
+                                      "whatever order the file keeps its text in"))
+        form.addRow(tr("Order of the text:"), self.text_order)
         from . import lookup
 
         # Los sitios donde buscar el texto seleccionado, uno por línea: nombre | dirección con {q}
@@ -936,7 +945,7 @@ class SettingsDialog(QDialog):
                   "opening": self.opening.currentData(),
                   "places": self.places.isChecked(), "ask_links": self.ask_links.isChecked(),
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
-                  "link_preview": self.link_preview.isChecked(),
+                  "link_preview": self.link_preview.isChecked(), "text_order": self.text_order.currentData(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
                   "start_screen": self.start_screen.isChecked(), "synctex_editor": self._synctex_value(),
                   "ask_enabled": self.ask_enabled.isChecked(),
@@ -948,6 +957,9 @@ class SettingsDialog(QDialog):
                 config.set_many(changed)
             except OSError as e:
                 QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
+        if "text_order" in changed:
+            for win in _WINDOWS:  # (the words read again, in the new order)
+                win.canvas.set_text_order(changed["text_order"])
         if "start_screen" in changed or "recent" in changed:
             for win in _WINDOWS:  # (the windows with no document: shown or hidden now)
                 win.show_start()
