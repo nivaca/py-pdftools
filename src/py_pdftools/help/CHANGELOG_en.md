@@ -19,6 +19,9 @@ Debian package, the RPM, the wheel and the source, are on
 - OCR forced: Even the pages with visible text (in the OCR panel, beside
   Read again; `py-pdftools ocr --force`) makes each such page a picture of
   itself and reads it, keeping its annotations and form fields.
+- Tools > Pictures and their resolution: each picture with its page, pixels
+  and resolution as placed, those that would print blurred in red
+  (`py-pdftools audit --pictures --below 300`).
 
 ## 1.31.0 — 2026-11-29
 

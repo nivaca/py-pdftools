@@ -17140,4 +17140,48 @@ Should the saved PDF also contain the annotations?</en>
     <en>read every page chosen, even those with visible text: each is made a picture of itself first (its text, fonts and drawings become pixels), and read</en>
     <tr>leer cada página elegida, incluso las de texto visible: cada una se vuelve antes una imagen de sí misma (su texto, sus fuentes y sus dibujos se vuelven píxeles), y se lee</tr>
   </text>
+  <text>
+    <en>Each picture of the document with its resolution as it is placed: those that would print blurred, marked</en>
+    <tr>Cada imagen del documento con su resolución tal como está puesta: marcadas las que se imprimirían borrosas</tr>
+  </text>
+  <text>
+    <en>Mark those below:</en>
+    <tr>Marcar las de menos de:</tr>
+  </text>
+  <text>
+    <en>Pictures and their resolution</en>
+    <tr>Imágenes y su resolución</tr>
+  </text>
+  <text>
+    <en>Pictures and their resolution…</en>
+    <tr>Imágenes y su resolución…</tr>
+  </text>
+  <text>
+    <en>Pictures placed at less than this are marked: 300 is the usual for print</en>
+    <tr>Se marcan las imágenes puestas a menos de esto: 300 es lo usual para imprimir</tr>
+  </text>
+  <text>
+    <en>The document has no pictures.</en>
+    <tr>El documento no tiene imágenes.</tr>
+  </text>
+  <text>
+    <en>list the pictures, each with its page, its pixels and its resolution as placed</en>
+    <tr>listar las imágenes, cada una con su página, sus píxeles y su resolución tal como está puesta</tr>
+  </text>
+  <text>
+    <en>with --pictures, only those placed at less than this resolution</en>
+    <tr>con --pictures, solo las puestas a menos de esta resolución</tr>
+  </text>
+  <text>
+    <en>{count} below the resolution chosen</en>
+    <tr>{count} por debajo de la resolución elegida</tr>
+  </text>
+  <text>
+    <en>{count} picture</en>
+    <tr>{count} imagen</tr>
+  </text>
+  <text>
+    <en>{count} pictures</en>
+    <tr>{count} imágenes</tr>
+  </text>
 </interface>

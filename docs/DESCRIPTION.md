@@ -3262,6 +3262,10 @@ OCRmyPDF's `--force-ocr` does, each such page is first made a picture of
 itself at the resolution of OCR, keeping its annotations and fields over
 it, and read.
 
+From cpdf, the pictures with their resolution as placed: the width in
+pixels over the width in inches of the place they take, measured along
+the picture, so that a turned one is right too.
+
 Testing
 -------
 

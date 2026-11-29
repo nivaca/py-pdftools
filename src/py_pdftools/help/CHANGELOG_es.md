@@ -22,6 +22,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   junto a Leer otra vez; `py-pdftools ocr --force`) vuelve cada una de esas
   páginas una imagen de sí misma y la lee, conservando sus anotaciones y
   campos de formulario.
+- Herramientas > Imágenes y su resolución: cada imagen con su página, sus
+  píxeles y su resolución tal como está puesta, en rojo las que se
+  imprimirían borrosas (`py-pdftools audit --pictures --below 300`).
 
 ## 1.31.0 — 2026-11-29
 

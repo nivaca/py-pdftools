@@ -3073,7 +3073,9 @@ opciones:
 .fi
 .SS audit
 .nf
-uso: py-pdftools audit [-h] [--object NÚMERO] [--password PASSWORD] ARCHIVO
+uso: py-pdftools audit [-h] [--object NÚMERO] [--pictures] [--below DPI]
+                       [--password PASSWORD]
+                       ARCHIVO
 
 De qué está hecho un PDF: cuántos objetos de cada clase, y los bytes de sus
 flujos; o un objeto, tal como está escrito en el archivo.
@@ -3085,6 +3087,10 @@ opciones:
   -h, --help           mostrar esta ayuda y terminar
   --object NÚMERO      mostrar este objeto (su número), y el comienzo de los
                        datos de su flujo
+  --pictures           listar las imágenes, cada una con su página, sus
+                       píxeles y su resolución tal como está puesta
+  --below DPI          con --pictures, solo las puestas a menos de esta
+                       resolución
   --password PASSWORD  la contraseña del PDF, si la tiene
 .fi
 .SS accessibility

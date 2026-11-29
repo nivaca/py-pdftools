@@ -717,6 +717,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_word_count = self._action(None, tr("Count the words…"), lambda: self.word_count(),
                                          tip=tr("The words and characters of the selection, of the page shown and "
                                                 "of the whole document"))
+        self.a_image_res = self._action(None, tr("Pictures and their resolution…"), lambda: self.image_resolutions(),
+                                        tip=tr("Each picture of the document with its resolution as it is placed: "
+                                               "those that would print blurred, marked"))
         self.a_check_file = self._action(None, tr("Check the file…"), lambda: self.check_file_dialog(),
                                          tip=tr("Whether the file of the document is damaged (its structure, as "
                                                 "qpdf checks it), and a repaired copy if it is"))
@@ -3212,6 +3215,16 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         WordCount(rows, self).exec()
         return True
 
+    def image_resolutions(self) -> bool:
+        """Tools > Pictures and their resolution (see imageres_dialog.py); a double click goes to the picture."""
+        from .imageres_dialog import ImageResolutions
+
+        if self.doc is None:
+            return False
+        turn = lambda n, r: self.go_to(n, tuple((pymupdf.Rect(r) * self.doc[n].rotation_matrix).normalize()))  # noqa: E731
+        ImageResolutions(self.doc, turn, self).exec()
+        return True
+
     def whats_new(self):
         """Help > What's new: the changes of the latest versions (see whatsnew.py)."""
         from .whatsnew import WhatsNew
@@ -4590,7 +4603,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         has = self.doc is not None
         for w in (self.a_save_as, self.a_first, self.a_last, self.a_fit, self.a_fit_width, self.a_zoom_in,
                   self.a_zoom_out, self.a_page_number, self.a_flat, self.a_bare, self.a_import_json, self.a_import_pdf,
-                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_word_index, self.a_word_count, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
+                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_word_index, self.a_word_count, self.a_image_res, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
                   *self.tool_actions.values()):
             w.setEnabled(has)
         if not has:

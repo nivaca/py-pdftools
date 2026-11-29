@@ -126,6 +126,10 @@ def build_audit_parser(prog: str = "py-pdftools audit") -> argparse.ArgumentPars
     p.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
     p.add_argument("--object", type=int, metavar=tr("NUMBER"),
                    help=tr("show this object (its number), and the start of its stream's data"))
+    p.add_argument("--pictures", action="store_true",
+                   help=tr("list the pictures, each with its page, its pixels and its resolution as placed"))
+    p.add_argument("--below", type=int, metavar="DPI",
+                   help=tr("with --pictures, only those placed at less than this resolution"))
     p.add_argument("--password", default="", help=tr("the password of the PDF, if it has one"))
     return p
 
@@ -136,6 +140,18 @@ def main_audit(argv: list[str] | None = None, prog: str = "py-pdftools audit") -
 
     a = build_audit_parser(prog).parse_args(argv)
     try:
+        if a.pictures:
+            import pymupdf
+
+            from ..core import imageres
+
+            doc = pymupdf.open(a.input)
+            if doc.needs_pass and not doc.authenticate(a.password):
+                raise inspect.InspectError(tr("{path}: wrong password", path=a.input))
+            for p in imageres.pictures(doc):
+                if a.below is None or p.dpi < a.below:
+                    print(f"{p.page + 1}\t{p.width}×{p.height}\t{p.dpi:.0f} dpi\t{p.colour}")
+            return 0
         if a.object is not None:
             with inspect.open_pdf(a.input, a.password) as pdf:
                 try:

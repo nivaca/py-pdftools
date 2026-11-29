@@ -2426,6 +2426,15 @@ etiquetas\dots) y los bytes de sus flujos. Nada cambia. Desde la línea de
 órdenes, \texttt{py-pdftools audit ARCHIVO} escribe las estadísticas, y
 \texttt{--object N} un objeto.
 
+\index{imagenes@imágenes!resolución}%
+\menu{Herramientas\then Imágenes y su resolución} lista cada imagen del
+documento con su página, su tamaño en píxeles, su color y su resolución tal
+como está puesta en la página; las que quedan por debajo de un valor (150
+ppp al principio; 300 es lo usual para imprimir) van en rojo, y un doble
+clic lleva a la imagen. Antes de mandar un libro a la imprenta, dice qué
+figuras saldrían borrosas. \texttt{py-pdftools audit -{}-pictures
+-{}-below 300} da la misma lista.
+
 \index{accesibilidad}%
 \menu{Herramientas\then Revisar la accesibilidad} dice si el documento
 puede leerse con un lector de pantalla, regla por regla, en grupos: el

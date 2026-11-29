@@ -2300,6 +2300,15 @@ annotations, tags\dots) and the bytes of their streams. Nothing is
 changed. From the command line, \texttt{py-pdftools audit FILE} prints the
 statistics, and \texttt{--object N} one object.
 
+\index{pictures!resolution}%
+\menu{Tools\then Pictures and their resolution} lists each picture of the
+document with its page, its size in pixels, its colour and its resolution
+as it is placed on the page; those below a value (150 dpi at first; 300 is
+usual for print) are in red, and a double click goes to the picture.
+Before a book goes to the printer, it says which figures would come out
+blurred. \texttt{py-pdftools audit -{}-pictures -{}-below 300} gives the
+same list.
+
 \index{accessibility}%
 \menu{Tools\then Check the accessibility} says whether the document can be
 read with a screen reader, rule by rule, in groups: the document (tagged,

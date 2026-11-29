@@ -80,7 +80,7 @@ def regroup(window):
         if id(act) in found:
             window.m_tools.removeAction(act)
     _fill(window, window.m_utils, [
-        "a_sorter", "a_word_index", "a_word_count", "a_steps", "a_check_file", "a_inspect", "a_accessibility", SEP,
+        "a_sorter", "a_word_index", "a_word_count", "a_steps", "a_check_file", "a_inspect", "a_image_res", "a_accessibility", SEP,
         (tr("Compare"), ["a_compare", "a_visual_compare"])])
     moved = frozenset(_all(window.m_utils) | found)
     _fill(window, window.m_file, [

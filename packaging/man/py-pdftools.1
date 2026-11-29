@@ -2905,7 +2905,9 @@ options:
 .fi
 .SS audit
 .nf
-usage: py-pdftools audit [-h] [--object NUMBER] [--password PASSWORD] FILE
+usage: py-pdftools audit [-h] [--object NUMBER] [--pictures] [--below DPI]
+                         [--password PASSWORD]
+                         FILE
 
 What a PDF is made of: how many objects of each kind, and the bytes of their
 streams; or one object, as written in the file.
@@ -2917,6 +2919,10 @@ options:
   -h, --help           show this help message and exit
   --object NUMBER      show this object (its number), and the start of its
                        stream's data
+  --pictures           list the pictures, each with its page, its pixels and
+                       its resolution as placed
+  --below DPI          with --pictures, only those placed at less than this
+                       resolution
   --password PASSWORD  the password of the PDF, if it has one
 .fi
 .SS accessibility
