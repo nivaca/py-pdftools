@@ -102,3 +102,40 @@ def test_the_panel_writes_and_reads_them(tmp_path, monkeypatch):
     assert len(w.doc.get_toc()) == 4
     w.maybe_discard = lambda: True
     w.close()
+
+
+def test_the_branches_left_open_come_back(tmp_path, monkeypatch):
+    """The branches of the bookmarks left open are open again when the document is opened again (and after a
+    change of it)."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("PY_PDFTOOLS_CONFIG", str(tmp_path / "config" / "config.toml"))
+    from PySide6.QtWidgets import QApplication
+
+    QApplication.instance() or QApplication([])
+    from py_pdftools.gui.window import MainWindow
+
+    source = tmp_path / "book.pdf"
+    outline_doc().save(source)
+
+    def part(w):
+        tree = w.outline_tree
+        return next(tree.topLevelItem(i) for i in range(tree.topLevelItemCount())
+                    if tree.topLevelItem(i).text(0) == "Part one")  # (Part one > Chapter | 1 > A section)
+
+    def opened(w):
+        return part(w).isExpanded(), part(w).child(0).isExpanded()
+
+    w = MainWindow()
+    assert w.open_path(source)
+    w.outline_refresh()
+    part(w).setExpanded(True)
+    assert opened(w) == (True, False)
+    w.add_bookmark("New")  # (a change of the document: the tree made again, as it was)
+    assert opened(w) == (True, False)
+    w.maybe_discard = lambda: True
+    w.close()
+    w = MainWindow()
+    assert w.open_path(source)
+    w.outline_refresh()
+    assert opened(w) == (True, False)
+    w.close()

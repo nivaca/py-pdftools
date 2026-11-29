@@ -29,6 +29,8 @@ Debian package, the RPM, the wheel and the source, are on
 - A name that says something: when the file is named `download (3).pdf` or
   the like, Save as, the copies and Rename propose the document's title (or
   its largest heading).
+- The Bookmarks panel opens again the branches left open, for each
+  document, and keeps them open after a change of it.
 
 ## 1.31.0 — 2026-11-29
 

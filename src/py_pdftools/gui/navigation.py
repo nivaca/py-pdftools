@@ -376,6 +376,8 @@ class NavigationMixin:
         while len(places) > PLACES:
             places.pop(next(iter(places)))
         self.settings.setValue("places", json.dumps(places))
+        if hasattr(self, "remember_outline"):  # (and the branches left open in its bookmarks: outline.py)
+            self.remember_outline()
 
     def open_at_start(self, place: dict | None = None):
         """Where a document just opened is shown: PLACE, if given (a page, or a named place: see split_place);

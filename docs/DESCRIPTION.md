@@ -3280,6 +3280,12 @@ propose the document's title, without the Microsoft Word - and the
 extension some titles carry, or else the largest heading of its first
 page; a good name is left alone.
 
+From Papers too, the branches of the bookmarks left open are kept for
+each document and opened again; a change of the document, which makes the
+tree anew, keeps them as well. Its first try lost them during a change:
+while a working copy loads, the window names that copy as its file, and
+the tree took it for another document.
+
 Testing
 -------
 

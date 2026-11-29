@@ -13,6 +13,7 @@ others."""
 from __future__ import annotations
 
 import dataclasses
+import json
 import os
 from collections import Counter
 
@@ -103,12 +104,67 @@ class OutlineMixin:
             self._outline_fill()
         finally:
             tree.blockSignals(False)
-        self._outline_top()
+        if not getattr(self, "_outline_wanted", None):  # (the top level only, if no branch is to be open)
+            self._outline_top()
         self._filter_outline(self.outline_filter.text())
         self._outline_mark(self.page)
 
+    def _outline_open_paths(self) -> set[str]:
+        """The branches of the tree open now, each as the titles from the top to it."""
+        found = set()
+
+        def walk(item, path):
+            path = path + [item.text(0)]
+            if item.isExpanded():
+                found.add("\x1f".join(path))
+            for i in range(item.childCount()):
+                walk(item.child(i), path)
+
+        for i in range(self.outline_tree.topLevelItemCount()):
+            walk(self.outline_tree.topLevelItem(i), [])
+        return found
+
+    def _stored_open(self) -> dict:
+        try:
+            value = json.loads(str(self.settings.value("outline_open", "{}")))
+        except (ValueError, TypeError):
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    def remember_outline(self):
+        """The branches left open in the bookmarks of this document, kept for the next time it is opened (as its
+        place is: see remember_file_place), the last PLACES documents."""
+        from .navigation import PLACES
+
+        if self.path is None or self.doc is None:
+            return
+        stored = self._stored_open()
+        key = self._file_key(self.path)
+        stored.pop(key, None)
+        opened = sorted(self._outline_open_paths()) if self.outline_tree.topLevelItemCount() else \
+            sorted(getattr(self, "_outline_wanted", set()))
+        if opened:
+            stored[key] = opened
+        while len(stored) > PLACES:
+            stored.pop(next(iter(stored)))
+        self.settings.setValue("outline_open", json.dumps(stored))
+
     def _outline_fill(self):
         tree = self.outline_tree
+        # Las ramas abiertas: las de ahora, si es el mismo documento (un cambio lo rehace); las guardadas, si es
+        # otro (como las dejó la última vez, como Papers)
+        # (mientras se carga una copia de trabajo, path es esa copia, en _work_dir: el mismo documento)
+        work = getattr(self, "_work_dir", None)
+        loading_work = work is not None and self.path is not None and str(self.path).startswith(work.name)
+        if loading_work or getattr(self, "_outline_of", None) == self.path:
+            if tree.topLevelItemCount():  # (vacío entre dos estados del documento: se queda lo de antes)
+                self._outline_wanted = self._outline_open_paths()
+        elif self.path is not None:
+            self._outline_wanted = set(self._stored_open().get(self._file_key(self.path), []))
+        else:
+            self._outline_wanted = set()
+        if not loading_work:
+            self._outline_of = self.path
         tree.clear()
         if self.doc is None:
             return
@@ -143,6 +199,17 @@ class OutlineMixin:
             else:
                 tree.addTopLevelItem(item)
             parents.append(item)
+        # (abiertas al final, cuando cada rama ya tiene sus hijos)
+        if self._outline_wanted:
+            def walk(item, path):
+                path = path + [item.text(0)]
+                if "\x1f".join(path) in self._outline_wanted:
+                    item.setExpanded(True)
+                for i in range(item.childCount()):
+                    walk(item.child(i), path)
+
+            for i in range(tree.topLevelItemCount()):
+                walk(tree.topLevelItem(i), [])
 
     def _outline_top(self):
         self.outline_tree.collapseAll()

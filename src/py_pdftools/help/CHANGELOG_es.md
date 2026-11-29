@@ -32,6 +32,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Un nombre que diga algo: si el archivo se llama `download (3).pdf` o algo
   así, Guardar como, las copias y Renombrar proponen el título del
   documento (o su título más grande).
+- El panel Marcadores abre de nuevo las ramas que quedaron abiertas, para
+  cada documento, y las conserva tras un cambio de él.
 
 ## 1.31.0 — 2026-11-29
 
