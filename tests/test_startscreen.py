@@ -62,3 +62,16 @@ def test_turned_off(window):
     config.set("start_screen", False)
     window.show_start()
     assert not window.start.isVisibleTo(window) and window.canvas.isVisibleTo(window)
+
+
+def test_the_list_cleared_by_its_button(window, tmp_path):
+    """Clear the list, beside the title: the recent documents forgotten (the files stay), in every window."""
+    a = made(tmp_path / "a.pdf")
+    window._set_recent([a.resolve()])
+    window.show_start()
+    assert window.start.clear.isVisibleTo(window)
+    window.start.clear.click()
+    assert window.recent_files() == [] and a.exists()
+    assert window.start.grid.count() == 0 and not window.start.clear.isVisibleTo(window)
+    assert window.start.empty.isVisibleTo(window)
+    assert not window.m_recent.actions()[-1].isEnabled()  # (File ▸ Open recent: empty too)

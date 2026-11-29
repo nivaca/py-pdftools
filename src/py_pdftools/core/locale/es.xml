@@ -17044,4 +17044,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path} has no bookmarks</en>
     <tr>{path} no tiene marcadores</tr>
   </text>
+  <text>
+    <en>Forget the recent documents (the files stay where they are)</en>
+    <tr>Olvidar los documentos recientes (los archivos siguen donde están)</tr>
+  </text>
 </interface>

@@ -22,6 +22,8 @@ Debian package, the RPM, the wheel and the source, are on
   leaders and the page labels, each line a link to its place (Make a
   contents page from them… in the Bookmarks panel,
   `py-pdftools bookmarks contents`).
+- Clear the list, a button beside the recent documents of a window
+  without a document (as at the end of File ▸ Open recent).
 
 ## 1.30.0 — 2026-11-29
 

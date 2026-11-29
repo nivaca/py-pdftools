@@ -3225,10 +3225,15 @@ book without labels, its numbers move once the contents are before them,
 so they are counted as they will be. In a book with labels, the inserted
 page took the label "1" of a range of its own; it has none now.
 
+Meanwhile I wanted a button to clear the recent documents. The
+menu File > Open recent already ended with Clear the list, and the
+settings had one; the window without a document, which shows the recent
+documents as pictures, had none, and has it now, beside their title.
+
 Testing
 -------
 
-The program has 1,114 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,135 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -3240,7 +3245,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, scanning (with a scanimage made in the test), the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, scanning (with a scanimage made in the test), the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redacted copy is also written
 in a process of its own, as the window does it, and imposition runs its
@@ -3249,5 +3254,5 @@ each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
-program has 240 files of Python, around 64,800 lines (about a tenth of them
-comments), and 4,177 texts of the interface in Spanish.
+program has 243 files of Python, around 65,400 lines (about a tenth of them
+comments), and 4,218 texts of the interface in Spanish.

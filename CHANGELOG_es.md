@@ -23,6 +23,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   puntos guía y las etiquetas de las páginas, cada línea un enlace a su
   lugar (Hacer con ellos una página de índice… en el panel Marcadores,
   `py-pdftools bookmarks contents`).
+- Vaciar la lista, un botón junto a los documentos recientes de una ventana
+  sin documento (como al final de Archivo ▸ Abrir reciente).
 
 ## 1.30.0 — 2026-11-29
 

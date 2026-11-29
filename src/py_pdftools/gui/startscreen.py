@@ -9,7 +9,9 @@ from pathlib import Path
 import pymupdf
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
-from PySide6.QtWidgets import QLabel, QListWidget, QListWidgetItem, QMenu, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPushButton, QVBoxLayout, QWidget,
+)
 
 from ..core.interface import tr
 
@@ -93,9 +95,17 @@ class StartScreen(QWidget):
         self.grid.itemActivated.connect(self._open)
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self._menu)
+        # (vaciar la lista, como Archivo ▸ Abrir reciente ▸ Vaciar la lista: en todas las ventanas)
+        self.clear = QPushButton(tr("Clear the list"))
+        self.clear.setToolTip(tr("Forget the recent documents (the files stay where they are)"))
+        self.clear.clicked.connect(self._clear)
+        head = QHBoxLayout()
+        head.addWidget(self.title)
+        head.addStretch(1)
+        head.addWidget(self.clear)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 18, 24, 12)
-        lay.addWidget(self.title)
+        lay.addLayout(head)
         lay.addWidget(self.grid, 1)
         lay.addWidget(self.empty, 1)
         self._waiting: list[QListWidgetItem] = []
@@ -118,8 +128,17 @@ class StartScreen(QWidget):
         has = self.grid.count() > 0
         self.grid.setVisible(has)
         self.title.setVisible(has)
+        self.clear.setVisible(has)
         self.empty.setVisible(not has)
         self.timer.start()
+
+    def _clear(self):
+        from .window import _WINDOWS
+
+        # (la suya primero, y las demás ventanas, que comparten la lista)
+        for win in [self.window_, *[w for w in list(_WINDOWS) if w is not self.window_]]:
+            win.clear_recent()
+        self.refresh()
 
     def _draw_next(self):
         while self._waiting:
