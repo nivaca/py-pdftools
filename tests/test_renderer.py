@@ -54,13 +54,16 @@ def source(path):
 
 
 def test_a_slow_page_is_skipped_and_the_others_drawn(app, renderer, slow_pdf, monkeypatch):
-    monkeypatch.setattr(renderer_module, "LIMIT", 0.15)
     got = {}
-    renderer.request("view", source(slow_pdf), 1, 1.0, lambda image: got.setdefault("slow", image))
+    # (the quick page first, with the usual limit: on a slow machine, as macOS's CI, even it took over 0.15 s)
     renderer.request("view", source(slow_pdf), 0, 1.0, lambda image: got.setdefault("quick", image))
+    wait(app, lambda: "quick" in got)
+    monkeypatch.setattr(renderer_module, "LIMIT", 0.15)
+    renderer.request("view", source(slow_pdf), 1, 1.0, lambda image: got.setdefault("slow", image))
     wait(app, lambda: len(got) == 2)
     assert isinstance(got["slow"], Skipped) and "longer than" in got["slow"].reason
     assert not isinstance(got["quick"], Skipped) and got["quick"].width() == 595
+    monkeypatch.setattr(renderer_module, "LIMIT", 20.0)  # (the usual again, for the page after)
     # (asked again, at another size: skipped at once, without being tried)
     again = []
     renderer.request("thumbs", source(slow_pdf), 1, 0.2, again.append)
