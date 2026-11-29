@@ -5,6 +5,21 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- El panel de la izquierda se puede cerrar arrastrando su borde hasta el
+  borde de la ventana. Cerrado, el borde queda allí, más ancho, con una
+  flecha: un clic en él, arrastrarlo de vuelta, un doble clic o F7 abren
+  otra vez el panel con el ancho que tenía. Abierto, el borde lleva puntos.
+- Más rápido: leer documentos con miles de anotaciones (un 40 %),
+  comparar documentos (unas tres veces) y hallar la tinta de una página
+  (Recortar automáticamente, ajustar al contenido).
+- Los instaladores para Linux, macOS y Windows toman la versión anterior de
+  una biblioteca cuando la más nueva no tiene paquete listo. En 1.29.1 la
+  instalación en Windows fallaba porque lxml 6.2.1 salió sin él, con Python
+  3.14 como con 3.15; la causa no era Python 3.15, como decían las notas de
+  1.29.1.
+
 ## 1.29.1 — 2026-11-29
 
 - Los instaladores para Windows, Linux y macOS usan Python 3.14 cuando

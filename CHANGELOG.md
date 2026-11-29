@@ -5,6 +5,20 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The left panel can be closed by dragging its border to the edge of the
+  window. Closed, the border stays there, wider, with an arrow: a click on
+  it, dragging it back, a double click or F7 opens the panel again at the
+  width it had. Open, the border is marked with dots.
+- Faster: reading documents with thousands of annotations (about 40 %),
+  comparing documents (about three times) and finding the ink of a page
+  (Auto-crop, fit to the content).
+- The Linux, macOS and Windows installers take a library's previous version
+  when its newest has no ready-made package. In 1.29.1 the Windows install
+  failed because lxml 6.2.1 came out without one, on Python 3.14 as on
+  3.15; Python 3.15 was not the cause, as the notes of 1.29.1 said.
+
 ## 1.29.1 — 2026-11-29
 
 - The installers for Windows, Linux and macOS use Python 3.14 when it is
