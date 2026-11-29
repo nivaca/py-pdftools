@@ -284,8 +284,9 @@ cómo se dispone:
   etiquetas, a la derecha; las acciones sobre las páginas elegidas, en la
   barra y en su menú del botón derecho; los encabezados y pies, las marcas
   de agua, otro PDF encima o debajo de las páginas (un membrete: su primera
-  página en la primera, la segunda en las demás) y la vista al abrir el
-  documento, en el menú Páginas;
+  página en la primera, la segunda en las demás), las páginas recortadas en
+  el archivo (a su contenido, una caja para todas, márgenes, una zona
+  enmarcada) y la vista al abrir el documento, en el menú Páginas;
 * **Imponer**: el espacio de trabajo de py-imposition, con su formulario
   básico, los formularios de cada orden, la secuencia y el registro, en
   lugar de las páginas.

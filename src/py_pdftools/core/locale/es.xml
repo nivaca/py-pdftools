@@ -15216,4 +15216,92 @@ Should the saved PDF also contain the annotations?</en>
     <en>{name} under the pages</en>
     <tr>{name} debajo de las páginas</tr>
   </text>
+  <text>
+    <en>All the pages</en>
+    <tr>Todas las páginas</tr>
+  </text>
+  <text>
+    <en>All to one box around their content (the text stays in place from page to page)</en>
+    <tr>Todas a una caja alrededor de su contenido (el texto queda en su sitio de una página a otra)</tr>
+  </text>
+  <text>
+    <en>Bottom:</en>
+    <tr>Abajo:</tr>
+  </text>
+  <text>
+    <en>Crop the pages</en>
+    <tr>Recortar las páginas</tr>
+  </text>
+  <text>
+    <en>Crop the pages to this area…</en>
+    <tr>Recortar las páginas a esta zona…</tr>
+  </text>
+  <text>
+    <en>Crop the pages…</en>
+    <tr>Recortar las páginas…</tr>
+  </text>
+  <text>
+    <en>Each page to its content</en>
+    <tr>Cada página a su contenido</tr>
+  </text>
+  <text>
+    <en>Left:</en>
+    <tr>Izquierda:</tr>
+  </text>
+  <text>
+    <en>Margin around the content:</en>
+    <tr>Margen alrededor del contenido:</tr>
+  </text>
+  <text>
+    <en>Not cropped: the whole pages again</en>
+    <tr>Sin recortar: las páginas enteras otra vez</tr>
+  </text>
+  <text>
+    <en>Right:</en>
+    <tr>Derecha:</tr>
+  </text>
+  <text>
+    <en>Room left around what is printed</en>
+    <tr>El espacio que se deja alrededor de lo impreso</tr>
+  </text>
+  <text>
+    <en>Take off these margins:</en>
+    <tr>Quitar estos márgenes:</tr>
+  </text>
+  <text>
+    <en>The page chosen</en>
+    <tr>La página elegida</tr>
+  </text>
+  <text>
+    <en>The pages are whole again</en>
+    <tr>Las páginas están enteras otra vez</tr>
+  </text>
+  <text>
+    <en>The {count} pages chosen</en>
+    <tr>Las {count} páginas elegidas</tr>
+  </text>
+  <text>
+    <en>Their margins cropped in the file: each page to its content, all to one box, by margins, or to an area framed</en>
+    <tr>Sus márgenes recortados en el archivo: cada página a su contenido, todas a una caja, por márgenes o a una zona enmarcada</tr>
+  </text>
+  <text>
+    <en>To the area framed, on every page</en>
+    <tr>A la zona enmarcada, en cada página</tr>
+  </text>
+  <text>
+    <en>Top:</en>
+    <tr>Arriba:</tr>
+  </text>
+  <text>
+    <en>What is cropped away is only hidden: it stays in the file, and its text can be copied.</en>
+    <tr>Lo recortado solo se oculta: sigue en el archivo, y su texto puede copiarse.</tr>
+  </text>
+  <text>
+    <en>{count} page cropped</en>
+    <tr>{count} página recortada</tr>
+  </text>
+  <text>
+    <en>{count} pages cropped</en>
+    <tr>{count} páginas recortadas</tr>
+  </text>
 </interface>

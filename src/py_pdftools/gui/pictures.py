@@ -59,6 +59,9 @@ class PicturesMixin:
         text = self.area_text(page, rect)
         act = menu.addAction(tr("Copy the text in it"), lambda: QApplication.clipboard().setText(text))
         act.setEnabled(bool(text))
+        menu.addSeparator()
+        # (recortar las páginas a esta zona, como Recortar a la selección de Okular: pages/crop.py)
+        menu.addAction(tr("Crop the pages to this area…"), lambda: self.crop_dialog(rect, page))
         self.show_menu(menu, where)
 
     def area_text(self, page: int, rect) -> str:

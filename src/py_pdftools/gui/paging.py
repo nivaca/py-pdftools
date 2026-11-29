@@ -173,6 +173,10 @@ class PagesMixin:
         self.a_overlay = self._action(m, tr("Another PDF over or under…"), lambda: self.overlay_dialog(),
                                       tip=tr("The pages of another PDF over or under these, page by page: a "
                                              "letterhead, a background, a form"))
+        # (el recorte escrito en el archivo, no solo en la vista: pages/crop.py)
+        self.a_crop = self._action(m, tr("Crop the pages…"), lambda: self.crop_dialog(),
+                                   tip=tr("Their margins cropped in the file: each page to its content, all to one "
+                                          "box, by margins, or to an area framed"))
         m.addAction(self.a_pages_copy)
         m.addAction(self.a_pages_move)
         m.addSeparator()
@@ -782,6 +786,49 @@ class PagesMixin:
         name = options["other"].name
         return self.transform(apply, message=tr("{name} under the pages", name=name) if options["under"]
                               else tr("{name} over the pages", name=name))
+
+    def ask_crop(self, chosen: int, area: bool):
+        from .crop_dialog import CropDialog
+
+        dialog = CropDialog(chosen, area, self)
+        return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
+
+    def crop_dialog(self, area: tuple | None = None, area_page: int | None = None) -> bool:
+        """Pages > Crop the pages (or, with AREA, a box framed on page AREA_PAGE: every page to it), as a step
+        of the history."""
+        from ..pages import crop
+
+        if self.path is None or self.doc is None:
+            return False
+        # (las páginas elegidas de verdad, en las miniaturas o en la lista de Foliar, contadas desde 0)
+        chosen = sorted({i.row() for i in self.pages.selectedIndexes()}) \
+            or sorted(self.page_list.row(item) for item in self.page_list.selectedItems())
+        options = self.ask_crop(len(chosen), area is not None)
+        if options is None:
+            return False
+        pages = chosen if options["chosen"] and chosen else list(range(self.count))
+        how, pad = options["how"], options["pad"] * crop.MM
+        if how in ("each", "combined"):
+            boxes = crop.content_boxes(self.doc, pages, pad, combined=how == "combined")
+        elif how == "margins":
+            boxes = crop.margin_boxes(self.doc, pages, *(options[k] * crop.MM
+                                                          for k in ("top", "bottom", "left", "right")))
+        elif how == "area" and area is not None:
+            # La misma zona en cada página, medida desde la esquina de arriba a la izquierda, como en la enmarcada
+            boxes = {n: (max(0, area[0]), max(0, area[1]), min(self.doc[n].rect.width, area[2]),
+                         min(self.doc[n].rect.height, area[3])) for n in pages}
+        else:
+            boxes = {n: None for n in pages}
+        # (a las coordenadas del PDF antes de cambiar nada: las calcula PyMuPDF con la página como se ve ahora)
+        in_pdf = {n: crop.pdf_box(self.doc[n], b) if b is not None else None for n, b in boxes.items()}
+        done: list[int] = []
+
+        def apply(pdf):
+            done.append(crop.set_crops(pdf, in_pdf, reset=how == "reset"))
+
+        message = tr("The pages are whole again") if how == "reset" else \
+            ntr("{count} page cropped", "{count} pages cropped", sum(1 for b in in_pdf.values() if b is not None))
+        return self.transform(apply, message=message)
 
     def page_sorter(self) -> bool:
         """View > Page sorter: every page, large, to put in order, turn, duplicate or delete; what is done there
