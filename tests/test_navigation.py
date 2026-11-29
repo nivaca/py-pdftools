@@ -1213,14 +1213,16 @@ def test_each_document_keeps_its_layout(window, book, tmp_path):
     window.a_spread.setChecked(True)  # (two pages, kept as the usual layout too)
     window.a_spread.setChecked(False)
     window.set_view_state({"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90})
-    assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90}
+    assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90,
+                                   "across": 2}  # (kept from before 1.29, without "across": two, as then)
     assert window.usual_view_state()["spread"] is False  # (the settings for the others unchanged)
     assert window.open_path(other)  # (book's layout is kept as it leaves)
     assert window.view_state() == {"continuous": True, "spread": False, "cover": False, "trim": False,
-                                   "turn": 0}
+                                   "turn": 0, "across": 2}
     assert window.a_continuous.isChecked() and not window.a_spread.isChecked()
     assert window.open_path(book)
-    assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90}
+    assert window.view_state() == {"continuous": False, "spread": True, "cover": True, "trim": True, "turn": 90,
+                                   "across": 2}  # (kept from before 1.29, without "across": two, as then)
     assert window.a_spread.isChecked() and window.a_trim.isChecked() and not window.a_continuous.isChecked()
 
 

@@ -16812,4 +16812,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>The pages one at a time, full screen, from the page in view: arrows or a click turn them, Escape ends it</en>
     <tr>Las páginas de una en una, a pantalla completa, desde la página a la vista: las flechas o un clic las pasan, Escape termina</tr>
   </text>
+  <text>
+    <en>An overview: {count} pages in each row</en>
+    <tr>Una vista de conjunto: {count} páginas en cada fila</tr>
+  </text>
+  <text>
+    <en>Four pages side by side</en>
+    <tr>Cuatro páginas lado a lado</tr>
+  </text>
+  <text>
+    <en>Six pages side by side</en>
+    <tr>Seis páginas lado a lado</tr>
+  </text>
+  <text>
+    <en>Three pages side by side</en>
+    <tr>Tres páginas lado a lado</tr>
+  </text>
 </interface>

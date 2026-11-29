@@ -410,6 +410,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
             self.prefs.pen_pressure, self.prefs.pen_curve, self.prefs.pen_button)
         self.canvas.continuous = self.settings.value("continuous", "true") != "false"
         self.canvas.spread = self.settings.value("spread", "false") == "true"
+        try:  # (how many side by side: 2, or more as an overview)
+            self.canvas.across = max(2, min(int(self.settings.value("across", 2)), 6))
+        except (TypeError, ValueError):
+            self.canvas.across = 2
         self.canvas.cover = self.settings.value("cover", "false") == "true"
         self.canvas.gap = GAP if self.settings.value("gaps", "true") != "false" else 0
         self.canvas.trim = self.settings.value("trim", "false") == "true"
@@ -893,12 +897,29 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_spread = QAction(tr("Two-page view"), self, checkable=True, checked=self.canvas.spread)
         self.a_spread.setShortcut(QKeySequence("Ctrl+Shift+2"))
         self.a_spread.setToolTip(tr("The pages in pairs, as an open book; next and previous move a pair at a time"))
-        self.a_spread.toggled.connect(lambda on: self.set_spread(on))
         m.addAction(self.a_spread)
+        # Más páginas lado a lado, como las columnas de Okular: una vista de conjunto. Una sola de estas a la vez,
+        # o ninguna (una página por fila)
+        self.spread_actions = {2: self.a_spread}
+        for k, name in ((3, tr("Three pages side by side")), (4, tr("Four pages side by side")),
+                        (6, tr("Six pages side by side"))):
+            act = QAction(name, self, checkable=True)
+            act.setShortcut(QKeySequence(f"Ctrl+Shift+{k}"))
+            act.setToolTip(tr("An overview: {count} pages in each row", count=k))
+            self.spread_actions[k] = act
+            setattr(self, f"a_spread{k}", act)  # (a_spread3, a_spread4, a_spread6: for menus.py)
+            m.addAction(act)
+        group = QActionGroup(self)
+        group.setExclusionPolicy(QActionGroup.ExclusionPolicy.ExclusiveOptional)
+        for k, act in self.spread_actions.items():
+            group.addAction(act)
+            act.setChecked(self.canvas.spread and self.canvas.across == k)
+            act.toggled.connect(lambda on, k=k: self._spread_toggled(k, on))
         self.a_cover = QAction(tr("Show cover page"), self, checkable=True, checked=self.canvas.cover)
         self.a_cover.setToolTip(tr("With two pages side by side: the first page by itself, so that the even pages "
                                    "are on the left"))
-        self.a_cover.toggled.connect(lambda on: self.set_spread(self.a_spread.isChecked(), on))
+        # (las páginas siguen lado a lado como estaban: dos, o más)
+        self.a_cover.toggled.connect(lambda on: self.set_spread(self.canvas.spread, on))
         self.a_cover.setEnabled(self.canvas.spread)
         m.addAction(self.a_cover)
         self.a_gaps = QAction(tr("Show gaps between pages"), self, checkable=True, checked=bool(self.canvas.gap))
@@ -3221,7 +3242,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
 
         if self.doc is None:
             return None
-        self.presentation = Presentation(self, self.page if page is None else page, self.canvas.spread)
+        # (en pares solo con dos lado a lado: una vista de conjunto se presenta página a página)
+        self.presentation = Presentation(self, self.page if page is None else page,
+                                         self.canvas.spread and self.canvas.per_row == 2)
         # Al salir, la ventana muestra la página a la que se llegó.
         self.presentation.ended.connect(lambda n: self.show_page(n))
         self.presentation.start()
@@ -3251,20 +3274,32 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.status(tr("The view is turned {degrees}°", degrees=self.canvas.turn) if self.canvas.turn
                     else tr("The view is upright again"))
 
-    def set_spread(self, on: bool, cover: bool | None = None, keep: bool = True):
-        """Two pages side by side (ON), the first alone if COVER: kept for the next time (KEEP; not when a
-        document asks for it, on opening)."""
+    def _spread_toggled(self, k: int, on: bool):
+        """One of the views of pages side by side ticked (K of them) or unticked (with none left: one a row)."""
+        if on:
+            self.set_spread(True, across=k)
+        elif not any(a.isChecked() for a in self.spread_actions.values()):
+            self.set_spread(False)
+
+    def set_spread(self, on: bool, cover: bool | None = None, keep: bool = True, across: int | None = None):
+        """Pages side by side (ON: ACROSS of them, two at first), the first alone if COVER: kept for the next
+        time (KEEP; not when a document asks for it, on opening)."""
         cover = self.a_cover.isChecked() if cover is None else cover
+        across = self.canvas.across if across is None else max(2, min(int(across), 6))
         if keep:
             self.settings.setValue("spread", "true" if on else "false")
             self.settings.setValue("cover", "true" if cover else "false")
-        for act, value in ((self.a_spread, on), (self.a_cover, cover)):
+            self.settings.setValue("across", across)
+        for k, act in self.spread_actions.items():
             act.blockSignals(True)
-            act.setChecked(value)
+            act.setChecked(on and k == across)
             act.blockSignals(False)
+        self.a_cover.blockSignals(True)
+        self.a_cover.setChecked(cover)
+        self.a_cover.blockSignals(False)
         self.a_cover.setEnabled(on)
         page = self.page
-        self.canvas.set_spread(on, cover)
+        self.canvas.set_spread(on, cover, across)
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.show_page(page)
 

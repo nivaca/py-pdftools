@@ -401,7 +401,8 @@ se abre donde se dejó, con sus páginas dispuestas como estaban (dos lado a
 lado, los márgenes recortados, la vista girada...), o como pide (su página,
 su zoom y sus miniaturas), y `py-pdftools-gui libro.pdf#page=12` o
 `#nameddest=intro` lo abre en un lugar. El menú Ver tiene dos páginas lado
-a lado (Ctrl+Mayús+2, con la primera sola como portada si se quiere), los
+a lado (Ctrl+Mayús+2, con la primera sola como portada si se quiere) o
+tres, cuatro o seis como vista de conjunto (Ctrl+Mayús+3, 4, 6), los
 zooms (ajustar a la página, al ancho, al alto o a lo impreso; tamaño real;
 un porcentaje escrito en la casilla del zoom, de 5 % a 10000 %; la herramienta Ampliar una
 zona, Z; y la herramienta Lupa, Mayús+Z, un círculo que muestra la parte de la página

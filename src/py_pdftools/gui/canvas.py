@@ -774,7 +774,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self._ink: dict = {}  # (document, page) -> the inked area of the page (see ink_rect)
         self.trim = False  # (the margins trimmed: each page shows only its inked part, see trim_rect)
         self._trims: dict = {}  # (document, the size of a page) -> the part of such pages shown, trimmed
-        self.spread = False  # (two pages side by side: see rows)
+        self.spread = False  # (pages side by side: see rows)
+        self.across = 2  # (how many, with spread: 2 as a book, up to 6 as an overview, as Okular's ViewColumns)
         self.cover = False  # (with spread: the first page alone, as the cover of a book)
         self.gap = GAP  # (between the pages and around them: 0 to hide the gaps, see set_gaps)
         self.turn = 0  # degrees (clockwise) the view turns every page: not the file (see set_turn)
@@ -981,10 +982,16 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         for row in rows:
             # A row is centred on x = 0 in the scene, so pages of different widths line up along their middle;
             # two pages side by side meet there (the left one ends at GAP / 2 before it).
-            if len(row) == 1:
+            if self.per_row == 1 or len(row) == 1 and (self.per_row == 2 or self.cover and row[0] == 0):
                 xs = [-shown[row[0]].width() / 2]
+            elif self.per_row == 2:
+                xs = [-shown[row[0]].width() - self.gap / 2, self.gap / 2][:len(row)]
             else:
-                xs = [-shown[row[0]].width() - self.gap / 2, self.gap / 2]
+                # Más de dos: cada página en su sitio de una rejilla del ancho de la más ancha, la fila centrada
+                k = self.per_row
+                cell = max(shown[n].width() for n in row)
+                left = -(k * cell + (k - 1) * self.gap) / 2
+                xs = [left + i * (cell + self.gap) + (cell - shown[n].width()) / 2 for i, n in enumerate(row)]
             # (the top of each row, in order: the pages near a place are found by bisection, see near_pages)
             self._row_tops.append(y)
             self._row_pages.append(row)
@@ -1063,41 +1070,50 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self.apply_fit()
             self.go_to(self.page)
 
+    @property
+    def per_row(self) -> int:
+        """How many pages a row has: 1, or ACROSS with spread."""
+        return max(2, int(self.across)) if self.spread else 1
+
     def rows(self) -> list[list[int]]:
-        """The pages in rows: one in each, or two side by side (spread), the first alone if it is a cover."""
+        """The pages in rows: one in each, or per_row side by side (spread), the first alone if it is a cover."""
         count = self.doc.page_count if self.doc is not None else 0
-        if not self.spread:
+        k = self.per_row
+        if k == 1:
             return [[n] for n in range(count)]
         out = [[0]] if self.cover and count else []
         start = 1 if self.cover else 0
-        out += [list(range(n, min(n + 2, count))) for n in range(start, count, 2)]
+        out += [list(range(n, min(n + k, count))) for n in range(start, count, k)]
         return out
 
     def _row_count(self) -> int:
         count = self.doc.page_count if self.doc is not None else 0
-        if not self.spread or not count:
+        k = self.per_row
+        if k == 1 or not count:
             return count
-        return 1 + count // 2 if self.cover else (count + 1) // 2
+        return 1 + -(-(count - 1) // k) if self.cover else -(-count // k)
 
     def _row_index(self, page: int) -> int:
         """The row PAGE is in (as rows() numbers them), worked out instead of searched for."""
-        if not self.spread:
+        k = self.per_row
+        if k == 1:
             return page
         if self.cover:
-            return 0 if page == 0 else (page - 1) // 2 + 1
-        return page // 2
+            return 0 if page == 0 else (page - 1) // k + 1
+        return page // k
 
     def _row_at(self, i: int) -> list[int]:
         count = self.doc.page_count if self.doc is not None else 0
-        if not self.spread:
+        k = self.per_row
+        if k == 1:
             return [i]
         if self.cover:
             if i == 0:
                 return [0]
-            start = 1 + 2 * (i - 1)
+            start = 1 + k * (i - 1)
         else:
-            start = 2 * i
-        return list(range(start, min(start + 2, count)))
+            start = k * i
+        return list(range(start, min(start + k, count)))
 
     def row_of(self, page: int) -> list[int]:
         # (en tiempo constante: antes se buscaba en rows(), que se rehacía entera para cada página)
@@ -1116,13 +1132,18 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         return self._row_at(max(0, min(i + step, rows - 1)))[0]
 
     def _row_width(self, row: list[int], sizes: dict) -> float:
-        if len(row) == 1:
+        if len(row) == 1 and self.per_row == 1:
             return sizes[row[0]].width()
-        return 2 * max(sizes[row[0]].width(), sizes[row[1]].width()) + self.gap
+        # (each place as wide as the widest page of the row; a short last row as wide as the others)
+        k = max(self.per_row, len(row))
+        return k * max(sizes[n].width() for n in row) + (k - 1) * self.gap
 
-    def set_spread(self, on: bool, cover: bool | None = None):
-        """Two pages side by side (ON), the first alone if COVER; then the page shown stays in view."""
+    def set_spread(self, on: bool, cover: bool | None = None, across: int | None = None):
+        """Pages side by side (ON; ACROSS of them, if given), the first alone if COVER; then the page shown stays
+        in view."""
         self.spread = on
+        if across is not None:
+            self.across = max(2, min(int(across), 6))
         if cover is not None:
             self.cover = cover
         if self.doc is not None:

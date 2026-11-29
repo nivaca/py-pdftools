@@ -126,6 +126,14 @@ def split_place(arg: str) -> tuple[str, dict]:
     return head, ({"name": name} if name else {})
 
 
+def _across(value) -> int:
+    """How many pages side by side, from a setting (2 if it isn't a number from 2 to 6)."""
+    try:
+        return max(2, min(int(value), 6))
+    except (TypeError, ValueError):
+        return 2
+
+
 class NavigationMixin:
     """(Mixed into MainWindow: it uses its attributes.)"""
 
@@ -421,21 +429,21 @@ class NavigationMixin:
         turned."""
         c = self.canvas
         return {"continuous": bool(c.continuous), "spread": bool(c.spread), "cover": bool(c.cover),
-                "trim": bool(c.trim), "turn": int(c.turn) % 360}
+                "trim": bool(c.trim), "turn": int(c.turn) % 360, "across": int(c.across)}
 
     def usual_view_state(self) -> dict:
         """The layout of a document without its own: as the menu View last left it."""
         s = self.settings
         return {"continuous": s.value("continuous", "true") != "false",
                 "spread": s.value("spread", "false") == "true", "cover": s.value("cover", "false") == "true",
-                "trim": s.value("trim", "false") == "true", "turn": 0}
+                "trim": s.value("trim", "false") == "true", "turn": 0, "across": _across(s.value("across", 2))}
 
     def set_view_state(self, state: dict) -> None:
         """The pages laid out as STATE says (see view_state), the menu View with them; the settings for the
         next document are not changed."""
         c = self.canvas
         want = self.usual_view_state() | {k: v for k, v in state.items() if k in ("continuous", "spread", "cover",
-                                                                              "trim", "turn")}
+                                                                              "trim", "turn", "across")}
         # Cada casilla del menú, puesta sin avisar: las funciones de abajo hacen el cambio, sin guardarlo
         for act, key in ((self.a_continuous, "continuous"), (self.a_trim, "trim")):
             act.blockSignals(True)
@@ -443,8 +451,9 @@ class NavigationMixin:
             act.blockSignals(False)
         if bool(want["continuous"]) != c.continuous:
             self.set_continuous(bool(want["continuous"]), keep=False)
-        if (bool(want["spread"]), bool(want["cover"])) != (c.spread, c.cover):
-            self.set_spread(bool(want["spread"]), bool(want["cover"]), keep=False)
+        across = _across(want.get("across", 2))
+        if (bool(want["spread"]), bool(want["cover"]), across) != (c.spread, c.cover, c.across):
+            self.set_spread(bool(want["spread"]), bool(want["cover"]), keep=False, across=across)
         if bool(want["trim"]) != c.trim:
             self.set_trim(bool(want["trim"]), keep=False)
         turn = int(want.get("turn") or 0) % 360
