@@ -1982,8 +1982,12 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Scrol
             y = min(max(annotation.rect[1], r.top()), r.bottom() - h)
             frame_rect, pad = QRectF(x, y, w, h), 4 * f
             editor.setFont(_font_for(self, dataclasses.replace(annotation, font_size=10 * f)))
-            editor.setDefaultTextColor(QColor("black"))
-            fill = QColor("#fffde7")
+            # El campo, del color de la nota (como su ventana en Evince), y el texto negro o blanco, el que más
+            # contrasta con él (core/contrast.py: la fórmula de las WCAG)
+            from ..core.contrast import text_on
+
+            fill = QColor(annotation.color) if QColor(annotation.color).isValid() else QColor("#fffde7")
+            editor.setDefaultTextColor(QColor(text_on(fill.name())))
         frame = QGraphicsRectItem(frame_rect, page)
         pen = QPen(SELECTED, 1.5, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
