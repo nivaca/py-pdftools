@@ -617,11 +617,7 @@ can't stop the program. Each page of Settings has Help, a page of the web
 browser that explains every setting (in English or Spanish), and Reset this page, and
 Settings > Reset to defaults puts every page back as it was at first, at
 once (after a warning; the language, the recent files and the places of the
-documents stay). Help > Reset all settings puts them all back to
-their usual values, after asking: every window closes, `config.toml` is
-moved aside as a dated copy (`config-YYYY-MM-DD-HHMMSS.toml`, beside it)
-and the program ends; stamps, signatures, digital IDs, recipes and
-profiles are not touched.
+documents stay).
 Help > System check lists what py-pdftools needs
 and whether it has it (Python and its libraries, pyHanko, tesseract and the
 OCR languages chosen, Ghostscript, Pandoc, the space of the temporary folder),

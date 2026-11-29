@@ -58,7 +58,6 @@ def test_everything(window, monkeypatch):
             config.get("selection_bar")) == (10, True, "off", True)
     assert config.get("interface") == "es"  # (the language stays)
     assert window.a_reset_defaults.text() == "Reset to defaults…"
-    assert window.a_reset_settings.text() == "Reset all settings…"  # (Help: the full reset, as before)
 
 
 def test_the_help_of_each_page(window, monkeypatch):
