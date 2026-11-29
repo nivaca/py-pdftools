@@ -2460,7 +2460,17 @@ versiones anteriores lo guardaban en un segundo archivo,
 \texttt{config.toml} y borra el archivo viejo.
 
 \index{configuracion@configuración!restablecer}%
-\menu{Ayuda\then Restablecer todos los ajustes} devuelve cada ajuste a su
+Cada página de \menu{Configuración} tiene, en la fila de botones de abajo,
+\menu{Restablecer esta página}: después de preguntar, devuelve los ajustes
+de la página visible a como eran al principio, y entran en efecto con
+\menu{Aceptar} o \menu{Aplicar}; las demás páginas quedan como están.
+\menu{Configuración\then Restablecer los valores de fábrica} lo hace con
+todas las páginas a la vez, tras un aviso, y los pone en efecto enseguida,
+sin cerrar nada; el idioma, los archivos recientes y los lugares de los
+documentos se quedan, y también cómo guarda sus anotaciones el documento
+abierto.
+
+\menu{Ayuda\then Restablecer todos los ajustes} va más allá: devuelve cada ajuste a su
 valor habitual, después de preguntar. Primero cierra todas las ventanas
 (cada una pregunta por sus cambios sin guardar), luego aparta
 \texttt{config.toml} como copia fechada,

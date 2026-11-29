@@ -615,7 +615,11 @@ va en el mismo archivo, después de los ajustes, en las tablas `[window]` e
 `[impose]`; las versiones anteriores lo guardaban en un segundo archivo,
 `py-pdftools.conf`, que se pasa a `config.toml` en el primer arranque. Cada
 ajuste se comprueba al leerlo, de modo que un archivo editado a mano no
-puede detener el programa. Ayuda > Restablecer todos los ajustes los devuelve
+puede detener el programa. Cada página de Configuración tiene Restablecer
+esta página, y Configuración > Restablecer los valores de fábrica devuelve
+todas las páginas a como eran al principio, enseguida (tras un aviso; el
+idioma, los archivos recientes y los lugares de los documentos se quedan).
+Ayuda > Restablecer todos los ajustes los devuelve
 todos a su valor habitual, después de preguntar: se cierran las ventanas,
 `config.toml` se aparta como copia fechada (`config-AAAA-MM-DD-HHMMSS.toml`,
 a su lado) y el programa termina; los sellos, las firmas, los ID digitales,

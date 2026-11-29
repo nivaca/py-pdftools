@@ -74,6 +74,7 @@ class SettingsDialog(QDialog):
         self.prefs = prefs
         # Siete pestañas (véase el texto del módulo). Nada se guarda hasta pulsar Aceptar.
         tabs = QTabWidget()
+        self.pages_tabs = tabs  # (self.tabs is the box of the tabs of documents, of the page General)
 
         general = QWidget()
         form = QFormLayout(general)
@@ -203,6 +204,7 @@ class SettingsDialog(QDialog):
         usual.clicked.connect(self._usual_colours)
         form.addRow("", usual)
         tabs.addTab(colours, tr("Colours"))
+        self._colours_page = colours
 
         keys = QWidget()
         lay = QVBoxLayout(keys)
@@ -327,6 +329,11 @@ class SettingsDialog(QDialog):
         self.check.setToolTip(tr("Whether py-pdftools has what it needs (Python, its libraries, tesseract, "
                                  "Ghostscript), and whether its settings are right"))
         self.check.clicked.connect(lambda: self.check_configuration(parent))
+        # Volver a lo de fábrica, solo en la página que se ve (pregunta antes; en efecto con Aceptar o Aplicar)
+        self.reset_page_button = buttons.addButton(tr("Reset this page…"), QDialogButtonBox.ButtonRole.ResetRole)
+        self.reset_page_button.setToolTip(tr("The settings of the page shown as they were at first (they take "
+                                             "effect with OK or Apply)"))
+        self.reset_page_button.clicked.connect(self._reset_shown_page)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         outer = QVBoxLayout(self)
@@ -334,6 +341,95 @@ class SettingsDialog(QDialog):
         outer.addWidget(buttons)
         self.resize(560, 620)
         self._watch(buttons)
+
+    # ----------------------------------------------------------------- back to the defaults
+
+    def _defaults_dialog(self) -> "SettingsDialog":
+        """A dialog like this one, unseen, with every setting as it is at first: made with an empty folder of
+        configuration and the usual settings of the tools. Its widgets give the values to copy."""
+        found = self.__dict__.get("_defaults")
+        if found is not None:
+            return found
+        import os
+        import tempfile
+
+        before = os.environ.get(config.ENV)
+        empty = tempfile.mkdtemp(prefix="py-pdftools-defaults-")
+        os.environ[config.ENV] = empty
+        try:
+            found = SettingsDialog(settings.Settings(), None)
+        finally:
+            if before is None:
+                os.environ.pop(config.ENV, None)
+            else:
+                os.environ[config.ENV] = before
+            import shutil
+
+            shutil.rmtree(empty, ignore_errors=True)
+        found.setParent(self, found.windowFlags())  # (se va con este diálogo)
+        self._defaults = found
+        return found
+
+    def _kept_when_reset(self) -> set:
+        """The widgets that a reset leaves alone: the language (going back to English would surprise), and how
+        the document open keeps its annotations (a fact of that document, not a setting)."""
+        return {self.language, self.apart_here}
+
+    def reset_page(self, index: int, ask: bool = True) -> bool:
+        """The settings of page INDEX as they were at first (after asking, if ASK); in effect with OK or Apply.
+        Whether they were reset."""
+        name = self.pages_tabs.tabText(index).replace("&", "")
+        if ask and QMessageBox.question(
+                self, tr("Reset this page"),
+                tr("Put every setting of the page {page} back as it was at first? They take effect with OK or "
+                   "Apply.", page=name)) != QMessageBox.StandardButton.Yes:
+            return False
+        from PySide6.QtWidgets import QDoubleSpinBox, QKeySequenceEdit
+
+        usual = self._defaults_dialog()
+        here, there = self.pages_tabs.widget(index), usual.pages_tabs.widget(index)
+        kept = self._kept_when_reset()
+        # Widget a widget, en el mismo orden en los dos diálogos (los hace el mismo código)
+        for kind in (QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QPlainTextEdit, QKeySequenceEdit):
+            mine, theirs = here.findChildren(kind), there.findChildren(kind)
+            if len(mine) != len(theirs):
+                continue
+            for a, b in zip(mine, theirs):
+                if a in kept or (kind is QLineEdit and isinstance(a.parent(), (QComboBox, QSpinBox))):
+                    continue
+                if kind is QCheckBox:
+                    a.setChecked(b.isChecked())
+                elif kind is QComboBox:
+                    found = a.findData(b.currentData()) if b.currentData() is not None else -1
+                    a.setCurrentIndex(found if found >= 0 else b.currentIndex())
+                    if a.isEditable():
+                        a.setEditText(b.currentText())
+                elif kind in (QSpinBox, QDoubleSpinBox):
+                    a.setValue(b.value())
+                elif kind is QLineEdit:
+                    a.setText(b.text())
+                elif kind is QPlainTextEdit:
+                    a.setPlainText(b.toPlainText())
+                else:
+                    a.setKeySequence(b.keySequence())
+        # Lo que no son casillas ni listas: los colores de la paleta, las teclas, y el estilo de las herramientas
+        page = self.pages_tabs.widget(index)
+        if page is self._colours_page:
+            self._usual_colours()
+        if page.isAncestorOf(self.reset) or page is self.reset:
+            self.reset.setChecked(True)  # (the tools as they were at first, too)
+        if page.isAncestorOf(self.login):
+            self.login.setChecked(False)  # (starting at login is off at first)
+        self.apply_button.setEnabled(True)
+        return True
+
+    def reset_all(self) -> None:
+        """Every page as it was at first (without asking: Settings > Reset to defaults asks once)."""
+        for index in range(self.pages_tabs.count()):
+            self.reset_page(index, ask=False)
+
+    def _reset_shown_page(self, *_):
+        self.reset_page(self.pages_tabs.currentIndex())
 
     def _watch(self, buttons: QDialogButtonBox):
         """Any change in any page turns Apply on (the buttons of the row at the bottom are not changes)."""
@@ -358,7 +454,8 @@ class SettingsDialog(QDialog):
         for w in self.findChildren(QTableWidget):
             w.itemChanged.connect(changed)
         for w in self.findChildren(QAbstractButton):
-            if w not in own and not isinstance(w, QCheckBox) and w is not self.check:
+            if w not in own and not isinstance(w, QCheckBox) and w is not self.check \
+                    and w is not self.__dict__.get("reset_page_button"):
                 w.clicked.connect(changed)  # (los colores, Como era al principio...)
 
     def apply(self) -> bool:

@@ -2335,7 +2335,16 @@ file, \texttt{py-pdftools.conf} on Linux (the registry on Windows, a
 \texttt{config.toml}, and removes the old file.
 
 \index{settings!resetting}%
-\menu{Help\then Reset all settings} puts every setting back to its usual
+Each page of \menu{Settings} has, in the row of buttons at the bottom,
+\menu{Reset this page}: after asking, it puts the settings of the page
+shown back as they were at first, and they take effect with \menu{OK} or
+\menu{Apply}; the other pages stay as they are. \menu{Settings\then Reset
+to defaults} does it for every page at once, after a warning, and puts them
+in effect at once, without closing anything; the language, the recent
+files and the places of the documents stay, and so does how the document
+open keeps its annotations.
+
+\menu{Help\then Reset all settings} goes further: it puts every setting back to its usual
 value, after asking. It closes every window first (each asks about its
 unsaved changes), then moves \texttt{config.toml} aside as a dated copy,
 \texttt{config-YYYY-MM-DD-HHMMSS.toml}, in the same folder, and the

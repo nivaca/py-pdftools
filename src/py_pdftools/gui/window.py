@@ -1014,6 +1014,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.m_utils.setToolTipsVisible(True)
         m = self.menuBar().addMenu(tr("&Settings"))
         self.a_settings = self._action(m, tr("Settings…"), self.settings_dialog, [QKeySequence("Ctrl+,")])
+        self.a_reset_defaults = self._action(m, tr("Reset to defaults…"), self.reset_all_settings,
+                                             tip=tr("Every setting of the dialog Settings as it was at first (the "
+                                                    "language, the recent files and the places of the documents "
+                                                    "stay)"))
         self.a_customize_bars = self._action(None, tr("Customize the toolbars…"), lambda: self.customize_toolbars(),
                                              tip=tr("Choose the buttons of each toolbar and their order, or add "
                                                     "toolbars of your own"))
@@ -3044,6 +3048,29 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if (done or dialog.applied) and dialog.language_changed:
             # (after the dialog: the windows are built again)
             QTimer.singleShot(0, lambda code=dialog.language.currentData(): self.change_language(code))
+
+    def ask_reset_all(self) -> bool:
+        return QMessageBox.warning(
+            self, tr("Reset to defaults"),
+            tr("Every setting of py-pdftools goes back to how it was at first: the appearance, the documents, the "
+               "annotations and the pen, the colours, the shortcuts, the categories, the performance, and the "
+               "styles of the tools. The language, the recent files and the places of the documents stay. This "
+               "can't be undone. Reset everything?"),
+            QMessageBox.StandardButton.Reset | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel) == QMessageBox.StandardButton.Reset
+
+    def reset_all_settings(self) -> bool:
+        """Settings > Reset to defaults: every setting as it was at first, after a warning, in effect at once."""
+        if not self.ask_reset_all():
+            return False
+        dialog = SettingsDialog(self.prefs, self)
+        dialog.on_apply = self._settings_applied
+        dialog.reset_all()
+        done = dialog.put_in_effect()
+        dialog.deleteLater()
+        if done:
+            self.status(tr("Every setting is as it was at first"))
+        return done
 
     def _settings_applied(self, dialog):
         """The settings of DIALOG in effect here (OK or Apply)."""

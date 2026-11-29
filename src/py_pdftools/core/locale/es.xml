@@ -15428,4 +15428,40 @@ Should the saved PDF also contain the annotations?</en>
     <en>The pen</en>
     <tr>El lápiz</tr>
   </text>
+  <text>
+    <en>Every setting is as it was at first</en>
+    <tr>Todos los ajustes están como al principio</tr>
+  </text>
+  <text>
+    <en>Every setting of py-pdftools goes back to how it was at first: the appearance, the documents, the annotations and the pen, the colours, the shortcuts, the categories, the performance, and the styles of the tools. The language, the recent files and the places of the documents stay. This can't be undone. Reset everything?</en>
+    <tr>Todos los ajustes de py-pdftools vuelven a como eran al principio: el aspecto, los documentos, las anotaciones y el lápiz, los colores, los atajos, las categorías, el rendimiento y los estilos de las herramientas. El idioma, los archivos recientes y los lugares de los documentos se quedan. No se puede deshacer. ¿Restablecer todo?</tr>
+  </text>
+  <text>
+    <en>Every setting of the dialog Settings as it was at first (the language, the recent files and the places of the documents stay)</en>
+    <tr>Todos los ajustes del diálogo Configuración como al principio (el idioma, los archivos recientes y los lugares de los documentos se quedan)</tr>
+  </text>
+  <text>
+    <en>Put every setting of the page {page} back as it was at first? They take effect with OK or Apply.</en>
+    <tr>¿Devolver cada ajuste de la página {page} a como era al principio? Entran en efecto con Aceptar o Aplicar.</tr>
+  </text>
+  <text>
+    <en>Reset this page</en>
+    <tr>Restablecer esta página</tr>
+  </text>
+  <text>
+    <en>Reset this page…</en>
+    <tr>Restablecer esta página…</tr>
+  </text>
+  <text>
+    <en>Reset to defaults</en>
+    <tr>Restablecer los valores de fábrica</tr>
+  </text>
+  <text>
+    <en>Reset to defaults…</en>
+    <tr>Restablecer los valores de fábrica…</tr>
+  </text>
+  <text>
+    <en>The settings of the page shown as they were at first (they take effect with OK or Apply)</en>
+    <tr>Los ajustes de la página visible como eran al principio (entran en efecto con Aceptar o Aplicar)</tr>
+  </text>
 </interface>
