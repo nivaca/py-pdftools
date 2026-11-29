@@ -461,12 +461,15 @@ def open_pdf(path: Path, password: str = "") -> pymupdf.Document:
     return pdfdoc.open_pdf(path, password, AnnotateError, PasswordError)
 
 
-def kind_of(doc: pymupdf.Document, annot: pymupdf.Annot) -> str | None:
-    """The kind of ANNOT, if py-pdftools can edit it (None for the others, and for replies)."""
+def kind_of(doc: pymupdf.Document, annot: pymupdf.Annot, present: set | None = None) -> str | None:
+    """The kind of ANNOT, if py-pdftools can edit it (None for the others, and for replies). PRESENT: the keys
+    its dictionary has, if they are known (those it hasn't are not asked for)."""
     kind = _TYPES.get(annot.type[0])
     # A note that answers another is a reply, not an annotation of its own, unless it is in its group
     # (/RT /Group).
-    if kind is None or (doc.xref_get_key(annot.xref, "IRT")[0] != "null" and not _grouped(doc, annot.xref)):
+    # (una clave puesta a null sigue entre las claves: se mira su valor)
+    has_irt = (present is None or "IRT" in present) and doc.xref_get_key(annot.xref, "IRT")[0] != "null"
+    if kind is None or (has_irt and not _grouped(doc, annot.xref)):
         return None
     # Varios tipos del PDF se distinguen por otras claves: extremos en flecha, /IT, /Subj o un borde de nubes.
     if kind == "line" and any(_END_NAMES.get(end, "").endswith("Arrow") for end in annot.line_ends or ()):
@@ -713,7 +716,14 @@ def read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.An
 
 
 def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.Annot) -> Annotation | None:
-    kind = kind_of(doc, annot)
+    # Las claves que tiene, una sola vez: las propias de py-pdftools (etiquetas, grupo, capa...) casi nunca están, y
+    # preguntar por cada una costaba tanto como el resto de la lectura
+    present = set(doc.xref_get_keys(annot.xref))
+
+    def text(key: str) -> str:
+        return _pdf_text(doc, annot.xref, key) if key in present else ""
+
+    kind = kind_of(doc, annot, present)
     if kind is None:
         return None
     colors = annot.colors or {}
@@ -730,13 +740,13 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
               "created": info.get("creationDate", "") or "", "modified": info.get("modDate", "") or "",
               "locked": bool(annot.flags & pymupdf.PDF_ANNOT_IS_LOCKED),
               "dashed": bool(border.get("dashes")) or border.get("style") == "D",
-              "tags": _labels(_pdf_text(doc, annot.xref, TAGS_KEY)),
-              "categories": _labels(_pdf_text(doc, annot.xref, CATEGORIES_KEY)), "xref": annot.xref,
-              "critical": critical_of(_pdf_text(doc, annot.xref, CRITICAL_KEY)),
-              "layer": _layer_of(doc, annot.xref),
-              "intent": _intent(doc, annot),
-              "group": _pdf_text(doc, annot.xref, GROUP_KEY)
-              or (f"#{_irt(doc, annot.xref)}" if _grouped(doc, annot.xref) else "")}
+              "tags": _labels(text(TAGS_KEY)),
+              "categories": _labels(text(CATEGORIES_KEY)), "xref": annot.xref,
+              "critical": critical_of(text(CRITICAL_KEY)),
+              "layer": _layer_of(doc, annot.xref) if "OC" in present else "",
+              "intent": _intent(doc, annot) if "IT" in present else "",
+              "group": text(GROUP_KEY)
+              or (f"#{_irt(doc, annot.xref)}" if "RT" in present and _grouped(doc, annot.xref) else "")}
     vertices = annot.vertices or []
     if kind in MARKUP:
         # The vertices of text markup: four points for each line (a quad).
@@ -890,6 +900,15 @@ def read(doc: pymupdf.Document, known: dict[int, Annotation] | None = None) -> l
             continue
         roots = _roots(doc, items)
         found, replies = [], {}
+        # Cada anotación, de un solo recorrido de la página: load_annot(xref) busca desde el principio de la lista
+        # cada vez, y una página con 40 hacía unos 800 pasos en lugar de 40
+        loaded = {}
+
+        def load(xref: int):
+            if not loaded:
+                loaded.update((a.xref, a) for a in page.annots())
+            return loaded.get(xref) or page.load_annot(xref)
+
         # (by the numbers of their objects: an annotation known is not loaded at all)
         for xref, kind, _ in items:
             if kind in (pymupdf.PDF_ANNOT_WIDGET, pymupdf.PDF_ANNOT_POPUP, pymupdf.PDF_ANNOT_LINK):
@@ -897,12 +916,12 @@ def read(doc: pymupdf.Document, known: dict[int, Annotation] | None = None) -> l
             if xref in roots:
                 # Las respuestas de una anotación conocida ya están en ella: no se vuelven a leer.
                 if roots[xref] not in known:
-                    replies.setdefault(roots[xref], []).append(read_reply(doc, page.load_annot(xref)))
+                    replies.setdefault(roots[xref], []).append(read_reply(doc, load(xref)))
                 continue
             if xref in known:
                 found.append(known[xref])
                 continue
-            a = read_annotation(doc, page, page.load_annot(xref))
+            a = read_annotation(doc, page, load(xref))
             if a is not None:
                 found.append(a)
         # Las de otros tipos (enlaces, sonidos, adjuntos ajenos...) van al final de su página.
