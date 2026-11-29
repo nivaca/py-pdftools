@@ -104,6 +104,6 @@ def regroup(window):
         (tr("Zoom"), ["a_fit", "a_fit_width", "a_fit_height", "a_fit_visible", "a_actual", SEP,
                       "a_zoom_in", "a_zoom_out"]),
         (tr("Page layout"), ["a_continuous", "a_spread", "a_cover", "a_gaps", "a_trim", SEP, "a_turn_right",
-                             "a_turn_left"]),
+                             "a_turn_left", SEP, "a_box_links", "a_box_images"]),
         "m_reading", (tr("Reading bar"), ["a_reading_bar", "a_bar_dim"]), "m_theme", "m_icons", SEP,
         (tr("Read aloud"), ["a_read_aloud", "a_read_pause", SEP, "a_read_faster", "a_read_slower"]), "a_split", "a_detach", "a_present"], skip=moved)

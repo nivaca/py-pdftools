@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 from ..annotate import annots
 from . import reading
 from .links import FOLLOWED_BY, LinksMixin
+from .boxes import BoxesMixin
 from .caret import CaretMixin
 from .readingbar import MAX_LINES as MAX_BAR_LINES, ReadingBarMixin
 from .scrolling import MAX_ZOOM, MIN_ZOOM, ScrollingMixin
@@ -720,7 +721,8 @@ def po_at(objects, point):
     return at(objects, point.x(), point.y())
 
 
-class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, ScrollingMixin, QGraphicsView):
+class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, BoxesMixin, ScrollingMixin,
+                 QGraphicsView):
     """The pages and their annotations. The annotations are identified by their
     index in the window's list; what the user does is reported with the signals."""
 
@@ -802,6 +804,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Scrol
         self._init_links()
         self._init_reading_bar()
         self._init_caret()
+        self._init_boxes()
         self._init_scrolling()
         self._drag: dict | None = None
         self._poly: dict | None = None  # (a polygon being made: its page, its points, and its picture)
@@ -1004,6 +1007,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Scrol
         self._bar_items = []  # (sus elementos se fueron con las páginas de antes)
         if self.bar_on:
             self.draw_bar()
+        self._boxes_drawn = set()  # (los marcos de enlaces e imágenes se fueron con las páginas: boxes.py)
+        self.more_boxes()
         self.render_timer.start()
 
     def shown_rect(self, number: int) -> QRectF:
@@ -1217,6 +1222,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Scrol
     def _scrolled(self, _value):
         self.render_timer.start()
         self._more_found()
+        self.more_boxes()
         if self._quiet or not self.continuous or not self.pages:
             return
         # The page in view is the one under the middle of the window or, in the gap between two, the nearest.

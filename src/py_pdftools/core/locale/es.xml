@@ -16792,4 +16792,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>The folder of the document in the file manager, with the document chosen there</en>
     <tr>La carpeta del documento en el gestor de archivos, con el documento elegido allí</tr>
   </text>
+  <text>
+    <en>Outline the links</en>
+    <tr>Enmarcar los enlaces</tr>
+  </text>
+  <text>
+    <en>A blue frame around each link of the pages, and each address written in their text</en>
+    <tr>Un marco azul alrededor de cada enlace de las páginas, y de cada dirección escrita en su texto</tr>
+  </text>
+  <text>
+    <en>Outline the pictures</en>
+    <tr>Enmarcar las imágenes</tr>
+  </text>
+  <text>
+    <en>A green frame around each picture of the pages</en>
+    <tr>Un marco verde alrededor de cada imagen de las páginas</tr>
+  </text>
 </interface>
