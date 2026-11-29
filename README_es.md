@@ -299,7 +299,10 @@ selecciona texto como en un editor: arrastrando sobre él (también entre
 páginas), Alt+arrastrar para una columna, doble clic en una palabra,
 triple clic en una línea, Mayús+clic para extender. Ctrl+C lo copia,
 Ctrl+Mayús+C lo copia sin sus saltos de línea, Ctrl+A selecciona el texto de la página, y el botón derecho ofrece
-resaltarlo, subrayarlo o tacharlo, marcarlo para censurar, o buscarlo.
+resaltarlo, subrayarlo o tacharlo, marcarlo para censurar, buscarlo, o
+buscarlo en la web (Buscar en: Wikipedia, Wiktionary, Logeion, Perseus, el
+DLE, WorldCat, Google Books; la lista, con una dirección para cada uno, en
+Configuración > Documentos).
 
 Configuración > General > Seguir funcionando en segundo plano hace que los
 documentos se abran antes: al cerrar la última ventana, py-pdftools sigue

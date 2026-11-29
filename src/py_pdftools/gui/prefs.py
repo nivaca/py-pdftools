@@ -484,6 +484,18 @@ class SettingsDialog(QDialog):
         self.ask_links = QCheckBox(tr("Ask before opening a web or mail address"))
         self.ask_links.setChecked(bool(appearance.value("ask_links")))
         form.addRow("", self.ask_links)
+        from . import lookup
+
+        # Los sitios donde buscar el texto seleccionado, uno por línea: nombre | dirección con {q}
+        self.lookup = QPlainTextEdit("\n".join(f"{n} | {a}" for n, a in lookup.sites()))
+        self.lookup.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        self.lookup.setFixedHeight(self.lookup.fontMetrics().lineSpacing() * 7)
+        self.lookup.setToolTip(tr("One site on each line: its name, a bar, and its address, with {q} where the "
+                                  "text goes. They are in the menu of the text selected, in Look up"))
+        restore = QPushButton(tr("Restore the usual sites"))
+        restore.clicked.connect(lambda: self.lookup.setPlainText("\n".join(lookup.SITES)))
+        form.addRow(tr("Look up the selection in:"), self.lookup)
+        form.addRow("", restore)
         self.recent = QSpinBox(minimum=0, maximum=30)
         self.recent.setValue(int(appearance.value("recent") or 0))
         self.recent.setSpecialValueText(tr("none"))
@@ -497,6 +509,14 @@ class SettingsDialog(QDialog):
         self.dialogs.setCurrentIndex(max(0, self.dialogs.findData(appearance.value("dialogs"))))
         form.addRow(tr("Open and save dialogs start in:"), self.dialogs)
         return page
+
+    def _lookup_value(self):
+        """The sites to look up in, as the settings keep them: None if they are the usual ones."""
+        from . import lookup
+
+        lines = [line.strip() for line in self.lookup.toPlainText().splitlines() if line.strip()]
+        # (iguales a los de siempre, aunque cambien los espacios: no se guardan, y siguen a los que vengan)
+        return None if lookup.parse(lines) == lookup.parse(lookup.SITES) else lines
 
     def _annotations_tab(self, window) -> QWidget:
         """Where the annotations are saved: those of the document open (WINDOW's), those of the documents
@@ -566,7 +586,7 @@ class SettingsDialog(QDialog):
                   "annot_panel": self.annot_panel.isChecked(),
                   "opening": self.opening.currentData(),
                   "places": self.places.isChecked(), "ask_links": self.ask_links.isChecked(),
-                  "overlap": self.overlap.value(),
+                  "overlap": self.overlap.value(), "lookup": self._lookup_value(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData()}
         changed = {k: v for k, v in values.items() if v != appearance.value(k)}
         if changed:

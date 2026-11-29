@@ -3491,7 +3491,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
 
     def text_menu(self, where):
         """The menu of the text selected: copy it, mark it (highlight, underline, strike out, squiggle),
-        mark it for redaction, or find it."""
+        mark it for redaction, find it, or look it up on the web (see lookup.py)."""
         menu = QMenu(self)
         menu.addAction(icon("edit-copy"), tr("Copy"), self.copy_selected_text)
         menu.addAction(self.a_copy_unwrapped)
@@ -3505,6 +3505,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         short = text if len(text) <= 30 else text[:29] + "…"
         menu.addAction(icon("edit-find"), tr("Find “{text}”", text=" ".join(short.split())),
                        lambda: self.find_dialog(" ".join(text.split())))
+        from . import lookup
+
+        # (los sitios de la web donde buscarlo: Configuración > Documentos)
+        lookup.add_menu(menu, text, self)
         self.show_menu(menu, where)
 
     def mark_selected_text(self, kind: str) -> bool:

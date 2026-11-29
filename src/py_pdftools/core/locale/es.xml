@@ -14864,4 +14864,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>This chapter: {title}</en>
     <tr>Este capítulo: {title}</tr>
   </text>
+  <text>
+    <en>Look up the selection in:</en>
+    <tr>Buscar la selección en:</tr>
+  </text>
+  <text>
+    <en>Look up “{text}”</en>
+    <tr>Buscar «{text}» en</tr>
+  </text>
+  <text>
+    <en>One site on each line: its name, a bar, and its address, with {q} where the text goes. They are in the menu of the text selected, in Look up</en>
+    <tr>Un sitio en cada línea: su nombre, una barra y su dirección, con {q} donde va el texto. Están en el menú del texto seleccionado, en Buscar en</tr>
+  </text>
+  <text>
+    <en>Restore the usual sites</en>
+    <tr>Restablecer los sitios de siempre</tr>
+  </text>
 </interface>

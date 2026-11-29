@@ -116,6 +116,8 @@ def valid(name: str, value) -> bool:
             from ..gui.performance import LIMITS
 
             return value in LIMITS
+        if name == "lookup":  # (a list of "name | address": see gui/lookup.py)
+            return isinstance(value, list) and all(isinstance(v, str) for v in value)
         return isinstance(value, str)
     if name.startswith("shortcut_"):
         return settings.valid("shortcut", value)

@@ -288,8 +288,10 @@ The tool Select text (X), beside Hand in every mode, selects text as in a
 text editor: drag over it (across pages too), Alt+drag for a column,
 double-click a word, triple-click a line, Shift+click to extend. Ctrl+C
 copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the text of the page, and a right click offers
-to highlight, underline or strike it out, to mark it for redaction, or to
-find it.
+to highlight, underline or strike it out, to mark it for redaction, to
+find it, or to look it up on the web (Look up: Wikipedia, Wiktionary,
+Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with an
+address for each, in Settings > Documents).
 
 Settings > General > Keep running in the background makes documents open
 faster: when the last window is closed, py-pdftools goes on running, with
