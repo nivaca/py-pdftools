@@ -2159,6 +2159,21 @@ imágenes siguientes} sirve para una serie tomada desde el mismo lugar, como
 en un soporte. (\texttt{py-pdftools from-images --straighten} desde la
 línea de órdenes.)
 
+\index{escaner@escáner}\index{escanear}%
+\menu{Archivo\then Nuevo\then PDF nuevo desde un escáner} escanea las
+páginas él mismo, con \texttt{scanimage}, la orden de SANE (en Fedora, los
+paquetes \texttt{sane-backends} y \texttt{sane-backends-drivers-scanners};
+en macOS, el \texttt{sane-backends} de Homebrew). Se elige el escáner
+(\menu{Buscar escáneres} los busca de nuevo, también los de la red), su
+origen (el cristal, o el alimentador de documentos), su modo (color, gris,
+blanco y negro) y su resolución, tal como el escáner los ofrece;
+\menu{Escanear} escanea una página o, desde el alimentador, \menu{Todas
+las páginas del alimentador de una vez}. Las páginas se juntan en la lista,
+donde pueden cambiarse de orden arrastrándolas o quitarse; \menu{Hacer el
+PDF} pregunta dónde guardarlo, lo abre, y después puede limpiar sus páginas
+(enderezarlas, recortarlas al texto: véase \menu{Páginas\then Limpiar las
+páginas escaneadas}) y leer su texto (OCR).
+
 \shot{images_es}{0.75}{Un PDF a partir de tres escaneos.}
 
 \subsection{Un PDF a partir de un documento}

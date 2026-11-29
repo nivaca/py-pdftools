@@ -457,7 +457,9 @@ margin, with photographs of pages straightened (their corners found, or set
 by hand, the table around taken out), and can open it in the mode OCR to
 read its text. From the
 command line: `py-pdftools combine a.pdf b.pdf:2-5 -o all.pdf` and
-`py-pdftools from-images *.jpg -o scans.pdf --paper A4`.
+`py-pdftools from-images *.jpg -o scans.pdf --paper A4`. File > New PDF
+from a scanner scans the pages itself (with SANE's scanimage, on Linux and
+macOS), one by one or the whole feeder, and makes the PDF.
 
 File > Export saves the pages as pictures (PNG, JPEG or TIFF, at a
 resolution, in grey if wished), the pictures of the document, or its text

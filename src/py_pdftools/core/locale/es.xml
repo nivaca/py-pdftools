@@ -16748,4 +16748,80 @@ Should the saved PDF also contain the annotations?</en>
     <en>There is no text here for a caret (OCR can give a scanned page its text)</en>
     <tr>Aquí no hay texto para un cursor (el OCR puede dar su texto a una página escaneada)</tr>
   </text>
+  <text>
+    <en>All the pages in the feeder at once</en>
+    <tr>Todas las páginas del alimentador de una vez</tr>
+  </text>
+  <text>
+    <en>Look for scanners</en>
+    <tr>Buscar escáneres</tr>
+  </text>
+  <text>
+    <en>Mode:</en>
+    <tr>Modo:</tr>
+  </text>
+  <text>
+    <en>New PDF from a scanner</en>
+    <tr>PDF nuevo desde un escáner</tr>
+  </text>
+  <text>
+    <en>New PDF from a scanner…</en>
+    <tr>PDF nuevo desde un escáner…</tr>
+  </text>
+  <text>
+    <en>No scanner was found (is it on, and connected?)</en>
+    <tr>No se encontró ningún escáner (¿está encendido y conectado?)</tr>
+  </text>
+  <text>
+    <en>Nothing was scanned (is there paper in the feeder?)</en>
+    <tr>No se escaneó nada (¿hay papel en el alimentador?)</tr>
+  </text>
+  <text>
+    <en>Scan</en>
+    <tr>Escanear</tr>
+  </text>
+  <text>
+    <en>Scan pages (with SANE's scanimage), one by one or the whole feeder, and make a PDF of them</en>
+    <tr>Escanear páginas (con scanimage, de SANE), una a una o todo el alimentador, y hacer un PDF con ellas</tr>
+  </text>
+  <text>
+    <en>Scanner:</en>
+    <tr>Escáner:</tr>
+  </text>
+  <text>
+    <en>Scanning needs scanimage, of SANE: on Fedora, the packages sane-backends and sane-backends-drivers-scanners; on macOS, Homebrew's sane-backends.</en>
+    <tr>Escanear necesita scanimage, de SANE: en Fedora, los paquetes sane-backends y sane-backends-drivers-scanners; en macOS, el sane-backends de Homebrew.</tr>
+  </text>
+  <text>
+    <en>Scanning…</en>
+    <tr>Escaneando…</tr>
+  </text>
+  <text>
+    <en>Stop the scan?</en>
+    <tr>¿Detener el escaneo?</tr>
+  </text>
+  <text>
+    <en>The scanner didn't answer</en>
+    <tr>El escáner no respondió</tr>
+  </text>
+  <text>
+    <en>Then clean the pages (straighten, crop to the text)</en>
+    <tr>Después, limpiar las páginas (enderezarlas, recortarlas al texto)</tr>
+  </text>
+  <text>
+    <en>scanimage (of SANE) is not installed: there is no scanning</en>
+    <tr>scanimage (de SANE) no está instalado: no se puede escanear</tr>
+  </text>
+  <text>
+    <en>scanimage failed</en>
+    <tr>scanimage falló</tr>
+  </text>
+  <text>
+    <en>{count} page scanned</en>
+    <tr>{count} página escaneada</tr>
+  </text>
+  <text>
+    <en>{count} pages scanned</en>
+    <tr>{count} páginas escaneadas</tr>
+  </text>
 </interface>

@@ -481,7 +481,9 @@ cada imagen o en papel con un margen, con las fotos de páginas enderezadas
 (sus esquinas halladas, o puestas a mano, sin la mesa alrededor), y puede
 abrirlo en el modo OCR para leer su texto. Desde la línea de órdenes: `py-pdftools combine a.pdf
 b.pdf:2-5 -o todo.pdf` y `py-pdftools from-images *.jpg -o escaneos.pdf
---paper A4`.
+--paper A4`. Archivo > PDF nuevo desde un escáner escanea las páginas él
+mismo (con scanimage, de SANE, en Linux y macOS), una a una o todo el
+alimentador, y hace el PDF.
 
 Archivo > Exportar guarda las páginas como imágenes (PNG, JPEG o TIFF, a
 una resolución, en gris si se quiere), las imágenes del documento o su

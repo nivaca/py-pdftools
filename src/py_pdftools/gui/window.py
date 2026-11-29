@@ -552,6 +552,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_open = self._action(m, tr("Open…"), self.open_dialog, QKeySequence.StandardKey.Open)
         self.m_recent = m.addMenu(tr("Open recent"))
         self._recent_menu()
+        self.a_scan = self._action(m, tr("New PDF from a scanner…"), lambda: self.scan_dialog(),
+                                   tip=tr("Scan pages (with SANE's scanimage), one by one or the whole feeder, and "
+                                          "make a PDF of them"))
         self.a_images = self._action(m, tr("New PDF from images…"), lambda: self.images_dialog(),
                                      tip=tr("A PDF of photographs or scans, a page for each, and then, if wished, "
                                             "their text read (OCR)"))

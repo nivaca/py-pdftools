@@ -107,6 +107,50 @@ class FilesMixin:
             return None
         return dialog.paths(), dialog.options(), dialog.ocr.isVisible() and dialog.ocr.isChecked()
 
+    def scan_dialog(self, dialog=None):
+        """File > New > New PDF from a scanner: the pages scanned (scan_dialog.py), made a PDF and opened (cleaned,
+        and in the mode OCR, if asked). Its window, or None."""
+        from PySide6.QtWidgets import QDialog, QMessageBox
+
+        from ..core import ocr, scanner
+        from ..pages import combine, scans
+        from .scan_dialog import ScanDialog
+
+        if not scanner.available() and dialog is None:
+            QMessageBox.information(self, tr("New PDF from a scanner"),
+                                    tr("Scanning needs scanimage, of SANE: on Fedora, the packages sane-backends "
+                                       "and sane-backends-drivers-scanners; on macOS, Homebrew's sane-backends."))
+            return None
+        if dialog is None:
+            dialog = ScanDialog(self, ocr=ocr.available())
+            dialog.find_devices()
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                dialog.cleanup()
+                return None
+        try:
+            images = dialog.paths()
+            if not images:
+                return None
+            target = self.ask_new_pdf(tr("New PDF from a scanner"), "scan.pdf")
+            if target is None or self.path is not None and self._same_file(target):
+                return None
+            try:
+                count = combine.from_images(images, target)
+            except combine.CombineError as e:
+                self.status(str(e), error=True)
+                return None
+        finally:
+            dialog.cleanup()
+        made = self.open_made(target)
+        if made is None:
+            return None
+        if dialog.clean.isChecked():
+            made.clean_scans_dialog((scans.Options(), False))
+        if dialog.ocr.isVisible() and dialog.ocr.isChecked():
+            made.set_mode("ocr")
+        made.status(tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
+        return made
+
     def images_dialog(self):
         """File > New PDF from pictures: the PDF made, opened (in the mode OCR, if asked). Returns its window."""
         from ..pages import combine

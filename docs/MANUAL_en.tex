@@ -2046,6 +2046,20 @@ start where they were found); \menu{Use these corners for the next pictures
 too} serves a series taken from the same place, as on a stand.
 (\texttt{py-pdftools from-images --straighten} from the command line.)
 
+\index{scanner}\index{scanning}%
+\menu{File\then New\then New PDF from a scanner} scans the pages itself,
+with \texttt{scanimage}, the command of SANE (on Fedora, the packages
+\texttt{sane-backends} and \texttt{sane-backends-drivers-scanners}; on
+macOS, Homebrew's \texttt{sane-backends}). Choose the scanner (\menu{Look
+for scanners} finds them again, those on the network too), its source (the
+glass, or the document feeder), its mode (colour, grey, black and white)
+and its resolution, as the scanner offers them; \menu{Scan} scans a page,
+or, from the feeder, \menu{All the pages in the feeder at once}. The pages
+gather in the list, where they can be put in another order by dragging or
+removed; \menu{Make the PDF} asks where to save it, opens it, and can then
+clean its pages (straighten them, crop them to the text: see
+\menu{Pages\then Clean scanned pages}) and read its text (OCR).
+
 \shot{images_en}{0.75}{A PDF from three scans.}
 
 \subsection{A PDF from a document}
