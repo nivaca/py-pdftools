@@ -33,6 +33,8 @@ positional arguments:
                        another, or linearized
     audit              what a PDF is made of (its objects by kind), or one
                        of its objects
+    accessibility      whether a PDF can be read with a screen reader, rule
+                       by rule
     form               the data of PDF forms: show, fill, table, flatten
     reduce             make a smaller copy of a PDF
     rasterize          make a copy of a PDF with pages as pictures, without
@@ -2902,6 +2904,22 @@ options:
   -h, --help           show this help message and exit
   --object NUMBER      show this object (its number), and the start of its
                        stream's data
+  --password PASSWORD  the password of the PDF, if it has one
+.fi
+.SS accessibility
+.nf
+usage: py-pdftools accessibility [-h] [--html FILE] [--password PASSWORD]
+                                 FILE
+
+Whether a PDF can be read with a screen reader: its tags, language, title,
+alternative text, headings and the rest, rule by rule.
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  --html FILE          also write the report as a web page
   --password PASSWORD  the password of the PDF, if it has one
 .fi
 .SS form

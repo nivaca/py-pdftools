@@ -469,7 +469,10 @@ the file has qpdf check the structure of the file, and
 saves a repaired copy of a damaged one (the status bar says so when one is
 opened: MuPDF repairs such files without a word); Tools > Inspect the file
 shows its objects as a tree, with the data of their streams, and how many
-there are of each kind (`py-pdftools audit` from the command line).
+there are of each kind (`py-pdftools audit` from the command line); Tools >
+Check the accessibility checks it rule by rule for screen readers (tags,
+language, title, alternative text, headings…), with quick fixes and a
+report (`py-pdftools accessibility`).
 Pages > Arrange pages > Split cuts a document every so many pages (one per
 page, named after their labels), at given pages, at its bookmarks (each
 part named after its bookmark), or so that no part is bigger than a size.

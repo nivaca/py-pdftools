@@ -2126,6 +2126,24 @@ annotations, tags\dots) and the bytes of their streams. Nothing is
 changed. From the command line, \texttt{py-pdftools audit FILE} prints the
 statistics, and \texttt{--object N} one object.
 
+\index{accessibility}%
+\menu{Tools\then Check the accessibility} says whether the document can be
+read with a screen reader, rule by rule, in groups: the document (tagged,
+its language, its title shown in the window, whether its protection lets
+assistive technology read it, PDF/UA), the content (text and not only
+pictures of it, embedded fonts, text readable as Unicode), forms (fields
+with a description, tab order), alternative text (figures, links), tables
+(header cells), lists (list items), headings (in order, H1 before H2) and
+navigation (bookmarks in a long document). Each rule is passed, failed, to
+be checked by hand, or doesn't apply. Three have a quick fix, each a step
+of the history: \menu{Set the language}, \menu{Show the title} and
+\menu{Order the tabs by the structure}. \menu{Save the report} writes it
+as a web page. It doesn't tag a document: an untagged one has to be tagged
+where it was made (in the word processor, or in LaTeX with
+\texttt{tagging=on}). From the command line, \texttt{py-pdftools
+accessibility FILE --html REPORT}, which ends with status 1 if a rule
+fails.
+
 \subsection{PDF/A and PDF/X}
 \label{sec:pdfa}
 

@@ -15,6 +15,7 @@
     py-pdftools export pages | images | tables | text  pages as pictures, the pictures, tables, text
     py-pdftools pdf-version                        the version of PDFs, shown or changed; linearized copies
     py-pdftools audit                              what a PDF is made of; one of its objects
+    py-pdftools accessibility                      whether a PDF can be read with a screen reader
     py-pdftools completion | interface
 
 The commands come from py-foliation (pages/cli.py) and py-imposition
@@ -120,6 +121,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub._name_parser_map["audit"] = export_cli.build_audit_parser(f"{PROG} audit")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "audit", (), tr("what a PDF is made of (its objects by kind), or one of its objects")))
+    sub._name_parser_map["accessibility"] = export_cli.build_accessibility_parser(f"{PROG} accessibility")
+    sub._choices_actions.append(sub._ChoicesPseudoAction(
+        "accessibility", (), tr("whether a PDF can be read with a screen reader, rule by rule")))
     from . import form as form_cli
 
     sub._name_parser_map["form"] = form_cli.build_parser(f"{PROG} form")
@@ -196,6 +200,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import export as export_cli
 
         return export_cli.main_version(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} pdf-version")
+    if first and first[1] == "accessibility":
+        from . import export as export_cli
+
+        return export_cli.main_accessibility(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} accessibility")
     if first and first[1] == "audit":
         from . import export as export_cli
 

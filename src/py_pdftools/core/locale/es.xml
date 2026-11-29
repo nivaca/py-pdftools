@@ -16016,4 +16016,264 @@ Should the saved PDF also contain the annotations?</en>
     <en>photographs of pages flattened: each page's corners found, the table around taken out</en>
     <tr>las fotos de páginas enderezadas: se hallan las esquinas de cada página, y se quita la mesa alrededor</tr>
   </text>
+  <text>
+    <en>A check by rules: it finds what can be measured. Reading the document with a screen reader is still the real test.</en>
+    <tr>Una revisión por reglas: halla lo que se puede medir. Leer el documento con un lector de pantalla sigue siendo la prueba de verdad.</tr>
+  </text>
+  <text>
+    <en>A long document has bookmarks</en>
+    <tr>Un documento largo tiene marcadores</tr>
+  </text>
+  <text>
+    <en>Accessibility</en>
+    <tr>Accesibilidad</tr>
+  </text>
+  <text>
+    <en>Accessibility of {name}</en>
+    <tr>Accesibilidad de {name}</tr>
+  </text>
+  <text>
+    <en>Alternative text</en>
+    <tr>Texto alternativo</tr>
+  </text>
+  <text>
+    <en>Assistive technology may read the text</en>
+    <tr>Las ayudas técnicas pueden leer el texto</tr>
+  </text>
+  <text>
+    <en>Check by hand</en>
+    <tr>Revisar a mano</tr>
+  </text>
+  <text>
+    <en>Check the accessibility…</en>
+    <tr>Revisar la accesibilidad…</tr>
+  </text>
+  <text>
+    <en>Content</en>
+    <tr>Contenido</tr>
+  </text>
+  <text>
+    <en>Detail</en>
+    <tr>Detalle</tr>
+  </text>
+  <text>
+    <en>Does not apply</en>
+    <tr>No se aplica</tr>
+  </text>
+  <text>
+    <en>Failed</en>
+    <tr>Incumplida</tr>
+  </text>
+  <text>
+    <en>Figures have alternative text</en>
+    <tr>Las figuras tienen texto alternativo</tr>
+  </text>
+  <text>
+    <en>Form fields have a description</en>
+    <tr>Los campos de formulario tienen una descripción</tr>
+  </text>
+  <text>
+    <en>Forms</en>
+    <tr>Formularios</tr>
+  </text>
+  <text>
+    <en>Headings</en>
+    <tr>Títulos</tr>
+  </text>
+  <text>
+    <en>Headings go in order</en>
+    <tr>Los títulos van en orden</tr>
+  </text>
+  <text>
+    <en>It says it follows PDF/UA</en>
+    <tr>Dice que sigue PDF/UA</tr>
+  </text>
+  <text>
+    <en>Its language, as a code (es-CO, en-US, la, grc…):</en>
+    <tr>Su idioma, como un código (es-CO, en-US, la, grc…):</tr>
+  </text>
+  <text>
+    <en>Language: {lang}</en>
+    <tr>Idioma: {lang}</tr>
+  </text>
+  <text>
+    <en>Links are described</en>
+    <tr>Los enlaces están descritos</tr>
+  </text>
+  <text>
+    <en>Lists</en>
+    <tr>Listas</tr>
+  </text>
+  <text>
+    <en>Lists are made of list items</en>
+    <tr>Las listas están hechas de elementos de lista</tr>
+  </text>
+  <text>
+    <en>No headings are tagged</en>
+    <tr>No hay títulos etiquetados</tr>
+  </text>
+  <text>
+    <en>No language was given</en>
+    <tr>No se dio ningún idioma</tr>
+  </text>
+  <text>
+    <en>Not claimed: needed only where PDF/UA is required</en>
+    <tr>No lo dice: solo hace falta donde se exige PDF/UA</tr>
+  </text>
+  <text>
+    <en>Order the tabs by the structure</en>
+    <tr>Ordenar la tabulación por la estructura</tr>
+  </text>
+  <text>
+    <en>PDF/UA-{part}</en>
+    <tr>PDF/UA-{part}</tr>
+  </text>
+  <text>
+    <en>Pages without text: {pages} (OCR can read them)</en>
+    <tr>Páginas sin texto: {pages} (el OCR puede leerlas)</tr>
+  </text>
+  <text>
+    <en>Pages: {pages}</en>
+    <tr>Páginas: {pages}</tr>
+  </text>
+  <text>
+    <en>Passed</en>
+    <tr>Cumplida</tr>
+  </text>
+  <text>
+    <en>Passed: {passed} · Failed: {failed} · Check by hand: {manual}</en>
+    <tr>Cumplidas: {passed} · Incumplidas: {failed} · Por revisar a mano: {manual}</tr>
+  </text>
+  <text>
+    <en>Rule</en>
+    <tr>Regla</tr>
+  </text>
+  <text>
+    <en>Save the report</en>
+    <tr>Guardar el informe</tr>
+  </text>
+  <text>
+    <en>Save the report…</en>
+    <tr>Guardar el informe…</tr>
+  </text>
+  <text>
+    <en>Screen readers and reading aloud need it</en>
+    <tr>Los lectores de pantalla y la lectura en voz alta lo necesitan</tr>
+  </text>
+  <text>
+    <en>Set it in File &gt; Document properties</en>
+    <tr>Póngalo en Archivo &gt; Propiedades del documento</tr>
+  </text>
+  <text>
+    <en>Set the language…</en>
+    <tr>Poner el idioma…</tr>
+  </text>
+  <text>
+    <en>Show the title</en>
+    <tr>Mostrar el título</tr>
+  </text>
+  <text>
+    <en>Tables</en>
+    <tr>Tablas</tr>
+  </text>
+  <text>
+    <en>Tables have header cells</en>
+    <tr>Las tablas tienen celdas de encabezado</tr>
+  </text>
+  <text>
+    <en>The document has a title</en>
+    <tr>El documento tiene un título</tr>
+  </text>
+  <text>
+    <en>The document is tagged (it has a structure)</en>
+    <tr>El documento está etiquetado (tiene una estructura)</tr>
+  </text>
+  <text>
+    <en>The fonts are embedded</en>
+    <tr>Las fuentes están incrustadas</tr>
+  </text>
+  <text>
+    <en>The language of the document</en>
+    <tr>El idioma del documento</tr>
+  </text>
+  <text>
+    <en>The language of the document is set</en>
+    <tr>El idioma del documento está puesto</tr>
+  </text>
+  <text>
+    <en>The pages have text, not only pictures of it</en>
+    <tr>Las páginas tienen texto, no solo imágenes de él</tr>
+  </text>
+  <text>
+    <en>The pictures are not tagged as figures</en>
+    <tr>Las imágenes no están etiquetadas como figuras</tr>
+  </text>
+  <text>
+    <en>The protection of the file forbids it</en>
+    <tr>La protección del archivo lo prohíbe</tr>
+  </text>
+  <text>
+    <en>The tab order follows the structure</en>
+    <tr>El orden de tabulación sigue la estructura</tr>
+  </text>
+  <text>
+    <en>The text can be read as Unicode</en>
+    <tr>El texto se puede leer como Unicode</tr>
+  </text>
+  <text>
+    <en>The window shows the title, not the file's name</en>
+    <tr>La ventana muestra el título, no el nombre del archivo</tr>
+  </text>
+  <text>
+    <en>Viewers show the file's name instead</en>
+    <tr>Los visores muestran en su lugar el nombre del archivo</tr>
+  </text>
+  <text>
+    <en>Whether a PDF can be read with a screen reader: its tags, language, title, alternative text, headings and the rest, rule by rule.</en>
+    <tr>Si un PDF puede leerse con un lector de pantalla: sus etiquetas, idioma, título, texto alternativo, títulos y lo demás, regla por regla.</tr>
+  </text>
+  <text>
+    <en>Whether the document can be read with a screen reader: its tags, language, title, alternative text, headings…; quick fixes and a report</en>
+    <tr>Si el documento puede leerse con un lector de pantalla: sus etiquetas, idioma, título, texto alternativo, títulos…; arreglos rápidos y un informe</tr>
+  </text>
+  <text>
+    <en>Without one: {names}</en>
+    <tr>Sin ella: {names}</tr>
+  </text>
+  <text>
+    <en>Without tags, a screen reader can only guess the order and the roles of the text</en>
+    <tr>Sin etiquetas, un lector de pantalla solo puede adivinar el orden y el papel del texto</tr>
+  </text>
+  <text>
+    <en>also write the report as a web page</en>
+    <tr>escribir también el informe como una página web</tr>
+  </text>
+  <text>
+    <en>whether a PDF can be read with a screen reader, rule by rule</en>
+    <tr>si un PDF puede leerse con un lector de pantalla, regla por regla</tr>
+  </text>
+  <text>
+    <en>{count} characters can't be read (fonts without a ToUnicode map)</en>
+    <tr>{count} caracteres no se pueden leer (fuentes sin mapa ToUnicode)</tr>
+  </text>
+  <text>
+    <en>{count} links; {tagged} tagged as links</en>
+    <tr>{count} enlaces; {tagged} etiquetados como enlaces</tr>
+  </text>
+  <text>
+    <en>{count} of {total} without any</en>
+    <tr>{count} de {total} sin ninguna</tr>
+  </text>
+  <text>
+    <en>{count} of {total} without it</en>
+    <tr>{count} de {total} sin él</tr>
+  </text>
+  <text>
+    <en>{count} of {total} without items</en>
+    <tr>{count} de {total} sin elementos</tr>
+  </text>
+  <text>
+    <en>{count} pages, no bookmarks</en>
+    <tr>{count} páginas, sin marcadores</tr>
+  </text>
 </interface>

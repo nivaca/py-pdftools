@@ -37,6 +37,8 @@ argumentos posicionales:
                        copia con otra, o linealizada
     audit              de qué está hecho un PDF (sus objetos por clase), o
                        uno de sus objetos
+    accessibility      si un PDF puede leerse con un lector de pantalla,
+                       regla por regla
     form               los datos de los formularios PDF: mostrar, rellenar,
                        tabla, aplanar
     reduce             hacer una copia más pequeña de un PDF
@@ -3070,6 +3072,22 @@ opciones:
   -h, --help           mostrar esta ayuda y terminar
   --object NÚMERO      mostrar este objeto (su número), y el comienzo de los
                        datos de su flujo
+  --password PASSWORD  la contraseña del PDF, si la tiene
+.fi
+.SS accessibility
+.nf
+uso: py-pdftools accessibility [-h] [--html ARCHIVO] [--password PASSWORD]
+                               ARCHIVO
+
+Si un PDF puede leerse con un lector de pantalla: sus etiquetas, idioma,
+título, texto alternativo, títulos y lo demás, regla por regla.
+
+argumentos posicionales:
+  ARCHIVO              PDF de origen
+
+opciones:
+  -h, --help           mostrar esta ayuda y terminar
+  --html ARCHIVO       escribir también el informe como una página web
   --password PASSWORD  la contraseña del PDF, si la tiene
 .fi
 .SS form

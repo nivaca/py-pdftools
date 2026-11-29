@@ -2240,6 +2240,25 @@ etiquetas\dots) y los bytes de sus flujos. Nada cambia. Desde la línea de
 órdenes, \texttt{py-pdftools audit ARCHIVO} escribe las estadísticas, y
 \texttt{--object N} un objeto.
 
+\index{accesibilidad}%
+\menu{Herramientas\then Revisar la accesibilidad} dice si el documento
+puede leerse con un lector de pantalla, regla por regla, en grupos: el
+documento (etiquetado, su idioma, su título mostrado en la ventana, si su
+protección deja leerlo a las ayudas técnicas, PDF/UA), el contenido (texto
+y no solo imágenes de él, fuentes incrustadas, texto legible como Unicode),
+los formularios (campos con descripción, orden de tabulación), el texto
+alternativo (figuras, enlaces), las tablas (celdas de encabezado), las
+listas (elementos de lista), los títulos (en orden, H1 antes que H2) y la
+navegación (marcadores en un documento largo). Cada regla se cumple, se
+incumple, queda por revisar a mano o no se aplica. Tres tienen arreglo
+rápido, cada uno un paso del historial: \menu{Poner el idioma},
+\menu{Mostrar el título} y \menu{Ordenar la tabulación por la
+estructura}. \menu{Guardar el informe} lo escribe como una página web. No
+etiqueta un documento: uno sin etiquetas tiene que etiquetarse donde se
+hizo (en el procesador de textos, o en LaTeX con \texttt{tagging=on}).
+Desde la línea de órdenes, \texttt{py-pdftools accessibility ARCHIVO
+--html INFORME}, que termina con el estado 1 si una regla se incumple.
+
 \subsection{PDF/A y PDF/X}
 \label{sec:pdfa}
 

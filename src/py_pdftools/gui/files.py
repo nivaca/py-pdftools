@@ -220,6 +220,18 @@ class FilesMixin:
         box.exec()
         return box.clickedButton() is save
 
+    def accessibility_dialog(self):
+        """Tools > Check the accessibility: accessibility_dialog.py. The dialog, or None."""
+        from .accessibility_dialog import AccessibilityDialog
+
+        if self.path is None:
+            return None
+        dialog = AccessibilityDialog(self)
+        if not dialog.results:
+            return None
+        dialog.exec()
+        return dialog
+
     def inspect_dialog(self):
         """Tools > Inspect the file: its objects and statistics (inspector.py), as the file is now on disk (with
         the changes not saved, if there are: those of the working copy)."""

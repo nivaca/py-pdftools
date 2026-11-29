@@ -163,3 +163,42 @@ def main_audit(argv: list[str] | None = None, prog: str = "py-pdftools audit") -
         if count:
             print(f"  {names[key]:<{width}}  {count:>7}  {size_text(size):>10}")
     return 0
+
+
+def build_accessibility_parser(prog: str = "py-pdftools accessibility") -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog=prog, description=tr("Whether a PDF can be read with a screen reader: its "
+                                                          "tags, language, title, alternative text, headings and "
+                                                          "the rest, rule by rule."))
+    p.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+    p.add_argument("--html", type=Path, metavar=tr("FILE"), help=tr("also write the report as a web page"))
+    p.add_argument("--password", default="", help=tr("the password of the PDF, if it has one"))
+    return p
+
+
+def main_accessibility(argv: list[str] | None = None, prog: str = "py-pdftools accessibility") -> int:
+    """The rules, one to a line; the exit status is 1 if one fails (so that a script can stop there)."""
+    from ..core import accessibility as a11y
+
+    a = build_accessibility_parser(prog).parse_args(argv)
+    try:
+        results = a11y.check(a.input, a.password)
+    except a11y.AccessibilityError as e:
+        print(f"{prog}: {e}", file=sys.stderr)
+        return 2
+    marks = {a11y.PASS: "✓", a11y.FAIL: "✗", a11y.MANUAL: "?", a11y.NONE: "–"}
+    for key, group in a11y.GROUPS:
+        mine = [r for r in results if r.group == key]
+        if mine:
+            print(tr(group))
+        for r in mine:
+            print(f"  {marks[r.state]} {tr(r.title)}" + (f": {r.detail}" if r.detail else ""))
+    found = a11y.counts(results)
+    print(tr("Passed: {passed} · Failed: {failed} · Check by hand: {manual}", passed=found[a11y.PASS],
+             failed=found[a11y.FAIL], manual=found[a11y.MANUAL]))
+    if a.html is not None:
+        try:
+            a.html.write_text(a11y.report_html(results, a.input.name), encoding="utf-8")
+        except OSError as e:
+            print(f"{prog}: {e}", file=sys.stderr)
+            return 2
+    return 1 if found[a11y.FAIL] else 0

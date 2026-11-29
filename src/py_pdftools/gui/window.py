@@ -698,6 +698,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_inspect = self._action(None, tr("Inspect the file…"), lambda: self.inspect_dialog(),
                                       tip=tr("What the PDF is made of: its objects as a tree, with their keys and "
                                              "the data of their streams, and how many of each kind"))
+        self.a_accessibility = self._action(None, tr("Check the accessibility…"), lambda: self.accessibility_dialog(),
+                                            tip=tr("Whether the document can be read with a screen reader: its "
+                                                   "tags, language, title, alternative text, headings…; quick "
+                                                   "fixes and a report"))
         self.a_visual_compare = self._action(m, tr("Compare visually…"), self.visual_compare_dialog,
                                              tip=tr("This document and another PDF page by page, side by side or "
                                                     "one over the other, with what looks different marked"))
