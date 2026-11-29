@@ -2759,7 +2759,9 @@ options:
 .SS combine
 .nf
 usage: py-pdftools combine [-h] -o FILE [--bookmarks {files,keep,none}]
-                           [--labels] [--password PASSWORD]
+                           [--labels] [--blank-after-odd] [--footer]
+                           [--same-width] [--fields-apart]
+                           [--password PASSWORD]
                            FILE [FILE ...]
 
 Combine PDFs into one: their pages one file after another, with their links,
@@ -2776,6 +2778,12 @@ options:
                         one for each file, with its own under it (default);
                         those of the files as they are; or none
   --labels              keep the page labels of each file
+  --blank-after-odd     a blank page after a file of an odd number of pages
+                        (each begins on a right page)
+  --footer              the name of its file at the foot of each page
+  --same-width          every page as wide as the first
+  --fields-apart        keep the form fields of each file apart (renamed
+                        1.name, 2.name...)
   --password PASSWORD   the password of the PDFs, if they have one
 .fi
 .SS from-images

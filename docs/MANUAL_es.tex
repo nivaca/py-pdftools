@@ -2318,7 +2318,15 @@ páginas recibe las páginas de cada archivo que se usarán, en su orden
 anotaciones, los campos de formulario y los marcadores de los archivos. Los
 marcadores pueden ser uno por archivo, con los suyos debajo; tal como
 están; o ninguno. Pueden conservarse las etiquetas de página de cada
-archivo.
+archivo. Otras cuatro opciones sirven para imprimir un conjunto de
+trabajos: una página en blanco tras un archivo de un número impar de
+páginas (para que cada archivo empiece en una página derecha, impreso a
+doble cara), el nombre de su archivo al pie de cada página, todas las
+páginas tan anchas como la primera, y los campos de formulario de cada
+archivo aparte (dos copias de un formulario compartirían, si no, sus
+valores). \texttt{py-pdftools combine} también las tiene
+(\texttt{-{}-blank-after-odd}, \texttt{-{}-footer},
+\texttt{-{}-same-width}, \texttt{-{}-fields-apart}).
 
 \shot{combine_es}{0.75}{Combinar dos archivos: todo el primero y la
   primera página del segundo.}

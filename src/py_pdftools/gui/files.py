@@ -91,7 +91,13 @@ class FilesMixin:
         if self.path is not None and self._same_file(target):
             return None
         try:
-            count = background.run(self, tr("Combining the files…"), combine.combine, parts, target,
+            import functools
+
+            # (las opciones de PDFsam: una página en blanco tras un archivo impar, el nombre al pie, un mismo ancho,
+            # los campos aparte)
+            job = functools.partial(combine.combine, **{k: options.get(k, False) for k in
+                                                         ("blank_after_odd", "footer", "same_width", "fields_apart")})
+            count = background.run(self, tr("Combining the files…"), job, parts, target,
                                    options["bookmarks"], options["labels"])
         except combine.CombineError as e:
             self.status(str(e), error=True)

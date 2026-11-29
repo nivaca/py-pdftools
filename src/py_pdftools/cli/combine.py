@@ -32,6 +32,12 @@ def build_combine_parser(prog: str = "py-pdftools combine") -> argparse.Argument
                    help=tr("one for each file, with its own under it (default); those of the files as they are; "
                            "or none"))
     p.add_argument("--labels", action="store_true", help=tr("keep the page labels of each file"))
+    p.add_argument("--blank-after-odd", action="store_true",
+                   help=tr("a blank page after a file of an odd number of pages (each begins on a right page)"))
+    p.add_argument("--footer", action="store_true", help=tr("the name of its file at the foot of each page"))
+    p.add_argument("--same-width", action="store_true", help=tr("every page as wide as the first"))
+    p.add_argument("--fields-apart", action="store_true",
+                   help=tr("keep the form fields of each file apart (renamed 1.name, 2.name...)"))
     p.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
     return p
 
@@ -57,7 +63,8 @@ def main_combine(argv: list[str] | None = None, prog: str = "py-pdftools combine
     a = build_combine_parser(prog).parse_args(argv)
     parts = [combine.Part(p.path, p.pages, a.password) for p in map(_part, a.inputs)]
     try:
-        count = combine.combine(parts, a.output, a.bookmarks, a.labels)
+        count = combine.combine(parts, a.output, a.bookmarks, a.labels, blank_after_odd=a.blank_after_odd,
+                                footer=a.footer, same_width=a.same_width, fields_apart=a.fields_apart)
     except CombineError as e:
         print(f"{prog}: {e}", file=sys.stderr)
         return 1

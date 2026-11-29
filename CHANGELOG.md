@@ -70,6 +70,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Split: the names of the parts from a pattern ({name}, {n}, {first},
   {last}, {label}, {bookmark}, {date}), in the dialog and as
   `--split-names`.
+- Combine files: a blank page after a file of an odd number of pages, the
+  file's name at the foot of each page, every page as wide as the first,
+  and the form fields of each file kept apart.
 
 ## 1.31.0 — 2026-11-29
 

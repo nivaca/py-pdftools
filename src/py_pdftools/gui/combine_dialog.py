@@ -144,6 +144,16 @@ class CombineDialog(_ListDialog):
                                   "them; else the pages are numbered 1, 2, 3… from the start"))
         self.form.addRow(tr("Bookmarks:"), self.bookmarks)
         self.form.addRow(self.labels)
+        # Las opciones de la unión de PDFsam
+        self.blank_after_odd = QCheckBox(tr("A blank page after a file of an odd number of pages"))
+        self.blank_after_odd.setToolTip(tr("So that every file begins on a right page, printed on both sides"))
+        self.footer = QCheckBox(tr("The name of its file at the foot of each page"))
+        self.same_width = QCheckBox(tr("Every page as wide as the first"))
+        self.fields_apart = QCheckBox(tr("Keep the form fields of each file apart"))
+        self.fields_apart.setToolTip(tr("Fields of the same name in two files would share their value: each file's "
+                                        "are renamed (1.name, 2.name...)"))
+        for box in (self.blank_after_odd, self.footer, self.same_width, self.fields_apart):
+            self.form.addRow(box)
         self.problem = QLabel()
         self.problem.setWordWrap(True)
         self.form.addRow(self.problem)
@@ -209,7 +219,9 @@ class CombineDialog(_ListDialog):
                 for item in (self.tree.topLevelItem(r) for r in range(self.tree.topLevelItemCount()))]
 
     def options(self) -> dict:
-        return {"bookmarks": self.bookmarks.currentData(), "labels": self.labels.isChecked()}
+        return {"bookmarks": self.bookmarks.currentData(), "labels": self.labels.isChecked(),
+                "blank_after_odd": self.blank_after_odd.isChecked(), "footer": self.footer.isChecked(),
+                "same_width": self.same_width.isChecked(), "fields_apart": self.fields_apart.isChecked()}
 
 
 class ImagesDialog(_ListDialog):

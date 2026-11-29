@@ -17648,4 +17648,44 @@ Should the saved PDF also contain the annotations?</en>
     <en>the pattern of the names is wrong: {error}; it may use {fields}</en>
     <tr>el patrón de los nombres está mal: {error}; puede usar {fields}</tr>
   </text>
+  <text>
+    <en>A blank page after a file of an odd number of pages</en>
+    <tr>Una página en blanco tras un archivo de un número impar de páginas</tr>
+  </text>
+  <text>
+    <en>Every page as wide as the first</en>
+    <tr>Todas las páginas tan anchas como la primera</tr>
+  </text>
+  <text>
+    <en>Fields of the same name in two files would share their value: each file's are renamed (1.name, 2.name...)</en>
+    <tr>Los campos del mismo nombre en dos archivos compartirían su valor: se renombran los de cada archivo (1.nombre, 2.nombre...)</tr>
+  </text>
+  <text>
+    <en>Keep the form fields of each file apart</en>
+    <tr>Mantener aparte los campos de formulario de cada archivo</tr>
+  </text>
+  <text>
+    <en>So that every file begins on a right page, printed on both sides</en>
+    <tr>Para que cada archivo empiece en una página derecha, impreso a doble cara</tr>
+  </text>
+  <text>
+    <en>The name of its file at the foot of each page</en>
+    <tr>El nombre de su archivo al pie de cada página</tr>
+  </text>
+  <text>
+    <en>a blank page after a file of an odd number of pages (each begins on a right page)</en>
+    <tr>una página en blanco tras un archivo de un número impar de páginas (cada uno empieza en una página derecha)</tr>
+  </text>
+  <text>
+    <en>every page as wide as the first</en>
+    <tr>todas las páginas tan anchas como la primera</tr>
+  </text>
+  <text>
+    <en>keep the form fields of each file apart (renamed 1.name, 2.name...)</en>
+    <tr>mantener aparte los campos de formulario de cada archivo (renombrados 1.nombre, 2.nombre...)</tr>
+  </text>
+  <text>
+    <en>the name of its file at the foot of each page</en>
+    <tr>el nombre de su archivo al pie de cada página</tr>
+  </text>
 </interface>

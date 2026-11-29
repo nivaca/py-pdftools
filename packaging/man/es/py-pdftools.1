@@ -2926,7 +2926,9 @@ opciones:
 .SS combine
 .nf
 uso: py-pdftools combine [-h] -o ARCHIVO [--bookmarks {files,keep,none}]
-                         [--labels] [--password PASSWORD]
+                         [--labels] [--blank-after-odd] [--footer]
+                         [--same-width] [--fields-apart]
+                         [--password PASSWORD]
                          ARCHIVO [ARCHIVO ...]
 
 Combinar varios PDF en uno: sus páginas, un archivo tras otro, con sus
@@ -2943,6 +2945,13 @@ opciones:
                         uno por archivo, con los suyos debajo (por omisión);
                         los de los archivos tal como están; o ninguno
   --labels              conservar las etiquetas de página de cada archivo
+  --blank-after-odd     una página en blanco tras un archivo de un número
+                        impar de páginas (cada uno empieza en una página
+                        derecha)
+  --footer              el nombre de su archivo al pie de cada página
+  --same-width          todas las páginas tan anchas como la primera
+  --fields-apart        mantener aparte los campos de formulario de cada
+                        archivo (renombrados 1.nombre, 2.nombre...)
   --password PASSWORD   la contraseña de los PDF, si la tienen
 .fi
 .SS from-images

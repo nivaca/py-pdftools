@@ -79,6 +79,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Dividir: los nombres de las partes con un patrón ({name}, {n}, {first},
   {last}, {label}, {bookmark}, {date}), en el diálogo y como
   `--split-names`.
+- Combinar archivos: una página en blanco tras un archivo de un número
+  impar de páginas, el nombre del archivo al pie de cada página, todas las
+  páginas tan anchas como la primera, y los campos de formulario de cada
+  archivo aparte.
 
 ## 1.31.0 — 2026-11-29
 

@@ -3367,6 +3367,14 @@ with the original's name, the part's number, its pages, its first page's
 label, its bookmark and the date; two parts with the same name are still
 numbered apart.
 
+From PDFsam's merge, four options of Combine files, for printing a bundle
+of papers for a committee: a blank page after a file of an odd number of
+pages, the name of its file at the foot of each page, every page as wide
+as the first (its content scaled, its links, annotations and fields with
+it, on pages whose paper begins at its corner), and the form fields of
+each file renamed apart, since two copies of one form would share their
+values.
+
 Testing
 -------
 

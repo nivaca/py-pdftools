@@ -2192,7 +2192,14 @@ list, or added, and put in order by dragging them, or with \menu{Up} and
 in their order (\texttt{1-3, 7}); empty, all of them. The links,
 annotations, form fields and bookmarks of the files are kept. The bookmarks
 can be one for each file, with its own under it; as they are; or none. The
-page labels of each file can be kept.
+page labels of each file can be kept. Four more options help to print a
+bundle of papers: a blank page after a file with an odd number of pages
+(so that each file begins on a right page, printed on both sides), the
+name of its file at the foot of each page, every page as wide as the
+first, and the form fields of each file kept apart (two copies of one form
+would otherwise share their values). \texttt{py-pdftools combine} has them
+too (\texttt{-{}-blank-after-odd}, \texttt{-{}-footer},
+\texttt{-{}-same-width}, \texttt{-{}-fields-apart}).
 
 \shot{combine_en}{0.75}{Combining two files: all of the first, the first page of the second.}
 

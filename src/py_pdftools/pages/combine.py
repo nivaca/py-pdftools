@@ -137,23 +137,85 @@ def _bookmarks(toc: list, kept: dict[int, int], offset: int, under: int) -> list
     return out
 
 
+def _fields_apart(doc: pymupdf.Document, prefix: str) -> None:
+    """The form fields of DOC renamed PREFIX + their names (the top of each, in its object): two copies of one
+    form combined keep their values apart, instead of sharing them as fields of one name do."""
+    done: set[int] = set()
+    for page in doc:
+        for widget in list(page.widgets() or []):
+            node = widget.xref
+            while True:  # (up to the field at the top, whose name the others are under)
+                kind, parent = doc.xref_get_key(node, "Parent")
+                if kind != "xref":
+                    break
+                node = int(parent.split()[0])
+            if node in done:
+                continue
+            done.add(node)
+            kind, name = doc.xref_get_key(node, "T")
+            old = name if kind == "string" else ""
+            doc.xref_set_key(node, "T", pymupdf.get_pdf_str(prefix + old))
+
+
+def _same_width(page: pymupdf.Page, width: float) -> bool:
+    """PAGE made WIDTH points wide, its proportions kept: its content scaled (and its links, annotations and
+    fields with it). Only a page whose paper begins at its corner and shows whole; else it stays. Whether done."""
+    doc = page.parent
+    media, crop = page.mediabox, page.cropbox
+    if abs(media.x0) > 0.01 or abs(media.y0) > 0.01 or max(abs(a - b) for a, b in zip(media, crop)) > 0.01:
+        return False
+    f = width / media.width
+    if abs(f - 1) < 0.001:
+        return False
+    links = page.get_links()
+    annots = [(a, pymupdf.Rect(a.rect)) for a in page.annots()]
+    widgets = [(w, pymupdf.Rect(w.rect)) for w in page.widgets() or []]
+    xref = doc.get_new_xref()
+    doc.update_object(xref, "<<>>")
+    doc.update_stream(xref, f"q {f:.6f} 0 0 {f:.6f} 0 0 cm\n".encode())
+    tail = doc.get_new_xref()
+    doc.update_object(tail, "<<>>")
+    doc.update_stream(tail, b"\nQ\n")
+    page.wrap_contents()
+    contents = page.get_contents()
+    doc.xref_set_key(page.xref, "Contents", "[" + " ".join(f"{x} 0 R" for x in [xref, *contents, tail]) + "]")
+    page.set_mediabox(pymupdf.Rect(0, 0, media.width * f, media.height * f))
+    page = doc[page.number]
+    for link in links:
+        link["from"] = link["from"] * f
+        page.update_link(link)
+    for a, r in annots:
+        a.set_rect(r * f)
+    for w, r in widgets:
+        w.rect = r * f
+        w.update()
+    return True
+
+
 def combine(parts: list[Part], target: Path, bookmarks: str = "files", labels: bool = False,
-            progress=None) -> int:
+            progress=None, blank_after_odd: bool = False, footer: bool = False, same_width: bool = False,
+            fields_apart: bool = False) -> int:
     """The pages of PARTS, one file after another, saved as TARGET (which may be one of them). BOOKMARKS:
     one for each file with its own under it ('files'), those of the files as they are ('keep'), or none;
     LABELS: each page keeps its page label. PROGRESS(done, total), if given, is called after each file.
+    As PDFsam's merge: BLANK_AFTER_ODD, a blank page after a file of an odd number of pages (each file begins on
+    a right page, printed on both sides); FOOTER, the name of its file at the foot of each page; SAME_WIDTH, every
+    page as wide as the first; FIELDS_APART, the form fields of each file renamed apart.
     Returns how many pages TARGET has."""
     if not parts:
         raise CombineError(tr("There are no files to combine"))
     out = pymupdf.open()
     toc: list = []
     all_labels: list[str] = []
+    names: list[str] = []  # (the file of each page, for FOOTER)
     try:
         for done, part in enumerate(parts):
             with _open(part.path, part.password) as doc:
                 pages = chosen_pages(part, doc.page_count)
                 if not pages:
                     continue
+                if fields_apart and doc.is_form_pdf:
+                    _fields_apart(doc, f"{done + 1}.")
                 old_toc = doc.get_toc(simple=True)
                 # (las etiquetas como las lee pikepdf: el PyMuPDF de algunas distribuciones las lee mal)
                 read = doc_labels(doc)
@@ -172,6 +234,14 @@ def combine(parts: list[Part], target: Path, bookmarks: str = "files", labels: b
             elif bookmarks == "keep":
                 toc += _bookmarks(old_toc, kept, start, 0)
             all_labels += page_labels
+            names += [part.path.name] * len(pages)
+            # (una página en blanco tras un archivo de páginas impares, salvo el último: el siguiente empieza a la
+            # derecha)
+            if blank_after_odd and len(pages) % 2 and done < len(parts) - 1:
+                last = out[-1].rect
+                out.new_page(width=last.width, height=last.height)
+                all_labels.append("")
+                names.append("")
             if progress is not None:
                 progress(done + 1, len(parts))
         if not out.page_count:
@@ -181,6 +251,23 @@ def combine(parts: list[Part], target: Path, bookmarks: str = "files", labels: b
             out.set_toc(toc)
         if labels:
             out.set_page_labels(label_rules(all_labels))
+        if same_width and out.page_count > 1:
+            width = out[0].mediabox.width
+            for n in range(1, out.page_count):
+                _same_width(out[n], width)
+        if footer:
+            from .contents import font_file
+
+            path = font_file()
+            for n, name in enumerate(names):
+                if not name:
+                    continue
+                page = out[n]
+                r = page.rect
+                # (el nombre del archivo, pequeño y gris, al pie: de qué archivo es cada página impresa)
+                kw = {"fontname": "F0", "fontfile": path} if path else {"fontname": "helv"}
+                page.insert_textbox(pymupdf.Rect(r.x0 + 20, r.y1 - 18, r.x1 - 20, r.y1 - 4), name, fontsize=7,
+                                    color=(0.4, 0.4, 0.4), align=pymupdf.TEXT_ALIGN_CENTER, **kw)
         count = out.page_count
         _save(out, target)
         return count
