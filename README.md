@@ -267,7 +267,8 @@ and how it is arranged:
   the pages, the languages and how to read them (see below), and Settings >
   OCR keeps the languages and how the pages are read (resolution, how the
   page is cut into lines, how many pages at once) and a list of your own
-  words, which tesseract prefers and never takes for doubtful;
+  words, which tesseract prefers and never takes for doubtful; an area can
+  be read again, in another language, with the tool Picture of an area;
 * **Redact**: the tool Redact (dragging over text marks it; elsewhere, or
   with Ctrl, it draws a box), Find and redact, redaction codes, and the
   panel of the boxes;

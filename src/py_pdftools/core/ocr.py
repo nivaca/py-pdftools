@@ -340,6 +340,43 @@ def orientation(page: pymupdf.Page, tessdata: str) -> int:
 INK = 0.0008  # (a page with less than this share of dark pixels is blank: a few specks, a stain)
 
 
+def read_area(path: Path, password: str, number: int, clip: tuple, language: str,
+              doubtful: float = DOUBTFUL) -> PageResult:
+    """Only the area CLIP of page NUMBER of the PDF at PATH read, in LANGUAGE (which may be another than that of
+    the rest of the page: a quotation in Greek), with the user's words and the resolution of the settings; the
+    words placed on the page. (In this process: an area is quick.)"""
+    if not available():
+        raise OcrError(tr("tesseract is not installed: there is no OCR"))
+    names = parse_languages(language)
+    with tempfile.TemporaryDirectory(prefix="py-pdftools-tessdata-") as folder:
+        tessdata = str(tessdata_for(names, Path(folder)))
+        words = ""
+        if user_words():
+            words = str(Path(folder) / WORDS_FILE)
+            Path(words).write_text("\n".join(user_words()) + "\n", encoding="utf-8")
+        # (más resolución que la página entera: una zona pequeña, a menudo una letra distinta)
+        return read_page(str(path), password, number, "+".join(names), tessdata, False,
+                         max(setting("ocr_dpi", DPI), 400), doubtful, 6, words, False, clip)
+
+
+def invisible_only(page: pymupdf.Page, clip: tuple) -> bool:
+    """Whether the text of PAGE in CLIP is all invisible (the text an earlier OCR wrote), or there is none."""
+    area = pymupdf.Rect(clip)
+    for span in page.get_texttrace():
+        # (type 3: texto invisible; los demás se dibujan)
+        if span.get("type") != 3 and pymupdf.Rect(span["bbox"]).intersects(area) and \
+                any(c[0] > 32 for c in span.get("chars", ())):
+            return False
+    return True
+
+
+def clear_area(page: pymupdf.Page, clip: tuple) -> None:
+    """The text in CLIP of PAGE taken out (only the text: pictures and drawings stay), before it is read again."""
+    page.add_redact_annot(pymupdf.Rect(clip) * page.derotation_matrix)
+    page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE, graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+                          text=pymupdf.PDF_REDACT_TEXT_REMOVE)
+
+
 def blank(page: pymupdf.Page) -> bool:
     """Whether PAGE is blank: hardly any dark pixel, on a small drawing of it (in grey)."""
     pix = page.get_pixmap(matrix=pymupdf.Matrix(0.5, 0.5), colorspace=pymupdf.csGRAY, alpha=False)
@@ -351,7 +388,7 @@ def blank(page: pymupdf.Page) -> bool:
 
 def read_page(path: str, password: str, number: int, language: str, tessdata: str, rotate: bool = False,
               dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3, words: str = "",
-              skip_blank: bool = False) -> PageResult:
+              skip_blank: bool = False, clip: tuple | None = None) -> PageResult:
     """Page NUMBER of the PDF at PATH read by tesseract in LANGUAGE ('lat+spa'), with the models of TESSDATA;
     turned first, if ROTATE and it lies sideways or upside down. (Run in a process of its own: see run.)"""
     doc = pymupdf.open(path)
@@ -365,7 +402,10 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
         if turn:
             # (only in this copy, to read it upright; write_words turns the page of the document too)
             page.set_rotation((page.rotation + turn) % 360)
-        pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
+        # CLIP: solo esa zona (x0 y0 x1 y1, como se muestra la página); las cajas se llevan luego a la página
+        area = pymupdf.Rect(clip) & page.rect if clip is not None else None
+        pix = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY, clip=area)
+        dx, dy = (area.x0, area.y0) if area is not None else (0.0, 0.0)
         # (the table of words asked for with -c, not with the config file 'tsv': that one is in tesseract's own
         # tessdata folder, not in the folder of links given with --tessdata-dir)
         # Las palabras del usuario (WORDS, un archivo): tesseract las prefiere, y no cuentan como dudosas
@@ -396,8 +436,8 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
                     part = pymupdf.Pixmap(pymupdf.csGRAY, box, False)
                     part.copy(pix, box)
                     crop = part.tobytes("png")
-            words.append(Word(text, (left * scale, top * scale, (left + width) * scale, (top + height) * scale),
-                              confidence, line, crop))
+            words.append(Word(text, (dx + left * scale, dy + top * scale, dx + (left + width) * scale,
+                                     dy + (top + height) * scale), confidence, line, crop))
         return PageResult(number, turn, tuple(words))
     finally:
         doc.close()

@@ -1554,6 +1554,15 @@ set in \menu{Settings\then General\then OCR languages}.
 \shot{ocr_languages_en}{0.75}{The languages of OCR.}
 
 \index{modes}\index{thumbnails}\index{ocr@OCR}\index{ocr@OCR!searchable copy}%
+\index{ocr@OCR!of an area}%
+A part of a page read badly, or in another language (a Greek quotation on a
+Spanish page), is read again with the tool Picture of an area: frame it, and
+\menu{Read it again (OCR)} asks its language (as tesseract names it:
+\texttt{grc}, \texttt{lat}\dots) and reads only that area, at a higher
+resolution; the text an earlier reading wrote there is taken out first, and
+the doubtful words can be corrected. It is only for scanned parts: an area
+with text of its own is left alone.
+
 \menu{OCR\then Searchable (OCR)} writes a copy with the
 text read, without changing the document open; in the other modes, the
 right click on the thumbnails reads the pages chosen. From the command

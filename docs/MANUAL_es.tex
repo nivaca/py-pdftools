@@ -1635,6 +1635,15 @@ General\then Idiomas del OCR}.
 \shot{ocr_languages_es}{0.75}{Los idiomas del OCR.}
 
 \index{modos}\index{miniaturas}\index{ocr@OCR}\index{ocr@OCR!copia buscable}\index{linea de ordenes@línea de órdenes}%
+\index{ocr@OCR!de una zona}%
+Una parte de una página mal leída, o en otro idioma (una cita griega en una
+página en español), se lee de nuevo con la herramienta Imagen de una zona:
+se enmarca, y \menu{Leerla de nuevo (OCR)} pregunta su idioma (con el
+nombre de tesseract: \texttt{grc}, \texttt{lat}\dots) y lee solo esa zona,
+con más resolución; el texto que una lectura anterior escribió allí se
+quita antes, y las palabras dudosas pueden corregirse. Es solo para partes
+escaneadas: una zona con texto propio se deja como está.
+
 \menu{OCR\then Con texto buscable (OCR)}
 escribe una copia con el texto leído, sin cambiar el documento abierto; en
 los demás modos, el clic derecho sobre las miniaturas lee las páginas

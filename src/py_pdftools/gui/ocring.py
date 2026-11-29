@@ -17,6 +17,13 @@ from .modes import Mode
 KIND = "ocr"
 
 
+
+def config_get(name: str):
+    from ..core.config import get
+
+    return get(name)
+
+
 class OcrMixin:
     """(Mixed into MainWindow: it uses its attributes.)"""
 
@@ -222,6 +229,60 @@ class OcrMixin:
             words = ntr("{count} word", "{count} words", written[0])
             extra = ", " + ntr("{count} page turned", "{count} pages turned", turned) if turned else ""
             self.status(f"{message}: {words}{extra}")
+        return done
+
+    def ask_area_language(self) -> str | None:
+        """The language to read an area in (that of the settings, at first); None if cancelled."""
+        from PySide6.QtWidgets import QInputDialog
+
+        text, ok = QInputDialog.getText(self, tr("Read the area again"),
+                                        tr("Its language, as tesseract names it (grc, lat, spa, eng…; several "
+                                           "with +):"), text=self.prefs.ocr_language)
+        return " ".join(text.split()) if ok and text.strip() else None
+
+    def read_area_again(self, page: int, rect) -> bool:
+        """The text of the area RECT of PAGE read again (OCR), in a language asked for: the invisible text an
+        earlier OCR wrote there is taken out first, and the doubtful words are offered to correct. Not where the
+        page has text of its own (it isn't scanned there)."""
+        from PySide6.QtWidgets import QDialog
+
+        from .ocr_dialog import ReviewDialog
+
+        if self.doc is None or not ocr.available():
+            self.status(tr("tesseract is not installed: there is no OCR"), error=True)
+            return False
+        if not ocr.invisible_only(self.doc[page], rect):
+            self.status(tr("The area has text of its own, not read by OCR: there is nothing to read again"),
+                        error=True)
+            return False
+        language = self.ask_area_language()
+        if language is None:
+            return False
+        doubtful = ocr.setting("ocr_doubtful", int(ocr.DOUBTFUL))
+        try:
+            result = ocr.read_area(self.file, self.password, page, tuple(rect), language, doubtful)
+        except ocr.OcrError as e:
+            self.status(str(e), error=True)
+            return False
+        corrections: dict[int, str] = {}
+        if config_get("ocr_review") and result.doubtful(doubtful):
+            dialog = ReviewDialog(self, [result], doubtful)
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                self.status(tr("Nothing was written"))
+                return False
+            corrections = dialog.corrections().get(page, {})
+            if dialog.words_to_keep():
+                ocr.add_user_words(dialog.words_to_keep())
+        written = [0]
+
+        def edit(doc):
+            # Lo leído antes en la zona se quita (solo el texto invisible: ver invisible_only), y va lo nuevo
+            ocr.clear_area(doc[page], rect)
+            written[0] = ocr.write_words(doc[page], result, corrections)
+
+        done = self.edit_document(edit, message=tr("The area read again"))
+        if done:
+            self.status(ntr("The area read again: {count} word", "The area read again: {count} words", written[0]))
         return done
 
     def manage_ocr_languages(self):

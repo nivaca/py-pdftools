@@ -15608,4 +15608,32 @@ Should the saved PDF also contain the annotations?</en>
     <en>Skip blank pages</en>
     <tr>Saltar las páginas en blanco</tr>
   </text>
+  <text>
+    <en>Its language, as tesseract names it (grc, lat, spa, eng…; several with +):</en>
+    <tr>Su idioma, con el nombre de tesseract (grc, lat, spa, eng…; varios con +):</tr>
+  </text>
+  <text>
+    <en>Read it again (OCR)…</en>
+    <tr>Leerla de nuevo (OCR)…</tr>
+  </text>
+  <text>
+    <en>Read the area again</en>
+    <tr>Leer de nuevo la zona</tr>
+  </text>
+  <text>
+    <en>The area has text of its own, not read by OCR: there is nothing to read again</en>
+    <tr>La zona tiene texto propio, no leído por OCR: no hay nada que leer de nuevo</tr>
+  </text>
+  <text>
+    <en>The area read again</en>
+    <tr>La zona, leída de nuevo</tr>
+  </text>
+  <text>
+    <en>The area read again: {count} word</en>
+    <tr>La zona, leída de nuevo: {count} palabra</tr>
+  </text>
+  <text>
+    <en>The area read again: {count} words</en>
+    <tr>La zona, leída de nuevo: {count} palabras</tr>
+  </text>
 </interface>

@@ -348,3 +348,29 @@ def test_blank_pages(tmp_path):
         # (without tesseract: a blank page returns before it is asked)
         result = ocr.read_page(str(tmp_path / "b.pdf"), "", 0, "eng", folder, skip_blank=True)
     assert result.words == ()
+
+
+@needs_tesseract
+def test_an_area_read_again(window, tmp_path, monkeypatch):
+    """The tool Picture of an area: Read it again (OCR), in a language asked for; the invisible text an earlier
+    OCR wrote there goes, the new words come; not where the page has text of its own."""
+    path = scan(tmp_path / "scan.pdf")
+    assert window.open_path(path)
+    window.ask_area_language = lambda: "eng"
+    monkeypatch.setattr(window, "status", lambda text, error=False: None)
+    from py_pdftools.core import config
+
+    config.set("ocr_review", False)
+    area = (50, 70, 560, 100)  # (the first line: "The quick brown fox...")
+    assert window.read_area_again(0, area)
+    text = window.doc[0].get_text()
+    assert "quick" in text and "Sphinx" not in text  # (only the area)
+    assert window.read_area_again(0, area)  # (again: the words of the first time are replaced, not doubled)
+    assert window.doc[0].get_text().count("quick") == 1
+    # Una página con texto propio no se lee de nuevo
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 100), "Real text", fontsize=14)
+    doc.save(tmp_path / "real.pdf")
+    window.maybe_discard = lambda: True  # (the scan was changed: no question about saving it)
+    assert window.open_path(tmp_path / "real.pdf")
+    assert not window.read_area_again(0, (60, 80, 300, 110))
