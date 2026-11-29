@@ -35,6 +35,17 @@ def build_parser(prog: str = "py-pdftools form") -> argparse.ArgumentParser:
     sp.add_argument("inputs", nargs="+", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
     sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the CSV made"))
     sp.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
+    for name, text in (("lock", tr("make the fields read-only (all, or those of --fields)")),
+                       ("unlock", tr("make read-only fields editable again"))):
+        sp = sub.add_parser(name, help=text)
+        sp.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+        sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
+        sp.add_argument("--fields", metavar=tr("NAMES"), help=tr("only these fields, their names separated by commas"))
+        sp.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
+    sp = sub.add_parser("unsign", help=tr("take out the digital signatures, so that the document can be signed again"))
+    sp.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+    sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
+    sp.add_argument("--password", default="", help=tr("the password of the PDFs, if they have one"))
     sp = sub.add_parser("flatten", help=tr("make the fields part of the pages"))
     sp.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
     sp.add_argument("-o", "--output", required=True, type=Path, metavar=tr("FILE"), help=tr("the PDF made"))
@@ -62,6 +73,13 @@ def main(argv: list[str] | None = None, prog: str = "py-pdftools form") -> int:
                     rows.append((path.name, data.values_of(doc)))
             a.output.write_text(data.table(rows), encoding="utf-8")
             print(tr("Wrote {path} ({count} forms)", path=a.output, count=len(rows)))
+        elif a.command in ("lock", "unlock"):
+            names = {n.strip() for n in a.fields.split(",") if n.strip()} if a.fields else None
+            count = data.lock_file(a.input, a.output, a.command == "lock", names, a.password)
+            print(tr("Wrote {path} ({count} fields changed)", path=a.output, count=count))
+        elif a.command == "unsign":
+            count = data.unsign_file(a.input, a.output, a.password)
+            print(tr("Wrote {path} ({count} signatures taken out)", path=a.output, count=count))
         else:
             count = data.flatten_file(a.input, a.output, a.password)
             print(tr("Wrote {path} ({count} fields flattened)", path=a.output, count=count))

@@ -1563,7 +1563,15 @@ The buttons of the panel reset the form to its default values, export its
 values (JSON, CSV, XFDF or FDF), and import them, to fill the form with
 data kept elsewhere. \menu{File\then Save a copy\then With the form
 flattened} makes what the fields show part of the pages, so that it can't
-be changed any more.
+be changed any more. \index{forms!locking}\menu{With form fields locked}
+keeps them as fields, with their values, but read-only (a filled form to
+send), and \menu{With form fields unlocked} makes read-only fields editable
+again. \index{signatures!removing}\menu{Without its digital signatures}
+empties the signature fields, so that a document signed too early can be
+changed and signed again (a signed document that is changed shows as
+altered). The command does the same with \texttt{form lock},
+\texttt{unlock} (\texttt{-{}-fields} for some of them) and
+\texttt{unsign}.
 
 \index{forms}\index{forms!command line}\index{command line}%
 The command \texttt{py-pdftools form} does the same from the command line:

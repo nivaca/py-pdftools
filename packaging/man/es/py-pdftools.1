@@ -3124,6 +3124,10 @@ argumentos posicionales:
               CSV, XFDF, FDF)
     table     los formularios de muchos PDF en una tabla (CSV), una fila por
               cada uno
+    lock      volver de solo lectura los campos (todos, o los de --fields)
+    unlock    volver editables los campos de solo lectura
+    unsign    quitar las firmas digitales, para que el documento pueda
+              firmarse de nuevo
     flatten   hacer que los campos formen parte de las páginas
 
 opciones:
@@ -3174,6 +3178,48 @@ argumentos posicionales:
 opciones:
   -h, --help            mostrar esta ayuda y terminar
   -o, --output ARCHIVO  el CSV hecho
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS form lock
+.nf
+uso: py-pdftools form lock [-h] -o ARCHIVO [--fields NOMBRES]
+                           [--password PASSWORD]
+                           ARCHIVO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
+  --fields NOMBRES      solo estos campos, sus nombres separados por comas
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS form unlock
+.nf
+uso: py-pdftools form unlock [-h] -o ARCHIVO [--fields NOMBRES]
+                             [--password PASSWORD]
+                             ARCHIVO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
+  --fields NOMBRES      solo estos campos, sus nombres separados por comas
+  --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS form unsign
+.nf
+uso: py-pdftools form unsign [-h] -o ARCHIVO [--password PASSWORD] ARCHIVO
+
+argumentos posicionales:
+  ARCHIVO               PDF de origen
+
+opciones:
+  -h, --help            mostrar esta ayuda y terminar
+  -o, --output ARCHIVO  el PDF hecho
   --password PASSWORD   la contraseña de los PDF, si la tienen
 .fi
 .SS form flatten

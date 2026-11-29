@@ -239,3 +239,79 @@ def flatten_file(source: Path, target: Path, password: str = "") -> int:
     finally:
         if not doc.is_closed:
             doc.close()
+
+
+READ_ONLY = 1  # (bit 1 of a field's /Ff)
+
+
+def set_read_only(doc: pymupdf.Document, lock: bool, names: set[str] | None = None) -> int:
+    """The fields of DOC (those of NAMES, else all, but signatures) made read-only (LOCK) or editable again, as
+    Stirling-PDF and pdfcpu do: their values kept, the form still a form. Returns how many changed."""
+    changed = 0
+    for page in doc:
+        for widget in list(page.widgets() or []):
+            if widget.field_type == pymupdf.PDF_WIDGET_TYPE_SIGNATURE:
+                continue
+            if names is not None and widget.field_name not in names:
+                continue
+            # (en el objeto del campo: el de la casilla, o su padre si la casilla es solo una parte de él; /Ff
+            # directamente, que update() de PyMuPDF no escribe)
+            holder = widget.xref
+            kind, parent = doc.xref_get_key(holder, "Parent")
+            if doc.xref_get_key(holder, "T")[0] == "null" and kind == "xref":
+                holder = int(parent.split()[0])
+            kind, value = doc.xref_get_key(holder, "Ff")
+            flags = int(value) if kind == "int" else 0
+            new = flags | READ_ONLY if lock else flags & ~READ_ONLY
+            if new != flags:
+                doc.xref_set_key(holder, "Ff", str(new))
+                changed += 1
+    return changed
+
+
+def lock_file(source: Path, target: Path, lock: bool, names: set[str] | None = None, password: str = "") -> int:
+    """SOURCE with its fields locked or unlocked (see set_read_only), saved as TARGET."""
+    doc = open_form(source, password)
+    try:
+        changed = set_read_only(doc, lock, names)
+        _save(doc, target)
+        return changed
+    finally:
+        if not doc.is_closed:
+            doc.close()
+
+
+def remove_signatures(doc: pymupdf.Document) -> int:
+    """The digital signatures of DOC taken out, as Stirling-PDF does: each signature field emptied (its value and
+    its picture), so that it can be signed again; the permissions a signature set (/Perms) and the flags that
+    say the form is signed (/SigFlags) gone. Returns how many there were."""
+    count = 0
+    for page in doc:
+        for widget in list(page.widgets() or []):
+            if widget.field_type != pymupdf.PDF_WIDGET_TYPE_SIGNATURE:
+                continue
+            if doc.xref_get_key(widget.xref, "V")[0] != "null":
+                count += 1
+            doc.xref_set_key(widget.xref, "V", "null")
+            doc.xref_set_key(widget.xref, "AP", "null")
+    cat = doc.pdf_catalog()
+    doc.xref_set_key(cat, "Perms", "null")
+    kind, form = doc.xref_get_key(cat, "AcroForm")
+    if kind == "xref":
+        doc.xref_set_key(int(form.split()[0]), "SigFlags", "null")
+    elif kind == "dict":
+        doc.xref_set_key(cat, "AcroForm/SigFlags", "null")
+    return count
+
+
+def unsign_file(source: Path, target: Path, password: str = "") -> int:
+    """SOURCE without its digital signatures (see remove_signatures), written whole as TARGET (not added to: an
+    incremental save would keep the signed revisions)."""
+    doc = open_form(source, password)
+    try:
+        count = remove_signatures(doc)
+        _save(doc, target)
+        return count
+    finally:
+        if not doc.is_closed:
+            doc.close()

@@ -3310,6 +3310,12 @@ page declares, and the paper's only when it is larger than what shows;
 PyMuPDF gives them from the corner of the paper, and they are moved to the
 corner of what shows.
 
+From Stirling-PDF and pdfcpu, the form fields locked or unlocked in a copy,
+and from Stirling-PDF a copy without its digital signatures, written
+whole: an incremental save would keep the signed revisions. PyMuPDF's
+widgets did not write the read-only flag, so it is set in the field's
+object itself, or in its parent when the box is only a part of it.
+
 Testing
 -------
 

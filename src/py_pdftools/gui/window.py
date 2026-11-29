@@ -592,6 +592,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_flat_form = self._action(sub, tr("With form fields flattened…"), lambda: self.save_flat_form_dialog(),
                                         tip=tr("What the fields of the form show becomes part of the pages: it "
                                                "can no longer be changed"))
+        # Los campos de solo lectura (después de rellenarlos), o editables otra vez; sin las firmas digitales
+        self.a_lock_form = self._action(sub, tr("With form fields locked…"), lambda: self.save_form_copy("lock"),
+                                        tip=tr("The fields made read-only, their values kept: still a form, "
+                                               "but no longer changed"))
+        self.a_unlock_form = self._action(sub, tr("With form fields unlocked…"),
+                                          lambda: self.save_form_copy("unlock"),
+                                          tip=tr("The fields made read-only editable again"))
+        self.a_unsign = self._action(sub, tr("Without its digital signatures…"),
+                                     lambda: self.save_form_copy("unsign"),
+                                     tip=tr("The signature fields emptied, to change the document and sign it "
+                                            "again (a signed document changed shows as altered)"))
         self.a_version = self._action(sub, tr("As another PDF version…"), lambda: self.save_version_dialog(),
                                       tip=tr("The same document, saying it is another version of PDF (1.3 to "
                                              "2.0), for programs that ask for one"))

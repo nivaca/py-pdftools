@@ -350,6 +350,36 @@ class FormMixin:
             self.status(tr("{file} has no values for this form", file=source.name))
         return done
 
+    def save_form_copy(self, how: str) -> bool:
+        """File > Save a copy > With the form fields locked (HOW "lock") or unlocked ("unlock"), or Without its
+        digital signatures ("unsign"): a copy of the document as it is (its working copy), changed so."""
+        from ..forms import data
+
+        if self.path is None:
+            return False
+        title, suffix = {"lock": (tr("Save a copy with the form fields locked"), "locked"),
+                         "unlock": (tr("Save a copy with the form fields unlocked"), "unlocked"),
+                         "unsign": (tr("Save a copy without its digital signatures"), "unsigned")}[how]
+        target = self.ask_new_pdf(title, f"{self.path.stem}-{suffix}.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            if how == "unsign":
+                count = data.unsign_file(self.file, target, self.password)
+                said = ntr("Saved {path}, without its {count} signature", "Saved {path}, without its {count} "
+                           "signatures", count, path=target)
+            else:
+                count = data.lock_file(self.file, target, how == "lock", password=self.password)
+                said = (ntr("Saved {path}, {count} field locked", "Saved {path}, {count} fields locked", count,
+                            path=target) if how == "lock" else
+                        ntr("Saved {path}, {count} field unlocked", "Saved {path}, {count} fields unlocked", count,
+                            path=target))
+        except data.DataError as e:
+            self.status(str(e), error=True)
+            return False
+        self.status(said)
+        return True
+
     def save_flat_form_dialog(self) -> bool:
         """File > Save a copy > With the form flattened: the fields become part of the pages."""
         from ..forms import data

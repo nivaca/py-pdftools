@@ -1654,6 +1654,15 @@ exportan sus valores (JSON, CSV, XFDF o FDF) y los importan, para llenar el
 formulario con datos guardados en otra parte. \menu{Archivo\then Guardar
 una copia\then Con los campos aplanados} hace parte de las páginas lo que
 muestran los campos, de modo que ya no puede cambiarse.
+\index{formularios!bloquear}\menu{Con los campos del formulario
+bloqueados} los conserva como campos, con sus valores, pero de solo lectura
+(un formulario lleno para enviar), y \menu{Con los campos del formulario
+desbloqueados} vuelve editables los de solo lectura.
+\index{firmas!quitar}\menu{Sin sus firmas digitales} vacía los campos de
+firma, para que un documento firmado demasiado pronto pueda cambiarse y
+firmarse de nuevo (un documento firmado que se cambia aparece como
+alterado). La orden hace lo mismo con \texttt{form lock}, \texttt{unlock}
+(\texttt{-{}-fields} para algunos) y \texttt{unsign}.
 
 \index{formularios}\index{formularios!linea de ordenes@línea de órdenes}\index{linea de ordenes@línea de órdenes}%
 La orden \texttt{py-pdftools form} hace lo mismo desde la línea de órdenes:

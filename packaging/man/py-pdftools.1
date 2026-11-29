@@ -2953,6 +2953,10 @@ positional arguments:
     show      the values of the fields of a form
     fill      fill a form with the values of a file (JSON, CSV, XFDF, FDF)
     table     the forms of many PDFs in one table (CSV), a row for each
+    lock      make the fields read-only (all, or those of --fields)
+    unlock    make read-only fields editable again
+    unsign    take out the digital signatures, so that the document can be
+              signed again
     flatten   make the fields part of the pages
 
 options:
@@ -3003,6 +3007,48 @@ positional arguments:
 options:
   -h, --help           show this help message and exit
   -o, --output FILE    the CSV made
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS form lock
+.nf
+usage: py-pdftools form lock [-h] -o FILE [--fields NAMES]
+                             [--password PASSWORD]
+                             FILE
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
+  --fields NAMES       only these fields, their names separated by commas
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS form unlock
+.nf
+usage: py-pdftools form unlock [-h] -o FILE [--fields NAMES]
+                               [--password PASSWORD]
+                               FILE
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
+  --fields NAMES       only these fields, their names separated by commas
+  --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS form unsign
+.nf
+usage: py-pdftools form unsign [-h] -o FILE [--password PASSWORD] FILE
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  -o, --output FILE    the PDF made
   --password PASSWORD  the password of the PDFs, if they have one
 .fi
 .SS form flatten

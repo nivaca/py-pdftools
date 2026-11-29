@@ -17320,4 +17320,92 @@ Should the saved PDF also contain the annotations?</en>
     <en>The boxes each page declares, dotted: the paper if it is larger than what shows (grey), the bleed (magenta), the trim (cyan), the art (olive)</en>
     <tr>Las cajas que declara cada página, de puntos: la del papel si es mayor que lo que se ve (gris), la de sangrado (magenta), la de corte (cian), la de arte (oliva)</tr>
   </text>
+  <text>
+    <en>NAMES</en>
+    <tr>NOMBRES</tr>
+  </text>
+  <text>
+    <en>Save a copy with the form fields locked</en>
+    <tr>Guardar una copia con los campos del formulario bloqueados</tr>
+  </text>
+  <text>
+    <en>Save a copy with the form fields unlocked</en>
+    <tr>Guardar una copia con los campos del formulario desbloqueados</tr>
+  </text>
+  <text>
+    <en>Save a copy without its digital signatures</en>
+    <tr>Guardar una copia sin sus firmas digitales</tr>
+  </text>
+  <text>
+    <en>Saved {path}, without its {count} signature</en>
+    <tr>Se guardó {path}, sin su {count} firma</tr>
+  </text>
+  <text>
+    <en>Saved {path}, without its {count} signatures</en>
+    <tr>Se guardó {path}, sin sus {count} firmas</tr>
+  </text>
+  <text>
+    <en>Saved {path}, {count} field locked</en>
+    <tr>Se guardó {path}, {count} campo bloqueado</tr>
+  </text>
+  <text>
+    <en>Saved {path}, {count} field unlocked</en>
+    <tr>Se guardó {path}, {count} campo desbloqueado</tr>
+  </text>
+  <text>
+    <en>Saved {path}, {count} fields locked</en>
+    <tr>Se guardó {path}, {count} campos bloqueados</tr>
+  </text>
+  <text>
+    <en>Saved {path}, {count} fields unlocked</en>
+    <tr>Se guardó {path}, {count} campos desbloqueados</tr>
+  </text>
+  <text>
+    <en>The fields made read-only editable again</en>
+    <tr>Los campos de solo lectura, editables otra vez</tr>
+  </text>
+  <text>
+    <en>The fields made read-only, their values kept: still a form, but no longer changed</en>
+    <tr>Los campos vueltos de solo lectura, con sus valores: sigue siendo un formulario, pero ya no se cambia</tr>
+  </text>
+  <text>
+    <en>The signature fields emptied, to change the document and sign it again (a signed document changed shows as altered)</en>
+    <tr>Los campos de firma vaciados, para cambiar el documento y firmarlo de nuevo (un documento firmado que se cambia aparece como alterado)</tr>
+  </text>
+  <text>
+    <en>With form fields locked…</en>
+    <tr>Con los campos del formulario bloqueados…</tr>
+  </text>
+  <text>
+    <en>With form fields unlocked…</en>
+    <tr>Con los campos del formulario desbloqueados…</tr>
+  </text>
+  <text>
+    <en>Without its digital signatures…</en>
+    <tr>Sin sus firmas digitales…</tr>
+  </text>
+  <text>
+    <en>Wrote {path} ({count} fields changed)</en>
+    <tr>Se escribió {path} ({count} campos cambiados)</tr>
+  </text>
+  <text>
+    <en>Wrote {path} ({count} signatures taken out)</en>
+    <tr>Se escribió {path} ({count} firmas quitadas)</tr>
+  </text>
+  <text>
+    <en>make read-only fields editable again</en>
+    <tr>volver editables los campos de solo lectura</tr>
+  </text>
+  <text>
+    <en>make the fields read-only (all, or those of --fields)</en>
+    <tr>volver de solo lectura los campos (todos, o los de --fields)</tr>
+  </text>
+  <text>
+    <en>only these fields, their names separated by commas</en>
+    <tr>solo estos campos, sus nombres separados por comas</tr>
+  </text>
+  <text>
+    <en>take out the digital signatures, so that the document can be signed again</en>
+    <tr>quitar las firmas digitales, para que el documento pueda firmarse de nuevo</tr>
+  </text>
 </interface>

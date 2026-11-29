@@ -41,6 +41,10 @@ Debian package, the RPM, the wheel and the source, are on
   most is shown at their width, and drawn sharp at it.
 - View > Page layout > Outline the page boxes: the paper, bleed, trim and art
   boxes each page declares, dotted, each in its colour.
+- File > Save a copy: With form fields locked (read-only, their values
+  kept) or unlocked, and Without its digital signatures (the signature
+  fields emptied, to sign again); `py-pdftools form lock`, `unlock`,
+  `unsign`.
 
 ## 1.31.0 — 2026-11-29
 

@@ -48,6 +48,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Disposición de página > Enmarcar las cajas de la página: las cajas
   de papel, sangrado, corte y arte que declara cada página, de puntos, cada
   una de un color.
+- Archivo > Guardar una copia: Con los campos del formulario bloqueados
+  (de solo lectura, con sus valores) o desbloqueados, y Sin sus firmas
+  digitales (los campos de firma vaciados, para firmar de nuevo);
+  `py-pdftools form lock`, `unlock`, `unsign`.
 
 ## 1.31.0 — 2026-11-29
 
