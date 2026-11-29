@@ -1114,3 +1114,36 @@ def test_find_in_this_chapter(window):
     index = finder.scope.findData("chapter")
     assert not finder.scope.model().item(index).isEnabled() and finder.scope.currentData() == "all"
     finder.close()
+
+
+def test_the_marked_place(window, book):
+    """Mark this place (Ctrl+M) and Go to the mark (Ctrl+Alt+M), as Skim's Mark page: one place in each
+    document, kept when it is closed; going to it again goes back to where one was."""
+    assert not window.go_mark()  # (nothing marked yet)
+    window.go_place(2, 100)
+    window.a_mark_place.trigger()
+    mark = window.marked_place()
+    assert mark is not None and mark[0] == 2
+    window.show_page(5)
+    window.a_go_mark.trigger()
+    assert abs(window._place()[1] - window.marked_place()[1]) < 1  # (exactly where it was marked)
+    assert window.page == 2
+    window.a_go_mark.trigger()  # (again: back where it was)
+    assert window.page == 5
+    window.a_go_mark.trigger()
+    assert window.page == 2
+    # La marca se guarda: el documento abierto otra vez la tiene
+    window.show_page(0)
+    assert window.open_path(book)
+    assert window.marked_place() is not None and window.marked_place()[0] == 2
+    assert [s.toString() for s in window.a_go_mark.shortcuts()] == ["Ctrl+Alt+M"]
+
+
+def test_previous_view_comes_back_to_the_same_height(window):
+    """Going back to a place shows it as it was, not a gap between the pages higher each time."""
+    window.go_place(3, 200)
+    before = window._place()
+    window.go_place(0)
+    window.history_step(True)
+    after = window._place()
+    assert after[0] == before[0] and abs(after[1] - before[1]) < 1

@@ -21,6 +21,7 @@ from ..core.interface import ntr, tr
 NAMED_ACTIONS = {"NextPage": 1, "PrevPage": -1, "FirstPage": "first", "LastPage": "last"}
 HISTORY = 100  # (places kept to go back to)
 PLACES = 300  # (files whose last place is remembered)
+MARKS = 300  # (files whose marked place is remembered: see mark_place)
 # (paper sizes, in millimetres, named in a page's details when it has one of them, within 2 mm)
 PAPERS = {"A3": (297, 420), "A4": (210, 297), "A5": (148, 210), "A6": (105, 148), "B4": (250, 353),
           "B5": (176, 250), "Letter": (215.9, 279.4), "Legal": (215.9, 355.6), "Tabloid": (279.4, 431.8)}
@@ -125,8 +126,20 @@ class NavigationMixin:
 
     # ----------------------------------------------------------------- the history of the places
 
+    def _resume_top(self) -> float:
+        """The height (in points, on the page shown) that go_place takes to show the view as it is now:
+        scroll_to leaves the gap between the pages above the height it is given, so it is that of the top of
+        the view, plus the gap (else every going back would land a gap higher)."""
+        from PySide6.QtCore import QPointF
+
+        page = self.canvas.pages.get(self.page)
+        if page is None:
+            return 0.0
+        top = self.canvas.mapToScene(0, 0) + QPointF(0, self.canvas.gap)
+        return max(0.0, page.mapFromScene(top).y())
+
     def _place(self) -> tuple[int, float] | None:
-        return (self.page, round(self._view_top(), 1)) if self.doc is not None else None
+        return (self.page, round(self._resume_top(), 1)) if self.doc is not None else None
 
     def remember_place(self):
         """Keep the place shown, to come back to it (Previous view); what was ahead is forgotten."""
@@ -157,6 +170,69 @@ class NavigationMixin:
     def reset_history(self):
         self._back, self._forward = [], []
         self._update_history()
+
+    # ----------------------------------------------------------------- a marked place (Skim's Mark page)
+
+    def _marks(self) -> dict:
+        try:
+            marks = json.loads(str(self.settings.value("marks", "{}")))
+        except (ValueError, TypeError):
+            return {}
+        return marks if isinstance(marks, dict) else {}
+
+    def marked_place(self) -> tuple[int, float] | None:
+        """The place marked in this document (its page and the height at the top of the view), if any."""
+        if self.doc is None:
+            return None
+        # (un documento sin archivo guarda su marca solo mientras está abierto)
+        mark = self._marks().get(self._file_key(self.path)) if self.path is not None \
+            else self.__dict__.get("_unsaved_mark")
+        if isinstance(mark, list) and len(mark) == 2 and 0 <= int(mark[0]) < self.count:
+            return int(mark[0]), float(mark[1])
+        return None
+
+    def mark_place(self) -> bool:
+        """Mark the place shown (one in each document, kept between sessions), to come back to it."""
+        place = self._place()
+        if place is None:
+            return False
+        if self.path is None:
+            self._unsaved_mark = list(place)
+        else:
+            marks = self._marks()
+            key = self._file_key(self.path)
+            marks.pop(key, None)
+            marks[key] = list(place)
+            # Se olvidan las marcas más viejas (el diccionario guarda el orden en que se pusieron)
+            while len(marks) > MARKS:
+                marks.pop(next(iter(marks)))
+            self.settings.setValue("marks", json.dumps(marks))
+        self._mark_left = None
+        labels = self.page_labels()
+        label = labels[place[0]] if place[0] < len(labels) and labels[place[0]] else str(place[0] + 1)
+        self.status(tr("Place marked, on page {page}: Go to the mark comes back to it", page=label))
+        return True
+
+    def go_mark(self) -> bool:
+        """To the place marked; there already, back to where Go to the mark was used, so that it goes back and
+        forth between the two."""
+        mark = self.marked_place()
+        if mark is None:
+            self.status(tr("No place is marked in this document (View > Go to > Mark this place)"), error=True)
+            return False
+        here = self._place()
+        left = self.__dict__.get("_mark_left")
+        # (en la marca, o cerca: el redondeo de la vista mueve la altura algún punto)
+        at_mark = here is not None and here[0] == mark[0] and abs(here[1] - mark[1]) < 2
+        if at_mark and left is not None:
+            self.go_place(left[0], left[1])
+            self._mark_left = None
+            return True
+        if at_mark:
+            return False
+        self._mark_left = here
+        self.go_place(mark[0], mark[1])
+        return True
 
     # ----------------------------------------------------------------- halfway, as a search (Zathura's bisect)
 
@@ -223,7 +299,7 @@ class NavigationMixin:
         places = self._places()
         key = self._file_key(self.path)
         places.pop(key, None)
-        places[key] = [self.page, round(self._view_top(), 1), round(self.canvas.zoom(), 4), self.canvas.fit]
+        places[key] = [self.page, round(self._resume_top(), 1), round(self.canvas.zoom(), 4), self.canvas.fit]
         while len(places) > PLACES:
             places.pop(next(iter(places)))
         self.settings.setValue("places", json.dumps(places))

@@ -14880,4 +14880,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>Restore the usual sites</en>
     <tr>Restablecer los sitios de siempre</tr>
   </text>
+  <text>
+    <en>Go to the mark</en>
+    <tr>Ir a la marca</tr>
+  </text>
+  <text>
+    <en>Mark this place</en>
+    <tr>Marcar este lugar</tr>
+  </text>
+  <text>
+    <en>No place is marked in this document (View &gt; Go to &gt; Mark this place)</en>
+    <tr>No hay ningún lugar marcado en este documento (Ver &gt; Ir a &gt; Marcar este lugar)</tr>
+  </text>
+  <text>
+    <en>One place of each document, kept when it is closed, to come back to it with Go to the mark</en>
+    <tr>Un lugar de cada documento, que se guarda al cerrarlo, para volver a él con Ir a la marca</tr>
+  </text>
+  <text>
+    <en>Place marked, on page {page}: Go to the mark comes back to it</en>
+    <tr>Lugar marcado, en la página {page}: Ir a la marca vuelve a él</tr>
+  </text>
+  <text>
+    <en>To the place marked in this document; again, back to where you were</en>
+    <tr>Al lugar marcado en este documento; otra vez, de vuelta a donde estaba</tr>
+  </text>
 </interface>

@@ -924,6 +924,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                            tip=tr("To the page halfway between this one and the last place "
                                                   "jumped from (or the start); again, halfway through what is "
                                                   "left"))
+        # Una marca por documento, como Marcar página de Skim: ir a ella, y otra vez, volver
+        self.a_mark_place = self._action(m, tr("Mark this place"), self.mark_place, "Ctrl+M",
+                                         tip=tr("One place of each document, kept when it is closed, to come back "
+                                                "to it with Go to the mark"))
+        self.a_go_mark = self._action(m, tr("Go to the mark"), self.go_mark, "Ctrl+Alt+M",
+                                      tip=tr("To the place marked in this document; again, back to where you were"))
         self.a_back.setIcon(icon("go-previous-view"))
         self.a_forward.setIcon(icon("go-next-view"))
         self.a_first.setIcon(icon("go-first"))
