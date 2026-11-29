@@ -52,6 +52,14 @@ def test_the_dialog(tmp_path):
     assert w.a_doc_props.isEnabled()
     d = DocumentPropertiesDialog(w.doc, w.path, w)
     assert d.tabs.count() == 2 and d.fonts_tree.topLevelItemCount() == 2
+    # La página Documento se desplaza cuando no cabe (una ventana pequeña, una pantalla baja)
+    from PySide6.QtWidgets import QScrollArea
+
+    assert isinstance(d.tabs.widget(0), QScrollArea)
+    d.resize(500, 250)
+    d.show()
+    QApplication.processEvents()
+    assert d.document_scroll.verticalScrollBar().maximum() > 0
     text = d.as_text()
     assert "Title: A test" in text and "Helvetica" in text and "1-3" in text
     d.close()

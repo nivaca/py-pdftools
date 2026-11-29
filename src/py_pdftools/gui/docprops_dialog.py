@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QApplication, QDialog, QDialogButtonBox, QFormLayout, QLabel, QTabWidget, QTreeWidget, QTreeWidgetItem,
-    QVBoxLayout, QWidget,
+    QApplication, QDialog, QDialogButtonBox, QFormLayout, QFrame, QLabel, QScrollArea, QTabWidget, QTreeWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from ..core import docinfo
@@ -21,7 +21,13 @@ class DocumentPropertiesDialog(QDialog):
         self.items = docinfo.properties(doc, path)
         self.font_list = docinfo.fonts(doc)
         tabs = QTabWidget()
-        tabs.addTab(self._document_tab(), tr("Document"))
+        # (la página Documento, larga, con su barra de desplazamiento: no cabe en una pantalla pequeña)
+        scroll = QScrollArea()
+        scroll.setWidget(self._document_tab())
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.document_scroll = scroll
+        tabs.addTab(scroll, tr("Document"))
         tabs.addTab(self._fonts_tab(), tr("Fonts ({count})", count=len(self.font_list)))
         self.tabs = tabs
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
