@@ -937,10 +937,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_sorter = self._action(m, tr("Page sorter…"), self.page_sorter, "Ctrl+Alt+G",
                                      tip=tr("Every page in a grid of large thumbnails, to put them in order by dragging "
                                             "them, turn, duplicate or delete them; OK makes it all as one step"))
-        self.a_present = self._action(m, tr("Full screen"), self.present,
+        # (lambda: the action passes its 'checked', False, which present took for page 0: it began at the first)
+        self.a_present = self._action(m, tr("Full screen"), lambda: self.present(),
                                       "F11",
-                                      tip=tr("The pages one at a time, full screen, as a presentation: arrows or a "
-                                             "click turn them, Escape ends it"))
+                                      tip=tr("The pages one at a time, full screen, from the page in view: arrows or "
+                                             "a click turn them, Escape ends it"))
+        self.a_present_start = self._action(m, tr("Present from the first page"), lambda: self.present(0),
+                                            "Shift+F11",
+                                            tip=tr("Full screen, as a presentation, from the first page"))
         # Colores de lectura: solo cambia la vista de las páginas, no el archivo ni las miniaturas.
         colours = self.m_reading = m.addMenu(tr("Reading colours"))
         colours.setToolTipsVisible(True)

@@ -398,7 +398,7 @@ black, dark keeping the colours of highlights, or one's own; pictures can
 keep theirs), a reading bar over the line being read (Ctrl+Shift+B;
 the arrows move it), the gaps between the pages hidden, the margins trimmed (only the
 inked part of each page), and Full screen
-(F11) as a presentation, where B makes the screen black. File > Open in a new tab (Ctrl+T) puts documents
+(F11) as a presentation from the page in view (Shift+F11 from the first), where B makes the screen black. File > Open in a new tab (Ctrl+T) puts documents
 in tabs of one window (the tabbar shows from the second one on,
 or always, with a setting; quitting, or closing that window, with more than
 one document open asks first, unless Settings > General says not to), and View > Split the view (`Ctrl+\`) shows two

@@ -416,7 +416,7 @@ barra de lectura sobre la línea que se lee (Ctrl+Mayús+B; las flechas la
 mueven), el
 espacio entre las páginas, que se puede quitar, los márgenes recortados (solo la parte
 con tinta de cada página), y Pantalla completa (F11)
-como presentación, donde B deja la pantalla en negro. Archivo > Abrir en una pestaña nueva (Ctrl+T) pone los
+como presentación desde la página a la vista (Mayús+F11 desde la primera), donde B deja la pantalla en negro. Archivo > Abrir en una pestaña nueva (Ctrl+T) pone los
 documentos en pestañas de una ventana (la barra de las pestañas aparece
 desde la segunda, o siempre, con una opción; salir, o cerrar esa ventana,
 con más de un documento abierto pregunta antes, salvo que Configuración >

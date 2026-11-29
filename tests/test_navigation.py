@@ -544,6 +544,23 @@ def test_full_screen_presentation(window, book, monkeypatch):
     assert [k.toString() for k in window.a_present.shortcuts()] == ["F11"]  # (Ctrl+Shift+P: Find a command)
 
 
+def test_f11_from_the_page_in_view_and_shift_f11_from_the_first(window, book, monkeypatch):
+    """Through the actions, as the keys run them (an action passes its 'checked', which once made F11 begin at the
+    first page)."""
+    from py_pdftools.gui import awake
+
+    monkeypatch.setattr(awake, "_screensaver", lambda method, *args: 7)
+    window.show_page(2)
+    window.a_present.trigger()
+    assert window.presentation.page == 2
+    window.presentation.close()
+    window.show_page(2)
+    window.a_present_start.trigger()
+    assert window.presentation.page == 0
+    assert [k.toString() for k in window.a_present_start.shortcuts()] == ["Shift+F11"]
+    window.presentation.close()
+
+
 def test_a_presentation_with_timed_pages(window, tmp_path):
     path = tmp_path / "slides.pdf"
     doc = pymupdf.open()

@@ -10285,10 +10285,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Pantalla completa</tr>
   </text>
   <text>
-    <en>The pages one at a time, full screen, as a presentation: arrows or a click turn them, Escape ends it</en>
-    <tr>Las páginas de una en una, a pantalla completa, como una presentación: las flechas o un clic las pasan, Escape termina</tr>
-  </text>
-  <text>
     <en>This document asks to be shown full screen, as a presentation. Show it so?</en>
     <tr>Este documento pide mostrarse a pantalla completa, como una presentación. ¿Mostrarlo así?</tr>
   </text>
@@ -16803,5 +16799,17 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Tabs</en>
     <tr>Pestañas</tr>
+  </text>
+  <text>
+    <en>Full screen, as a presentation, from the first page</en>
+    <tr>Pantalla completa, como presentación, desde la primera página</tr>
+  </text>
+  <text>
+    <en>Present from the first page</en>
+    <tr>Presentar desde la primera página</tr>
+  </text>
+  <text>
+    <en>The pages one at a time, full screen, from the page in view: arrows or a click turn them, Escape ends it</en>
+    <tr>Las páginas de una en una, a pantalla completa, desde la página a la vista: las flechas o un clic las pasan, Escape termina</tr>
   </text>
 </interface>
