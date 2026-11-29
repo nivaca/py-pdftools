@@ -609,23 +609,19 @@ def write_words(page: pymupdf.Page, result: PageResult, corrections: dict[int, s
     out)}. Returns how many words were written."""
     if result.rotate:
         page.set_rotation((page.rotation + result.rotate) % 360)
-    back = page.derotation_matrix  # (from the page as shown to the page as it is stored)
-    written = 0
+    from . import hiddentext
+
+    words = []
     for i, word in enumerate(result.words):
         text = (corrections or {}).get(i, word.text).strip()
         if not text:
             continue
         x0, y0, x1, y1 = word.rect
-        height, width = y1 - y0, x1 - x0
         # Un 85 % de la altura de la caja se acerca al cuerpo de la letra; la línea base queda a un 20 % del fondo.
-        size = max(height * 0.85, 1)
-        length = pymupdf.get_text_length(text, "helv", size) or 1
-        start = pymupdf.Point(x0, y1 - height * 0.2) * back
-        # render_mode=3: texto invisible, que se puede buscar y copiar pero no se dibuja; tan ancho como en la imagen.
-        page.insert_text(start, text, fontsize=size, fontname="helv", render_mode=3, rotate=page.rotation,
-                         morph=(start, pymupdf.Matrix(width / length, 0, 0, 1, 0, 0)))
-        written += 1
-    return written
+        words.append((text, word.rect, max((y1 - y0) * 0.85, 1)))
+    # Invisible (render mode 3), searchable and copyable, as wide as in the picture; in a font that has every
+    # script, not the PDF's Helvetica, which turned Greek or Cyrillic into dots (see hiddentext.py)
+    return hiddentext.write(page, words)
 
 
 # ----------------------------------------------------------------- better models

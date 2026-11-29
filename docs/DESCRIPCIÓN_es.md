@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 239 archivos de Python, unas 64 600 líneas (una décima parte, comentarios), y 4177 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 240 archivos de Python, unas 64 800 líneas (una décima parte, comentarios), y 4177 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
@@ -70,7 +70,7 @@ Varias ideas vienen de PDFCraft y de Calibre. Cada carril tiene varios procesos 
 
 ### Anotaciones en un archivo aparte
 
-Idea de Skim: las anotaciones pueden guardarse fuera del PDF, en `.libro.pdf.pdfnotes` (oculto) (`annotate/sidecar.py`), un XML propio con todos sus campos. Las que vinieron del PDF guardan su xref y una huella: al abrir ocultan las del PDF que siguen iguales, y al volver al PDF se cambian allí; las que se le quitaron vuelven exactas: el archivo guarda sus objetos. Guarda también el giro de cada página. Se aplana también en el documento, con los comentarios al margen. Los `.skim` de Skim se importan y se exportan; sus ajustes tienen una pestaña en Configuración.
+Idea de Skim: las anotaciones pueden guardarse fuera del PDF, en `.libro.pdf.pdfnotes`, oculto (`annotate/sidecar.py`), un XML propio. Las que vinieron del PDF guardan su xref y una huella: al abrir ocultan las del PDF que siguen iguales, y al volver al PDF se cambian allí; las que se le quitaron vuelven exactas: el archivo guarda sus objetos. Guarda también el giro de cada página. Los `.skim` de Skim se importan y se exportan; sus ajustes tienen una pestaña en Configuración.
 
 ### Pandoc
 
@@ -82,11 +82,11 @@ Como en Okular, las páginas puede dibujarlas MuPDF, PDFium (Qt PDF en Fedora; p
 
 ### OCR
 
-El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos a la vez y lee el lugar y la confianza de cada palabra. El texto se escribe invisible en el documento, como un cambio que se deshace, después de revisar las palabras dudosas junto a su imagen. Las páginas de lado se giran antes, con el modelo osd.
+El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee el lugar y la confianza de cada palabra. El texto va invisible, como un cambio que se deshace, tras revisar las dudosas junto a su imagen, con Occulta, la fuente sin dibujos de OCRmyPDF: cualquier escritura del plano básico de Unicode, no solo Latin-1. Las páginas de lado se giran antes (modelo osd).
 
 ## Validación
 
-Hay 1107 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1114 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 Las pruebas de pdf-word-finder vinieron con él, sobre un documento hecho con PyMuPDF. La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. La copia censurada se escribe también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había debajo de los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 

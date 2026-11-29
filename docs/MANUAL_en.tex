@@ -1645,7 +1645,9 @@ A scanned page is a picture: its text can't be found, selected or marked.
 The mode OCR (figure~\ref{fig:ocr_en}) reads that text with Tesseract and
 writes it into the document, invisible, under the picture of each page, so
 that it can be found, copied, highlighted and redacted like any other. It
-is a change of the document, undone and saved like the others.
+is a change of the document, undone and saved like the others. The text is
+written in any script Tesseract reads (Greek, Cyrillic, Hebrew, Arabic and
+the others of Unicode's basic plane), with a font that draws nothing.
 
 \shot{ocr_en}{1}{The mode OCR, with a scanned page.}
 

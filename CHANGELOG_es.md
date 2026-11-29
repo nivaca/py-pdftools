@@ -7,6 +7,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Arreglado: el texto que el OCR escribe en un documento perdía toda letra
+  fuera de Latin-1. El griego, el cirílico, el hebreo o el árabe que
+  Tesseract leía bien se guardaban como puntos, sin poder buscarse ni
+  copiarse. Ahora se escribe con la fuente sin dibujos de OCRmyPDF, que
+  cubre todo el plano básico de Unicode. En las páginas giradas un cuarto,
+  las palabras tienen ahora su largo verdadero.
 - El panel de la izquierda se puede cerrar arrastrando su borde hasta el
   borde de la ventana. Cerrado, el borde queda allí, más ancho, con una
   flecha: un clic en él, arrastrarlo de vuelta, un doble clic o F7 abren

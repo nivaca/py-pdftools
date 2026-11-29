@@ -7,6 +7,11 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Fixed: the text that OCR writes into a document lost every letter
+  outside Latin-1. Greek, Cyrillic, Hebrew or Arabic read well by Tesseract
+  was saved as dots, so it could not be found or copied. It is now written
+  with the glyphless font of OCRmyPDF, which covers all of Unicode's basic
+  plane. On pages turned a quarter, the words now have their true length.
 - The left panel can be closed by dragging its border to the edge of the
   window. Closed, the border stays there, wider, with an arrow: a click on
   it, dragging it back, a double click or F7 opens the panel again at the

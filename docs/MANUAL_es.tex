@@ -1732,7 +1732,9 @@ seleccionar ni marcar. El modo OCR (figura~\ref{fig:ocr_es}) lee ese texto
 con Tesseract y lo escribe en el documento, invisible, bajo la imagen de
 cada página, para que pueda buscarse, copiarse, resaltarse y censurarse
 como cualquier otro. Es un cambio del documento, que se deshace y se guarda
-como los demás.
+como los demás. El texto se escribe en cualquier escritura que Tesseract
+lea (griego, cirílico, hebreo, árabe y las demás del plano básico de
+Unicode), con una fuente que no dibuja nada.
 
 \shot{ocr_es}{1}{El modo OCR, con una página escaneada.}
 
