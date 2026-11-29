@@ -3333,6 +3333,12 @@ The thin lines of the view, as SumatraPDF shows them: MuPDF has a least
 width for lines, which travels with the levels of antialiasing to the
 processes that draw the pages and to the window's own drawing.
 
+Then the pictures hidden in the view, as SumatraPDF hides them. MuPDF has
+no hint to leave images out when it draws, so the processes that draw keep
+a copy of the document whose pictures are emptied page by page, as they
+keep one without annotations; the window, drawing by itself, empties a copy
+of the one page.
+
 Testing
 -------
 

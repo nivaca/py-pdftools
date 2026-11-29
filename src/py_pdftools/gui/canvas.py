@@ -104,12 +104,18 @@ RENDER_MS = 90
 
 
 def page_image(page: pymupdf.Page, scale: float, clip: tuple | None = None, tint: tuple | None = None,
-               sharpness: tuple | None = None, screen: bool = False, backend: str = "mupdf") -> QImage:
+               sharpness: tuple | None = None, screen: bool = False, backend: str = "mupdf",
+               pictures: bool = True) -> QImage:
     """PAGE rendered at SCALE (only CLIP of it, in points, if given; in the colours TINT, if given, and with the
     sharpness of the text SHARPNESS, by default that of the settings: see reading.py); for the SCREEN, in its
     format (see rgb_image). BACKEND: the engine that draws it (see core/backends.py)."""
     from ..core import backends, rendering
 
+    if not pictures:  # (sin sus imágenes: una copia de la página, con ellas vaciadas, como en los procesos)
+        one = pymupdf.open()
+        one.insert_pdf(page.parent, from_page=page.number, to_page=page.number)
+        rendering.hide_pictures(one[0])
+        page = one[0]
     pix = backends.draw(page, scale, clip, backend)
     sharpness = reading.SHARPEN if sharpness is None else sharpness
     # (afilado y teñido como en los procesos que dibujan: core/rendering.colour)
@@ -781,6 +787,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # (one width: a page wider or narrower than most is shown at their width, as SumatraPDF's uniformPageWidth;
         # _factor: page -> how much larger it is shown than the zoom says, 1 for most)
         self.one_width = False
+        self.no_pictures = False  # (View > Hide the pictures: the pages drawn without them, as SumatraPDF's)
         self._factor: dict[int, float] = {}
         self.gap = GAP  # (between the pages and around them: 0 to hide the gaps, see set_gaps)
         self.turn = 0  # degrees (clockwise) the view turns every page: not the file (see set_turn)
@@ -1167,6 +1174,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         k = max(self.per_row, len(row))
         return k * max(sizes[n].width() for n in row) + (k - 1) * self.gap
 
+    def set_pictures(self, hide: bool):
+        """The pages drawn without their pictures (HIDE) or with them: drawn again."""
+        if hide != self.no_pictures:
+            self.no_pictures = hide
+            self.clear_cache()
+            if self.doc is not None:
+                self.render_timer.start()
+
     def set_one_width(self, on: bool):
         """Every page at the width of most (ON), or each as it is; laid out again."""
         if on != self.one_width:
@@ -1466,7 +1481,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 # (its words too, the first time: read there, the window needn't stop to read them)
                 remote.request("view", self.source, n, scale, lambda image, key=key: self._arrived(key, image),
                                first=n == self.page, words=n not in self._words, backend=self.backend,
-                               prints=not self._has_print(n))
+                               prints=not self._has_print(n), pictures=not self.no_pictures)
             else:
                 self._here.append((n, scale, None))
         self._render_tiles(wanted, remote)
@@ -1506,7 +1521,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                     if remote is not None:
                         remote.request("view", self.source, n, full,
                                        lambda image, key=key: self._tile_arrived(key, image), clip=clip,
-                                       backend=self.backend)
+                                       backend=self.backend, pictures=not self.no_pictures)
                     else:
                         self._here.append((n, full, (clip, column, row)))
 
@@ -1523,7 +1538,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                                   words=False)
         if image is None:
             try:
-                image = page_image(self.doc[n], scale, clip, reading.TINT, screen=True, backend=self.backend)
+                image = page_image(self.doc[n], scale, clip, reading.TINT, screen=True, backend=self.backend,
+                                   pictures=not self.no_pictures)
             except (RuntimeError, ValueError):
                 return
         pixmap = QPixmap.fromImage(image)
@@ -1547,7 +1563,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 self.local_timer.start()
             return
         try:
-            image = page_image(self.doc[n], scale, tint=reading.TINT, screen=True, backend=self.backend)
+            image = page_image(self.doc[n], scale, tint=reading.TINT, screen=True, backend=self.backend,
+                                   pictures=not self.no_pictures)
         # El documento se cerró o cambió entre dos turnos: se abandonan las páginas pendientes.
         except (RuntimeError, ValueError):
             self._here = []
@@ -1572,7 +1589,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             image = skipped_image(round(r.width * key[2]), round(r.height * key[2]), image)
         if image is None:
             try:
-                image = page_image(self.doc[key[1]], key[2], tint=reading.TINT, screen=True, backend=self.backend)
+                image = page_image(self.doc[key[1]], key[2], tint=reading.TINT, screen=True, backend=self.backend,
+                                   pictures=not self.no_pictures)
             except (RuntimeError, ValueError):
                 return
         pixmap = self._keep(key, image)
@@ -1587,7 +1605,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         if self.doc is None or self.page not in self.pages:
             return
         scale = self._scale_for(self.page)
-        self._arrived((id(self.doc), self.page, scale), page_image(self.doc[self.page], scale, tint=reading.TINT, screen=True, backend=self.backend))
+        self._arrived((id(self.doc), self.page, scale), page_image(self.doc[self.page], scale, tint=reading.TINT, screen=True, backend=self.backend,
+                                   pictures=not self.no_pictures))
         self.pages[self.page].show(self._cache[(id(self.doc), self.page, scale)], scale)
 
     # ----------------------------------------------------------------- zoom

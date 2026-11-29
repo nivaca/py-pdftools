@@ -61,6 +61,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   engrosadas, el texto (y las líneas) en negro, los demás colores intactos.
 - Configuración > Rendimiento > Mostrar las líneas finas de al menos un
   píxel: las líneas finísimas de tablas y dibujos no desaparecen al alejar.
+- Ver > Disposición de página > Ocultar las imágenes: las páginas dibujadas
+  solo con su texto y sus dibujos.
 
 ## 1.31.0 — 2026-11-29
 

@@ -104,7 +104,7 @@ class Renderer(QObject):
 
     def request(self, lane: str, source: Source, number: int, scale: float, callback: Callable,
                 first: bool = False, clip: tuple | None = None, words: bool = False, backend: str = "mupdf",
-                prints: bool = False) -> None:
+                prints: bool = False, pictures: bool = True) -> None:
         """Render page NUMBER of SOURCE at SCALE (only CLIP of it, if given), and give CALLBACK the
         QImage (None if it couldn't be rendered there; a Skipped if the page is skipped).
         FIRST: before those waiting. WORDS: read its words too, given by words_found. BACKEND: the engine that
@@ -124,7 +124,7 @@ class Renderer(QObject):
         sharpness = reading.SHARPEN if lane == "view" else reading.SHARPNESS["drawn"]
         layers = source[4] if len(source) > 4 else ()
         key = (source[0], source[2], number, scale, source[3], clip, performance.ANTIALIAS, tint, sharpness, words,
-               backend, layers, prints)
+               backend, layers, prints, pictures)
         ln.callbacks.setdefault(key, []).append(callback)
         # Already being rendered: the callback is added and will get the same image.
         if ln.rendering(key):
@@ -135,7 +135,7 @@ class Renderer(QObject):
             ln.waiting.remove(entry)
         else:
             entry = (key, (source[0], source[1], source[2], number, scale, source[3], clip, performance.ANTIALIAS,
-                           tint, sharpness, words, backend, layers, prints))
+                           tint, sharpness, words, backend, layers, prints, pictures))
         if first:
             ln.waiting.insert(0, entry)
         else:

@@ -24,13 +24,14 @@ KEPT = 3  # documents kept open (one per window, usually)
 # is a copy of its own, apart from the one drawn whole, since taking them out of a page is for good
 _docs: dict[tuple[str, bool], tuple[tuple, pymupdf.Document]] = {}
 _bare: dict[str, set[int]] = {}  # path -> the pages of its bare copy taken out of their annotations
-_prints: dict[tuple, object] = {}  # (path, stamp) -> the fingerprints of its pages (core/pageprint.Prints)
+_prints: dict[tuple, object] = {}
+_emptied: dict[tuple, set[int]] = {}  # (the key of a copy without pictures) -> its pages already emptied  # (path, stamp) -> the fingerprints of its pages (core/pageprint.Prints)
 
 
-def _document(path: str, password: str, stamp: tuple, bare: bool = False) -> pymupdf.Document:
-    """The document at PATH (BARE: the copy whose pages are drawn without their annotations), opened again
-    if it changed (another STAMP)."""
-    key = (path, bare)
+def _document(path: str, password: str, stamp: tuple, bare: bool = False, pictures: bool = True) -> pymupdf.Document:
+    """The document at PATH (BARE: the copy whose pages are drawn without their annotations; without PICTURES,
+    the copy whose pictures are emptied: see hide_pictures), opened again if it changed (another STAMP)."""
+    key = (path, bare) if pictures else (path, bare, "no pictures")
     # A dict keeps the order of insertion: taking a document out and putting it back marks it as the last used.
     held = _docs.pop(key, None)
     if held is not None and held[0] == stamp:
@@ -41,6 +42,7 @@ def _document(path: str, password: str, stamp: tuple, bare: bool = False) -> pym
     # Otro sello (fecha, tamaño) quiere decir que el archivo cambió: las páginas despojadas ya no valen.
     if bare:
         _bare.pop(path, None)
+    _emptied.pop(key, None)
     # On Windows a file held open can't be replaced, and these processes keep documents open (KEPT): saving the
     # document, or protecting it, would fail. There they are read into memory, and the file is let go at once.
     if sys.platform == "win32":
@@ -55,6 +57,16 @@ def _document(path: str, password: str, stamp: tuple, bare: bool = False) -> pym
     while len(_docs) > KEPT:
         _docs.pop(next(iter(_docs)))[1].close()
     return doc
+
+
+def hide_pictures(page: pymupdf.Page) -> None:
+    """The pictures of PAGE emptied (in a copy of the document, never the file: see render): the text and the
+    drawings are drawn alone, as SumatraPDF's view without images. Inline pictures stay."""
+    for xref in {info[0] for info in page.get_images(full=True)}:
+        try:
+            page.delete_image(xref)
+        except (RuntimeError, ValueError):
+            pass
 
 
 def apply_layers(doc: pymupdf.Document, layers: tuple = ()) -> None:
@@ -214,7 +226,8 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
            bare: bool = False, clip: tuple | None = None,
            antialias: tuple[int, int] | None = None,
            tint: tuple[int, int] | None = None, sharpness: tuple = AS_DRAWN,
-           words: bool = False, backend: str = "mupdf", layers: tuple = (), prints: bool = False) -> tuple:
+           words: bool = False, backend: str = "mupdf", layers: tuple = (), prints: bool = False,
+           pictures: bool = True) -> tuple:
     """Page NUMBER of the document at PATH rendered at SCALE (BARE: without the annotations that
     the window draws itself): its width, height, bytes per line and RGB pixels. CLIP: only that
     part of the page (x0, y0, x1, y1, in points of the page as shown), for a tile of a deep zoom.
@@ -232,12 +245,17 @@ def render(path: str, password: str, stamp: tuple, number: int, scale: float,
         pymupdf.mupdf.fz_set_graphics_aa_level(antialias[1])
         # (las líneas más finas que un píxel, de un píxel: las rayas de las tablas y los planos no desaparecen)
         pymupdf.mupdf.fz_set_graphics_min_line_width(float(antialias[2]) if len(antialias) > 2 else 0.0)
-    doc = _document(path, password, stamp, bare)
+    doc = _document(path, password, stamp, bare, pictures)
     if bare and number not in _bare.setdefault(path, set()):
         from ..annotate.annots import remove_editable
 
         remove_editable(doc, [number])
         _bare[path].add(number)
+    if not pictures:  # (View > Hide the pictures: those of this page emptied in the copy, once)
+        done = _emptied.setdefault((path, bare, "no pictures"), set())
+        if number not in done:
+            hide_pictures(doc[number])
+            done.add(number)
     apply_layers(doc, layers)
     from .backends import draw
 

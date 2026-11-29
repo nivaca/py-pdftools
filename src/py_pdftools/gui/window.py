@@ -976,6 +976,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_one_width.toggled.connect(self.set_one_width)
         self.canvas.one_width = self.a_one_width.isChecked()
         m.addAction(self.a_one_width)
+        # (sin las imágenes: más rápido en un escaneo grande, o para leer un texto sobre un fondo cargado)
+        self.a_no_pictures = QAction(tr("Hide the pictures"), self, checkable=True,
+                                     checked=self.settings.value("no_pictures", "false") == "true")
+        self.a_no_pictures.setToolTip(tr("The pages drawn without their pictures: text and drawings only (faster "
+                                         "through large scans); the file doesn't change"))
+        self.a_no_pictures.toggled.connect(self.set_no_pictures)
+        self.canvas.no_pictures = self.a_no_pictures.isChecked()
+        m.addAction(self.a_no_pictures)
         self.a_gaps = QAction(tr("Show gaps between pages"), self, checkable=True, checked=bool(self.canvas.gap))
         self.a_gaps.setToolTip(tr("Unticked, the pages follow one another without a gap, as one long sheet"))
         self.a_gaps.toggled.connect(self.set_gaps)
@@ -3435,6 +3443,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.set_spread(True, across=k)
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
+
+    def set_no_pictures(self, hide: bool):
+        """View > Page layout > Hide the pictures (kept for the next time)."""
+        self.settings.setValue("no_pictures", "true" if hide else "false")
+        self.canvas.set_pictures(hide)
 
     def set_one_width(self, on: bool):
         """View > Page layout > Pages at one width (kept for the next time)."""

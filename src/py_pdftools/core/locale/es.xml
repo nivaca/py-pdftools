@@ -17560,4 +17560,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>The hairlines of tables, drawings and maps don't vanish when zoomed out; the file doesn't change</en>
     <tr>Las líneas finísimas de tablas, dibujos y mapas no desaparecen al alejarse; el archivo no cambia</tr>
   </text>
+  <text>
+    <en>Hide the pictures</en>
+    <tr>Ocultar las imágenes</tr>
+  </text>
+  <text>
+    <en>The pages drawn without their pictures: text and drawings only (faster through large scans); the file doesn't change</en>
+    <tr>Las páginas dibujadas sin sus imágenes: solo el texto y los dibujos (más rápido en escaneos grandes); el archivo no cambia</tr>
+  </text>
 </interface>

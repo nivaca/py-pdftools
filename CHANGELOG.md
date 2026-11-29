@@ -53,6 +53,8 @@ Debian package, the RPM, the wheel and the source, are on
   lines) in black, other colours kept.
 - Settings > Performance > Show thin lines at least one pixel wide: the
   hairlines of tables and drawings don't vanish when zoomed out.
+- View > Page layout > Hide the pictures: the pages drawn with their text and
+  drawings only.
 
 ## 1.31.0 — 2026-11-29
 
