@@ -85,9 +85,10 @@ def rgb_image(data, width: int, height: int, stride: int, screen: bool = False) 
     return image.convertToFormat(QImage.Format.Format_RGB32) if screen else image.copy()
 
 
-# the stabilizer of a stroke drawn by hand (Settings > General: pen_steady): how much of the way to the pen each
-# new point does NOT go (0: none, the stroke as drawn)
-STEADY = {"off": 0.0, "some": 0.5, "more": 0.75}
+# the stabilizer of a stroke drawn by hand (Settings > General: pen_steady): the line follows the pen at this
+# distance, in pixels of the screen, as a string pulled behind it (0: none, the stroke as drawn). In pixels, not
+# a share of each step: a mouse sends a hundred moves a second, and a share of each was too little to see.
+STEADY = {"off": 0.0, "some": 6.0, "more": 14.0}
 
 
 def config_value(name: str):
@@ -1812,15 +1813,21 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
             self.mode, self._pen_tool = self._pen_tool, None
 
     def _ink_to(self, drag: dict, point: QPointF):
-        """The stroke being drawn (DRAG), on to POINT (of its page); steadied, if the settings say so: each
-        point goes only part of the way from the last one to the pen (see STEADY), so that a trembling hand
-        draws a calmer line."""
+        """The stroke being drawn (DRAG), on to POINT (of its page); steadied, if the settings say so: the line
+        follows the pen at a distance (see STEADY), as a string pulled behind it, so that the trembling of a hand
+        within that distance is left out."""
         page = drag["page"]
         p = self._clamp(page, point)
-        weight, last = drag.get("steady", (0.0, None))
-        if weight and last is not None:
-            p = QPointF(last[0] + (p.x() - last[0]) * (1 - weight), last[1] + (p.y() - last[1]) * (1 - weight))
-            drag["steady"] = (weight, (p.x(), p.y()))
+        reach, last = drag.get("steady", (0.0, None))
+        if reach and last is not None:
+            # La cuerda: el trazo no se mueve mientras el lápiz esté a menos de REACH; luego lo sigue a esa distancia
+            radius = reach / (self.zoom() or 1)
+            dx, dy = p.x() - last[0], p.y() - last[1]
+            far = math.hypot(dx, dy)
+            if far <= radius:
+                return
+            p = QPointF(p.x() - dx * radius / far, p.y() - dy * radius / far)
+            drag["steady"] = (reach, (p.x(), p.y()))
         # Un punto nuevo solo si el lápiz se movió 1,5 píxeles de pantalla: al ir despacio no se llena
         # el trazo de puntos casi iguales.
         if math.hypot(p.x() - drag["points"][-1][0], p.y() - drag["points"][-1][1]) * self.zoom() >= 1.5:

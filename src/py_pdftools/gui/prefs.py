@@ -171,32 +171,6 @@ class SettingsDialog(QDialog):
         form.addRow("", self.ocr_found)
         form.addRow("", manage)
         self._show_ocr()
-        self.pen_pressure = QComboBox()
-        for key, name in settings.PEN_PRESSURE.items():
-            self.pen_pressure.addItem(tr(name), key)
-        # Un valor guardado que ya no existe (de otra versión) cae en la primera opción.
-        self.pen_pressure.setCurrentIndex(max(self.pen_pressure.findData(prefs.pen_pressure), 0))
-        self.pen_pressure.setToolTip(tr("For drawing with the pen of a tablet; its eraser end always erases"))
-        form.addRow(tr("Pen pressure:"), self.pen_pressure)
-        self.pen_curve = QComboBox()
-        for key, name in settings.PEN_CURVES.items():
-            self.pen_curve.addItem(tr(name), key)
-        self.pen_curve.setCurrentIndex(max(self.pen_curve.findData(prefs.pen_curve), 0))
-        form.addRow(tr("Pen touch:"), self.pen_curve)
-        self.pen_button = QComboBox()
-        for key, name in settings.PEN_BUTTON.items():
-            self.pen_button.addItem(tr(name), key)
-        self.pen_button.setCurrentIndex(max(self.pen_button.findData(prefs.pen_button), 0))
-        form.addRow(tr("Pen side button:"), self.pen_button)
-        # (el estabilizador del trazo: cada punto va solo parte del camino hasta el lápiz; canvas.STEADY)
-        self.pen_steady = QComboBox()
-        for key, name in (("off", N_("Off: the stroke as it is drawn")), ("some", N_("A little")),
-                          ("more", N_("More (the line follows the pen more slowly)"))):
-            self.pen_steady.addItem(tr(name), key)
-        self.pen_steady.setCurrentIndex(max(0, self.pen_steady.findData(str(config.get("pen_steady")))))
-        self.pen_steady.setToolTip(tr("A steadier line for the tools Freehand and Freehand highlight, with the "
-                                      "mouse or a pen: a trembling hand draws a calmer stroke"))
-        form.addRow(tr("Steady the stroke:"), self.pen_steady)
         self.reset = QCheckBox(tr("Put the tools back as they were at first"))
         self.reset.setToolTip(tr("The colours, lines, fonts and opacity of the annotations each tool makes, and "
                                  "how it behaves"))
@@ -568,7 +542,44 @@ class SettingsDialog(QDialog):
         self.hide_notes.setToolTip(tr("Name them .NAME.pdf.pdfnotes, which Linux and macOS hide, and mark them "
                                       "hidden on Windows; a file already saved changes at its next save"))
         form.addRow("", self.hide_notes)
+        # El lápiz y los trazos a mano, en esta página con lo demás de las anotaciones
+        heading = QLabel(tr("The pen"))
+        font = heading.font()
+        font.setBold(True)
+        heading.setFont(font)
+        form.addRow(heading)
+        self._pen_rows(form)
         return page
+
+    def _pen_rows(self, form: QFormLayout):
+        """The settings of the pen (and of the strokes drawn by hand), on the page Annotations."""
+        self.pen_pressure = QComboBox()
+        for key, name in settings.PEN_PRESSURE.items():
+            self.pen_pressure.addItem(tr(name), key)
+        # Un valor guardado que ya no existe (de otra versión) cae en la primera opción.
+        self.pen_pressure.setCurrentIndex(max(self.pen_pressure.findData(self.prefs.pen_pressure), 0))
+        self.pen_pressure.setToolTip(tr("For drawing with the pen of a tablet; its eraser end always erases"))
+        form.addRow(tr("Pen pressure:"), self.pen_pressure)
+        self.pen_curve = QComboBox()
+        for key, name in settings.PEN_CURVES.items():
+            self.pen_curve.addItem(tr(name), key)
+        self.pen_curve.setCurrentIndex(max(self.pen_curve.findData(self.prefs.pen_curve), 0))
+        form.addRow(tr("Pen touch:"), self.pen_curve)
+        self.pen_button = QComboBox()
+        for key, name in settings.PEN_BUTTON.items():
+            self.pen_button.addItem(tr(name), key)
+        self.pen_button.setCurrentIndex(max(self.pen_button.findData(self.prefs.pen_button), 0))
+        form.addRow(tr("Pen side button:"), self.pen_button)
+        # (el estabilizador del trazo: la línea sigue al lápiz a una distancia, como una cuerda; canvas.STEADY)
+        self.pen_steady = QComboBox()
+        for key, name in (("off", N_("Off: the stroke as it is drawn")), ("some", N_("A little")),
+                          ("more", N_("More (the line follows the pen from farther behind)"))):
+            self.pen_steady.addItem(tr(name), key)
+        self.pen_steady.setCurrentIndex(max(0, self.pen_steady.findData(str(config.get("pen_steady")))))
+        self.pen_steady.setToolTip(tr("A steadier line for the tools Freehand and Freehand highlight, with the "
+                                      "mouse or a pen: the line follows the pointer a little behind it, as a "
+                                      "string pulled along, and leaves out the trembling of the hand"))
+        form.addRow(tr("Steady the stroke:"), self.pen_steady)
 
     def _keep_annotations(self):
         """The settings of the page Annotations kept; the document open switched, if asked (it may ask whether

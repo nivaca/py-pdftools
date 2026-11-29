@@ -276,7 +276,7 @@ cómo se dispone:
   códigos de censura y el panel de los recuadros;
 * **Anotar**: las herramientas de py-annotate, en la segunda barra y en el
   menú Anotar (un trazo a mano alzada puede estabilizarse: Configuración >
-  General > Estabilizar el trazo); el panel de las anotaciones a la derecha (F4; oculto al
+  Anotaciones > Estabilizar el trazo); el panel de las anotaciones a la derecha (F4; oculto al
   principio, salvo que Configuración > Aspecto lo pida), que se puede
   buscar, filtrar y ordenar; sellos propios, hechos de una imagen o de una
   página de un PDF (un sello oficial, un logotipo), en el menú del botón

@@ -15409,10 +15409,6 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Un poco</tr>
   </text>
   <text>
-    <en>More (the line follows the pen more slowly)</en>
-    <tr>Más (la línea sigue al lápiz más despacio)</tr>
-  </text>
-  <text>
     <en>Off: the stroke as it is drawn</en>
     <tr>No: el trazo tal como se dibuja</tr>
   </text>
@@ -15421,7 +15417,15 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Estabilizar el trazo:</tr>
   </text>
   <text>
-    <en>A steadier line for the tools Freehand and Freehand highlight, with the mouse or a pen: a trembling hand draws a calmer stroke</en>
-    <tr>Una línea más firme para las herramientas A mano alzada y Resaltado a mano alzada, con el ratón o un lápiz: una mano temblorosa dibuja un trazo más tranquilo</tr>
+    <en>A steadier line for the tools Freehand and Freehand highlight, with the mouse or a pen: the line follows the pointer a little behind it, as a string pulled along, and leaves out the trembling of the hand</en>
+    <tr>Una línea más firme para las herramientas A mano alzada y Resaltado a mano alzada, con el ratón o un lápiz: la línea sigue al puntero un poco por detrás, como una cuerda de la que se tira, y deja fuera el temblor de la mano</tr>
+  </text>
+  <text>
+    <en>More (the line follows the pen from farther behind)</en>
+    <tr>Más (la línea sigue al lápiz desde más atrás)</tr>
+  </text>
+  <text>
+    <en>The pen</en>
+    <tr>El lápiz</tr>
   </text>
 </interface>
