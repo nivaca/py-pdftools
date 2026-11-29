@@ -3305,6 +3305,11 @@ drawn at that scale, its tiles too, so that it is as sharp as the others.
 Only those pages are touched; everything on them, words and annotations,
 goes with them, being part of the page's item.
 
+Then the page boxes outlined in the view, as SumatraPDF does: only those a
+page declares, and the paper's only when it is larger than what shows;
+PyMuPDF gives them from the corner of the paper, and they are moved to the
+corner of what shows.
+
 Testing
 -------
 

@@ -17312,4 +17312,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>A page wider or narrower than most is shown at their width, so that a scan of uneven pages doesn't jump as it scrolls</en>
     <tr>Una página más ancha o más estrecha que la mayoría se muestra a su ancho, para que un escaneo de páginas desiguales no salte al desplazarse</tr>
   </text>
+  <text>
+    <en>Outline the page boxes</en>
+    <tr>Enmarcar las cajas de la página</tr>
+  </text>
+  <text>
+    <en>The boxes each page declares, dotted: the paper if it is larger than what shows (grey), the bleed (magenta), the trim (cyan), the art (olive)</en>
+    <tr>Las cajas que declara cada página, de puntos: la del papel si es mayor que lo que se ve (gris), la de sangrado (magenta), la de corte (cian), la de arte (oliva)</tr>
+  </text>
 </interface>

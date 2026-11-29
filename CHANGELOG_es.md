@@ -45,6 +45,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Disposición de página > Páginas a un mismo ancho: una página más
   ancha o más estrecha que la mayoría se muestra a su ancho, y se dibuja
   nítida a él.
+- Ver > Disposición de página > Enmarcar las cajas de la página: las cajas
+  de papel, sangrado, corte y arte que declara cada página, de puntos, cada
+  una de un color.
 
 ## 1.31.0 — 2026-11-29
 

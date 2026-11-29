@@ -988,13 +988,16 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_box_images.setToolTip(tr("A green frame around each picture of the pages"))
         self.a_box_fields = QAction(tr("Outline the form fields"), self, checkable=True)
         self.a_box_fields.setToolTip(tr("An orange frame around each field of a form, to see where to write"))
+        self.a_box_pages = QAction(tr("Outline the page boxes"), self, checkable=True)
+        self.a_box_pages.setToolTip(tr("The boxes each page declares, dotted: the paper if it is larger than what shows "
+                                       "(grey), the bleed (magenta), the trim (cyan), the art (olive)"))
         for act, key in ((self.a_box_links, "box_links"), (self.a_box_images, "box_images"),
-                         (self.a_box_fields, "box_fields")):
+                         (self.a_box_fields, "box_fields"), (self.a_box_pages, "box_pages")):
             act.setChecked(self.settings.value(key, "false") == "true")
             act.toggled.connect(lambda on, k=key: self.set_boxes(k, on))
             m.addAction(act)
         self.canvas.set_boxes(self.a_box_links.isChecked(), self.a_box_images.isChecked(),
-                              self.a_box_fields.isChecked())
+                              self.a_box_fields.isChecked(), self.a_box_pages.isChecked())
         self.a_split = self._action(m, tr("Split the view"), self.split_tab, "Ctrl+\\",
                                     tip=tr("This tab beside the others, on the other side of the window, to read two "
                                            "documents side by side; again, to bring it back"))

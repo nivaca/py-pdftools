@@ -39,6 +39,8 @@ Debian package, the RPM, the wheel and the source, are on
   a book in Hebrew or Arabic, the arrow keys the other way.
 - View > Page layout > Pages at one width: a page wider or narrower than
   most is shown at their width, and drawn sharp at it.
+- View > Page layout > Outline the page boxes: the paper, bleed, trim and art
+  boxes each page declares, dotted, each in its colour.
 
 ## 1.31.0 — 2026-11-29
 

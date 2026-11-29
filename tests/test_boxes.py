@@ -69,3 +69,34 @@ def test_form_fields_framed(tmp_path, monkeypatch):
     finally:
         w.close()
         w.deleteLater()
+
+
+def test_page_boxes_framed(tmp_path, monkeypatch):
+    """Outline the page boxes: the boxes a page declares, each in its colour; the paper only if it is larger than
+    what shows (the crop box)."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("PY_PDFTOOLS_CONFIG", str(tmp_path / "config" / "config.toml"))
+    QApplication.instance() or QApplication([])
+    from py_pdftools.gui.boxes import BOX_COLOURS
+    from py_pdftools.gui.window import MainWindow
+
+    doc = pymupdf.open()
+    page = doc.new_page(width=600, height=800)
+    page.set_cropbox(pymupdf.Rect(20, 20, 580, 780))
+    page.set_bleedbox(pymupdf.Rect(30, 30, 570, 770))
+    page.set_trimbox(pymupdf.Rect(40, 40, 560, 760))
+    doc.new_page()  # (no boxes but the paper, which is what shows)
+    doc.save(tmp_path / "boxes.pdf")
+    w = MainWindow()
+    try:
+        assert w.open_path(tmp_path / "boxes.pdf")
+        found = dict(w.canvas.page_boxes(0))
+        assert set(found) == {"MediaBox", "BleedBox", "TrimBox"} and w.canvas.page_boxes(1) == []
+        assert [round(v) for v in found["MediaBox"]] == [-20, -20, 580, 780]  # (from the corner of what shows)
+        assert [round(v) for v in found["TrimBox"]] == [20, 20, 540, 740]
+        w.a_box_pages.setChecked(True)
+        frames = [c for c in w.canvas.pages[0].childItems() if c.data(0) == "box"]
+        assert {f.pen().color().name() for f in frames} == {BOX_COLOURS[k].name() for k in found}
+    finally:
+        w.close()
+        w.deleteLater()
