@@ -12,7 +12,6 @@ from py_pdftools.core import scanner
 pytestmark = pytest.mark.skipif(os.name == "nt", reason="scanimage is SANE's: Linux and macOS")
 
 FAKE = textwrap.dedent('''\
-    #!{python}
     import sys
     from PIL import Image, ImageDraw
     args = sys.argv[1:]
@@ -45,8 +44,10 @@ FAKE = textwrap.dedent('''\
 def fake(tmp_path, monkeypatch):
     folder = tmp_path / "bin"
     folder.mkdir()
+    # (a shell script that runs the fake with this Python: a #! line can't hold a path with spaces, as macOS's)
+    (folder / "fake_scanimage.py").write_text(FAKE.format())
     exe = folder / "scanimage"
-    exe.write_text(FAKE.format(python=sys.executable))
+    exe.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{folder / "fake_scanimage.py"}" "$@"\n')
     exe.chmod(0o755)
     monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
     return exe

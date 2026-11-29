@@ -42,8 +42,9 @@ def test_places_and_editors(tmp_path):
     pdf.write_bytes(b"%PDF")
     assert split_place(f"{pdf}#src:8:0:{tmp_path}/a.tex") == (str(pdf), {"src": (8, 0, f"{tmp_path}/a.tex")})
     source = synctex.Source(Path("/a b/c.tex"), 4)
-    assert synctex.editor_command("kate", source) == ["kate", "--line", "4", "/a b/c.tex"]
-    assert synctex.editor_command("myedit -n {line} '{file}'", source) == ["myedit", "-n", "4", "/a b/c.tex"]
+    path = str(source.file)  # (as the system writes it: with backslashes on Windows)
+    assert synctex.editor_command("kate", source) == ["kate", "--line", "4", path]
+    assert synctex.editor_command("myedit -n {line} '{file}'", source) == ["myedit", "-n", "4", path]
     with pytest.raises(synctex.SyncTexError):
         synctex.editor_command("", source)
     assert synctex.sync_file(pdf) is None and not synctex.available(pdf)

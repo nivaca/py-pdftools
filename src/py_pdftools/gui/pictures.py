@@ -78,8 +78,6 @@ class PicturesMixin:
     def copy_table(self, page: int, rect) -> bool:
         """The table in RECT of PAGE on the clipboard, as text with tabs and as an HTML table (a spreadsheet takes
         either); the first one found, if there are several."""
-        from PySide6.QtCore import QMimeData
-
         from ..pages import tables
 
         found = tables.find(self.doc[page], rect) if self.doc is not None and 0 <= page < self.count else []
@@ -87,10 +85,11 @@ class PicturesMixin:
             self.status(tr("No table was found in the area"), error=True)
             return False
         table = found[0]
-        data = QMimeData()
-        data.setText(tables.to_tsv(table))
-        data.setHtml(tables.to_html(table))
-        QApplication.clipboard().setMimeData(data)
+        # Los datos los hace Qt (setText), y se les añade el HTML: un QMimeData hecho en Python quedaría ligado a
+        # Python, y Qt lo borra al salir, cuando Python ya terminó (el programa caía al cerrarse)
+        board = QApplication.clipboard()
+        board.setText(tables.to_tsv(table))
+        board.mimeData().setHtml(tables.to_html(table))
         self.status(tr("A table of {rows} rows and {columns} columns is on the clipboard", rows=len(table),
                        columns=max(map(len, table))))
         return True

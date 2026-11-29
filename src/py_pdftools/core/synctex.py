@@ -130,6 +130,8 @@ def editor_command(template: str, source: Source) -> list[str]:
         parts = shlex.split(template, posix=os.name != "nt")
     except ValueError as e:
         raise SyncTexError(str(e)) from None
+    # (en Windows, shlex deja las comillas alrededor de una parte: se quitan, o el editor las recibiría)
+    parts = [p[1:-1] if len(p) >= 2 and p[0] == p[-1] and p[0] in "'\"" else p for p in parts]
     return [p.replace("{file}", str(source.file)).replace("{line}", str(source.line))
             .replace("{column}", str(max(source.column, 0))) for p in parts]
 
