@@ -55,11 +55,10 @@ def _qtpdf() -> bool:
 
 @functools.cache
 def _pypdfium2() -> bool:
-    try:
-        import pypdfium2  # noqa: F401
-    except ImportError:
-        return False
-    return True
+    # (found, not imported: importing it only to know it is there cost 16 ms; the renderer imports it to draw)
+    import importlib.util
+
+    return importlib.util.find_spec("pypdfium2") is not None
 
 
 @functools.cache

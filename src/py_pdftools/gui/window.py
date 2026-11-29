@@ -2056,6 +2056,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
             wanted, ask = config.get("backend"), bool(config.get("ask_backend"))
         except config.ConfigError:
             wanted, ask = backends.MUPDF, False
+        if wanted == backends.MUPDF and not ask:
+            return wanted  # (the usual: no need to look for the other engines, which cost 16 ms of each opening)
         here = backends.available()
         wanted = wanted if wanted in here else backends.MUPDF
         if not ask or len(here) < 2:

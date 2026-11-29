@@ -5,6 +5,13 @@ from __future__ import annotations
 
 __version__ = "1.0.1"
 
-from .cli import main  # noqa: E402
+
+
+def main(argv=None):
+    """The command line of the pages (cli.py), imported only when it runs: the window doesn't need it, and it
+    cost the start 13 ms."""
+    from .cli import main as run
+
+    return run(argv)
 
 __all__ = ["main", "__version__"]

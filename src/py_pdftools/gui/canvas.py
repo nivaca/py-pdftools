@@ -864,6 +864,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.cancel_text()
         self.doc = doc
         self.page = page
+        self._page_sizes = {}  # (the sizes of the pages of the document before: see page_rect)
         self._words = {}
         self._ink = {}
         self._trims = {}
@@ -950,8 +951,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self._carried.clear()
 
     def page_rect(self, number: int) -> QRectF:
-        r = self.doc[number].rect
-        return QRectF(0, 0, r.width, r.height)
+        # (cada tamaño se lee una vez por documento: el diseño se hace dos veces al abrir, y MuPDF carga la página
+        # para dar su tamaño, 95 ms con 5.000 páginas)
+        sizes = self.__dict__.setdefault("_page_sizes", {})
+        found = sizes.get(number)
+        if found is None:
+            r = self.doc[number].rect
+            found = sizes[number] = QRectF(0, 0, r.width, r.height)
+        return QRectF(found)
 
     def layout(self):
         """Lay out the pages (all of them, or only the page shown): a PageItem for each."""

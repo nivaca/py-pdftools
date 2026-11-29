@@ -9,10 +9,10 @@ from __future__ import annotations
 import ipaddress
 import json
 import socket
-import urllib.error
-import urllib.request
 from collections.abc import Callable, Iterator
 from urllib.parse import urlsplit
+
+# (urllib.request is imported where a question is asked: it cost the start 8 ms, for something off at first)
 
 from .interface import N_, tr
 
@@ -68,6 +68,9 @@ def messages_for(action: str, text: str, title: str, language: str, question: st
 
 
 def _request(address: str, path: str, body: dict | None = None) -> urllib.request.Request:
+    import urllib.error
+    import urllib.request
+
     url = address.rstrip("/") + path
     if not url.startswith(("http://", "https://")):
         raise AskError(tr("The address must start with http:// or https://"))
@@ -77,6 +80,9 @@ def _request(address: str, path: str, body: dict | None = None) -> urllib.reques
 
 
 def _fail(e: Exception, address: str) -> AskError:
+    import urllib.error
+    import urllib.request
+
     if isinstance(e, urllib.error.HTTPError):
         try:
             detail = json.loads(e.read().decode("utf-8", "replace")).get("error", "")
@@ -92,6 +98,9 @@ def _fail(e: Exception, address: str) -> AskError:
 
 def models(address: str) -> list[str]:
     """The models the server at ADDRESS offers."""
+    import urllib.error
+    import urllib.request
+
     try:
         with urllib.request.urlopen(_request(address, "/models"), timeout=10) as answer:
             found = json.loads(answer.read().decode("utf-8"))
@@ -102,6 +111,9 @@ def models(address: str) -> list[str]:
 
 def stream(address: str, model: str, messages: list[dict], stop: Callable[[], bool] = lambda: False) -> Iterator[str]:
     """The answer of MODEL to MESSAGES, piece by piece, as the server writes it (STOP: whether to stop)."""
+    import urllib.error
+    import urllib.request
+
     if not model:
         raise AskError(tr("No model is chosen (Settings > Documents > Ask about the selection)"))
     request = _request(address, "/chat/completions", {"model": model, "messages": messages, "stream": True})

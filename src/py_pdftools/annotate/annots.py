@@ -879,8 +879,12 @@ def read(doc: pymupdf.Document, known: dict[int, Annotation] | None = None) -> l
     known = known or {}
     out = []
     targets = _Targets(doc)  # (where the links go: see _others)
-    for page in doc:
-        # A page without annotations is skipped before any object is loaded: most pages of a book have none.
+    for number in range(doc.page_count):
+        # A page without annotations is skipped before it is even loaded (its /Annots, read from its object):
+        # most pages of a book have none, and loading 5,000 pages took 85 ms of an opening
+        if doc.is_pdf and doc.xref_get_key(doc.page_xref(number), "Annots")[0] == "null":
+            continue
+        page = doc[number]
         items = page.annot_xrefs()
         if not items:
             continue

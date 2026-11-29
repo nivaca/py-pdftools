@@ -23,15 +23,22 @@ def checker():
 class Speller(QSyntaxHighlighter):
     """Underlines, with a wavy red line, the words of a text document the dictionary doesn't know."""
 
+    _UNSET = object()
+
     def __init__(self, document):
         super().__init__(document)
-        self.checker = checker()
+        # (el diccionario, al haber texto que revisar: cargarlo al hacer la ventana costaba 18 ms del arranque)
+        self.checker = self._UNSET
         self.look = QTextCharFormat()
         self.look.setUnderlineStyle(QTextCharFormat.UnderlineStyle.SpellCheckUnderline)
         self.look.setUnderlineColor(QColor("#d32f2f"))
         _ALL.add(self)
 
     def highlightBlock(self, text: str):
+        if not text.strip():
+            return
+        if self.checker is self._UNSET:
+            self.checker = checker()
         for start, length in spelling.misspelt(text, self.checker):
             self.setFormat(start, length, self.look)
 

@@ -53,7 +53,6 @@ class PagesState:
     """What the document has of what this mode changes (read from its file, see PagesMixin.pages_state)."""
     ranges: tuple[Range, ...] = ()
     opening: View = View()
-    added: tuple[stamps.Addition, ...] = ()
 
 
 def write_page_labels(doc, ranges: list[Range]) -> None:
@@ -290,9 +289,10 @@ class PagesMixin:
         if self._pages_cache is not None and self._pages_cache[0] == key:
             return self._pages_cache[1]
         try:
+            # (lo añadido por las cabeceras y marcas de agua no se lee aquí: solo lo piden sus menús, y recorrer
+            # cada página para hallarlo costaba 20 ms con 5.000 páginas a cada cambio; véase pages_added)
             with pikepdf.open(self.file, password=self.password) as pdf:
-                state = PagesState(tuple(labels.read_labels(pdf)), view.read_view(pdf),
-                                   tuple(stamps.additions(pdf)))
+                state = PagesState(tuple(labels.read_labels(pdf)), view.read_view(pdf))
         # Un archivo dañado no impide trabajar: se muestra el error y el modo sigue con un estado vacío.
         except (pikepdf.PdfError, LabelError, OSError) as e:
             self.status(str(e), error=True)
@@ -300,12 +300,38 @@ class PagesMixin:
         self._pages_cache = (key, state)
         return state
 
+    def pages_added(self) -> tuple:
+        """What the headers and footers and the watermarks of the mode added to the pages (read once for each
+        state of the file, and only when asked for)."""
+        state = self.pages_state()
+        key = (id(state), self.file)
+        found = self.__dict__.get("_added_cache")
+        if found is not None and found[0] == key and found[2] is state:
+            return found[1]
+        added: tuple = ()
+        if self.file is not None:
+            try:
+                with pikepdf.open(self.file, password=self.password) as pdf:
+                    added = tuple(stamps.additions(pdf))
+            except (pikepdf.PdfError, OSError):
+                added = ()
+        self._added_cache = (key, added, state)
+        return added
+
     @property
     def ranges(self) -> list[Range]:
         return list(self.pages_state().ranges)
 
     def page_labels(self) -> list[str]:
-        return labels.page_labels(self.ranges, self.count)
+        # (una vez para cada estado del archivo y número de páginas: se pedía cinco veces en cada cambio)
+        state = self.pages_state()
+        key = (id(state), self.count)
+        found = self.__dict__.get("_labels_cache")
+        if found is not None and found[0] == key and found[2] is state:
+            return list(found[1])
+        made = labels.page_labels(list(state.ranges), self.count)
+        self._labels_cache = (key, tuple(made), state)
+        return made
 
     def current_page(self) -> int:
         return self.page + 1
@@ -611,12 +637,12 @@ class PagesMixin:
 
     def pages_with(self, kind: str, bates_only: bool = False) -> set[int]:
         # Bates numbers belong only to headers and footers; BATES_ONLY selects the additions that have them.
-        return {p for a in self.pages_state().added if a.kind == kind and (a.bates or not bates_only)
+        return {p for a in self.pages_added() if a.kind == kind and (a.bates or not bates_only)
                 for p in a.pages}
 
     def last_added(self, kind: str):
         """(addition, settings) of the last layer of KIND the pages have (None if none)."""
-        found = stamps.last_addition(list(self.pages_state().added), kind)
+        found = stamps.last_addition(list(self.pages_added()), kind)
         # Las adiciones antiguas o hechas por otro programa pueden no tener ajustes guardados;
         # esas no se pueden actualizar.
         if found is None or not found.settings:
