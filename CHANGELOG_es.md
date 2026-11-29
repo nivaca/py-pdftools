@@ -12,6 +12,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   y `py-pdftools bookmarks show` y `set`. Uno por línea, el título, | y la
   página como la imprime el libro (o @N), dos espacios de sangría por
   nivel: un índice largo se escribe rápido en un editor.
+- OCR otra vez: los escaneos que ya traen el texto pobre de un OCR anterior
+  (solo texto invisible) se pueden leer de nuevo, quitando antes su texto
+  viejo (Leer también otra vez… en el panel OCR,
+  `py-pdftools ocr --again`). Las páginas con texto visible nunca se leen.
 
 ## 1.30.0 — 2026-11-29
 

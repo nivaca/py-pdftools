@@ -1764,7 +1764,12 @@ Unicode), con una fuente que no dibuja nada.
 El panel dice qué versión de Tesseract está instalada y cuántas páginas
 son escaneos sin texto. Lee esas páginas, las elegidas en las miniaturas,
 la visible o una lista de páginas; las que ya tienen texto quedan como
-están. Los idiomas se marcan en su lista, el principal primero; leer en los
+están. Muchos escaneos traen el texto pobre de un OCR anterior, de este
+programa o de otro: \index{ocr@OCR!leer otra vez}\menu{Leer también otra
+vez las páginas cuyo único texto es invisible} las lee de nuevo, quitando
+antes su texto viejo (el panel dice cuántas son), y
+\texttt{py-pdftools ocr -{}-again} hace lo mismo. Una página con texto
+visible nunca se lee. Los idiomas se marcan en su lista, el principal primero; leer en los
 idiomas correctos cambia mucho el resultado. \menu{Girar las páginas que
 estén de lado o al revés} las gira antes (para esto hacen falta los datos
 \enquote{osd} de Tesseract). \menu{Reconocer el texto}

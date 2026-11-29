@@ -3201,6 +3201,13 @@ the manual: LaTeX writes them as named destinations, which did not
 survive being written again, so every bookmark read back points at its
 page. The same is `py-pdftools bookmarks show` and `set`.
 
+The second, from OCRmyPDF's mode `redo`: many downloaded scans carry the
+poor text of an old OCR, which py-pdftools left as it was. A page whose
+pictures carry only invisible text is now taken for one read before, and
+can be read again; its old text is removed first, or the page would have
+it twice. A page with visible text is never read. In the OCR panel it is
+a box, and `--again` on the command line.
+
 Testing
 -------
 

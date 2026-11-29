@@ -95,8 +95,20 @@ class OcrMixin:
             return []
         stamp = (id(self.doc), self.file_stamp())
         if self._scanned is None or self._scanned[0] != stamp:
-            self._scanned = (stamp, [page.number for page in self.doc if ocr.scanned(page)])
+            scanned = [page.number for page in self.doc if ocr.scanned(page)]
+            self._scanned = (stamp, scanned, None)
         return list(self._scanned[1])
+
+    def read_before_pages(self) -> list[int]:
+        """The scans read before (only invisible text: see ocr.read_before), found once for each state of the file,
+        and only when asked for (it reads the text of the pages that have it)."""
+        self.scanned_pages()
+        if self._scanned is None:
+            return []
+        if self._scanned[2] is None:
+            before = [page.number for page in self.doc if ocr.read_before(page)]
+            self._scanned = (*self._scanned[:2], before)
+        return list(self._scanned[2])
 
     def ocr_refresh(self, full: bool = False):
         """The panel of the mode OCR as the document is now: the pages chosen, the one shown (FULL: also the
@@ -118,11 +130,15 @@ class OcrMixin:
             return
         scanned = self.scanned_pages()
         selected = [n - 1 for n in self.selected_pages()]
-        self.ocr_options.set_pages(self.count, scanned, selected if len(selected) > 1 else [], self.page)
+        self.ocr_options.set_pages(self.count, scanned, selected if len(selected) > 1 else [], self.page,
+                                   read_before=self.read_before_pages())
         self.ocr_summary.setText(
             tr("Tesseract {version}.", version=ocr.version()) + " "
             + (ntr("{count} page is a scan without text.", "{count} pages are scans without text.", len(scanned))
-               if scanned else tr("No page is a scan without text.")))
+               if scanned else tr("No page is a scan without text."))
+            + ((" " + ntr("{count} was read before (its only text is invisible).",
+                          "{count} were read before (their only text is invisible).", len(before)))
+               if (before := self.read_before_pages()) else ""))
 
     def recognise_from_panel(self) -> bool:
         """The button of the panel (and its action): read what the panel says, and write the text."""
@@ -134,7 +150,8 @@ class OcrMixin:
         if not options.check():
             return False
         done = self.recognise_and_write(options.page_list(), options.language(), options.rotate.isChecked(),
-                                        options.review.isChecked(), options.doubtful.value())
+                                        options.review.isChecked(), options.doubtful.value(),
+                                        again=options.again.isChecked())
         self.ocr_refresh(full=False)
         return done
 
@@ -153,20 +170,20 @@ class OcrMixin:
         if len(selected) < 2 and not chosen:
             selected = []
         dialog = OcrDialog(self, self.count, self.scanned_pages(), selected, self.page, self.prefs.ocr_language,
-                           prefer_chosen=chosen)
+                           prefer_chosen=chosen, read_before=self.read_before_pages())
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return False
         o = dialog.options
         return self.recognise_and_write(o.page_list(), o.language(), o.rotate.isChecked(), o.review.isChecked(),
-                                        o.doubtful.value())
+                                        o.doubtful.value(), again=o.again.isChecked())
 
     def recognise_and_write(self, pages: list[int], language: str, rotate: bool = False, review: bool = True,
-                            doubtful: float = ocr.DOUBTFUL) -> bool:
+                            doubtful: float = ocr.DOUBTFUL, again: bool = False) -> bool:
         """Read PAGES, let the doubtful words (below DOUBTFUL) be checked if REVIEW (ReviewDialog), and write
         the text."""
         from .ocr_dialog import ReviewDialog
 
-        results = self.recognise(pages, language, rotate, doubtful)
+        results = self.recognise(pages, language, rotate, doubtful, again)
         if results is None:
             return False
         corrections: dict[int, dict[int, str]] = {}
@@ -182,13 +199,14 @@ class OcrMixin:
         return self.write_recognised(results, corrections)
 
     def recognise(self, pages: list[int], language: str, rotate: bool = False,
-                  doubtful: float = ocr.DOUBTFUL) -> list[ocr.PageResult] | None:
-        """Read PAGES (0-based; those that have text already are left out) with tesseract, showing how far it
-        has got; None if it was stopped or failed (said in the status bar)."""
+                  doubtful: float = ocr.DOUBTFUL, again: bool = False) -> list[ocr.PageResult] | None:
+        """Read PAGES (0-based; those that have text already are left out, but, with AGAIN, those whose only text
+        is invisible) with tesseract, showing how far it has got; None if it was stopped or failed (said in the
+        status bar)."""
         self.canvas.commit_text()
         self.keep_comment()
         # (a page with text already would have its text twice)
-        pages = [n for n in pages if 0 <= n < self.count and ocr.scanned(self.doc[n])]
+        pages = [n for n in pages if 0 <= n < self.count and ocr.to_read(self.doc[n], again)]
         if not pages:
             self.status(tr("No page of those chosen is a scan without text"), error=True)
             return None

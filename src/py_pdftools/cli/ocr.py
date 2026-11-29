@@ -17,7 +17,7 @@ def build_parser(prog: str = "py-pdftools ocr") -> argparse.ArgumentParser:
         prog=prog,
         description=tr("Read the text of the scanned pages of PDFs with tesseract, and write it under their "
                        "pictures, invisible, so that it can be found, copied and marked. Pages that have text "
-                       "already are left as they are. Each PDF is written as NAME-ocr.pdf beside it, unless "
+                       "already are left as they are (but see --again). Each PDF is written as NAME-ocr.pdf beside it, unless "
                        "-o, -i or --output-dir say otherwise."))
     p.add_argument("inputs", nargs="*", type=Path, metavar=tr("PDF"), help=tr("the PDFs to read"))
     p.add_argument("-l", "--lang", metavar=tr("LANGUAGES"),
@@ -25,6 +25,9 @@ def build_parser(prog: str = "py-pdftools ocr") -> argparse.ArgumentParser:
                            "first: lat+spa (by default, those of the settings)"))
     p.add_argument("--pages", metavar=tr("PAGES"),
                    help=tr("the pages to read: 1-5,9, LAST ... (by default, all the scanned pages)"))
+    p.add_argument("--again", action="store_true",
+                   help=tr("also read again the pages whose only text is invisible (an earlier OCR): their old "
+                           "text is taken out first; pages with visible text are always left as they are"))
     p.add_argument("--rotate", action="store_true",
                    help=tr("turn the pages lying sideways or upside down before reading them (needs "
                            "tesseract's osd model: --download osd)"))
@@ -79,7 +82,7 @@ def _read(a, source: Path) -> None:
             chosen = pagesel.parse_pages(a.pages, doc.page_count)
         except pagesel.PageError as e:
             raise ocr.OcrError(str(e)) from None
-        pages = [n for n in chosen if ocr.scanned(doc[n])]
+        pages = [n for n in chosen if ocr.to_read(doc[n], a.again)]
         target = _target(a, source)
         if not pages:
             print(tr("{path}: no page of those chosen is a scan without text", path=source))

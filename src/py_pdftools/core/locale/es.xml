@@ -9049,10 +9049,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>No se escribió nada</tr>
   </text>
   <text>
-    <en>Pages that already have text are left as they are.</en>
-    <tr>Las páginas que ya tienen texto se dejan como están.</tr>
-  </text>
-  <text>
     <en>Reading the scanned pages: {done} of {of}…</en>
     <tr>Leyendo las páginas escaneadas: {done} de {of}…</tr>
   </text>
@@ -9183,10 +9179,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Orientation of pages (osd): {state}</en>
     <tr>Orientación de las páginas (osd): {state}</tr>
-  </text>
-  <text>
-    <en>Read the text of the scanned pages of PDFs with tesseract, and write it under their pictures, invisible, so that it can be found, copied and marked. Pages that have text already are left as they are. Each PDF is written as NAME-ocr.pdf beside it, unless -o, -i or --output-dir say otherwise.</en>
-    <tr>Lee con tesseract el texto de las páginas escaneadas de los PDF y lo escribe bajo sus imágenes, invisible, para que se pueda buscar, copiar y marcar. Las páginas que ya tienen texto se dejan como están. Cada PDF se escribe como NOMBRE-ocr.pdf a su lado, salvo que -o, -i o --output-dir digan otra cosa.</tr>
   </text>
   <text>
     <en>download tesseract's most accurate models of these languages (and osd, to turn pages) into py-pdftools' own folder, and stop</en>
@@ -16971,5 +16963,33 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>the file of bookmarks</en>
     <tr>el archivo de marcadores</tr>
+  </text>
+  <text>
+    <en>Also read again the pages whose only text is invisible (an earlier OCR)</en>
+    <tr>Leer también otra vez las páginas cuyo único texto es invisible (un OCR anterior)</tr>
+  </text>
+  <text>
+    <en>Pages with visible text are left as they are.</en>
+    <tr>Las páginas con texto visible se dejan como están.</tr>
+  </text>
+  <text>
+    <en>Read the text of the scanned pages of PDFs with tesseract, and write it under their pictures, invisible, so that it can be found, copied and marked. Pages that have text already are left as they are (but see --again). Each PDF is written as NAME-ocr.pdf beside it, unless -o, -i or --output-dir say otherwise.</en>
+    <tr>Lee con tesseract el texto de las páginas escaneadas de los PDF y lo escribe bajo sus imágenes, invisible, para que se pueda buscar, copiar y marcar. Las páginas que ya tienen texto se dejan como están (pero véase --again). Cada PDF se escribe como NOMBRE-ocr.pdf a su lado, salvo que -o, -i o --output-dir digan otra cosa.</tr>
+  </text>
+  <text>
+    <en>Their old text is taken out first, and written anew</en>
+    <tr>Su texto de antes se quita primero, y se escribe de nuevo</tr>
+  </text>
+  <text>
+    <en>also read again the pages whose only text is invisible (an earlier OCR): their old text is taken out first; pages with visible text are always left as they are</en>
+    <tr>leer también otra vez las páginas cuyo único texto es invisible (un OCR anterior): su texto de antes se quita primero; las páginas con texto visible se dejan siempre como están</tr>
+  </text>
+  <text>
+    <en>{count} was read before (its only text is invisible).</en>
+    <tr>{count} se leyó antes (su único texto es invisible).</tr>
+  </text>
+  <text>
+    <en>{count} were read before (their only text is invisible).</en>
+    <tr>{count} se leyeron antes (su único texto es invisible).</tr>
   </text>
 </interface>

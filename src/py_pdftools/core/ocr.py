@@ -603,10 +603,27 @@ def scanned(page: pymupdf.Page) -> bool:
     return bool(page.get_images()) and not page.get_text("text").strip()
 
 
+def read_before(page: pymupdf.Page) -> bool:
+    """Whether PAGE is a scan read before: it has images, and text, but all of it invisible (an earlier OCR, of
+    this program or another). Such a page can be read again (see to_read); one with visible text never is."""
+    if not page.get_images() or not page.get_text("text").strip():
+        return False
+    return invisible_only(page, tuple(page.rect))
+
+
+def to_read(page: pymupdf.Page, again: bool = False) -> bool:
+    """Whether OCR reads PAGE: a scan without text; with AGAIN, also one read before (see read_before)."""
+    return scanned(page) or (again and read_before(page))
+
+
 def write_words(page: pymupdf.Page, result: PageResult, corrections: dict[int, str] | None = None) -> int:
     """Put the words of RESULT on PAGE, invisible, where its picture shows them (turning the page first,
     as it was turned to be read). CORRECTIONS: {index of a word: its text as corrected ('' leaves it
     out)}. Returns how many words were written."""
+    # Leída otra vez: el texto invisible de antes sale primero, o estaría dos veces (una página con texto visible
+    # no llega aquí: see to_read)
+    if read_before(page):
+        clear_area(page, tuple(page.rect))
     if result.rotate:
         page.set_rotation((page.rotation + result.rotate) % 360)
     from . import hiddentext

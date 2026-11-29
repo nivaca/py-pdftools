@@ -24,7 +24,7 @@ class OcrOptions(QWidget):
 
     def __init__(self, language: str, parent=None):
         super().__init__(parent)
-        self.count, self.scanned, self.selected, self.shown = 0, [], [], 0
+        self.count, self.scanned, self.selected, self.shown, self.read_before = 0, [], [], 0, []
         self.which = QButtonGroup(self)
         self.all = QRadioButton()
         self.chosen = QRadioButton()
@@ -39,7 +39,13 @@ class OcrOptions(QWidget):
         row = QHBoxLayout()
         row.addWidget(self.listed)
         row.addWidget(self.pages, 1)
-        note = QLabel(tr("Pages that already have text are left as they are."))
+        # Las páginas con texto invisible (un OCR de antes, malo a veces) pueden leerse otra vez; las de texto visible,
+        # nunca
+        self.again = QCheckBox(tr("Also read again the pages whose only text is invisible (an earlier OCR)"))
+        self.again.setToolTip(tr("Their old text is taken out first, and written anew"))
+        self.again.toggled.connect(lambda _: self._name_all())
+        self.again.toggled.connect(lambda _: self.changed.emit())
+        note = QLabel(tr("Pages with visible text are left as they are."))
         note.setStyleSheet("color: palette(placeholder-text);")
         note.setWordWrap(True)
         self.languages = QListWidget()
@@ -71,6 +77,7 @@ class OcrOptions(QWidget):
         for button in (self.all, self.chosen, self.current):
             lay.addWidget(button)
         lay.addLayout(row)
+        lay.addWidget(self.again)
         lay.addWidget(note)
         lay.addWidget(QLabel(tr("Languages:")))
         lay.addWidget(self.languages)
@@ -103,19 +110,32 @@ class OcrOptions(QWidget):
         if not ocr.has_osd():
             self.rotate.setChecked(False)
 
-    def set_pages(self, count: int, scanned: list[int], selected: list[int], shown: int, prefer_chosen=False):
-        """The document's pages: COUNT, the SCANNED ones, the SELECTED ones, the one SHOWN (0-based)."""
+    def set_pages(self, count: int, scanned: list[int], selected: list[int], shown: int, prefer_chosen=False,
+                  read_before: list[int] = ()):
+        """The document's pages: COUNT, the SCANNED ones (without text), the SELECTED ones, the one SHOWN, those
+        READ_BEFORE (scans with only invisible text) (0-based)."""
         self.count, self.scanned, self.selected, self.shown = count, scanned, selected, shown
-        self.all.setText(ntr("The scanned page ({count})", "The scanned pages ({count})", len(scanned)))
+        self.read_before = list(read_before)
+        self.again.setEnabled(bool(self.read_before))
+        self._name_all()
         self.chosen.setText(ntr("The page selected in the list of pages ({count})",
                                 "The pages selected in the list of pages ({count})", len(selected)))
         self.chosen.setEnabled(bool(selected))
         self.current.setText(tr("The page shown ({page})", page=shown + 1))
         checked = self.which.checkedButton()
+        scanned = self._all_pages()
         if prefer_chosen and selected:
             self.chosen.setChecked(True)
         elif checked is None or not checked.isEnabled():
             (self.all if scanned else self.current).setChecked(True)
+
+    def _all_pages(self) -> list[int]:
+        """The scanned pages, and with Read again those read before."""
+        return sorted(set(self.scanned) | (set(self.read_before) if self.again.isChecked() else set()))
+
+    def _name_all(self):
+        count = len(self._all_pages())
+        self.all.setText(ntr("The scanned page ({count})", "The scanned pages ({count})", count))
 
     def language(self) -> str:
         """The languages ticked, in their order: 'lat+spa'."""
@@ -126,7 +146,7 @@ class OcrOptions(QWidget):
         """The pages chosen (0-based; those with text too: see OcrMixin.recognise). Raises PageError."""
         which = self.which.checkedId()
         if which == 0:
-            return list(self.scanned)
+            return self._all_pages()
         if which == 1:
             return list(self.selected)
         if which == 2:
@@ -150,11 +170,11 @@ class OcrDialog(QDialog):
     """OcrOptions in a dialog (OCR from the menu of the thumbnails, in a mode other than OCR)."""
 
     def __init__(self, parent, count: int, scanned: list[int], selected: list[int], shown: int, language: str,
-                 prefer_chosen: bool = False):
+                 prefer_chosen: bool = False, read_before: list[int] = ()):
         super().__init__(parent)
         self.setWindowTitle(tr("Recognise text (OCR)"))
         self.options = OcrOptions(language, self)
-        self.options.set_pages(count, scanned, selected, shown, prefer_chosen)
+        self.options.set_pages(count, scanned, selected, shown, prefer_chosen, read_before)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Read"))
         buttons.accepted.connect(self.accept)

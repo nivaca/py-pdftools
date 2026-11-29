@@ -12,6 +12,10 @@ Debian package, the RPM, the wheel and the source, are on
   `py-pdftools bookmarks show` and `set`. One per line, the title, | and the
   page as the book prints it (or @N), two spaces of indent for each level:
   a long outline is typed quickly in an editor.
+- OCR again: scans that already carry a poor text of an earlier OCR (only
+  invisible text) can be read again, their old text taken out first
+  (Also read again… in the OCR panel, `py-pdftools ocr --again`). Pages
+  with visible text are never read.
 
 ## 1.30.0 — 2026-11-29
 
