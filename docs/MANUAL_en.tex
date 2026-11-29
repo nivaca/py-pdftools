@@ -2101,6 +2101,20 @@ of the file of the document and lists what it finds; for a damaged file,
 \menu{Save a repaired copy} writes it again with its structure made anew
 (by qpdf, or by MuPDF where qpdf can't read it), and checks the copy.
 
+\index{objects of a PDF}\index{inspecting a file}%
+\menu{Tools\then Inspect the file} shows what the PDF is made of. Its tab
+Objects is a tree that starts at the trailer of the file (everything hangs
+from it), at its pages, or at the list of all its objects: each line is a
+key, its value, its kind (dictionary, array, stream, name\dots) and, if it
+is an object of its own, its number. The object chosen is shown as it is
+written in the file and, if it is a stream (a page's content, a picture, a
+font), its data, decoded where it can be, as text or in hexadecimal;
+\menu{Save the data} writes them to a file. The tab Statistics counts the
+objects of each kind (pages, pictures, fonts, embedded fonts,
+annotations, tags\dots) and the bytes of their streams. Nothing is
+changed. From the command line, \texttt{py-pdftools audit FILE} prints the
+statistics, and \texttt{--object N} one object.
+
 \subsection{PDF/A and PDF/X}
 \label{sec:pdfa}
 

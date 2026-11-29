@@ -117,3 +117,49 @@ def main_version(argv: list[str] | None = None, prog: str = "py-pdftools pdf-ver
         print(f"{prog}: {e}", file=sys.stderr)
         return 1
     return 0
+
+
+def build_audit_parser(prog: str = "py-pdftools audit") -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog=prog, description=tr("What a PDF is made of: how many objects of each kind, and "
+                                                          "the bytes of their streams; or one object, as written "
+                                                          "in the file."))
+    p.add_argument("input", type=Path, metavar=tr("FILE"), help=tr("source PDF"))
+    p.add_argument("--object", type=int, metavar=tr("NUMBER"),
+                   help=tr("show this object (its number), and the start of its stream's data"))
+    p.add_argument("--password", default="", help=tr("the password of the PDF, if it has one"))
+    return p
+
+
+def main_audit(argv: list[str] | None = None, prog: str = "py-pdftools audit") -> int:
+    from ..core import inspect
+    from ..pages.reduce import size_text
+
+    a = build_audit_parser(prog).parse_args(argv)
+    try:
+        if a.object is not None:
+            with inspect.open_pdf(a.input, a.password) as pdf:
+                try:
+                    obj = pdf.get_object(a.object, 0)
+                except (ValueError, KeyError):
+                    obj = None
+                # (un número sin objeto da null: es un error, no un objeto)
+                if obj is None or a.object <= 0:
+                    raise inspect.InspectError(tr("there is no object {number}", number=a.object))
+                print(inspect.text_of(obj))
+                if isinstance(obj, __import__("pikepdf").Stream):
+                    data, _ = inspect.stream_data(obj)
+                    text = inspect.readable(data)
+                    print("\nstream\n" + (text if text is not None else inspect.hex_dump(data, 512)))
+            return 0
+        found = inspect.stats(a.input, a.password)
+    except inspect.InspectError as e:
+        print(f"{prog}: {e}", file=sys.stderr)
+        return 1
+    print(tr("PDF {version}, {size}, {count} objects{locked}", version=found.version, size=size_text(found.size),
+             count=found.objects, locked=", " + tr("encrypted") if found.encrypted else ""))
+    names = {k: tr(n) for k, n in inspect.KINDS}
+    width = max(len(n) for n in names.values())
+    for key, (count, size) in found.kinds.items():
+        if count:
+            print(f"  {names[key]:<{width}}  {count:>7}  {size_text(size):>10}")
+    return 0

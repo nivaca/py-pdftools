@@ -465,7 +465,9 @@ RGB; Save a copy > With text as outlines makes every letter a drawn path,
 which needs no fonts (but can no longer be found or copied). Tools > Check
 the file has qpdf check the structure of the file, and
 saves a repaired copy of a damaged one (the status bar says so when one is
-opened: MuPDF repairs such files without a word).
+opened: MuPDF repairs such files without a word); Tools > Inspect the file
+shows its objects as a tree, with the data of their streams, and how many
+there are of each kind (`py-pdftools audit` from the command line).
 Pages > Arrange pages > Split cuts a document every so many pages (one per
 page, named after their labels), at given pages, at its bookmarks (each
 part named after its bookmark), or so that no part is bigger than a size.

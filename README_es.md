@@ -491,7 +491,9 @@ copia > Con el texto como contornos hace de cada letra un trazado, que no
 necesita fuentes (pero ya no se puede buscar ni copiar). Herramientas >
 Revisar el archivo hace que qpdf revise la estructura del archivo, y guarda
 una copia reparada de uno dañado (la barra de estado lo avisa al abrirlo:
-MuPDF repara esos archivos sin decir nada). Páginas > Ordenar páginas > Dividir corta un documento cada tantas
+MuPDF repara esos archivos sin decir nada); Herramientas > Inspeccionar el
+archivo muestra sus objetos como un árbol, con los datos de sus flujos, y
+cuántos hay de cada clase (`py-pdftools audit` desde la línea de órdenes). Páginas > Ordenar páginas > Dividir corta un documento cada tantas
 páginas (una por página, con el nombre de su etiqueta), en páginas dadas,
 en sus marcadores (cada parte con el nombre de su marcador) o de modo que
 ninguna parte pase de un tamaño. Desde la línea de órdenes:

@@ -695,6 +695,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.a_check_file = self._action(None, tr("Check the file…"), lambda: self.check_file_dialog(),
                                          tip=tr("Whether the file of the document is damaged (its structure, as "
                                                 "qpdf checks it), and a repaired copy if it is"))
+        self.a_inspect = self._action(None, tr("Inspect the file…"), lambda: self.inspect_dialog(),
+                                      tip=tr("What the PDF is made of: its objects as a tree, with their keys and "
+                                             "the data of their streams, and how many of each kind"))
         self.a_visual_compare = self._action(m, tr("Compare visually…"), self.visual_compare_dialog,
                                              tip=tr("This document and another PDF page by page, side by side or "
                                                     "one over the other, with what looks different marked"))

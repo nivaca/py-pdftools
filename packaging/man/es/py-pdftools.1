@@ -35,6 +35,8 @@ argumentos posicionales:
                        tablas o el texto
     pdf-version        mostrar la versión de PDF de archivos, o guardar una
                        copia con otra, o linealizada
+    audit              de qué está hecho un PDF (sus objetos por clase), o
+                       uno de sus objetos
     form               los datos de los formularios PDF: mostrar, rellenar,
                        tabla, aplanar
     reduce             hacer una copia más pequeña de un PDF
@@ -3050,6 +3052,22 @@ opciones:
                         archivo
   -o, --output ARCHIVO  el PDF hecho (con --set o --linearize; un archivo)
   --password PASSWORD   la contraseña de los PDF, si la tienen
+.fi
+.SS audit
+.nf
+uso: py-pdftools audit [-h] [--object NÚMERO] [--password PASSWORD] ARCHIVO
+
+De qué está hecho un PDF: cuántos objetos de cada clase, y los bytes de sus
+flujos; o un objeto, tal como está escrito en el archivo.
+
+argumentos posicionales:
+  ARCHIVO              PDF de origen
+
+opciones:
+  -h, --help           mostrar esta ayuda y terminar
+  --object NÚMERO      mostrar este objeto (su número), y el comienzo de los
+                       datos de su flujo
+  --password PASSWORD  la contraseña del PDF, si la tiene
 .fi
 .SS form
 .nf

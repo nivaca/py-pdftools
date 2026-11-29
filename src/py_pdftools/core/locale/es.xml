@@ -15788,4 +15788,180 @@ Should the saved PDF also contain the annotations?</en>
     <en>high: pictures at 220 dpi; medium (default): 150 dpi; small: 96 dpi, more compressed; lossless: the pictures untouched; bitonal: text scans in black and white (CCITT G4); bitonal-uneven: the same, for uneven light</en>
     <tr>high: imágenes a 220 ppp; medium (por omisión): 150 ppp; small: 96 ppp, más comprimidas; lossless: las imágenes intactas; bitonal: escaneos de texto en blanco y negro (CCITT G4); bitonal-uneven: lo mismo, para luz desigual</tr>
   </text>
+  <text>
+    <en>({count} keys)</en>
+    <tr>({count} claves)</tr>
+  </text>
+  <text>
+    <en>All the objects, by number</en>
+    <tr>Todos los objetos, por número</tr>
+  </text>
+  <text>
+    <en>Array</en>
+    <tr>Matriz</tr>
+  </text>
+  <text>
+    <en>Boolean</en>
+    <tr>Booleano</tr>
+  </text>
+  <text>
+    <en>Bytes of their streams</en>
+    <tr>Bytes de sus flujos</tr>
+  </text>
+  <text>
+    <en>Cross-reference and object streams</en>
+    <tr>Flujos de referencias cruzadas y de objetos</tr>
+  </text>
+  <text>
+    <en>Dictionary</en>
+    <tr>Diccionario</tr>
+  </text>
+  <text>
+    <en>Embedded fonts</en>
+    <tr>Fuentes incrustadas</tr>
+  </text>
+  <text>
+    <en>Forms (groups of drawings)</en>
+    <tr>Formularios (grupos de dibujos)</tr>
+  </text>
+  <text>
+    <en>Inspect the file…</en>
+    <tr>Inspeccionar el archivo…</tr>
+  </text>
+  <text>
+    <en>Inspect {name}</en>
+    <tr>Inspeccionar {name}</tr>
+  </text>
+  <text>
+    <en>NUMBER</en>
+    <tr>NÚMERO</tr>
+  </text>
+  <text>
+    <en>Null</en>
+    <tr>Nulo</tr>
+  </text>
+  <text>
+    <en>Number</en>
+    <tr>Número</tr>
+  </text>
+  <text>
+    <en>Object</en>
+    <tr>Objeto</tr>
+  </text>
+  <text>
+    <en>Objects</en>
+    <tr>Objetos</tr>
+  </text>
+  <text>
+    <en>Other objects</en>
+    <tr>Otros objetos</tr>
+  </text>
+  <text>
+    <en>Other streams</en>
+    <tr>Otros flujos</tr>
+  </text>
+  <text>
+    <en>PDF {version}, {size}, {count} objects{locked}</en>
+    <tr>PDF {version}, {size}, {count} objetos{locked}</tr>
+  </text>
+  <text>
+    <en>Save the data</en>
+    <tr>Guardar los datos</tr>
+  </text>
+  <text>
+    <en>Save the data…</en>
+    <tr>Guardar los datos…</tr>
+  </text>
+  <text>
+    <en>Start at:</en>
+    <tr>Empezar en:</tr>
+  </text>
+  <text>
+    <en>Statistics</en>
+    <tr>Estadísticas</tr>
+  </text>
+  <text>
+    <en>Stream</en>
+    <tr>Flujo</tr>
+  </text>
+  <text>
+    <en>String</en>
+    <tr>Cadena</tr>
+  </text>
+  <text>
+    <en>Structure (tags)</en>
+    <tr>Estructura (etiquetas)</tr>
+  </text>
+  <text>
+    <en>The data of the stream ({how}): {size}</en>
+    <tr>Los datos del flujo ({how}): {size}</tr>
+  </text>
+  <text>
+    <en>The data of the stream, decoded if it can be (a picture's, as stored)</en>
+    <tr>Los datos del flujo, descodificados si se puede (los de una imagen, como están guardados)</tr>
+  </text>
+  <text>
+    <en>The object:</en>
+    <tr>El objeto:</tr>
+  </text>
+  <text>
+    <en>The pages</en>
+    <tr>Las páginas</tr>
+  </text>
+  <text>
+    <en>The trailer</en>
+    <tr>El trailer</tr>
+  </text>
+  <text>
+    <en>Trailer</en>
+    <tr>Trailer</tr>
+  </text>
+  <text>
+    <en>What a PDF is made of: how many objects of each kind, and the bytes of their streams; or one object, as written in the file.</en>
+    <tr>De qué está hecho un PDF: cuántos objetos de cada clase, y los bytes de sus flujos; o un objeto, tal como está escrito en el archivo.</tr>
+  </text>
+  <text>
+    <en>What the PDF is made of: its objects as a tree, with their keys and the data of their streams, and how many of each kind</en>
+    <tr>De qué está hecho el PDF: sus objetos como un árbol, con sus claves y los datos de sus flujos, y cuántos hay de cada clase</tr>
+  </text>
+  <text>
+    <en>[{count} items]</en>
+    <tr>[{count} elementos]</tr>
+  </text>
+  <text>
+    <en>as stored</en>
+    <tr>como está guardado</tr>
+  </text>
+  <text>
+    <en>decoded</en>
+    <tr>descodificado</tr>
+  </text>
+  <text>
+    <en>encrypted</en>
+    <tr>cifrado</tr>
+  </text>
+  <text>
+    <en>show this object (its number), and the start of its stream's data</en>
+    <tr>mostrar este objeto (su número), y el comienzo de los datos de su flujo</tr>
+  </text>
+  <text>
+    <en>the password of the PDF, if it has one</en>
+    <tr>la contraseña del PDF, si la tiene</tr>
+  </text>
+  <text>
+    <en>there is no object {number}</en>
+    <tr>no hay ningún objeto {number}</tr>
+  </text>
+  <text>
+    <en>what a PDF is made of (its objects by kind), or one of its objects</en>
+    <tr>de qué está hecho un PDF (sus objetos por clase), o uno de sus objetos</tr>
+  </text>
+  <text>
+    <en>{bytes} bytes</en>
+    <tr>{bytes} bytes</tr>
+  </text>
+  <text>
+    <en>{path}: wrong password</en>
+    <tr>{path}: contraseña incorrecta</tr>
+  </text>
 </interface>

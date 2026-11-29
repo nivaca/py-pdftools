@@ -31,6 +31,8 @@ positional arguments:
                        tables or the text
     pdf-version        show the PDF version of files, or save a copy with
                        another, or linearized
+    audit              what a PDF is made of (its objects by kind), or one
+                       of its objects
     form               the data of PDF forms: show, fill, table, flatten
     reduce             make a smaller copy of a PDF
     rasterize          make a copy of a PDF with pages as pictures, without
@@ -2882,6 +2884,22 @@ options:
                        shows before the whole file has been downloaded
   -o, --output FILE    the PDF made (with --set or --linearize; one file)
   --password PASSWORD  the password of the PDFs, if they have one
+.fi
+.SS audit
+.nf
+usage: py-pdftools audit [-h] [--object NUMBER] [--password PASSWORD] FILE
+
+What a PDF is made of: how many objects of each kind, and the bytes of their
+streams; or one object, as written in the file.
+
+positional arguments:
+  FILE                 source PDF
+
+options:
+  -h, --help           show this help message and exit
+  --object NUMBER      show this object (its number), and the start of its
+                       stream's data
+  --password PASSWORD  the password of the PDF, if it has one
 .fi
 .SS form
 .nf

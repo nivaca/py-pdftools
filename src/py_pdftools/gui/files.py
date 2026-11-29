@@ -219,6 +219,23 @@ class FilesMixin:
         box.exec()
         return box.clickedButton() is save
 
+    def inspect_dialog(self):
+        """Tools > Inspect the file: its objects and statistics (inspector.py), as the file is now on disk (with
+        the changes not saved, if there are: those of the working copy)."""
+        from ..core import inspect
+        from .inspector import InspectorDialog
+
+        if self.path is None:
+            return None
+        try:
+            dialog = InspectorDialog(self.work or self.path, self.password, self)
+        except inspect.InspectError as e:
+            self.status(str(e), error=True)
+            return None
+        dialog.setWindowTitle(tr("Inspect {name}", name=self.path.name))
+        dialog.exec()
+        return dialog
+
     def check_file_dialog(self):
         """Tools > Check the file: whether the file of the document is damaged (qpdf, MuPDF), and a repaired
         copy if it is and it is wished. The report, or None."""

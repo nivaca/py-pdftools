@@ -2213,6 +2213,21 @@ archivo dañado, \menu{Guardar una copia reparada} lo escribe de nuevo con su
 estructura rehecha (con qpdf, o con MuPDF donde qpdf no puede leerlo), y
 revisa la copia.
 
+\index{objetos de un PDF}\index{inspeccionar un archivo}%
+\menu{Herramientas\then Inspeccionar el archivo} muestra de qué está hecho
+el PDF. Su pestaña Objetos es un árbol que empieza en el trailer del
+archivo (todo cuelga de él), en sus páginas o en la lista de todos sus
+objetos: cada línea es una clave, su valor, su clase (diccionario, matriz,
+flujo, nombre\dots) y, si es un objeto propio, su número. El objeto elegido
+se muestra como está escrito en el archivo y, si es un flujo (el contenido
+de una página, una imagen, una fuente), sus datos, descodificados donde se
+puede, como texto o en hexadecimal; \menu{Guardar los datos} los escribe en
+un archivo. La pestaña Estadísticas cuenta los objetos de cada clase
+(páginas, imágenes, fuentes, fuentes incrustadas, anotaciones,
+etiquetas\dots) y los bytes de sus flujos. Nada cambia. Desde la línea de
+órdenes, \texttt{py-pdftools audit ARCHIVO} escribe las estadísticas, y
+\texttt{--object N} un objeto.
+
 \subsection{PDF/A y PDF/X}
 \label{sec:pdfa}
 
