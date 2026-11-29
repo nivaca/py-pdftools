@@ -44,13 +44,15 @@ class FilesMixin:
         target = Path(chosen)
         return target if target.suffix.lower() == ".pdf" else target.with_suffix(".pdf")
 
-    def open_made(self, target: Path):
-        """The PDF just made (TARGET), opened here if this window has no document, else in another."""
+    def open_made(self, target: Path, place: dict | None = None, password: str = ""):
+        """A PDF just made or come to (TARGET), opened here if this window has no document, else in a new tab
+        beside it: the document open stays open (always). Its window, or None."""
         if self.doc is None:
-            return self if self.open_path(target) else None
-        from . import open_window
+            return self if self.open_path(target, place, password) else None
+        from .tabs import open_in_tab
 
-        return open_window(target)
+        win = open_in_tab(None, near=self)
+        return win if win.open_path(target, place, password) else None
 
     def ask_combine(self):
         """(parts, options) chosen in the dialog of Combine files; None if cancelled."""
@@ -758,7 +760,7 @@ class FilesMixin:
                     + ntr("{count} page read", "{count} pages read", pages) + ", "
                     + ntr("{count} word", "{count} words", words))
         if self.ask_open_copy(target):
-            self.open_path(target)  # (it asks first about what is not saved here: the copy has it, though)
+            self.open_made(target)  # (in a new tab: the document here stays as it is)
         return True
 
     def ask_open_copy(self, target: Path) -> bool:

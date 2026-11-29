@@ -1024,8 +1024,14 @@ def test_searchable_copy(window, tmp_path):
     window.ask_open_copy = lambda target: True
     window.maybe_discard = lambda: True
     assert window.save_searchable(tmp_path / "scan-ocr.pdf")
-    assert window.path == tmp_path / "scan-ocr.pdf" and len(window.annotations) == 1
-    assert any(t == "justice" for _, t in annots.page_text(window.doc[0]))
+    # La copia, en una pestaña nueva; el documento escaneado sigue abierto aquí
+    from py_pdftools.gui.window import _WINDOWS
+
+    copy = next(w for w in _WINDOWS if w.path == tmp_path / "scan-ocr.pdf")
+    assert copy is not window and window.path == tmp_path / "scan.pdf"
+    assert len(copy.annotations) == 1 and any(t == "justice" for _, t in annots.page_text(copy.doc[0]))
+    copy.annotations = copy.saved = []
+    copy.close()
 
 
 def tablet(w, kind, point, pressure=0.5, eraser=False, side=False):

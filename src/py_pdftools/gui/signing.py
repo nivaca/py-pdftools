@@ -653,11 +653,11 @@ class SignMixin:
         except sign.SignError as e:
             self.status(str(e), error=True)
             return False
-        password = self.password
-        self.drop_work()
-        if not self.open_path(target, password=password):
+        # El documento firmado, en una pestaña nueva: el de aquí queda abierto, como estaba
+        win = self.open_made(target, password=self.password)
+        if win is None:
             return False
-        self.status(tr("Signed: saved {path}", path=target))
+        win.status(tr("Signed: saved {path}", path=target))
         return True
 
     # ----------------------------------------------------------------- checking
@@ -734,4 +734,4 @@ class SignMixin:
         except verify.VerifyError as e:
             self.status(str(e), error=True)
             return None
-        return open_window(target)
+        return self.open_made(target)

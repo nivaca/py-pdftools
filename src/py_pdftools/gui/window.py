@@ -1797,10 +1797,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         except ebooks.EbookError as e:
             self.status(str(e), error=True)
             return False
-        if not self.open_path(target, place):
+        # (en una pestaña nueva si aquí hay un documento: el abierto no se cierra)
+        win = self.open_made(target, place)
+        if win is None:
             return False
-        self.status(tr("{name} made a PDF: {path}", name=source.name, path=target) + " ("
-                    + ntr("{count} page", "{count} pages", count) + ")")
+        win.status(tr("{name} made a PDF: {path}", name=source.name, path=target) + " ("
+                   + ntr("{count} page", "{count} pages", count) + ")")
         return True
 
     def open_path(self, path: Path, place: dict | None = None, password: str = "") -> bool:

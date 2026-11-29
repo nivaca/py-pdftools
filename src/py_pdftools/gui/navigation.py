@@ -516,9 +516,10 @@ class NavigationMixin:
         if path is None or not path.is_file():
             self.status(tr("{file} is not there", file=name or "?"), error=True)
             return False
-        from . import open_window
-
-        win = open_window(path)
+        # (el otro PDF, en una pestaña nueva: este queda abierto)
+        win = self.open_made(path)
+        if win is None:
+            return False
         page = link.get("page", -1)
         if page is not None and page >= 0:
             win.go_place(page)

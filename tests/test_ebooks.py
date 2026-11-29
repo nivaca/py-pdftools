@@ -81,6 +81,15 @@ def test_in_the_window(tmp_path, monkeypatch):
     try:
         assert w.open_path(source)
         assert w.path == tmp_path / "g (EPUB).pdf" and w.count > 1 and asked == [source]
+        # Con un documento abierto, el PDF del libro va a una pestaña nueva, y el de aquí queda
+        from py_pdftools.gui.window import _WINDOWS
+
+        w.ask_ebook_target = lambda src: tmp_path / "second.pdf"
+        assert w.open_path(epub(tmp_path / "h.epub"))
+        assert w.path == tmp_path / "g (EPUB).pdf"
+        other = next(x for x in _WINDOWS if x.path == tmp_path / "second.pdf")
+        other.annotations = other.saved = []
+        other.close()
         w.ask_ebook_target = lambda src: None  # (cancelled: nothing opens)
         assert not w.open_path(cbz(tmp_path / "c.cbz"))
     finally:

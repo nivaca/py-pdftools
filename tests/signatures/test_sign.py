@@ -112,7 +112,12 @@ def test_in_the_window(doc, digital_id, tmp_path, monkeypatch):
         w.ask_new_pdf = lambda title, name: tmp_path / "signed.pdf"
         assert w.sign_dialog() and w.canvas.mode == "signarea"
         drag(w, (72, 600), (272, 660), page=0)
-        assert w.path == tmp_path / "signed.pdf" and w.canvas.mode != "signarea"
+        # El firmado, en una pestaña nueva: este documento sigue abierto, como estaba
+        from py_pdftools.gui.window import _WINDOWS
+
+        signed = next(x for x in _WINDOWS if x.path == tmp_path / "signed.pdf")
+        assert signed is not w and w.path is not None and w.path.name != "signed.pdf"
+        assert w.canvas.mode != "signarea"
         assert signatures(tmp_path / "signed.pdf")[0][1] == 0
         # Escape, while the area is to be drawn: not signed
         w.ask_new_pdf = lambda title, name: tmp_path / "other.pdf"
