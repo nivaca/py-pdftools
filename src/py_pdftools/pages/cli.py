@@ -278,6 +278,13 @@ def build_parser(prog: str = "py-pdftools") -> argparse.ArgumentParser:
                     help=tr("the page view (see below), or a percentage, as 150%%"))
     sp.add_argument("--open-at", metavar=tr("PAGE"),
                     help=tr("the page it opens at (the pages of the file, from 1; LAST counts from the end)"))
+    sp.add_argument("--panel", metavar=tr("PANEL"),
+                    help=tr("the panel shown: none, bookmarks, thumbnails, layers, attachments, full-screen"))
+    sp.add_argument("--doc-title", metavar="yes|no", help=tr("the document's title, not its file name, in the window bar"))
+    sp.add_argument("--fit-window", metavar="yes|no", help=tr("the window fitted to the page"))
+    sp.add_argument("--direction", metavar="ltr|rtl", help=tr("pages side by side from the left or from the right"))
+    sp.add_argument("--open-bookmarks", type=int, metavar=tr("LEVEL"),
+                    help=tr("the bookmarks open down to this level (0: all closed)"))
     output_options(sp, tr("show the view the files would get, without writing anything"))
 
     sp = sub.add_parser("header-footer", parents=[common], help=tr("add headers and footers to PDFs"),
@@ -828,9 +835,10 @@ def split_command(a, make, write) -> int:
 
 
 def view_command(a) -> int:
-    given = {"layout": a.layout, "zoom": a.zoom, "page": a.open_at}
+    given = {"layout": a.layout, "zoom": a.zoom, "page": a.open_at, "mode": a.panel, "title": a.doc_title,
+             "fit_window": a.fit_window, "direction": a.direction}
     # Sin ninguna opción de vista, la orden solo muestra la vista de cada archivo.
-    if all(v is None for v in given.values()):
+    if all(v is None for v in given.values()) and a.open_bookmarks is None:
         if a.output is not None or a.in_place or a.dry_run:
             raise LabelError(tr("nothing to change: give --layout, --page-view or --open-at"))
         failed = False
@@ -847,8 +855,13 @@ def view_command(a) -> int:
             print_view(shown, f"{path}:")
         return 1 if failed else 0
     # Parts not given stay None, and view.changed keeps them as the file has them.
+    def write(pdf, v):
+        view.write_view(pdf, v)
+        if a.open_bookmarks is not None:  # (las ramas de los marcadores abiertas hasta un nivel)
+            view.open_bookmarks(pdf, max(0, a.open_bookmarks))
+
     return change(a, a.inputs, lambda pdf, n: view.changed(view.read_view(pdf), n, **given),
-                  write=view.write_view, describe=lambda v, n: print_view(v, tr("When it is opened:")))
+                  write=write, describe=lambda v, n: print_view(v, tr("When it is opened:")))
 
 
 # what header-footer and watermark take from the options (besides those of each one)

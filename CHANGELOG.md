@@ -73,6 +73,11 @@ Debian package, the RPM, the wheel and the source, are on
 - Combine files: a blank page after a file of an odd number of pages, the
   file's name at the foot of each page, every page as wide as the first,
   and the form fields of each file kept apart.
+- Pages > Initial view: also the panel shown (bookmarks, thumbnails, layers,
+  attachments, full screen), the document's title in the window bar, the
+  window fitted to the page, right to left, and the bookmarks open to a
+  level (`py-pdftools view --panel`, `--doc-title`, `--fit-window`,
+  `--direction`, `--open-bookmarks`).
 
 ## 1.31.0 — 2026-11-29
 

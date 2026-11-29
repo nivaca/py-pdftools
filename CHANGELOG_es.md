@@ -83,6 +83,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   impar de páginas, el nombre del archivo al pie de cada página, todas las
   páginas tan anchas como la primera, y los campos de formulario de cada
   archivo aparte.
+- Páginas > Vista inicial: también el panel que se muestra (marcadores,
+  miniaturas, capas, adjuntos, pantalla completa), el título del documento
+  en la barra de la ventana, la ventana ajustada a la página, de derecha a
+  izquierda, y los marcadores abiertos hasta un nivel
+  (`py-pdftools view --panel`, `--doc-title`, `--fit-window`,
+  `--direction`, `--open-bookmarks`).
 
 ## 1.31.0 — 2026-11-29
 

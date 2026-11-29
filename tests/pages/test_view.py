@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import shutil
 from pathlib import Path
 
@@ -63,21 +64,22 @@ def test_what_it_does_not_know_is_kept(book):
     with pikepdf.open(book, allow_overwriting_input=True) as pdf:
         pdf.Root.OpenAction = Dictionary(S=Name.JavaScript, JS=pikepdf.String("app.alert(1)"))
         pdf.Root.PageLayout = Name.TwoColumnLeft
-        write_view(pdf, View(layout="SinglePage"))  # (only the layout changes)
+        # (only the layout changes: from the view the file has, as the program always does)
+        write_view(pdf, dataclasses.replace(read_view(pdf), layout="SinglePage"))
         assert pdf.Root.OpenAction.S == Name.JavaScript
         assert pdf.Root.PageMode == Name.UseNone  # (the example's panel: py-pdftools leaves it alone)
-        write_view(pdf, View(layout="SinglePage", page=3))  # (a page replaces the action)
+        write_view(pdf, dataclasses.replace(read_view(pdf), page=3))  # (a page replaces the action)
         assert isinstance(pdf.Root.OpenAction, Array)
-        assert read_view(pdf) == View("SinglePage", "", 3)
+        assert read_view(pdf) == View("SinglePage", "", 3, mode="UseNone")
 
 
 def test_goto_actions_and_other_destinations(book):
     with pikepdf.open(book) as pdf:
         pdf.Root.OpenAction = Dictionary(S=Name.GoTo, D=Array([pdf.pages[6].obj, Name.FitB]))
-        assert read_view(pdf) == View(zoom="FitB", page=7)  # (read, though not offered)
+        assert read_view(pdf) == View(zoom="FitB", page=7, mode="UseNone")  # (read, though not offered)
         assert describe(read_view(pdf))[1] == ("Page view", "Other (FitB)")
         pdf.Root.OpenAction = Array([2, Name.XYZ, None, None, 0])  # (a page index; zoom 0: the viewer's)
-        assert read_view(pdf) == View(page=3)
+        assert read_view(pdf) == View(page=3, mode="UseNone")
 
 
 def test_parsing():
@@ -103,7 +105,7 @@ def test_parsing():
 def test_view_command(book, capsys):
     assert main(["view", "--layout", "single-continuous", "--page-view", "fit-width", "--open-at", "9", str(book),
                  "-i"]) == 0
-    assert view_of(book) == View("OneColumn", "FitH", 9)
+    assert view_of(book) == View("OneColumn", "FitH", 9, mode="UseNone")  # (its panel kept)
     capsys.readouterr()
     assert main(["view", str(book)]) == 0
     out = capsys.readouterr().out
@@ -114,7 +116,7 @@ def test_view_command(book, capsys):
     assert "Other (200 %)" in capsys.readouterr().out and view_of(book).zoom == "FitH"  # (dry run)
     assert main(["view", str(book), "--layout", "default", "--page-view", "default", "--open-at", "default",
                  "-i"]) == 0
-    assert view_of(book) == View()
+    assert view_of(book) == View(mode="UseNone")
 
 
 def test_view_command_errors(book, capsys):

@@ -642,6 +642,29 @@ class PagesMixin:
                 a.setChecked(code == current)
                 a.setToolTip(tip)
                 group.addAction(a)
+        # El panel que se muestra al abrir (/PageMode), y las preferencias de la ventana (como pdfcpu y cpdf)
+        sub = menu.addMenu(tr("Panel"))
+        sub.setEnabled(self.path is not None)
+        group = QActionGroup(sub)
+        for code, text in [("", tr("The viewer's choice"))] + [(k, tr(v)) for k, v in view.MODE_TITLES.items()]:
+            a = sub.addAction(text, lambda *_, c=code: self.set_view_part("mode", c))
+            a.setCheckable(True)
+            a.setChecked(code == opening.mode)
+            group.addAction(a)
+        for field, text, tip in (("title", tr("The document's title in the window bar"),
+                                  tr("Its title, not its file name (the accessibility check asks for it)")),
+                                 ("fit_window", tr("The window fitted to the page"), ""),
+                                 ("rtl", tr("Right to left"), tr("Pages side by side from the right"))):
+            a = menu.addAction(text, lambda on, f=field: self.set_view_part(f, on))
+            a.setCheckable(True)
+            a.setChecked(bool(getattr(opening, field)))
+            a.setEnabled(self.path is not None)
+            a.setToolTip(tip)
+        levels = menu.addMenu(tr("Bookmarks open to level"))
+        levels.setEnabled(self.path is not None)
+        for level, text in ((0, tr("All closed")), (1, "1"), (2, "2"), (3, "3"), (9, tr("All open"))):
+            levels.addAction(text, lambda *_, n=level: self.transform(
+                view.open_bookmarks, n, message=tr("The bookmarks open to a level when the document is opened")))
         if page is not None:
             a = menu.addAction(tr("Open the document at page {page}", page=page),
                                lambda *_: self.set_view_part("page", page))

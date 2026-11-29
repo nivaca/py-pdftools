@@ -3375,6 +3375,13 @@ it, on pages whose paper begins at its corner), and the form fields of
 each file renamed apart, since two copies of one form would share their
 values.
 
+From pdfcpu and cpdf, the rest of how the file opens: the panel shown,
+the document's title in the window bar (which the accessibility check
+already asked for), the window fitted to the page, the direction of pages
+side by side, and the bookmarks open down to a level. As the layout and the
+page, each is written only when it changes, so what the program doesn't
+know of the viewer's preferences stays in the file.
+
 Testing
 -------
 

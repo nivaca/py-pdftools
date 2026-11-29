@@ -271,10 +271,12 @@ opciones:
 .SS view
 .nf
 uso: py-pdftools view [-h] [--interface {en,es}] [--layout DISPOSICIÓN]
-                      [--page-view VISTA] [--open-at PÁGINA] [-o OUTPUT |
-                      -i | --output-dir CARPETA] [--name-prefix TEXTO]
-                      [--name-suffix TEXTO] [-n] [--conform NORMA]
-                      [--password CONTRASEÑA]
+                      [--page-view VISTA] [--open-at PÁGINA] [--panel PANEL]
+                      [--doc-title yes|no] [--fit-window yes|no]
+                      [--direction ltr|rtl] [--open-bookmarks NIVEL]
+                      [-o OUTPUT | -i | --output-dir CARPETA]
+                      [--name-prefix TEXTO] [--name-suffix TEXTO] [-n]
+                      [--conform NORMA] [--password CONTRASEÑA]
                       ARCHIVO [ARCHIVO ...]
 
 Muestra o establece la vista de los PDF al abrirse: la disposición de página, la vista de página y la página en que se abren. Un PDF tiene una sola vista para todo el documento. Sin opciones, se muestra la vista; las opciones que no se dan se conservan; 'default' deja esa parte al visor.
@@ -293,6 +295,16 @@ opciones:
                         como 150%
   --open-at PÁGINA      la página en que se abre (las páginas del archivo,
                         desde 1; LAST cuenta desde el final)
+  --panel PANEL         el panel que se muestra: none, bookmarks,
+                        thumbnails, layers, attachments, full-screen
+  --doc-title yes|no    el título del documento, no el nombre de su archivo,
+                        en la barra de la ventana
+  --fit-window yes|no   la ventana ajustada a la página
+  --direction ltr|rtl   las páginas lado a lado desde la izquierda o desde
+                        la derecha
+  --open-bookmarks NIVEL
+                        los marcadores abiertos hasta este nivel (0: todos
+                        cerrados)
   -o, --output OUTPUT   PDF de salida, con una sola entrada (por defecto:
                         <entrada>-labelled.pdf)
   -i, --in-place        cambiar los propios archivos de entrada

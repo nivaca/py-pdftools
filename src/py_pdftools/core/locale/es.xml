@@ -17688,4 +17688,112 @@ Should the saved PDF also contain the annotations?</en>
     <en>the name of its file at the foot of each page</en>
     <tr>el nombre de su archivo al pie de cada página</tr>
   </text>
+  <text>
+    <en>All closed</en>
+    <tr>Todos cerrados</tr>
+  </text>
+  <text>
+    <en>All open</en>
+    <tr>Todos abiertos</tr>
+  </text>
+  <text>
+    <en>Bookmarks open to level</en>
+    <tr>Marcadores abiertos hasta el nivel</tr>
+  </text>
+  <text>
+    <en>Its title, not its file name (the accessibility check asks for it)</en>
+    <tr>Su título, no el nombre de su archivo (la revisión de accesibilidad lo pide)</tr>
+  </text>
+  <text>
+    <en>No panel</en>
+    <tr>Ningún panel</tr>
+  </text>
+  <text>
+    <en>PANEL</en>
+    <tr>PANEL</tr>
+  </text>
+  <text>
+    <en>Pages side by side from the right</en>
+    <tr>Las páginas lado a lado desde la derecha</tr>
+  </text>
+  <text>
+    <en>Panel</en>
+    <tr>Panel</tr>
+  </text>
+  <text>
+    <en>The attached files</en>
+    <tr>Los archivos adjuntos</tr>
+  </text>
+  <text>
+    <en>The bookmarks</en>
+    <tr>Los marcadores</tr>
+  </text>
+  <text>
+    <en>The bookmarks open to a level when the document is opened</en>
+    <tr>Los marcadores abiertos hasta un nivel al abrir el documento</tr>
+  </text>
+  <text>
+    <en>The document's title in the window bar</en>
+    <tr>El título del documento en la barra de la ventana</tr>
+  </text>
+  <text>
+    <en>The layers</en>
+    <tr>Las capas</tr>
+  </text>
+  <text>
+    <en>The thumbnails</en>
+    <tr>Las miniaturas</tr>
+  </text>
+  <text>
+    <en>The window fitted to the page</en>
+    <tr>La ventana ajustada a la página</tr>
+  </text>
+  <text>
+    <en>Window</en>
+    <tr>Ventana</tr>
+  </text>
+  <text>
+    <en>direction</en>
+    <tr>dirección</tr>
+  </text>
+  <text>
+    <en>fitted to the page</en>
+    <tr>ajustada a la página</tr>
+  </text>
+  <text>
+    <en>pages side by side from the left or from the right</en>
+    <tr>las páginas lado a lado desde la izquierda o desde la derecha</tr>
+  </text>
+  <text>
+    <en>panel</en>
+    <tr>panel</tr>
+  </text>
+  <text>
+    <en>right to left</en>
+    <tr>de derecha a izquierda</tr>
+  </text>
+  <text>
+    <en>the bookmarks open down to this level (0: all closed)</en>
+    <tr>los marcadores abiertos hasta este nivel (0: todos cerrados)</tr>
+  </text>
+  <text>
+    <en>the document's title</en>
+    <tr>el título del documento</tr>
+  </text>
+  <text>
+    <en>the document's title, not its file name, in the window bar</en>
+    <tr>el título del documento, no el nombre de su archivo, en la barra de la ventana</tr>
+  </text>
+  <text>
+    <en>the panel shown: none, bookmarks, thumbnails, layers, attachments, full-screen</en>
+    <tr>el panel que se muestra: none, bookmarks, thumbnails, layers, attachments, full-screen</tr>
+  </text>
+  <text>
+    <en>the window fitted to the page</en>
+    <tr>la ventana ajustada a la página</tr>
+  </text>
+  <text>
+    <en>value</en>
+    <tr>valor</tr>
+  </text>
 </interface>

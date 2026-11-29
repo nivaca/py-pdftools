@@ -245,10 +245,12 @@ options:
 .SS view
 .nf
 usage: py-pdftools view [-h] [--interface {en,es}] [--layout LAYOUT]
-                        [--page-view VIEW] [--open-at PAGE] [-o OUTPUT |
-                        -i | --output-dir FOLDER] [--name-prefix TEXT]
-                        [--name-suffix TEXT] [-n] [--conform STANDARD]
-                        [--password PASSWORD]
+                        [--page-view VIEW] [--open-at PAGE] [--panel PANEL]
+                        [--doc-title yes|no] [--fit-window yes|no]
+                        [--direction ltr|rtl] [--open-bookmarks LEVEL]
+                        [-o OUTPUT | -i | --output-dir FOLDER]
+                        [--name-prefix TEXT] [--name-suffix TEXT] [-n]
+                        [--conform STANDARD] [--password PASSWORD]
                         FILE [FILE ...]
 
 Show or set the view of PDFs when they are opened: the page layout, the page view and the page they open at. A PDF has one view for the whole document. Without options, the view is shown; the options not given are kept; 'default' leaves that part to the viewer.
@@ -265,6 +267,15 @@ options:
                         the page view (see below), or a percentage, as 150%
   --open-at PAGE        the page it opens at (the pages of the file, from 1;
                         LAST counts from the end)
+  --panel PANEL         the panel shown: none, bookmarks, thumbnails,
+                        layers, attachments, full-screen
+  --doc-title yes|no    the document's title, not its file name, in the
+                        window bar
+  --fit-window yes|no   the window fitted to the page
+  --direction ltr|rtl   pages side by side from the left or from the right
+  --open-bookmarks LEVEL
+                        the bookmarks open down to this level (0: all
+                        closed)
   -o, --output OUTPUT   output PDF, with one input only (default:
                         <input>-labelled.pdf)
   -i, --in-place        change the input files themselves

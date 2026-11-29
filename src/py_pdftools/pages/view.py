@@ -12,8 +12,15 @@ viewers call them its initial view:
                   (/XYZ with a factor of 1: Actual Size; /FitH: Fit to Width;
                   /Fit: Fit to Page; other destinations are read too)
 
+    /PageMode     the panel shown (as pdfcpu and cpdf set it): UseOutlines (the
+                  bookmarks), UseThumbs, UseOC (the layers), UseAttachments,
+                  FullScreen, UseNone (no panel)
+    /ViewerPreferences  DisplayDocTitle (the title, not the file name, in the
+                  window bar), FitWindow (the window fitted to the page),
+                  Direction R2L (pages side by side from the right)
+
 Whatever is not given is left to the viewer, and what py-pdftools doesn't
-know (/PageMode, an opening script) is kept. A View holds the PDF's own
+know (an opening script, the other preferences) is kept. A View holds the PDF's own
 names; LAYOUTS and PAGE_VIEWS give the names the command line uses.
 """
 
@@ -50,6 +57,11 @@ LAYOUT_TIPS = {
     "TwoPageRight": N_("As Facing, but with the first page alone, as the cover of a book"),
     "TwoColumnRight": N_("As Facing Continuous, but with the first page alone, as the cover of a book"),
 }
+# El panel que se muestra al abrir (/PageMode), en el orden de los menús
+MODES = {"UseNone": "none", "UseOutlines": "bookmarks", "UseThumbs": "thumbnails", "UseOC": "layers",
+         "UseAttachments": "attachments", "FullScreen": "full-screen"}
+MODE_TITLES = {"UseNone": N_("No panel"), "UseOutlines": N_("The bookmarks"), "UseThumbs": N_("The thumbnails"),
+               "UseOC": N_("The layers"), "UseAttachments": N_("The attached files"), "FullScreen": N_("Full screen")}
 # Actual Size no es un nombre PDF: se guarda como /XYZ con factor 1, así que aquí lo representa su porcentaje.
 ACTUAL_SIZE = "100"
 PAGE_VIEWS = {ACTUAL_SIZE: "actual-size", "FitH": "fit-width", "Fit": "fit-page"}
@@ -73,6 +85,10 @@ class View:
     layout: str = ""
     zoom: str = ""
     page: int | None = None
+    mode: str = ""  # (/PageMode: the panel shown; '' the viewer's choice)
+    title: bool = False  # (DisplayDocTitle)
+    fit_window: bool = False  # (FitWindow)
+    rtl: bool = False  # (Direction R2L)
 
     def __post_init__(self):
         # Una vista de página es parte de un destino, y un destino siempre nombra una página.
@@ -93,6 +109,14 @@ class View:
             out += ["--page-view", PAGE_VIEWS.get(self.zoom) or f"{self.zoom}%"]
         if self.page is not None:
             out += ["--open-at", str(self.page)]
+        if self.mode:
+            out += ["--panel", MODES[self.mode]]
+        if self.title:
+            out += ["--doc-title", "yes"]
+        if self.fit_window:
+            out += ["--fit-window", "yes"]
+        if self.rtl:
+            out += ["--direction", "rtl"]
         return out
 
 
@@ -113,6 +137,10 @@ def describe(v: View) -> list[tuple[str, str]]:
         (tr("Page layout"), tr(LAYOUT_TITLES[v.layout]) if v.layout else default),
         (tr("Page view"), page_view_title(v.zoom) or default),
         (tr("Opens at"), tr("page {page}", page=v.page) if v.page is not None else default),
+        (tr("Panel"), tr(MODE_TITLES[v.mode]) if v.mode else default),
+        (tr("Window"), ", ".join(t for on, t in ((v.title, tr("the document's title")),
+                                                  (v.fit_window, tr("fitted to the page")),
+                                                  (v.rtl, tr("right to left"))) if on) or default),
     ]
 
 
@@ -163,10 +191,33 @@ def parse_page(value: str, n: int) -> int | None:
     return None if value.strip().lower() == DEFAULT else page_number(value, n)
 
 
+def _yes(value: str, what: str) -> bool:
+    text = value.strip().lower()
+    if text in ("yes", "on", "true", "1"):
+        return True
+    if text in ("no", "off", "false", "0", DEFAULT):
+        return False
+    raise _unknown(what, value, ("yes", "no"))
+
+
 def changed(v: View, n: int, layout: str | None = None, zoom: str | None = None,
-            page: str | None = None) -> View:
+            page: str | None = None, mode: str | None = None, title: str | None = None,
+            fit_window: str | None = None, direction: str | None = None) -> View:
     """V with the parts given on the command line (None: kept) changed, in a document of N pages."""
     changes = {}
+    if mode is not None:
+        names = {v: k for k, v in MODES.items()}
+        if mode.strip().lower() != DEFAULT and mode.strip().lower() not in names:
+            raise _unknown(N_("panel"), mode, list(names))
+        changes["mode"] = names.get(mode.strip().lower(), "")
+    if title is not None:
+        changes["title"] = _yes(title, N_("value"))
+    if fit_window is not None:
+        changes["fit_window"] = _yes(fit_window, N_("value"))
+    if direction is not None:
+        if direction.strip().lower() not in ("ltr", "rtl", DEFAULT):
+            raise _unknown(N_("direction"), direction, ("ltr", "rtl"))
+        changes["rtl"] = direction.strip().lower() == "rtl"
     if layout is not None:
         changes["layout"] = parse_layout(layout)
     if zoom is not None:
@@ -234,8 +285,13 @@ def read_view(pdf: Pdf) -> View:
     layout = _name(pdf.Root.get("/PageLayout"))
     dest = _destination(pdf, pdf.Root.get("/OpenAction"))
     page, zoom = dest if dest else (None, "")
+    mode = _name(pdf.Root.get("/PageMode"))
+    prefs = pdf.Root.get("/ViewerPreferences")
+    prefs = prefs if isinstance(prefs, Dictionary) else Dictionary()
     # Un /PageLayout desconocido se lee como vacío, pero write_view no lo toca mientras no se cambie.
-    return View(layout if layout in LAYOUTS else "", zoom, page)
+    return View(layout if layout in LAYOUTS else "", zoom, page, mode if mode in MODES else "",
+                bool(prefs.get("/DisplayDocTitle", False)), bool(prefs.get("/FitWindow", False)),
+                _name(prefs.get("/Direction")) == "R2L")
 
 
 def write_view(pdf: Pdf, v: View) -> None:
@@ -243,6 +299,23 @@ def write_view(pdf: Pdf, v: View) -> None:
     (so that what py-pdftools doesn't know is kept, unless it is replaced)."""
     old = read_view(pdf)
     root = pdf.Root
+    if v.mode != old.mode:
+        if v.mode:
+            root.PageMode = Name("/" + v.mode)
+        elif "/PageMode" in root:
+            del root["/PageMode"]
+    # Las preferencias del visor: solo las que cambian (las demás del archivo se quedan)
+    for key, on, before in (("/DisplayDocTitle", v.title, old.title), ("/FitWindow", v.fit_window, old.fit_window),
+                            ("/Direction", v.rtl, old.rtl)):
+        if on == before:
+            continue
+        prefs = root.get("/ViewerPreferences")
+        if not isinstance(prefs, Dictionary):
+            prefs = root.ViewerPreferences = Dictionary()
+        if on:
+            prefs[key] = Name.R2L if key == "/Direction" else True
+        elif key in prefs:
+            del prefs[key]
     if v.layout != old.layout:
         if v.layout:
             root.PageLayout = Name("/" + v.layout)
@@ -267,3 +340,19 @@ def write_view(pdf: Pdf, v: View) -> None:
         else:
             dest = [page, Name("/" + v.zoom), None]
         root.OpenAction = Array(dest)
+
+
+def open_bookmarks(pdf: Pdf, level: int) -> int:
+    """The bookmarks of PDF open down to LEVEL when it is opened (as cpdf's bookmarks_open_to_level): those above
+    it open, the others closed; 0 closes them all. Returns how many there are."""
+    count = 0
+    with pdf.open_outline() as outline:
+        def walk(items, depth):
+            nonlocal count
+            for item in items:
+                count += 1
+                item.is_closed = depth >= level
+                walk(item.children, depth + 1)
+
+        walk(outline.root, 0)
+    return count

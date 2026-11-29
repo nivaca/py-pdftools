@@ -2027,7 +2027,16 @@ the document when they open it: its page layout (single, single continuous,
 facing, facing continuous, cover, cover continuous), its page view (actual
 size, fit to width, fit to page), and the page it opens at. This program obeys them too, with
 \menu{Settings\then Documents\then Default zoom} set to
-\menu{As the document asks}.
+\menu{As the document asks}. It also sets the panel viewers show (the
+bookmarks, the thumbnails, the layers, the attached files, or full
+screen), whether the window bar shows the document's title rather than its
+file name (the accessibility check asks for it), whether the window is
+fitted to the page, whether pages side by side read right to left, and
+down to which level the bookmarks are open: a thesis that opens with its
+bookmarks shown and its title in the bar looks finished.
+\texttt{py-pdftools view} does the same (\texttt{-{}-panel},
+\texttt{-{}-doc-title}, \texttt{-{}-fit-window}, \texttt{-{}-direction},
+\texttt{-{}-open-bookmarks}).
 
 \section{A word index}
 \label{sec:wordindex}
