@@ -2269,6 +2269,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                      else tr("A stamp of my own…"), self.ask_stamp)
                 act.setCheckable(True)
                 act.setChecked(bool(custom))
+                # (una fórmula de LaTeX como sello: annotate/formula.py)
+                act = menu.addAction(tr("A formula (LaTeX)…"), self.ask_formula)
+                act.setCheckable(True)
+                act.setChecked(style.stamp.startswith("formula:"))
                 self._my_stamps_menu(menu, style.stamp)
             menu.addSeparator()
             menu.addAction(tr("Tool properties…"), lambda: self.tool_dialog(tool))
@@ -2356,6 +2360,32 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if self.prefs.style("stamp").stamp == "image:" + name:
             self.set_stamp("Approved")  # (el que estaba elegido ya no existe)
         self.status(tr("The stamp {name} was removed", name=name))
+
+    def ask_formula(self, dialog=None) -> bool:
+        """The Stamp tool with a formula of LaTeX, written in a dialog (formula_dialog.py): then a click puts it."""
+        from ..annotate import formula
+        from .formula_dialog import FormulaDialog
+
+        if not formula.available() and dialog is None:
+            self.warn(tr("A formula (LaTeX)"), tr("A formula needs LaTeX (lualatex or pdflatex): TeX Live is not "
+                                                 "installed"))
+            return False
+        style = self.prefs.style("stamp")
+        current = style.stamp[8:] if style.stamp.startswith("formula:") else ""
+        dialog = dialog or FormulaDialog(current, style.color, self)
+        while True:
+            if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.source():
+                return False
+            # (compuesta ya, para que el clic la ponga sin esperar; con un error, el diálogo vuelve con él)
+            try:
+                self.__dict__.setdefault("_formulas", {})[(dialog.source(), style.color)] = formula.render(
+                    dialog.source(), style.color)
+                break
+            except formula.FormulaError:
+                dialog.show_preview()
+        self.set_stamp("formula:" + dialog.source())
+        self.status(tr("Click on a page to put the formula; drag to give it a width"))
+        return True
 
     def ask_stamp(self):
         current = self.prefs.style("stamp").stamp
@@ -2662,6 +2692,21 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if mine is not None:
             image, (w, h) = mine
             a = dataclasses.replace(a, stamp="", image=image, contents=style.stamp[6:])
+        elif style.stamp.startswith("formula:"):
+            # Una fórmula de LaTeX (annotate/formula.py): su texto queda en la anotación
+            from ..annotate import formula
+
+            source = style.stamp[8:]
+            cache = self.__dict__.setdefault("_formulas", {})  # (compiled once for each source and colour)
+            try:
+                if (source, style.color) not in cache:
+                    cache[(source, style.color)] = formula.render(source, style.color)
+                image, (w, h) = cache[(source, style.color)]
+            except formula.FormulaError as e:
+                # (raro: la fórmula se probó al elegirla; queda su texto, como un sello de texto)
+                self.status(str(e), error=True)
+                image, (w, h) = text_stamp(source[:60], style.color, "", False)
+            a = dataclasses.replace(a, stamp="", image=image, contents=source)
         elif style.stamp.startswith("text:"):
             text = style.stamp[5:]
             image, (w, h) = text_stamp(text, style.color, self.prefs.author if style.stamp_date else "",

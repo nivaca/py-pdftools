@@ -16828,4 +16828,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>Three pages side by side</en>
     <tr>Tres páginas lado a lado</tr>
   </text>
+  <text>
+    <en>A formula (LaTeX)</en>
+    <tr>Una fórmula (LaTeX)</tr>
+  </text>
+  <text>
+    <en>A formula (LaTeX)…</en>
+    <tr>Una fórmula (LaTeX)…</tr>
+  </text>
+  <text>
+    <en>A formula needs LaTeX (lualatex or pdflatex): TeX Live is not installed</en>
+    <tr>Una fórmula necesita LaTeX (lualatex o pdflatex): TeX Live no está instalado</tr>
+  </text>
+  <text>
+    <en>Click on a page to put the formula; drag to give it a width</en>
+    <tr>Haga clic en una página para poner la fórmula; arrastre para darle un ancho</tr>
+  </text>
+  <text>
+    <en>LaTeX made no page</en>
+    <tr>LaTeX no hizo ninguna página</tr>
+  </text>
+  <text>
+    <en>LaTeX took too long</en>
+    <tr>LaTeX tardó demasiado</tr>
+  </text>
+  <text>
+    <en>LaTeX, as in a document: without $, it is set as a displayed formula; with $ or an environment (align*…), as written. amsmath and amssymb are loaded.</en>
+    <tr>LaTeX, como en un documento: sin $, se compone como fórmula destacada; con $ o un entorno (align*…), tal como está. Se cargan amsmath y amssymb.</tr>
+  </text>
+  <text>
+    <en>The formula is empty</en>
+    <tr>La fórmula está vacía</tr>
+  </text>
 </interface>

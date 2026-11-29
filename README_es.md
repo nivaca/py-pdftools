@@ -293,8 +293,9 @@ cómo se dispone:
   menú contextual; el panel de las anotaciones a la derecha (F4; oculto al
   principio, salvo que Configuración > Aspecto lo pida), que se puede
   buscar, filtrar y ordenar; sellos propios, hechos de una imagen o de una
-  página de un PDF (un sello oficial, un logotipo), en el menú del botón
-  derecho de la herramienta Sello, junto a los estándar; las anotaciones
+  página de un PDF (un sello oficial, un logotipo), y fórmulas compuestas por
+  LaTeX, en el menú del botón derecho de la herramienta Sello, junto a los
+  estándar; las anotaciones
   guardadas en el PDF o, con Configuración > Anotaciones, en un archivo aparte,
   junto a él, `NOMBRE.pdf.pdfnotes` (oculto al principio: `.NOMBRE.pdf.pdfnotes`), sin tocar el PDF (y de vuelta,
   conservándolas todas);

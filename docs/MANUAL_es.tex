@@ -1286,6 +1286,16 @@ su ancho. Los sellos se guardan en la carpeta \texttt{stamps} de la
 configuración, y \menu{Mis sellos\then Quitar} quita uno; los ya puestos
 siguen en sus documentos.
 
+\index{formulas@fórmulas}\index{LaTeX!formulas@fórmulas}%
+\menu{Una fórmula (LaTeX)}, en el mismo menú, hace un sello de una fórmula,
+como Xournal++: se escribe como en un documento de LaTeX (sin \texttt{\$}
+se compone como fórmula destacada; con \texttt{\$} o un entorno como
+\texttt{align*}, tal como está; se cargan \texttt{amsmath} y
+\texttt{amssymb}), se ve con \menu{Vista previa}, y luego un clic la pone,
+en el color de la herramienta, o un arrastre le da su ancho. El mensaje del
+propio LaTeX dice qué está mal en una fórmula que no se puede componer. El
+LaTeX queda como texto del sello. Necesita LuaLaTeX o pdflatex (TeX Live).
+
 \index{configuracion@configuración!atajos}%
 Las teclas de las herramientas se cambian en \menu{Configuración\then
 Atajos}.
