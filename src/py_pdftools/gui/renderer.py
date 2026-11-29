@@ -32,6 +32,7 @@ from ..core.interface import tr
 # Global switch read by available(); tests set it to False to render synchronously in the window.
 ENABLED = True  # (the tests turn it off: they want the page drawn at once)
 LIMIT = 20.0  # seconds a page may take to render, before its process is killed and the page skipped
+GRACE = 3.0  # seconds after the watchdog stopped a process: see _after_kill
 # processes of each lane: two for the pages in view (the one in the middle and the next); for the
 # thumbnails, more on a machine with more cores (each process holds its own copy of the documents)
 WORKERS = {"view": 2, "thumbs": max(1, min(3, (os.cpu_count() or 2) // 4))}
@@ -62,6 +63,8 @@ class Slot:
         self.busy: tuple | None = None  # the key being rendered
         self.started = 0.0  # (when it began: see LIMIT)
         self.killed = False  # (by the watchdog: its page took too long)
+        self.killed_at = 0.0
+        self.future = None  # (what it was last given: an answer of another is late, and is let go)
 
 
 class Lane:
@@ -197,6 +200,7 @@ class Renderer(QObject):
         return True
 
     def _watch_future(self, lane: str, slot: Slot, future) -> None:
+        slot.future = future
         future.add_done_callback(lambda f, slot=slot, key=slot.busy: self._arrived.emit((lane, slot, key, f)))
         if not self.watchdog.isActive():
             self.watchdog.start()
@@ -218,6 +222,9 @@ class Renderer(QObject):
         ln = self.lanes.get(lane)
         if ln is None or slot not in ln.slots:
             return  # (a lane emptied meanwhile, by _fail or shutdown)
+        if future is not slot.future:
+            return  # (late: the page was already given up for, see _watch)
+        slot.future = None
         slot.busy = None
         if key == ("ready",):
             if future.exception() is None:
@@ -266,19 +273,42 @@ class Renderer(QObject):
     def _watch(self) -> None:
         """Kill the processes whose page has taken longer than LIMIT (see _deliver)."""
         now, working = time.monotonic(), False
-        for ln in self.lanes.values():
-            for slot in ln.slots:
+        for lane, ln in list(self.lanes.items()):
+            for slot in list(ln.slots):
+                if slot.killed and slot.busy is not None:
+                    working = True
+                    self._after_kill(lane, slot, now)
+                    continue
                 if slot.busy is None or slot.busy == ("ready",) or slot.killed:
                     working = working or slot.busy is not None
                     continue
                 working = True
                 if now - slot.started > LIMIT and slot.pool is not None:
-                    slot.killed = True
+                    slot.killed, slot.killed_at = True, now
                     # (the executor then fails the page's future with BrokenProcessPool: see _deliver)
-                    for process in list(getattr(slot.pool, "_processes", {}).values()):
+                    for process in list((getattr(slot.pool, "_processes", None) or {}).values()):
                         process.terminate()
         if not working:
             self.watchdog.stop()
+
+    def _after_kill(self, lane: str, slot: Slot, now: float) -> None:
+        """A process stopped by the watchdog whose page hasn't come back: the executor didn't notice (it happened
+        on macOS, and the page and the others of the lane waited for ever). After GRACE seconds the process is
+        killed outright; after twice that, the page is given up for here, as if the executor had said so."""
+        from concurrent.futures import Future
+        from concurrent.futures.process import BrokenProcessPool
+
+        if now - slot.killed_at > GRACE and slot.pool is not None:
+            for process in list((getattr(slot.pool, "_processes", None) or {}).values()):
+                try:
+                    process.kill()
+                except (OSError, AttributeError):
+                    pass
+        if now - slot.killed_at > 2 * GRACE:
+            gave_up = Future()
+            gave_up.set_exception(BrokenProcessPool("killed"))
+            slot.future = gave_up
+            self._deliver((lane, slot, slot.busy, gave_up))
 
     def _fail(self) -> None:
         """The processes can't render: tell all who wait (they render themselves)."""
@@ -302,6 +332,13 @@ class Renderer(QObject):
             for slot in ln.slots:
                 if slot.pool is not None:
                     slot.pool.shutdown(wait=False, cancel_futures=True)
+                    # Un proceso que aún dibuja se mata: Python espera, al salir, a los hilos del ejecutor, y estos a él
+                    if slot.busy is not None:
+                        for process in list((getattr(slot.pool, "_processes", None) or {}).values()):
+                            try:
+                                process.kill()
+                            except (OSError, AttributeError):
+                                pass
         self.lanes = {}
 
 

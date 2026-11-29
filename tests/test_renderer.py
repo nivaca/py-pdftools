@@ -72,6 +72,25 @@ def test_a_slow_page_is_skipped_and_the_others_drawn(app, renderer, slow_pdf, mo
     assert not isinstance(more[0], Skipped) and more[0].width() == round(595 * 0.5)
 
 
+def test_a_page_given_up_for_when_the_executor_doesnt_notice(app, renderer, slow_pdf, monkeypatch):
+    """A process stopped by the watchdog whose page never comes back (the executor didn't notice, as on
+    macOS): the page is given up for (skipped) all the same, and a late answer is let go."""
+    from concurrent.futures import Future
+
+    monkeypatch.setattr(renderer_module, "GRACE", 0.05)
+    got = []
+    renderer.request("view", source(slow_pdf), 1, 1.0, got.append)
+    wait(app, lambda: any(s.busy and s.busy[2:3] == (1,) for s in renderer.lanes["view"].slots))
+    slot = next(s for s in renderer.lanes["view"].slots if s.busy and s.busy[2:3] == (1,))
+    never = Future()  # (an answer that never comes)
+    real, slot.future = slot.future, never
+    slot.killed, slot.killed_at = True, time.monotonic()
+    wait(app, lambda: got, seconds=20)
+    assert len(got) == 1 and isinstance(got[0], Skipped)
+    renderer._deliver(("view", slot, ("late",), real))  # (the real answer, late: nothing happens)
+    assert len(got) == 1
+
+
 def test_a_page_that_stops_its_process(app, renderer, slow_pdf):
     """A process that dies while it draws a page (here, killed from outside): the page is skipped,
     the window does not draw it itself, and the other pages are drawn by a new process."""
