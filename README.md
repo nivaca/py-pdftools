@@ -580,7 +580,8 @@ documents open at the end) goes in the same file, after the settings, in
 the tables `[window]` and `[impose]`; older versions kept it in a second
 file, `py-pdftools.conf`, which is moved into `config.toml` at the first
 start. Each setting is checked when it is read, so a file edited by hand
-can't stop the program. Each page of Settings has Reset this page, and
+can't stop the program. Each page of Settings has Help, a page of the web
+browser that explains every setting (in English or Spanish), and Reset this page, and
 Settings > Reset to defaults puts every page back as it was at first, at
 once (after a warning; the language, the recent files and the places of the
 documents stay). Help > Reset all settings puts them all back to

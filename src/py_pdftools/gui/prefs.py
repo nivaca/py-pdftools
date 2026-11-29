@@ -309,6 +309,10 @@ class SettingsDialog(QDialog):
         self.reset_page_button.setToolTip(tr("The settings of the page shown as they were at first (they take "
                                              "effect with OK or Apply)"))
         self.reset_page_button.clicked.connect(self._reset_shown_page)
+        # La ayuda: una página web con cada ajuste explicado, abierta en la sección de la página visible
+        self.help_button = buttons.addButton(QDialogButtonBox.StandardButton.Help)
+        self.help_button.setToolTip(tr("What each setting of this page does, in a page of the web browser"))
+        self.help_button.clicked.connect(self.show_help)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         outer = QVBoxLayout(self)
@@ -406,6 +410,35 @@ class SettingsDialog(QDialog):
     def _reset_shown_page(self, *_):
         self.reset_page(self.pages_tabs.currentIndex())
 
+    # (the sections of the help, in the order of the pages: help/settings_LANG.html)
+    HELP_SECTIONS = ("general", "appearance", "documents", "annotations", "ocr", "colours", "shortcuts",
+                     "categories", "performance")
+
+    def help_url(self, index: int | None = None):
+        """The help of the settings (in the language of the interface, else English), at the section of page
+        INDEX (the one shown, if None)."""
+        from pathlib import Path
+
+        from PySide6.QtCore import QUrl
+
+        from ..core import interface
+
+        folder = Path(__file__).resolve().parent.parent / "help"
+        page = folder / f"settings_{interface.code()}.html"
+        if not page.is_file():
+            page = folder / "settings_en.html"
+        index = self.pages_tabs.currentIndex() if index is None else index
+        url = QUrl.fromLocalFile(str(page))
+        if 0 <= index < len(self.HELP_SECTIONS):
+            url.setFragment(self.HELP_SECTIONS[index])
+        return url
+
+    def show_help(self, *_) -> bool:
+        """The help of the page shown, in the browser."""
+        from PySide6.QtGui import QDesktopServices
+
+        return QDesktopServices.openUrl(self.help_url())
+
     def _watch(self, buttons: QDialogButtonBox):
         """Any change in any page turns Apply on (the buttons of the row at the bottom are not changes)."""
         from PySide6.QtWidgets import QAbstractButton, QKeySequenceEdit
@@ -430,7 +463,8 @@ class SettingsDialog(QDialog):
             w.itemChanged.connect(changed)
         for w in self.findChildren(QAbstractButton):
             if w not in own and not isinstance(w, QCheckBox) \
-                    and w is not self.__dict__.get("reset_page_button"):
+                    and w is not self.__dict__.get("reset_page_button") \
+                    and w is not self.__dict__.get("help_button"):
                 w.clicked.connect(changed)  # (los colores, Como era al principio...)
 
     def apply(self) -> bool:

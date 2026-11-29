@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>py-pdftools: la configuración</title>
+<style>
+:root { --bg: #ffffff; --fg: #1e1e1e; --muted: #5f6368; --rule: #d0d4d9; --accent: #1e5fa8; --box: #f4f6f8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1f22; --fg: #e6e6e6; --muted: #a0a4aa; --rule: #3a3d42; --accent: #7ab0f0; --box: #2a2c30; }
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; margin: 0; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
+h2 { font-size: 1.25rem; margin: 2.4rem 0 .6rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+nav { background: var(--box); border-radius: 6px; padding: .6rem 1rem; margin: 1rem 0; }
+nav a { margin-right: .9rem; white-space: nowrap; }
+a { color: var(--accent); }
+dl { margin: 0; }
+dt { font-weight: 600; margin-top: 1rem; }
+dd { margin: .2rem 0 0 1.2rem; }
+.usual { color: var(--muted); font-size: .92rem; }
+.intro { color: var(--muted); }
+kbd { font: .9em ui-monospace, monospace; background: var(--box); border: 1px solid var(--rule); border-radius: 3px; padding: 0 .3em; }
+code { font: .92em ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<main>
+<h1>La configuración de py-pdftools</h1>
+<p class="intro">Qué hace cada ajuste de <b>Configuración</b> (<kbd>Ctrl+,</kbd>). Nada cambia hasta pulsar
+<b>Aceptar</b> o <b>Aplicar</b>. <b>Restablecer esta página…</b>, al pie del diálogo, devuelve los ajustes de la
+página visible a como eran al principio; <b>Configuración &gt; Restablecer los valores de fábrica…</b> lo hace con
+todas las páginas. Los ajustes se guardan en el archivo <code>config.toml</code>, cuyo lugar indica la página
+General.</p>
+<nav>
+<a href="#general">General</a> <a href="#appearance">Aspecto</a> <a href="#documents">Documentos</a>
+<a href="#annotations">Anotaciones</a> <a href="#ocr">OCR</a> <a href="#colours">Colores</a>
+<a href="#shortcuts">Atajos</a> <a href="#categories">Categorías</a> <a href="#performance">Rendimiento</a>
+</nav>
+
+<h2 id="general">General</h2>
+<dl>
+<dt>Autor</dt>
+<dd>Su nombre, que se escribe en cada anotación nueva como su autor. Otros programas de PDF lo muestran junto a
+la anotación. <span class="usual">Al principio: vacío.</span></dd>
+<dt>Copia de recuperación cada</dt>
+<dd>Con qué frecuencia se guarda aparte una copia de las anotaciones aún no guardadas. Si el programa se detiene
+antes de guardarlas (un fallo, un corte de luz), las ofrece de nuevo la próxima vez que se abre el documento.
+<b>Nunca</b> apaga las copias. <span class="usual">Al principio: 2 minutos.</span></dd>
+<dt>Seguir funcionando en segundo plano, para abrir antes los documentos</dt>
+<dd>Al cerrar la última ventana, py-pdftools sigue funcionando, con un icono en la bandeja del sistema si la hay,
+y el siguiente documento se abre enseguida. <b>Archivo &gt; Salir</b> lo termina. <span class="usual">Al
+principio: desactivado.</span></dd>
+<dt>Empezar al iniciar la sesión, en la bandeja del sistema</dt>
+<dd>py-pdftools arranca al iniciar la sesión, sin ventana, y espera en segundo plano, de modo que también el
+primer documento se abre enseguida. Necesita el ajuste anterior, y lo marca. <span class="usual">Al principio:
+desactivado.</span></dd>
+<dt>Reabrir los archivos que estaban abiertos al cerrar py-pdftools</dt>
+<dd>Al arrancar, se abren de nuevo los documentos de la última sesión, cada uno en su lugar. <span
+class="usual">Al principio: desactivado.</span></dd>
+<dt>Abrir los documentos en pestañas de una sola ventana</dt>
+<dd>Cada documento que se abre va a una pestaña de la ventana, en lugar de a una ventana propia. (Un documento
+que hace el programa, como una copia con texto buscable, se abre siempre en una pestaña nueva.) <span
+class="usual">Al principio: desactivado.</span></dd>
+<dt>Mostrar la barra de las pestañas con un solo documento abierto</dt>
+<dd>La barra de las pestañas queda a la vista aun con un solo documento; desactivado, aparece solo cuando hay
+dos o más. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Avisar antes de cerrar varios documentos a la vez</dt>
+<dd>Salir, o cerrar una ventana de pestañas, con más de un documento abierto pregunta antes. <span
+class="usual">Al principio: activado.</span></dd>
+<dt>Mostrar una barra pequeña junto al texto seleccionado</dt>
+<dd>Cuando se selecciona texto con la herramienta Seleccionar texto, aparece debajo una barra pequeña con
+Resaltar, Subrayar, Tachar y Copiar, para hacerlo con un clic. <span class="usual">Al principio:
+activado.</span></dd>
+<dt>Recargar los documentos cuando sus archivos cambian en el disco</dt>
+<dd>Cuando otro programa cambia un documento abierto, se abre de nuevo: enseguida si aquí no hay nada sin
+guardar; si no, después de preguntar. <span class="usual">Al principio: activado.</span></dd>
+<dt>Devolver las herramientas a como estaban al principio</dt>
+<dd>Marcado, <b>Aceptar</b> deshace lo que usted cambió en las herramientas de anotación: el color, el relleno,
+la opacidad, el grosor y los trazos de la línea, la letra, el tamaño y la alineación de su texto, los extremos
+de las líneas, el icono de una nota, el sello, y si una herramienta queda elegida después de una anotación. Su
+nombre, los colores de los menús, los atajos, las categorías, sus sellos y firmas, y las anotaciones ya hechas no
+se tocan. La casilla se desmarca sola después.</dd>
+</dl>
+
+<h2 id="appearance">Aspecto</h2>
+<dl>
+<dt>Tema</dt>
+<dd>Los colores de la ventana: <b>Como el sistema</b>, o uno de los del programa (Claros, Oscuros, Alto
+contraste, Nord, Solarized claro y oscuro, Sepia). Solo cambia la ventana; las páginas conservan sus colores
+(para ellas está <b>Ver &gt; Colores de lectura</b>). <span class="usual">Al principio: Como el
+sistema.</span></dd>
+<dt>Iconos</dt>
+<dd>Los iconos de los botones y los menús: los del tema de iconos del escritorio, los propios del programa en
+todas partes, u otro tema de iconos instalado. <span class="usual">Al principio: Como el escritorio.</span></dd>
+<dt>Tamaño de la interfaz</dt>
+<dd>El tamaño de las letras de los menús, los paneles y los diálogos, de 90&nbsp;% a 150&nbsp;%. <span
+class="usual">Al principio: 100&nbsp;%.</span></dd>
+<dt>Texto de las páginas</dt>
+<dd>Qué tan nítidas se ven las letras de las páginas. MuPDF dibuja sus bordes suaves, sin ajustarlos a los
+píxeles como las letras del escritorio; <b>Más nítido</b> y <b>Lo más nítido</b> oscurecen esos bordes y los
+hacen más firmes (las imágenes también se afinan un poco). <span class="usual">Al principio: Más
+nítido.</span></dd>
+<dt>Idioma</dt>
+<dd>El idioma de la ventana y de la línea de órdenes: inglés o español. Cambia al cerrar el diálogo.
+(Restablecer esta página lo deja como está.)</dd>
+<dt>Mostrar un consejo de lo que se puede hacer al elegir un modo</dt>
+<dd>Una nota breve sobre las páginas, unos segundos, cada vez que se elige un modo. <b>Ayuda &gt; Consejos de
+este modo</b> (<kbd>F1</kbd>) la muestra en cualquier momento. <span class="usual">Al principio:
+desactivado.</span></dd>
+<dt>Mostrar el panel de anotaciones al elegir el modo Anotar</dt>
+<dd>Desactivado, el panel queda oculto hasta que <b>Ver &gt; Paneles &gt; Panel de anotaciones</b>
+(<kbd>F4</kbd>) lo muestra. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Mostrar las ayudas emergentes</dt>
+<dd>Lo que hace un botón, un menú o un campo, cuando el ratón se detiene sobre él. Las barras de herramientas
+muestran siempre las suyas. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Estilo de los botones, Tamaño de los iconos</dt>
+<dd>Si los botones de las barras muestran su icono, su nombre o los dos, y qué tamaño tienen los iconos (de 16
+a 48 píxeles). <span class="usual">Al principio: solo iconos, pequeño (16).</span></dd>
+<dt>Bloquear las barras de herramientas</dt>
+<dd>Las barras no pueden arrastrarse a otro lugar por descuido. <span class="usual">Al principio:
+desactivado.</span></dd>
+</dl>
+
+<h2 id="documents">Documentos</h2>
+<dl>
+<dt>Zoom inicial</dt>
+<dd>El zoom de un documento que se abre por primera vez: lo que pide el documento, la página entera, el ancho
+de la página o el tamaño real. Un documento abierto antes se abre como se dejó, si eso se recuerda. <span
+class="usual">Al principio: Lo que pide el documento.</span></dd>
+<dt>Recordar la página, el zoom y la disposición de cada documento</dt>
+<dd>Cada documento se abre de nuevo en la página y con el zoom en que se dejó, y con sus páginas dispuestas como
+estaban: una debajo de otra o una a la vez, dos lado a lado, los márgenes recortados, la vista girada. <span
+class="usual">Al principio: activado.</span></dd>
+<dt>Solapamiento al pasar una pantalla</dt>
+<dd>Cuánto de la ventana dejan a la vista <b>Bajar una pantalla</b> y <b>Subir una pantalla</b>
+(<kbd>Mayús+AvPág</kbd>, <kbd>Mayús+RePág</kbd>), para que las últimas líneas leídas sigan ahí; de nada a la
+mitad. <span class="usual">Al principio: 10&nbsp;%.</span></dd>
+<dt>Preguntar antes de abrir una dirección web o de correo</dt>
+<dd>Un clic en un enlace a la web, o en una dirección escrita en el texto, pregunta antes de que el navegador o
+el programa de correo la abran. <span class="usual">Al principio: activado.</span></dd>
+<dt>Mostrar una imagen de adonde va un enlace, con el puntero sobre él</dt>
+<dd>Con el puntero un momento sobre un enlace dentro del documento (o un marcador), aparece a su lado una imagen
+del lugar adonde va: una nota, una figura, una referencia, leídas sin dejar la página. <span class="usual">Al
+principio: activado.</span></dd>
+<dt>Buscar la selección en</dt>
+<dd>Los sitios de <b>Buscar en</b>, en el menú del texto seleccionado: uno en cada línea, su nombre, una barra
+y su dirección, con <code>{q}</code> donde va el texto, como en <code>DLE (RAE) | https://dle.rae.es/{q}</code>.
+Solo se aceptan direcciones de la web. <b>Restablecer los sitios de siempre</b> devuelve Wikipedia, Wiktionary,
+Logeion, Perseus (latín y griego), el DLE, WorldCat y Google Books.</dd>
+<dt>Archivos recientes que se guardan</dt>
+<dd>Cuántos documentos muestra <b>Archivo &gt; Abrir reciente</b>; <b>Vaciar los archivos recientes</b> vacía
+la lista ahora. <span class="usual">Al principio: 10.</span></dd>
+<dt>Los diálogos de abrir y guardar empiezan en</dt>
+<dd>La carpeta que muestran primero los diálogos de archivos: la última usada, o la del documento abierto.
+<span class="usual">Al principio: La última carpeta usada.</span></dd>
+</dl>
+
+<h2 id="annotations">Anotaciones</h2>
+<dl>
+<dt>Guardar las anotaciones de este documento en un archivo aparte</dt>
+<dd>Para el documento abierto: sus anotaciones se guardan en un archivo propio junto a él
+(<code>.NOMBRE.pdf.pdfnotes</code>), y el PDF queda exactamente como estaba; sin marcar, se guardan en el PDF
+mismo. Cambiarlo las guarda enseguida, al aplicar la configuración. Restablecer esta página lo deja como
+está.</dd>
+<dt>Guardar las de los documentos nuevos en un archivo aparte</dt>
+<dd>Lo mismo para los documentos que aún no tienen archivo aparte; uno que ya lo tiene se guarda siempre allí.
+<span class="usual">Al principio: desactivado (en el PDF).</span></dd>
+<dt>Ocultar los archivos aparte de anotaciones</dt>
+<dd>Su nombre empieza con un punto, que Linux y macOS ocultan, y se marcan ocultos en Windows; un archivo ya
+guardado cambia en su próximo guardado. <span class="usual">Al principio: activado.</span></dd>
+<dt>Presión del lápiz</dt>
+<dd>Cómo cuenta la presión del lápiz de una tableta: una vez por dibujo, según su primer trazo; a lo largo de
+cada trazo, cortado en piezas de distinto grosor; o nada. La punta de borrar del lápiz siempre borra. <span
+class="usual">Al principio: una vez por dibujo.</span></dd>
+<dt>Toque del lápiz</dt>
+<dd>Cuánto debe apretar el lápiz: suave, normal o firme. <span class="usual">Al principio: Normal.</span></dd>
+<dt>Botón lateral del lápiz</dt>
+<dd>Lo que hace el botón del costado del lápiz: mueve la página mientras se mantiene apretado, o funciona como
+un clic derecho. <span class="usual">Al principio: mueve la página.</span></dd>
+<dt>Estabilizar el trazo</dt>
+<dd>Una línea más firme para las herramientas A mano alzada y Resaltado a mano alzada, con el ratón o un lápiz:
+la línea sigue al puntero unos píxeles por detrás, como una cuerda de la que se tira, y deja fuera el temblor de
+la mano; el trazo acaba igualmente donde se levantó el lápiz. <b>Un poco</b> deja 6 píxeles, <b>Más</b> 14.
+<span class="usual">Al principio: no.</span></dd>
+</dl>
+
+<h2 id="ocr">OCR</h2>
+<dl>
+<dt>Idiomas del OCR</dt>
+<dd>Los idiomas del texto de las páginas escaneadas, con los nombres de tesseract, varios unidos con
+<code>+</code> (<code>lat+spa</code>); el principal primero. La línea de abajo dice qué tiene instalado
+tesseract (★: un modelo más preciso). <b>Idiomas del OCR…</b> descarga otros idiomas, los modelos más precisos
+y <code>osd</code>, que gira las páginas. <span class="usual">Al principio: eng.</span></dd>
+<dt>Girar las páginas que estén de lado o al revés</dt>
+<dd>Antes de leer una página, tesseract halla cómo está y la pone derecha (también en el documento). Necesita el
+modelo <code>osd</code>. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Revisar las palabras dudosas antes de escribir el texto</dt>
+<dd>Las palabras leídas con poca confianza se muestran, cada una junto a su imagen, para corregirlas antes de que
+el texto entre en el documento. <span class="usual">Al principio: activado.</span></dd>
+<dt>Dudosa por debajo de</dt>
+<dd>Una palabra leída con menos confianza que esta es dudosa. <span class="usual">Al principio:
+60&nbsp;%.</span></dd>
+<dt>Leer las páginas a</dt>
+<dd>La resolución a la que se dibujan las páginas para tesseract: 200, 300, 400 o 600 puntos por pulgada. Más
+alta lee mejor las letras pequeñas o tenues, y tarda más. <span class="usual">Al principio: 300.</span></dd>
+<dt>La página es</dt>
+<dd>Cómo corta tesseract la página en líneas: <b>Automática</b> (la página como viene, con columnas y párrafos),
+<b>Una sola columna de texto</b>, <b>Un solo bloque de texto</b> o <b>Texto disperso</b>, sin orden
+(etiquetas, tablas, mapas). Vale la pena probar otra cuando el texto sale desordenado o con huecos. <span
+class="usual">Al principio: Automática.</span></dd>
+<dt>Páginas leídas a la vez</dt>
+<dd>Cuántas páginas se leen al mismo tiempo, cada una en un proceso propio. <span class="usual">Al principio:
+las que convengan al computador (la mitad de sus procesadores).</span></dd>
+</dl>
+<p>El panel del modo OCR empieza con estos valores, y puede cambiarlos para una lectura. Las copias con texto
+buscable leen también con ellos, y <code>py-pdftools ocr</code> con su resolución, su forma de página y sus
+páginas a la vez.</p>
+
+<h2 id="colours">Colores</h2>
+<p>Los nueve colores que ofrecen los menús de las anotaciones (un resaltado, el color de una nota…), y lo que
+significa cada uno para usted: el significado se muestra junto al nombre del color, de modo que un color puede
+indicar una clase de nota (amarillo, Importante; verde, Definiciones y conceptos…). Un clic en un color elige
+otro; el campo de al lado guarda su significado. <b>Los colores habituales</b> devuelve los colores y
+significados del principio.</p>
+
+<h2 id="shortcuts">Atajos</h2>
+<p>Las teclas de las herramientas y de algunas acciones (Seleccionar, Mano, Resaltar, Nota, Copiar…). Haga clic
+en el campo de una acción y pulse la tecla nueva; la cruz lo vacía. Dos acciones no pueden compartir una tecla:
+<b>Aceptar</b> dice cuáles y espera. <b>Las teclas habituales</b> las devuelve todas. (Las teclas de los menús no
+están aquí: son las que muestran los menús.)</p>
+
+<h2 id="categories">Categorías</h2>
+<p>Las categorías en que puede ponerse una anotación, en sus propiedades, una en cada línea (por ejemplo:
+Fuentes primarias, Preguntas). El panel de las anotaciones puede luego filtrar por ellas. <b>Las categorías
+habituales</b> devuelve las del principio, que cambian con el idioma.</p>
+
+<h2 id="performance">Rendimiento</h2>
+<dl>
+<dt>Memoria</dt>
+<dd>Cuánta memoria puede usar la ventana: <b>Baja</b>, <b>Normal</b>, <b>Alta</b> o <b>Todas las páginas</b>.
+Más deja más páginas dibujadas, y dibuja más adelante, de modo que va más rápido. El número de procesos que
+dibujan las páginas cambia la próxima vez que arranca py-pdftools. <span class="usual">Al principio:
+Normal.</span></dd>
+<dt>Efectos de transparencia</dt>
+<dd>Selecciones dibujadas con transparencia; sin ella, como contornos, que es más rápido en un computador lento.
+<span class="usual">Al principio: activado.</span></dd>
+<dt>Suavizar el texto, Suavizar los gráficos (antialiasing)</dt>
+<dd>Los bordes de las letras y de las líneas, dibujados suaves. Desactivados, salen dentados pero algo más
+rápido. <span class="usual">Al principio: activados.</span></dd>
+<dt>Animar el zoom y el desplazamiento con la rueda</dt>
+<dd>El zoom crece o se reduce en unos pocos pasos, y la rueda se desliza, en lugar de saltar. <span
+class="usual">Al principio: activado.</span></dd>
+<dt>Dibujar las páginas con la tarjeta gráfica (OpenGL)</dt>
+<dd>Desplazamiento y zoom más suaves: las imágenes de las páginas las mueve y escala la tarjeta gráfica. Cambia
+la próxima vez que arranca py-pdftools; si las páginas se ven entonces negras o parpadean, desactívelo de
+nuevo. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Guardar las miniaturas en el disco</dt>
+<dd>Un documento escaneado que se abre de nuevo muestra sus miniaturas enseguida, en lugar de dibujarlas otra
+vez. Se guardan en la carpeta de caché, a lo sumo 200&nbsp;MB, y se borran todas al escribir una copia censurada
+o al desactivar esto, porque seguirían mostrando lo que la censura cubre. <span class="usual">Al principio:
+desactivado.</span></dd>
+<dt>Dibujar las páginas con</dt>
+<dd>El motor que dibuja las páginas en la pantalla, en las miniaturas y en la presentación: <b>MuPDF</b>,
+<b>PDFium</b> (el motor de Chrome) o <b>Poppler</b> (el de Okular). Solo cambia cómo se ven las páginas:
+anotar, buscar, guardar e imprimir son iguales con todos. Un motor que falta aquí aparece desactivado, con lo
+que necesita. <span class="usual">Al principio: MuPDF.</span></dd>
+<dt>Preguntar qué motor al abrir un documento</dt>
+<dd>Cuando aquí puede dibujar más de un motor, cada documento que se abre pregunta cuál; el elegido arriba va
+primero. <span class="usual">Al principio: desactivado.</span></dd>
+</dl>
+</main>
+</body>
+</html>

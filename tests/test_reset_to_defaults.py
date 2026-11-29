@@ -59,3 +59,35 @@ def test_everything(window, monkeypatch):
     assert config.get("interface") == "es"  # (the language stays)
     assert window.a_reset_defaults.text() == "Reset to defaults…"
     assert window.a_reset_settings.text() == "Reset all settings…"  # (Help: the full reset, as before)
+
+
+def test_the_help_of_each_page(window, monkeypatch):
+    """Help, on every page of Settings: the page of the web browser with every setting explained, in the
+    language of the interface, at the section of the page shown."""
+    from pathlib import Path
+
+    from PySide6.QtGui import QDesktopServices
+
+    from py_pdftools.core import interface
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    d = SettingsDialog(window.prefs, window)
+    assert d.pages_tabs.count() == len(d.HELP_SECTIONS)
+    for i, section in enumerate(d.HELP_SECTIONS):
+        url = d.help_url(i)
+        page = Path(url.toLocalFile())
+        assert page.name == "settings_en.html" and url.fragment() == section
+        assert f'id="{section}"' in page.read_text(encoding="utf-8")
+    spanish = Path(d.help_url(0).toLocalFile()).with_name("settings_es.html").read_text(encoding="utf-8")
+    assert all(f'id="{s}"' in spanish for s in d.HELP_SECTIONS)
+    opened = []
+    monkeypatch.setattr(QDesktopServices, "openUrl", staticmethod(lambda url: opened.append(url) or True))
+    d.pages_tabs.setCurrentIndex(4)
+    d.help_button.click()
+    assert opened and opened[0].fragment() == "ocr"
+    interface.use("es")
+    try:
+        assert d.help_url(0).toLocalFile().endswith("settings_es.html")
+    finally:
+        interface.use("en")
+    d.deleteLater()

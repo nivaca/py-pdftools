@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>py-pdftools: the settings</title>
+<style>
+:root { --bg: #ffffff; --fg: #1e1e1e; --muted: #5f6368; --rule: #d0d4d9; --accent: #1e5fa8; --box: #f4f6f8; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1f22; --fg: #e6e6e6; --muted: #a0a4aa; --rule: #3a3d42; --accent: #7ab0f0; --box: #2a2c30; }
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; margin: 0; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
+h2 { font-size: 1.25rem; margin: 2.4rem 0 .6rem; padding-top: .8rem; border-top: 1px solid var(--rule); }
+nav { background: var(--box); border-radius: 6px; padding: .6rem 1rem; margin: 1rem 0; }
+nav a { margin-right: .9rem; white-space: nowrap; }
+a { color: var(--accent); }
+dl { margin: 0; }
+dt { font-weight: 600; margin-top: 1rem; }
+dd { margin: .2rem 0 0 1.2rem; }
+.usual { color: var(--muted); font-size: .92rem; }
+.intro { color: var(--muted); }
+kbd { font: .9em ui-monospace, monospace; background: var(--box); border: 1px solid var(--rule); border-radius: 3px; padding: 0 .3em; }
+code { font: .92em ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<main>
+<h1>The settings of py-pdftools</h1>
+<p class="intro">What each setting of <b>Settings</b> (<kbd>Ctrl+,</kbd>) does. Nothing changes until
+<b>OK</b> or <b>Apply</b> is pressed. <b>Reset this page…</b>, at the bottom of the dialog, puts the settings
+of the page shown back as they were at first; <b>Settings &gt; Reset to defaults…</b> does it for every page.
+The settings are kept in the file <code>config.toml</code>, whose place the page General shows.</p>
+<nav>
+<a href="#general">General</a> <a href="#appearance">Appearance</a> <a href="#documents">Documents</a>
+<a href="#annotations">Annotations</a> <a href="#ocr">OCR</a> <a href="#colours">Colours</a>
+<a href="#shortcuts">Shortcuts</a> <a href="#categories">Categories</a> <a href="#performance">Performance</a>
+</nav>
+
+<h2 id="general">General</h2>
+<dl>
+<dt>Author</dt>
+<dd>Your name, written in every new annotation as its author. Other PDF programs show it beside the
+annotation. <span class="usual">At first: empty.</span></dd>
+<dt>Recovery copy every</dt>
+<dd>How often a copy of the annotations not yet saved is kept aside. If the program stops before they are
+saved (a crash, a power cut), it offers them back the next time the document is opened. <b>Never</b> turns the
+copies off. <span class="usual">At first: 2 minutes.</span></dd>
+<dt>Keep running in the background, to open documents faster</dt>
+<dd>When the last window is closed, py-pdftools goes on running, with an icon in the system tray where there
+is one, and the next document opens at once. <b>File &gt; Quit</b> ends it. <span class="usual">At first:
+off.</span></dd>
+<dt>Start at login, in the system tray</dt>
+<dd>py-pdftools starts when you log in, without a window, and waits in the background, so that even the first
+document opens at once. It needs the setting above, and ticks it. <span class="usual">At first: off.</span></dd>
+<dt>Reopen the files that were open when py-pdftools last closed</dt>
+<dd>At the start, the documents of the last session open again, each at its place. <span class="usual">At
+first: off.</span></dd>
+<dt>Open documents in tabs of one window</dt>
+<dd>Every document opened goes into a tab of the window, instead of a window of its own. (A document the
+program makes, such as a searchable copy, always opens in a new tab.) <span class="usual">At first:
+off.</span></dd>
+<dt>Show the tabbar with only one document open</dt>
+<dd>The bar of the tabs stays in sight even with a single document; off, it shows only when there are two or
+more. <span class="usual">At first: off.</span></dd>
+<dt>Warn before closing several documents at once</dt>
+<dd>Quitting, or closing a window of tabs, with more than one document open asks first. <span class="usual">At
+first: on.</span></dd>
+<dt>Show a small toolbar beside the text selected</dt>
+<dd>When text is selected with the tool Select text, a small bar shows under it, with Highlight, Underline,
+Strike out and Copy, to do it with one click. <span class="usual">At first: on.</span></dd>
+<dt>Reload documents when their files change on disk</dt>
+<dd>When another program changes a document that is open, it is opened again: at once if nothing is unsaved
+here, else after asking. <span class="usual">At first: on.</span></dd>
+<dt>Put the tools back as they were at first</dt>
+<dd>Ticked, <b>OK</b> undoes what you changed in the annotation tools: the colour, fill, opacity, line width
+and dashes, the font, size and alignment of their text, the ends of lines, the icon of a note, the stamp, and
+whether a tool stays chosen after one annotation. Your name, the colours of the menus, the shortcuts, the
+categories, your stamps and signatures, and the annotations already made are not touched. The box unticks
+itself afterwards.</dd>
+</dl>
+
+<h2 id="appearance">Appearance</h2>
+<dl>
+<dt>Theme</dt>
+<dd>The colours of the window: <b>As the system</b>, or one of the program's own (Light, Dark, High
+contrast, Nord, Solarized light and dark, Sepia). Only the window changes; the pages keep their colours (for
+those, <b>View &gt; Reading colours</b>). <span class="usual">At first: As the system.</span></dd>
+<dt>Icons</dt>
+<dd>The icons of the buttons and menus: those of the desktop's icon theme, the program's own everywhere, or
+another icon theme installed. <span class="usual">At first: As the desktop.</span></dd>
+<dt>Interface size</dt>
+<dd>The size of the letters of the menus, panels and dialogs, from 90&nbsp;% to 150&nbsp;%. <span
+class="usual">At first: 100&nbsp;%.</span></dd>
+<dt>Text on the pages</dt>
+<dd>How sharp the letters of the pages look. MuPDF draws their edges soft, not snapped to the pixels as the
+desktop's fonts are; <b>Sharper</b> and <b>Sharpest</b> darken those edges and make them steeper (pictures get
+a little sharper too). <span class="usual">At first: Sharper.</span></dd>
+<dt>Language</dt>
+<dd>The language of the window and of the command line: English or Spanish. It changes when the dialog
+closes. (Reset this page leaves it as it is.)</dd>
+<dt>Show a hint of what can be done when a mode is chosen</dt>
+<dd>A short note over the pages, for a few seconds, each time a mode is chosen. <b>Help &gt; Tips for this
+mode</b> (<kbd>F1</kbd>) shows it at any time. <span class="usual">At first: off.</span></dd>
+<dt>Show the Annotations panel when the mode Annotate is chosen</dt>
+<dd>Off, the panel stays hidden until <b>View &gt; Panels &gt; Annotations panel</b> (<kbd>F4</kbd>) shows it.
+<span class="usual">At first: off.</span></dd>
+<dt>Show tooltips</dt>
+<dd>What a button, menu or field does, when the mouse rests on it. The toolbars always show theirs. <span
+class="usual">At first: off.</span></dd>
+<dt>Toolbar button style, Toolbar icon size</dt>
+<dd>Whether the buttons of the toolbars show their icon, their name, or both, and how large the icons are
+(16 to 48 pixels). <span class="usual">At first: icons only, small (16).</span></dd>
+<dt>Lock the toolbars</dt>
+<dd>The toolbars can't be dragged elsewhere by mistake. <span class="usual">At first: off.</span></dd>
+</dl>
+
+<h2 id="documents">Documents</h2>
+<dl>
+<dt>Default zoom</dt>
+<dd>The zoom of a document opened for the first time: as the document asks, the whole page, the width of the
+page, or actual size. A document opened before opens as it was left, if that is remembered. <span
+class="usual">At first: As the document asks.</span></dd>
+<dt>Restore the last page, zoom and layout of each document</dt>
+<dd>Each document opens again at the page and zoom where it was left, with its pages laid out as they were:
+one under another or one at a time, two side by side, the margins trimmed, the view turned. <span
+class="usual">At first: on.</span></dd>
+<dt>Overlap when scrolling a screen</dt>
+<dd>How much of the window <b>Down a screen</b> and <b>Up a screen</b> (<kbd>Shift+Page Down</kbd>,
+<kbd>Shift+Page Up</kbd>) keep in sight, so that the last lines read are still there; from none to half.
+<span class="usual">At first: 10&nbsp;%.</span></dd>
+<dt>Ask before opening a web or mail address</dt>
+<dd>A click on a link to the web, or on an address written in the text, asks before the browser or the mail
+program opens it. <span class="usual">At first: on.</span></dd>
+<dt>Show a picture of where a link goes, with the pointer over it</dt>
+<dd>With the pointer a moment over a link inside the document (or a bookmark), a picture of the place it goes
+to shows beside it: a note, a figure, a reference, read without leaving the page. <span class="usual">At first:
+on.</span></dd>
+<dt>Look up the selection in</dt>
+<dd>The sites of <b>Look up</b>, in the menu of the text selected: one on each line, its name, a bar, and its
+address, with <code>{q}</code> where the text goes, as in <code>DLE (RAE) | https://dle.rae.es/{q}</code>.
+Only addresses of the web are taken. <b>Restore the usual sites</b> brings back Wikipedia, Wiktionary,
+Logeion, Perseus (Latin and Greek), the DLE, WorldCat and Google Books.</dd>
+<dt>Recent files to keep</dt>
+<dd>How many documents <b>File &gt; Open recent</b> lists; <b>Clear recent files</b> empties the list now.
+<span class="usual">At first: 10.</span></dd>
+<dt>Open and save dialogs start in</dt>
+<dd>The folder the dialogs of files show first: the last one used, or that of the document open. <span
+class="usual">At first: The last folder used.</span></dd>
+</dl>
+
+<h2 id="annotations">Annotations</h2>
+<dl>
+<dt>Save the annotations of this document in a separate file</dt>
+<dd>For the document open: its annotations are kept in a file of their own beside it
+(<code>.NAME.pdf.pdfnotes</code>), and the PDF stays exactly as it was; unticked, they are saved in the PDF
+itself. Changing it saves them at once, when the settings are applied. Reset this page leaves it as it is.</dd>
+<dt>Save those of new documents in a separate file</dt>
+<dd>The same for documents that have no separate file yet; a document that has one is always saved there.
+<span class="usual">At first: off (in the PDF).</span></dd>
+<dt>Hide the separate files of annotations</dt>
+<dd>Their name begins with a dot, which Linux and macOS hide, and they are marked hidden on Windows; a file
+already saved changes at its next save. <span class="usual">At first: on.</span></dd>
+<dt>Pen pressure</dt>
+<dd>How the pressure of a tablet's pen counts: once for each drawing, by its first stroke; along each stroke,
+cut into pieces of different widths; or not at all. The eraser end of the pen always erases. <span
+class="usual">At first: once for each drawing.</span></dd>
+<dt>Pen touch</dt>
+<dd>How hard the pen must press: soft, normal or firm. <span class="usual">At first: Normal.</span></dd>
+<dt>Pen side button</dt>
+<dd>What the button on the side of the pen does: moves the page while it is held, or works as a right click.
+<span class="usual">At first: moves the page.</span></dd>
+<dt>Steady the stroke</dt>
+<dd>A steadier line for the tools Freehand and Freehand highlight, with the mouse or a pen: the line follows
+the pointer a few pixels behind it, as a string pulled along, and leaves out the trembling of the hand; the
+stroke still ends where the pen was lifted. <b>A little</b> keeps 6 pixels, <b>More</b> 14. <span
+class="usual">At first: off.</span></dd>
+</dl>
+
+<h2 id="ocr">OCR</h2>
+<dl>
+<dt>OCR languages</dt>
+<dd>The languages of the text of scanned pages, as tesseract names them, several joined with <code>+</code>
+(<code>lat+spa</code>); the main one first. The line below says what tesseract has installed (★: a more
+accurate model). <b>OCR languages…</b> downloads other languages, the more accurate models, and
+<code>osd</code>, which turns the pages. <span class="usual">At first: eng.</span></dd>
+<dt>Turn the pages lying sideways or upside down</dt>
+<dd>Before reading a page, tesseract finds how it lies and turns it upright (in the document too). It needs
+the model <code>osd</code>. <span class="usual">At first: off.</span></dd>
+<dt>Check the doubtful words before the text is written</dt>
+<dd>The words read with little confidence are shown, each beside its picture, to be corrected before the text
+goes into the document. <span class="usual">At first: on.</span></dd>
+<dt>Doubtful below</dt>
+<dd>A word read with less confidence than this is doubtful. <span class="usual">At first: 60&nbsp;%.</span></dd>
+<dt>Read the pages at</dt>
+<dd>The resolution the pages are drawn at for tesseract: 200, 300, 400 or 600 dots per inch. Higher reads
+small or faint letters better, and takes longer. <span class="usual">At first: 300.</span></dd>
+<dt>The page is</dt>
+<dd>How tesseract cuts the page into lines: <b>Automatic</b> (the page as it comes, with columns and
+paragraphs), <b>A single column of text</b>, <b>A single block of text</b>, or <b>Scattered text</b>, in no
+order (labels, tables, maps). Another is worth trying when the text comes out in the wrong order or with
+gaps. <span class="usual">At first: Automatic.</span></dd>
+<dt>Pages read at once</dt>
+<dd>How many pages are read at the same time, each in a process of its own. <span class="usual">At first:
+as many as suit the computer (half its processors).</span></dd>
+</dl>
+<p>The panel of the mode OCR starts with these, and can change them for one reading. The searchable copies
+read with them too, and <code>py-pdftools ocr</code> with their resolution, layout and number of pages.</p>
+
+<h2 id="colours">Colours</h2>
+<p>The nine colours offered in the menus of the annotations (a highlight, the colour of a note…), and what
+each one means to you: the meaning is shown beside the colour's name, so that a colour can stand for a kind of
+note (yellow, Important; green, Definitions and concepts…). A click on a colour chooses another; the field
+beside it holds its meaning. <b>The usual colours</b> puts back the colours and meanings of the start.</p>
+
+<h2 id="shortcuts">Shortcuts</h2>
+<p>The keys of the tools and of some actions (Select, Hand, Highlight, Note, Copy…). Click the field of an
+action and press the new key; the cross empties it. Two actions can't share a key: <b>OK</b> says which and
+waits. <b>The usual keys</b> puts them all back. (The keys of the menus are not here: they are those shown
+in the menus.)</p>
+
+<h2 id="categories">Categories</h2>
+<p>The categories an annotation can be put in, in its properties, one on each line (for example: Primary
+sources, Questions). The panel of the annotations can then filter by them. <b>The usual categories</b> puts
+back those of the start, which change with the language.</p>
+
+<h2 id="performance">Performance</h2>
+<dl>
+<dt>Memory</dt>
+<dd>How much memory the window may use: <b>Low</b>, <b>Normal</b>, <b>High</b> or <b>All pages</b>. More keeps
+more pages drawn, and draws further ahead, so it goes faster. The number of processes that draw the pages
+changes the next time py-pdftools starts. <span class="usual">At first: Normal.</span></dd>
+<dt>Transparency effects</dt>
+<dd>Selections drawn with transparency; without it, as outlines, which is faster on a slow computer. <span
+class="usual">At first: on.</span></dd>
+<dt>Smooth the text, Smooth the graphics (antialiasing)</dt>
+<dd>The edges of letters and of lines drawn smooth. Off, they are jagged but a little faster. <span
+class="usual">At first: on.</span></dd>
+<dt>Animate zooming and scrolling with the wheel</dt>
+<dd>The zoom grows or shrinks in a few steps, and the wheel glides, instead of jumping. <span
+class="usual">At first: on.</span></dd>
+<dt>Draw the pages with the graphics card (OpenGL)</dt>
+<dd>Smoother scrolling and zooming: the pictures of the pages are moved and scaled by the graphics card. It
+changes the next time py-pdftools starts; if the pages then show black or flicker, turn it off again. <span
+class="usual">At first: off.</span></dd>
+<dt>Keep the thumbnails on disk</dt>
+<dd>A scanned document opened again shows its thumbnails at once, instead of drawing them again. They are kept
+in the cache folder, at most 200&nbsp;MB, and all removed when a redacted copy is written or this is turned
+off, since they would still show what the redaction covers. <span class="usual">At first: off.</span></dd>
+<dt>Draw the pages with</dt>
+<dd>The engine that draws the pages on the screen, in the thumbnails and in the presentation: <b>MuPDF</b>,
+<b>PDFium</b> (the engine of Chrome) or <b>Poppler</b> (that of Okular). Only how the pages look changes:
+annotating, finding, saving and printing are the same with all of them. An engine missing here is shown off,
+with what it needs. <span class="usual">At first: MuPDF.</span></dd>
+<dt>Ask which engine when opening a document</dt>
+<dd>When more than one engine can draw here, each document opened asks which; the one chosen above comes
+first. <span class="usual">At first: off.</span></dd>
+</dl>
+</main>
+</body>
+</html>

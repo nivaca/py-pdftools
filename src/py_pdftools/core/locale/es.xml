@@ -15516,4 +15516,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>{dpi} dots per inch</en>
     <tr>{dpi} puntos por pulgada</tr>
   </text>
+  <text>
+    <en>What each setting of this page does, in a page of the web browser</en>
+    <tr>Qué hace cada ajuste de esta página, en una página del navegador web</tr>
+  </text>
 </interface>
