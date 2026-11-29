@@ -55,6 +55,8 @@ Debian package, the RPM, the wheel and the source, are on
   hairlines of tables and drawings don't vanish when zoomed out.
 - View > Page layout > Hide the pictures: the pages drawn with their text and
   drawings only.
+- Ctrl+V pastes a picture copied in another program as a stamp, in the
+  middle of the page, at most half its width.
 
 ## 1.31.0 — 2026-11-29
 

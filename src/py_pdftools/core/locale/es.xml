@@ -17568,4 +17568,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>The pages drawn without their pictures: text and drawings only (faster through large scans); the file doesn't change</en>
     <tr>Las páginas dibujadas sin sus imágenes: solo el texto y los dibujos (más rápido en escaneos grandes); el archivo no cambia</tr>
   </text>
+  <text>
+    <en>Pasted picture</en>
+    <tr>Imagen pegada</tr>
+  </text>
 </interface>

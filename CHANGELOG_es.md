@@ -63,6 +63,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   píxel: las líneas finísimas de tablas y dibujos no desaparecen al alejar.
 - Ver > Disposición de página > Ocultar las imágenes: las páginas dibujadas
   solo con su texto y sus dibujos.
+- Ctrl+V pega como sello una imagen copiada en otro programa, en medio de
+  la página, de media página de ancho a lo sumo.
 
 ## 1.31.0 — 2026-11-29
 

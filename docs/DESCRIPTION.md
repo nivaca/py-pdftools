@@ -3339,6 +3339,11 @@ a copy of the document whose pictures are emptied page by page, as they
 keep one without annotations; the window, drawing by itself, empties a copy
 of the one page.
 
+From SumatraPDF, a picture copied in another program pasted as a stamp.
+The annotations the program copies are on the clipboard too, so Ctrl+V
+pastes a picture only when another program copied last, which Qt knows
+(the program no longer owns the clipboard).
+
 Testing
 -------
 

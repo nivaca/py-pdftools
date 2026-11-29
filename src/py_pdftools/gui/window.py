@@ -799,6 +799,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                              tr("The text selected, its lines joined into one paragraph"))
         self.a_copy_unwrapped.setEnabled(False)
         self.a_paste = self._action(m, tr("Paste"), self.paste)
+        # (una imagen copiada en otro programa también se pega: Pegar se habilita al copiarla; un método, no una
+        # lambda, que retiene la ventana)
+        QApplication.clipboard().dataChanged.connect(self._clipboard_changed)
         self.a_duplicate = self._action(m, tr("Duplicate"), self.duplicate)
         self.m_edit = m
         m.addSeparator()
@@ -3082,9 +3085,51 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         QApplication.clipboard().setText("\n".join(t for t in texts if t))
         self.status(ntr("{count} annotation copied", "{count} annotations copied", len(_CLIPBOARD)))
 
+    def _clipboard_changed(self):
+        try:
+            self.a_paste.setEnabled(self.doc is not None and (bool(_CLIPBOARD) or self._clipboard_picture() is not None))
+        except RuntimeError:  # (the window is going)
+            pass
+
+    def _clipboard_picture(self):
+        """The picture on the clipboard, put there by another program (a screenshot, a figure): None if there is
+        none, or if what was copied last were annotations of this program."""
+        board = QApplication.clipboard()
+        if board.ownsClipboard() or not board.mimeData().hasImage():
+            return None
+        image = board.image()
+        return None if image.isNull() else image
+
+    def paste_picture(self, image=None) -> bool:
+        """A picture of the clipboard (IMAGE, else the clipboard's) as a stamp in the middle of the page in view,
+        as SumatraPDF does: at most half the page wide, its proportions kept; moved and resized as any stamp."""
+        from PySide6.QtCore import QBuffer, QIODevice
+
+        image = image if image is not None else self._clipboard_picture()
+        if image is None or self.doc is None:
+            return False
+        buffer = QBuffer()
+        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+        image.save(buffer, "PNG")
+        page = self.doc[self.page].rect
+        # (a 96 ppp, el tamaño con que se veía en la pantalla, si cabe en media página)
+        w, h = image.width() * 0.75, image.height() * 0.75
+        f = min(1.0, page.width / 2 / w, page.height / 2 / h)
+        w, h = w * f, h * f
+        x0, y0 = (page.width - w) / 2, (page.height - h) / 2
+        rect = (round(x0, 2), round(y0, 2), round(x0 + w, 2), round(y0 + h, 2))
+        a = self.new_annotation("stamp", self.page, rect)
+        # (el rectángulo otra vez: el sello de la herramienta lo hizo a la medida del suyo)
+        a = dataclasses.replace(a, stamp="", image=bytes(buffer.data()), contents=tr("Pasted picture"), rect=rect)
+        self.add(a)
+        return True
+
     def paste(self, offset: float | None = None):
         """The annotations copied, on the page in view: a little apart from where they were if
-        that is this page (marks over text, in the same place)."""
+        that is this page (marks over text, in the same place); or a picture another program copied, as a stamp."""
+        if self._clipboard_picture() is not None and self.doc is not None:
+            self.paste_picture()
+            return
         if not _CLIPBOARD or self.doc is None:
             return
         page = self.doc[self.page].rect
@@ -4717,7 +4762,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._show_storage()
         self.a_clear_all.setEnabled(bool(self.annotations))
         self.a_flatten.setEnabled(any(a.kind not in (annots.OTHER, "redact") for a in self.annotations))
-        self.a_paste.setEnabled(has and bool(_CLIPBOARD))
+        self.a_paste.setEnabled(has and (bool(_CLIPBOARD) or self._clipboard_picture() is not None))
         self.a_prev.setEnabled(has and self.page > 0)
         self.a_next.setEnabled(has and self.page < self.count - 1)
         self.a_undo.setEnabled(bool(self.undo_stack))
