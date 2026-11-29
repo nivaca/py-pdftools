@@ -3057,6 +3057,17 @@ scanner, with SANE's scanimage, as PDF4QT does; I have no scanner, so it
 was tested with a scanimage made for the test, and it is an optional
 feature. All this came out as 1.28.0.
 
+The build of the RPM on Copr then failed: its tests crashed as Python
+ended, after those of the tables, though not on my computer. In a container
+of Fedora set up as Copr's, gdb showed why: the table copied to the
+clipboard was a Qt object made in Python, which Qt deletes only when the
+process ends, after Python is gone. Now Qt makes it, and the HTML is added
+to it. The continuous integration found two more things, in the tests and
+one in the program: on Windows the paths have the other slash, and its
+splitting of a command keeps the quotes, which the editor of SyncTeX would
+have received; on macOS a `#!` line can't hold a path with a space. These
+fixes came out as 1.28.1.
+
 Testing
 -------
 

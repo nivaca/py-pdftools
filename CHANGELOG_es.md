@@ -5,6 +5,15 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.28.1 — 2026-11-29
+
+- Copiar una tabla ya no hace que el programa caiga al cerrarse, en algunos
+  sistemas (las pruebas del RPM fallaban allí, así que 1.28.0 no tuvo RPM
+  en Copr).
+- En Windows funciona una orden del editor para SyncTeX con una parte entre
+  comillas.
+- Pruebas arregladas para Windows y macOS.
+
 ## 1.28.0 — 2026-11-29
 
 - Archivo > Exportar > Tablas escribe las tablas de las páginas (con reglas

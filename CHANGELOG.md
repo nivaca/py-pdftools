@@ -5,6 +5,13 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.28.1 — 2026-11-29
+
+- Copying a table no longer makes the program crash as it closes, on some
+  systems (the RPM's tests failed there, so 1.28.0 had no RPM on Copr).
+- On Windows, an editor command for SyncTeX with a quoted part works.
+- Tests fixed for Windows and macOS.
+
 ## 1.28.0 — 2026-11-29
 
 - File > Export > Tables writes the tables of the pages (with or without
