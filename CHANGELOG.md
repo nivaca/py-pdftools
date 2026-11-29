@@ -5,6 +5,42 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.27.0 — 2026-11-29
+
+- Pages > Another PDF over or under puts the pages of another PDF under
+  these (a letterhead: its first page on the first, its second on the
+  others; a background) or over them (a stamp, a form), as a step that
+  Undo takes back.
+- Pages > Crop the pages crops them in the file: each page to its content,
+  all to one box around their content, by margins, or to an area framed
+  with the tool Picture of an area; or the whole pages again. What lies
+  outside can be removed for good, not only hidden.
+- With the pointer a moment over a link inside the document, or over a
+  bookmark, a picture of where it goes shows beside it.
+- View > Reading bar (Ctrl+Shift+B): a band over the line being read,
+  moved with Down and Up, wider with Shift; it can dim the rest of the
+  page. Next panel and Previous panel are now in View > Panels.
+- The thumbnails frame the part of their page in view.
+- Reading colours: Dark, keeping the colours (highlights stay yellow), and
+  Leave the pictures in their colours.
+- Compare visually first pairs the pages by what they have, so that a page
+  added or taken out doesn't make every later page differ.
+- EPUB, MOBI, FB2, CBZ and XPS open, made a PDF first (and DjVu, with
+  DjVuLibre's ddjvu).
+- The text exported reads the columns of a page one after the other, and
+  Markdown keeps what is struck out struck out.
+- Steady the stroke: a calmer line for freehand drawing, with the mouse or
+  a pen.
+- A document the program makes or comes to (the PDF of a book, a
+  searchable or signed copy, a PDF a link leads to) opens in a new tab;
+  the one open stays.
+- Settings: the pen's settings are on the page Annotations; each page has
+  Reset this page, and Settings > Reset to defaults puts every setting back
+  as it was at first.
+- Document properties scroll when they don't fit.
+- The tool Link is only in Edit > Links (and on its toolbar), and
+  Searchable (OCR) only in the menu OCR.
+
 ## 1.26.0 — 2026-11-28
 
 - Moving through a document: Down a screen and Up a screen (Shift+Page

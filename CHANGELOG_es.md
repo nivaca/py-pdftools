@@ -5,46 +5,212 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.27.0 — 2026-11-29
+
+- Páginas > Otro PDF encima o debajo pone las páginas de otro PDF debajo de
+  estas (un membrete: su primera página en la primera, la segunda en las
+  demás; un fondo) o encima (un sello, un formulario), como un paso que
+  Deshacer devuelve.
+- Páginas > Recortar las páginas las recorta en el archivo: cada página a
+  su contenido, todas a una caja alrededor de su contenido, por márgenes o
+  a una zona enmarcada con la herramienta Imagen de una zona; o las páginas
+  enteras otra vez. Lo de fuera puede quitarse para siempre, no solo
+  ocultarse.
+- Con el puntero un momento sobre un enlace dentro del documento, o sobre
+  un marcador, aparece a su lado una imagen de adonde va.
+- Ver > Barra de lectura (Ctrl+Mayús+B): una franja sobre la línea que se
+  lee, que se mueve con Abajo y Arriba y se ensancha con Mayús; puede
+  atenuar el resto de la página. Panel siguiente y Panel anterior están
+  ahora en Ver > Paneles.
+- Las miniaturas enmarcan la parte de su página que se ve.
+- Colores de lectura: Oscuro, con los colores (los resaltados siguen
+  amarillos), y Dejar las imágenes en sus colores.
+- Comparar visualmente empareja antes las páginas por lo que tienen, para
+  que una página añadida o quitada no haga diferir todas las siguientes.
+- Se abren EPUB, MOBI, FB2, CBZ y XPS, hechos antes PDF (y DjVu, con ddjvu,
+  de DjVuLibre).
+- El texto exportado lee las columnas de una página una tras otra, y el
+  Markdown deja tachado lo tachado.
+- Estabilizar el trazo: una línea más tranquila al dibujar a mano alzada,
+  con el ratón o con un lápiz.
+- Un documento que el programa hace o al que llega (el PDF de un libro, una
+  copia buscable o firmada, un PDF al que lleva un enlace) se abre en una
+  pestaña nueva; el abierto se queda.
+- Configuración: los ajustes del lápiz están en la página Anotaciones; cada
+  página tiene Restablecer esta página, y Configuración > Restablecer los
+  valores de fábrica devuelve todos los ajustes a como eran al principio.
+- Las propiedades del documento se desplazan cuando no caben.
+- La herramienta Enlace está solo en Editar > Enlaces (y en su barra), y
+  Con texto buscable (OCR) solo en el menú OCR.
+
+## 1.26.0 — 2026-11-28
+
+- Moverse por un documento: Bajar una pantalla y Subir una pantalla
+  (Mayús+AvPág, Mayús+RePág) dejan a la vista las últimas líneas (cuántas:
+  Configuración > Documentos); A medio camino, adelante y A medio camino,
+  atrás (Ctrl+J, Ctrl+K) encuentran una página partiendo por la mitad;
+  Marcar este lugar (Ctrl+M) e Ir a la marca (Ctrl+Alt+M), un lugar en cada
+  documento, que se conserva entre sesiones; Seguir un enlace por sus letras
+  (Ctrl+Mayús+K).
+- Cada documento vuelve a abrirse con sus páginas dispuestas como se dejaron
+  (continuas o de una en una, dos lado a lado, recortadas, con la vista
+  girada).
+- Buscar y resaltar busca solo en el capítulo que se muestra (su marcador
+  del primer nivel), y encuentra palabras cercanas entre sí, en cualquier
+  orden.
+- El menú del texto seleccionado lo busca en la web (Wikipedia, Wiktionary,
+  Logeion, Perseus, DLE, WorldCat, Google Books; la lista está en
+  Configuración > Documentos), y una pequeña barra de herramientas junto a
+  la selección la resalta, la subraya, la tacha o la copia con un clic.
+- La herramienta Imagen de una zona (Mayús+X) copia o guarda como imagen una
+  zona enmarcada, con sus anotaciones, o copia su texto; el clic derecho
+  copia o guarda la imagen que está bajo el puntero y copia la dirección de
+  un enlace.
+- Ver > Paneles > Capas muestra u oculta las capas de las páginas, solo en
+  la vista.
+- Archivo > Guardar una copia > En gris o CMYK, y Con el texto como
+  contornos (sin necesidad de fuentes).
+- Herramientas > Revisar el archivo encuentra un archivo dañado (y la barra
+  de estado lo dice cuando se abre uno) y guarda una copia reparada.
+- Vista anterior, Vista siguiente y volver a abrir un documento ya no dejan
+  la vista un poco más arriba cada vez.
+
+## 1.25.0 — 2026-11-28
+
+- Archivo > Guardar una copia > Linealizada (vista web rápida) escribe el
+  documento con su primera página al principio, para que un navegador lo
+  muestre antes de haber descargado el archivo entero; se conservan su
+  versión y su protección. En la línea de órdenes: `py-pdftools pdf-version
+  ARCHIVO --linearize -o SALIDA` (también con `--set`), y `py-pdftools
+  pdf-version ARCHIVO` dice qué archivos están linealizados.
+- `py-pdftools pdf-version` dice que no encuentra un archivo, en lugar de
+  decir que no puede leerlo como PDF.
+
+## 1.24.0 — 2026-11-27
+
+- Las páginas pueden dibujarse con otro motor (Configuración > Rendimiento >
+  Dibujar las páginas con): MuPDF, como siempre, PDFium (el motor de Chrome:
+  el Qt PDF de Fedora, o pypdfium2 en la AppImage y los instaladores) o
+  Poppler (con su pdftoppm). Solo cambia cómo se ven las páginas: anotar,
+  buscar, guardar e imprimir siguen igual. Como hace Okular, el programa
+  también puede preguntar qué motor usar al abrir un documento (desactivado
+  al principio).
+- Arranque más rápido: la primera página de un documento llega cerca de una
+  quinta parte antes. Ya no espera la pausa que reúne los desplazamientos y
+  los cambios de zoom; el panel del modo OCR se hace la primera vez que se
+  entra en el modo; las barras de herramientas buscan sus acciones una sola
+  vez, y el filtro que oculta las ayudas emergentes llega medio segundo
+  después.
+- Las listas de software de terceros dan crédito a los proyectos de los que
+  aprendió py-pdftools (Okular, Skim, PDFCraft, calibre, Visual Studio Code,
+  KDE Plasma) y a los programas que usa Pandoc.
+
+## 1.23.0 — 2026-11-27
+
+- Configuración > Anotaciones, una página nueva del diálogo Configuración,
+  reúne los ajustes del archivo aparte de anotaciones: las anotaciones de
+  este documento en un archivo aparte (era Archivo > Anotaciones en un
+  archivo aparte; se aplica con Aceptar o Aplicar, y se guarda enseguida),
+  las de los documentos nuevos y la ocultación de esos archivos (estos dos
+  estaban en la página Documentos).
+- Exportar las anotaciones para Skim (Archivo > Exportar > Anotaciones >
+  Para Skim (.skim)…): un archivo `.skim` con el nombre del PDF, que Skim
+  ofrece leer cuando abre el PDF. Los tipos que Skim no tiene van como el
+  más cercano (el subrayado ondulado como subrayado, el resaltado de zona
+  como un rectángulo relleno, los polígonos y los resaltados a mano alzada
+  como dibujos, las llamadas como cuadros de texto); las marcas de insertar
+  texto, los sellos y los archivos adjuntos se dejan fuera, y se cuentan.
+- Con Pandoc, que es opcional: el informe de anotaciones y el aparato
+  crítico como documentos de Word, ODT, EPUB, HTML o LaTeX (Archivo >
+  Exportar > Anotaciones); el texto de las páginas, con sus títulos, listas
+  e imágenes, como uno de esos documentos (Archivo > Exportar > Texto como
+  documento), y un PDF hecho a partir de un documento en Markdown, Word,
+  ODT, HTML, EPUB, LaTeX y los demás formatos que Pandoc lee (Archivo >
+  Nuevo > PDF nuevo a partir de un documento), con LuaLaTeX, XeLaTeX o
+  Typst, en una fuente con griego cuando hay una instalada. Sin Pandoc estas
+  entradas quedan desactivadas; Ayuda > Comprobación del sistema dice qué
+  instalar.
+
+## 1.22.1 — 2026-11-27
 
 - Corregido: Escape en las etiquetas o en una respuesta del panel
-  Anotaciones las perdía en una ventana activa; ahora se guardan.
+  Anotaciones iba a Editar > Deseleccionar todo en una ventana activa, y lo
+  escrito allí se perdía; ahora se conserva (las etiquetas) o se añade (la
+  respuesta). Las pruebas de la 1.22.0 fallaron por esto al construir su
+  RPM, así que la 1.22.0 se publicó solo en GitHub y Codeberg: sus cambios,
+  abajo, llegan con esta versión a Fedora (Copr), a Debian y Ubuntu (APT) y
+  a Zenodo.
+
+## 1.22.0 — 2026-11-27
+
 - Aplanar anotaciones (Anotar > Aplanar anotaciones…, Aplanar… en el menú
   del botón derecho de las seleccionadas, y Archivo > Guardar una copia >
-  Con las anotaciones aplanadas…): todas, las seleccionadas o las de
-  algunos tipos, en el documento mismo (Deshacer lo revierte) o en una
-  copia, con sus comentarios escritos al margen si se quiere.
-- Copiar a un PDF nuevo… y Mover a un PDF nuevo…, para las páginas
-  elegidas en las miniaturas.
+  Con las anotaciones aplanadas…): todas, las seleccionadas o las de algunos
+  tipos, en el documento mismo (Deshacer lo revierte) o en una copia. Sus
+  comentarios, con sus respuestas, pueden escribirse en la página, cada uno
+  en un cuadro pequeño a la altura de su anotación, en el margen junto al
+  texto. Las anotaciones que no se aplanan quedan exactamente como estaban.
+- Copiar a un PDF nuevo… y Mover a un PDF nuevo…, para las páginas elegidas
+  en las miniaturas (en su menú del botón derecho y en el menú Páginas): el
+  PDF nuevo se abre en una pestaña; al mover, las páginas se borran luego
+  del documento (Deshacer las devuelve).
 - Escape, al escribir una nota, un cuadro de texto, una llamada o con la
-  máquina de escribir, guarda lo escrito y vuelve a Seleccionar.
-- Los archivos aparte de anotaciones van ocultos (.libro.pdf.pdfnotes).
-- Preguntas más claras al pasar las anotaciones a un archivo aparte, y un
-  diálogo de propiedades más bajo.
+  máquina de escribir, guarda lo escrito y vuelve a la herramienta
+  Seleccionar (antes tiraba el texto); si no se está escribiendo nada,
+  primero quita la selección y después deja la herramienta. En el panel
+  Anotaciones, Escape conserva el comentario y las etiquetas, y añade la
+  respuesta escrita.
+- Los archivos aparte de anotaciones van ocultos en el gestor de archivos
+  (.libro.pdf.pdfnotes, y marcados como ocultos en Windows); Configuración >
+  Documentos > Ocultar los archivos aparte de anotaciones lo desactiva.
+- Las preguntas que se hacen al pasar las anotaciones a un archivo aparte, o
+  cuando el PDF debe guardarse con ellas, dicen con claridad qué ocurre y
+  qué significa cada respuesta.
+- Las propiedades de una anotación: su texto, de cinco líneas de alto, con
+  barra de desplazamiento, y las categorías en cuatro filas; el diálogo es
+  más bajo.
+- El menú del botón derecho de las páginas ya no repite, en Más acciones de
+  páginas, lo que ya tiene.
+- Corregido: en Windows, guardar el archivo aparte de anotaciones podía
+  fallar mientras otro programa lo retenía un momento.
+
+## 1.21.0 — 2026-11-26
+
 - Las anotaciones de un documento pueden guardarse fuera del PDF, en un
   archivo propio junto a él: para libro.pdf, libro.pdf.pdfnotes (XML). El
   PDF queda entonces exactamente como estaba. Archivo > Anotaciones en un
   archivo aparte pasa un documento de una manera a la otra y guarda
   enseguida; al pasar al archivo aparte pregunta si las anotaciones propias
-  del PDF se quedan en él o se le quitan. Nada se pierde: las que venían
-  del PDF también se editan, y al volver se cambian donde están; de las que
-  se quitaron se guarda una copia exacta de sus objetos, que vuelve tal
-  cual, con las claves y el aspecto que les dieron otros programas.
+  del PDF se quedan en él o se le quitan. Nada se pierde: las que venían del
+  PDF también se editan, y al volver se cambian donde están; de las que se
+  quitaron se guarda una copia exacta de sus objetos, que vuelve tal cual,
+  con las claves y el aspecto que les dieron otros programas.
 - Configuración > Documentos > Guardar las anotaciones: en el PDF mismo
   (como antes) o en un archivo aparte, para los documentos que aún no lo
   tienen.
 - Archivo > Guardar una copia > Con las anotaciones en el PDF, para un
   documento que las guarda aparte.
+- Si otro programa cambia el PDF, las anotaciones guardadas aparte siguen
+  encontrando su lugar: las que ese programa añadió también se muestran, y
+  las de una página que giró giran con ella. Un archivo aparte guardado
+  desde otro equipo (por Dropbox, por ejemplo) vuelve a abrir el documento.
 - Archivo > Importar anotaciones > De las notas de Skim (.skim): las notas
   de Skim, el lector de PDF del Mac, en sus dos formas.
+- Importar de otra copia del PDF lee también el archivo aparte de esa copia,
+  si lo tiene.
+- El RPM ejecuta sus pruebas en paralelo: se construye en cerca de un
+  minuto.
+
+## 1.20.0 — 2026-11-26
+
 - Corregido: un movimiento rápido de la goma dejaba sin borrar lo que
   cruzaba entre dos posiciones del ratón; ahora borra en todo el camino.
 - Con las páginas dibujadas por la tarjeta gráfica, los resaltados, las
-  áreas y el marcador se dibujan translúcidos en vez de multiplicados, lo
+  áreas y el resaltado a mano alzada se dibujan translúcidos en vez de multiplicados, lo
   que el pintor de OpenGL no sabe hacer: escribía «Unsupported composition
   mode» por cada uno.
-- Los mensajes de las bibliotecas de KDE (`kf.*`, del diálogo de archivos
-  de Plasma) ya no llenan la terminal; `QT_LOGGING_RULES` sigue mandando.
+- Los mensajes de las bibliotecas de KDE (`kf.*`, del diálogo de archivos de
+  Plasma) ya no llenan la terminal; `QT_LOGGING_RULES` sigue mandando.
 - Corregido: guardar, un cambio del documento mismo que deja sus páginas
   como estaban (las etiquetas de página, en Foliar), y deshacerlo o
   rehacerlo llevaban la vista al principio de la página visible; ahora se
@@ -52,11 +218,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - El panel de anotaciones ya no se abre solo con el modo Anotar; F4 lo
   muestra. Configuración > Aspecto > Mostrar el panel de anotaciones al
   elegir el modo Anotar (desactivado al principio) devuelve lo de antes.
-- Archivo > Abrir reciente abre el documento en una pestaña nueva junto a
-  la visible, en vez de reemplazarlo; en una ventana sin documento se abre
-  ahí, y uno ya abierto solo pasa al frente.
-- Archivo > Exportar tiene Texto (Markdown)… y Texto (simple, UTF-8)…,
-  cada diálogo con su tipo elegido al principio (HTML sigue en los dos), y
+- Archivo > Abrir reciente abre el documento en una pestaña nueva junto a la
+  visible, en vez de reemplazarlo; en una ventana sin documento se abre ahí,
+  y uno ya abierto solo pasa al frente.
+- Archivo > Exportar tiene Texto (Markdown)… y Texto (simple, UTF-8)…, cada
+  diálogo con su tipo elegido al principio (HTML sigue en los dos), y
   Archivo > Exportar > Anotaciones tiene Como informe (texto simple,
   UTF-8)…, el informe sin las marcas de Markdown (títulos subrayados, el
   texto marcado entre comillas).
@@ -76,11 +242,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   pantalla, y OpenGL suavizaba allí su imagen; ahora una página mostrada a
   su propio tamaño se dibuja sobre píxeles enteros, tan nítida como sin la
   tarjeta gráfica.
-- Los procesos que dibujan las páginas arrancan con el programa, mientras
-  se construye su ventana, así que la primera página llega una décima de
+- Los procesos que dibujan las páginas arrancan con el programa, mientras se
+  construye su ventana, así que la primera página llega una décima de
   segundo antes; el que muere con una página se reemplaza enseguida.
-- Las miniaturas se dibujan con menos prioridad que las páginas a la vista
-  y la ventana, que reciben primero el procesador cuando el equipo está
+- Las miniaturas se dibujan con menos prioridad que las páginas a la vista y
+  la ventana, que reciben primero el procesador cuando el equipo está
   ocupado.
 - Corregido: tras un cambio del documento mismo (etiquetas, páginas giradas
   o movidas, OCR, enlaces, marcadores...), la vista podía saltar a otra
@@ -88,64 +254,126 @@ AppImage, el RPM, la rueda y el código fuente, están en
   tomaba por un clic en una de ellas.
 - Tras un cambio del documento mismo, al deshacerlo o al guardar, las
   páginas y miniaturas que el cambio no tocó se muestran enseguida tal como
-  estaban dibujadas, vayan donde vayan, en lugar de dibujarse otra vez;
-  solo se dibujan las que cambiaron. En un diccionario escaneado, las
-  páginas a la vista volvieron en 0,1 s en lugar de 0,5 a 0,8.
+  estaban dibujadas, vayan donde vayan, en lugar de dibujarse otra vez; solo
+  se dibujan las que cambiaron. En un diccionario escaneado, las páginas a
+  la vista volvieron en 0,1 s en lugar de 0,5 a 0,8.
 - Las palabras de una página a la vista las lee el proceso que la dibuja, la
   primera vez, y llegan con ella: seleccionar texto, el cursor sobre el
   texto y los enlaces del texto ya no detienen la ventana un momento en una
-  página densa (de 5 a 15 ms, a veces 90). Las de una página se leen una
-  vez para todo, no dos.
+  página densa (de 5 a 15 ms, a veces 90). Las de una página se leen una vez
+  para todo, no dos.
 - Configuración > Rendimiento > Guardar las miniaturas en el disco
   (desactivado al principio): un documento escaneado que se abre de nuevo
   muestra sus miniaturas enseguida (en una prueba, 0,1 s en lugar de 0,4).
   Se guardan según lo que dibuja cada página, hasta 200 MB, y se borran
   todas al escribir una copia censurada o al desactivar el ajuste.
-- Las páginas que se guardan dibujadas se limitan por la memoria que
-  ocupan (64, 256 o 768 MB, según el ajuste de memoria), no por su número:
-  a un zoom bajo se guardan más, y a uno alto dieciséis páginas grandes ya
-  no ocupan un gigabyte.
+- Las páginas que se guardan dibujadas se limitan por la memoria que ocupan
+  (64, 256 o 768 MB, según el ajuste de memoria), no por su número: a un
+  zoom bajo se guardan más, y a uno alto dieciséis páginas grandes ya no
+  ocupan un gigabyte.
+- `tools/release.py` publica ahora cada versión en Zenodo (`tools/zenodo.py
+  upload --publish`), en vez de dejar un borrador; `--zenodo-draft` todavía
+  lo deja. `tools/zenodo.py publish` publica un borrador que ya está allí
+  (por omisión, el que espera con el título del proyecto).
+
+## 1.19.0 — 2026-11-25
+
+- Ver > Tema y Ver > Iconos, también en Configuración > Aspecto, cambian
+  enseguida en todas las ventanas: cuatro temas de color más (Nord,
+  Solarized claro y oscuro, Sepia), y los iconos del tema del escritorio,
+  los propios del programa en todas partes o cualquier tema de iconos
+  instalado. Los iconos propios del programa se dibujan con líneas claras
+  sobre una interfaz oscura (el de Firma no se leía allí). En Windows y
+  macOS los temas del programa usan el estilo Fusion de Qt, cuyos colores
+  controlan; un tema se aplica de nuevo si el escritorio cambia los colores
+  mientras el programa está abierto. La selección del tema claro es un poco
+  más oscura, por el contraste.
+- Ver > Leer en voz alta (F12) lee el texto con la voz del sistema, desde la
+  página a la vista en adelante, una oración cada vez, con la oración
+  resaltada (y la palabra, donde la voz la indica); Mayús+F12 hace una
+  pausa, y la velocidad se conserva. Necesita QtTextToSpeech, de Qt: está en
+  el PySide6 de las distribuciones, o con `pip install
+  'py-pdftools[speech]'`.
+- La ayuda emergente de cada botón de las barras de herramientas muestra
+  otra vez el nombre de la herramienta y su tecla: se perdían tras el primer
+  clic.
+- Nota: arrastrar un recuadro da esa posición y ese tamaño a la ventana
+  emergente de la nota; el icono queda donde empezó el arrastre. Mientras se
+  mantiene pulsado el botón, Nota y Adjuntar archivo muestran un marco donde
+  va el icono, y las herramientas que arrastran un recuadro muestran un
+  marco de rayas durante el arrastre.
+- La imagen de una firma digital es más grande, y su tamaño se elige en el
+  diálogo de firmar.
+- Toda búsqueda encuentra las comillas tal como se escriben o como se
+  imprimen: `"` encuentra `“ ”` y `« »`, y `don't` encuentra `don’t`.
+- Aplicar pasos a varios archivos tiene el paso Páginas como imágenes.
+- Un archivo adjunto que se ejecutaría en vez de abrirse (`.exe`, `.js`,
+  `.sh`, `.app`…) no se abre; puede guardarse. También se rechaza un enlace
+  a un archivo así.
+- Un error que el programa no esperaba muestra un diálogo con sus detalles,
+  que un botón copia para un informe.
+- Una presentación mantiene la pantalla encendida.
+- Corregido: Cerrar el documento (Ctrl+W) preguntaba por los cambios sin
+  guardar cuando el documento ya había salido de la pantalla; ahora pregunta
+  antes.
+- Corregido: la línea del tachado se dibujaba algunos puntos demasiado
+  arriba en la pantalla; ahora está donde la tiene el archivo guardado.
+- Corregido: en Imponer, Guardar (o Aplicar), pulsado menos de un segundo
+  después de cambiar una opción, podía perderse: la vista previa automática
+  que tocaba entonces ocupaba el lugar de la ejecución que el guardado
+  esperaba.
+- La ventana vuelve a una pantalla si quedó en una que ya no está, o si es
+  más grande que esta. Las copias de los adjuntos abiertos se borran dos
+  días después. Una copia censurada deja exactamente como estaban las
+  páginas sin censuras.
+
+## 1.18.1 — 2026-11-25
+
 - Corregido: en Windows, y en Linux sin los ajustes de un escritorio, Salir
   había perdido Ctrl+Q en 1.18.0 (Qt no da allí una tecla estándar para
   ello): Ctrl+Q y Ctrl+W se nombran ahora de forma explícita, además de las
-  teclas de la plataforma.
-- Ctrl+W es ahora Archivo > Cerrar el documento: cierra solo este
-  documento, su pestaña o su ventana, y el programa sigue abierto; tras el
-  último documento queda una ventana vacía (era Cerrar la ventana, que con
-  la última terminaba el programa). Alt+F4 ahora también sale, como Ctrl+Q.
+  teclas de la plataforma. La 1.18.0 llegó solo a GitHub y Codeberg; su RPM
+  no se construyó.
+
+## 1.18.0 — 2026-11-25
+
+- Ctrl+W es ahora Archivo > Cerrar el documento: cierra solo este documento,
+  su pestaña o su ventana, y el programa sigue abierto; tras el último
+  documento queda una ventana vacía (era Cerrar la ventana, que con la
+  última terminaba el programa). Alt+F4 ahora también sale, como Ctrl+Q.
 - Corregido: Archivo > Guardar una copia > Con tamaño reducido (y
   `py-pdftools reduce`) podía volver negra una forma blanca, como el
   recuadro detrás del logo de un membrete. La función de MuPDF que vuelve a
   dibujar las imágenes pasaba cada página por un filtro que perdía un color
   de relleno dado sin espacio de color (algo válido en PDF). Ahora
   py-pdftools vuelve a dibujar las imágenes él mismo, objeto por objeto, y
-  el contenido de las páginas nunca se reescribe: solo se comprime otra
-  vez, byte a byte. Las imágenes en blanco y negro (de un bit) se dejan
-  como están. Las páginas como imágenes tampoco reescriben ya el contenido
-  de las páginas que no convierten.
+  el contenido de las páginas nunca se reescribe: solo se comprime otra vez,
+  byte a byte. Las imágenes en blanco y negro (de un bit) se dejan como
+  están. Las páginas como imágenes tampoco reescriben ya el contenido de las
+  páginas que no convierten.
 - Ayuda > Restablecer todos los ajustes: después de preguntar, se cierran
   todas las ventanas (cada una pregunta por sus cambios sin guardar),
   `config.toml` se aparta como copia fechada
   (`config-AAAA-MM-DD-HHMMSS.toml`, a su lado) y el programa termina, para
   volver a empezar con los valores habituales. Los sellos, las firmas, los
-  ID digitales, los certificados de confianza, las recetas y los perfiles
-  no se tocan.
+  ID digitales, los certificados de confianza, las recetas y los perfiles no
+  se tocan.
 
-- La parte Crítica textual de las propiedades de una anotación está
-  plegada: una línea muestra la entrada como en un aparato (`Conjetura:
-  lema ] lectura A`), y una flecha despliega sus campos. Marcar la parte
-  los despliega. El diálogo queda unos 250 píxeles más bajo.
+## 1.17.0 — 2026-11-25
 
+- La parte Crítica textual de las propiedades de una anotación está plegada:
+  una línea muestra la entrada como en un aparato (`Conjetura: lema ]
+  lectura A`), y una flecha despliega sus campos. Marcar la parte los
+  despliega. El diálogo queda unos 250 píxeles más bajo.
 - Archivo > Guardar una copia > Con las páginas como imágenes: una copia en
   la que las páginas elegidas (todas, o una lista como `2-5, 9, last`) son
   imágenes de sí mismas, a la resolución elegida (300 ppp por omisión), en
   PNG o JPEG, en color o en gris. Se ven igual, pero ya no tienen texto,
   fuentes, anotaciones ni campos de formulario (estos dos, dibujados en la
   imagen). Los marcadores, las etiquetas, los enlaces, las demás páginas y
-  la protección se mantienen. La copia se abre en una pestaña nueva. En la línea de órdenes: `py-pdftools
-  rasterize ARCHIVO -o SALIDA [--pages] [--dpi] [--format] [--quality]
-  [--gray]`.
-
+  la protección se mantienen. La copia se abre en una pestaña nueva. En la
+  línea de órdenes: `py-pdftools rasterize ARCHIVO -o SALIDA [--pages]
+  [--dpi] [--format] [--quality] [--gray]`.
 - `tools/zenodo.py`: la descripción del depósito es ahora el README entero
   de la etiqueta, en HTML. El borrador recibe además el colaborador (el
   director del proyecto), los idiomas, el copyright, el repositorio en
@@ -154,7 +382,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   admite. El token puede guardarse en el llavero del escritorio
   (`secret-tool store --label="Zenodo token" service zenodo`) en vez de en
   `$ZENODO_TOKEN`; `tools/zenodo.py check-token` dice si hay uno.
-
 - `tools/zenodo.py` prepara el depósito de una versión en Zenodo. `collect`
   deja en `dist/zenodo/` el árbol de la etiqueta como
   `py-pdftools-VERSIÓN-source.tar.gz`, con su firma, un `SHA256SUMS` del
@@ -164,11 +391,670 @@ AppImage, el RPM, la rueda y el código fuente, están en
   publica. `tools/release.py` reúne ahora el depósito después de la etiqueta
   y lo sube como borrador, salvo con `--no-zenodo`. Los metadatos están en
   `.zenodo.json`.
-- `tools/release.py` publica ahora cada versión en Zenodo
-  (`tools/zenodo.py upload --publish`), en vez de dejar un borrador;
-  `--zenodo-draft` todavía lo deja. `tools/zenodo.py publish` publica un
-  borrador que ya está allí (por omisión, el que espera con el título del
-  proyecto).
+
+## 1.16.0 — 2026-11-25
+
+- **Instaladores para Windows y macOS que no necesitan nada más**:
+  `py-pdftools-VERSION-windows-x64-setup.exe` (Windows 10 y posteriores) y
+  `py-pdftools-VERSION-macos-arm64.dmg` (macOS 15 y posteriores, en Apple
+  Silicon), cada uno con su propio Python, Qt y bibliotecas, pyHanko entre
+  ellas. El de Windows instala para el usuario o para todos, con una entrada
+  en el menú Inicio y py-pdftools en «Abrir con» para los PDF; en macOS el
+  Finder lo ofrece para los PDF. No hay ninguno para los Mac con Intel:
+  PyMuPDF y pikepdf ya no publican sus bibliotecas para ellos. Están
+  firmados, con sus sumas de comprobación en `SHA256SUMS-installers`.
+- **El menú Anotar en submenús**, agrupados como las barras de herramientas
+  (Selección, Marcas de texto, Notas y texto, Formas, Dibujo); cada
+  herramienta conserva su tecla.
+- **Una señal para los comentarios**: un resaltado, un recuadro, una línea o
+  un dibujo con un comentario tiene un pequeño globo de diálogo de su color
+  junto a su esquina superior derecha; al señalarlo se muestra el
+  comentario.
+- **Anotaciones legibles en páginas escaneadas**: en una página mucho más
+  grande que el papel (un escaneo puesto en el PDF a un punto por píxel mide
+  más de un metro), las anotaciones nuevas se hacen más grandes en
+  proporción: su texto, sus líneas, un cuadro de texto, una llamada, una
+  marca de verificación, un sello, una firma. El campo donde se escribe una
+  nota nunca es en la pantalla más pequeño que al 100 %.
+- **Iconos de nota de un solo tamaño**: los iconos de las notas y de los
+  adjuntos miden 16 píxeles en la pantalla a cualquier zoom, y se guardan
+  con los indicadores de PDF que piden a los demás lectores hacer lo mismo.
+- **Páginas con una unidad propia** (`/UserUnit`, en algunos PDF de gran
+  formato): el texto y las líneas de sus anotaciones tienen el tamaño
+  pedido; salían varias veces más grandes.
+- Las opciones de los manuales de usuario tienen sus dos guiones
+  (`--uninstall` se imprimía con una raya).
+
+## 1.15.0 — 2026-11-24
+
+- **Toda búsqueda, tan rápida como Buscar mientras se escribe**: Buscar y
+  resaltar, Buscar todos y Buscar mientras se escribe leen cada página una
+  sola vez, en un único índice del documento que comparten. Buscar todos en
+  mil páginas tardaba casi medio minuto; ahora, menos de dos segundos la
+  primera vez, y una décima de segundo después. Los lugares encontrados son
+  los mismos que antes.
+- **Buscar todos no congela la ventana**: los lugares entran en la lista a
+  medida que se encuentran (los primeros, enseguida); una búsqueda nueva o
+  el cierre del panel detiene la que está en curso, y las páginas se leen
+  por adelantado mientras el panel está abierto.
+- **El modo OCR se abre enseguida**: encontrar las páginas escaneadas ya no
+  lee el texto de todas las páginas (en un libro de texto, una vigésima de
+  segundo en lugar de casi la mitad).
+- **`py-pdftools-gui --no-tray`**: un programa aparte esa vez, diga lo que
+  diga Seguir funcionando en segundo plano (para probar una versión desde el
+  código fuente junto a la instalada).
+- Los manuales muestran Mis firmas en una imagen.
+
+## 1.14.0 — 2026-11-24
+
+- **Firmar digitalmente, dicho con claridad** (Archivo > Seguridad > Firmar
+  digitalmente): en tres pasos. Su ID digital: sin uno, el diálogo dice qué
+  es y ofrece crearlo allí mismo; con uno, de quién es y hasta cuándo vale,
+  y su contraseña se comprueba mientras se escribe. Dónde se ve la firma, en
+  palabras. Por qué firma. Lo demás, en Más opciones. El diálogo para crear
+  un ID marca lo que es opcional y dice para qué sirven sus dos archivos.
+- **Firmas a mano a partir de una imagen**: Mi firma (clic derecho sobre la
+  herramienta Firma) toma un escaneo o una foto de una firma; el papel se
+  vuelve transparente, medido en cada imagen (también el papel gris o
+  azulado de una foto tomada en interiores); una imagen ya transparente se
+  toma como se ve en una página, y se recorta a la firma.
+- **Mis firmas**: se guardan varias (una firma entera, las iniciales…), cada
+  una dibujada o tomada de una imagen, con su propio ancho; la herramienta
+  Firma pone la elegida, y su clic derecho las enumera.
+- El **tamaño** de la firma: un recuadro arrastrado con la herramienta Firma
+  fija su ancho (un marco de rayas lo muestra mientras se arrastra), y cada
+  firma tiene su ancho en centímetros para un clic.
+- **Una firma digital visible puede mostrar la firma a mano**, con el
+  nombre, la hora y el motivo en letra pequeña debajo.
+- Ayuda > Buscar una orden tiene **Ctrl+Mayús+P**, como en VS Code
+  (Ctrl+Alt+I sigue funcionando); Ver > Pantalla completa conserva F11.
+
+## 1.13.0 — 2026-11-23
+
+- **Un menú Buscar**, después de Editar, en todos los modos, con todas las
+  búsquedas: Buscar mientras se escribe con su lugar siguiente y anterior,
+  Buscar y resaltar (Buscar y censurar en Censurar) y Buscar todos.
+- **Buscar mientras se escribe baja desde arriba**: un panel pequeño sobre
+  la esquina superior derecha de las páginas, que se desliza hacia abajo
+  cuando se lo llama y hacia arriba cuando se cierra, con Aa (mayúsculas), á
+  (acentos), Todos, el lugar mostrado, las flechas y un menú. **Ctrl+F** y
+  **/** lo hacen bajar, F3 y Mayús+F3 recorren sus lugares, y Buscar y
+  resaltar tiene **Ctrl+Mayús+F**. La barra de estado se queda. El cuadro de
+  búsqueda rápida ya no está: el panel hace lo que él hacía.
+- **Las barras de herramientas por tipos de trabajo**: Archivo, Editar,
+  Herramientas del ratón (Seleccionar texto, Mano, Ampliar una zona, Lupa),
+  Navegación (Vista anterior, Vista siguiente), Navegación de páginas, Zoom, Buscar (el
+  diálogo y el panel) y Herramientas (Clasificador de páginas e Índice de
+  palabras). Las disposiciones guardadas se ponen una vez en el orden nuevo;
+  los paneles quedan donde estaban.
+- **Configuración > Barras de herramientas > Restablecer las barras de
+  herramientas** (también en el clic derecho sobre una barra): todas las
+  barras de herramientas como estaban al principio, en todos los modos,
+  después de preguntar.
+- **Aplicar** en Configuración, como en KDE Plasma: los cambios entran en
+  efecto enseguida, y la ventana queda abierta.
+- Las pruebas se ejecutan a la vez, cada archivo en un proceso propio (`uv
+  run python tools/test.py`): unos veinte segundos en lugar de más de un
+  minuto.
+
+## 1.12.1 — 2026-11-23
+
+- Buscar mientras se escribe está solo en la última fila de la ventana:
+  mientras está abierto, la barra de estado se oculta y sus mensajes se
+  muestran en el extremo derecho de la barra.
+- Es instantáneo: una búsqueda avanza desde la página mostrada y se detiene
+  en el primer lugar encontrado, que se muestra enseguida; Siguiente y
+  Anterior siguen buscando desde allí. Los demás lugares se cuentan después,
+  poco a poco mientras el programa está inactivo; entretanto la barra dice
+  la página del lugar mostrado. Un texto que no está en el documento lee de
+  todos modos cada página aún no leída, y la barra dice hasta dónde ha
+  llegado.
+
+## 1.12.0 — 2026-11-23
+
+- **Buscar mientras se escribe** (Editar, Alt+Mayús+F): una barra de
+  herramientas al pie de la ventana que busca en todo el documento con cada
+  letra escrita, va al primer lugar desde la página mostrada y resalta todos
+  los lugares encontrados. Siguiente y Anterior (Intro, Mayús+Intro, o F3,
+  Mayús+F3 mientras está abierta), Todos, Mientras se escribe, Distinguir
+  mayúsculas y Distinguir acentos; el cuadro conserva los últimos textos
+  buscados y se vuelve rojizo cuando no se encuentra nada; dos botones
+  llevan el texto a Buscar y resaltar (o Buscar y censurar) y a Resultados
+  de la búsqueda. Las demás búsquedas siguen como estaban.
+- Es rápido: busca en un índice del texto leído por adelantado mientras la
+  barra está abierta, así que una búsqueda en mil páginas densas tarda unos
+  pocos milisegundos.
+
+## 1.11.0 — 2026-11-23
+
+- **Menú Herramientas**, en todos los modos, entre Ver y Configuración: lo
+  que trabaja sobre el documento entero o sobre varios (Clasificador de
+  páginas, Índice de palabras, Aplicar pasos a varios archivos, Comparar,
+  Buscar todos). El menú propio del modo Anotar, que antes se llamaba
+  Herramientas, se llama ahora Anotar.
+- **Clasificador de páginas** (Herramientas, Ctrl+Alt+G): todas las páginas
+  en una cuadrícula de miniaturas grandes, para ordenar un documento largo
+  arrastrando sus páginas, varias a la vez, y girarlas, duplicarlas o
+  borrarlas; Aceptar hace de todo ello un solo paso del historial, y las
+  etiquetas siguen a sus páginas.
+- **Aplicar pasos a varios archivos** (Herramientas): algunos de estos
+  pasos, el OCR, un encabezado o pie de página, una marca de agua, un tamaño
+  de archivo reducido y PDF/A, en el orden elegido, sobre cada archivo de
+  una lista; los resultados van a una carpeta, nunca sobre otro archivo, y
+  un archivo que falla no detiene a los demás. Los pasos pueden guardarse
+  como recetas con nombre.
+- **Historial** (Ver > Paneles, F10): cada paso de deshacer desde que se
+  abrió el documento, cada uno dicho en pocas palabras; un clic en un paso
+  deshace o rehace todo hasta él.
+- **Sellos propios** (clic derecho sobre la herramienta Sello > Mis sellos):
+  hechos de una imagen o de una página de un PDF (solo lo que está dibujado
+  en ella, sobre fondo transparente, a su tamaño real), guardados en una
+  biblioteca y puestos como los estándar.
+
+## 1.10.1 — 2026-11-23
+
+- La prueba de los archivos adjuntos pasa en Windows: comparaba el archivo
+  abierto como texto, y Qt escribe la ruta C:/... donde Python escribe
+  C:\... (el programa mismo estaba bien).
+
+## 1.10.0 — 2026-11-23
+
+- **Archivos adjuntos** (Ver > Paneles, F9): los archivos que lleva el
+  documento, adjuntos a él o a sus páginas, con su tamaño y su descripción;
+  un doble clic abre uno, y pueden guardarse (varios en una carpeta),
+  añadirse al documento o quitarse, y esto se deshace como cualquier otro
+  cambio.
+- Las pruebas de firma hacen sus carpetas de gpg en /tmp: en macOS la ruta
+  del socket de gpg en las carpetas de pytest era demasiado larga, y no se
+  creaba ninguna clave.
+
+## 1.9.0 — 2026-11-23
+
+- **Las teclas de Okular**, donde hacen lo mismo: F7 muestra u oculta las
+  miniaturas (antes F3); F3 y Mayús+F3 van al lugar siguiente y al anterior
+  de la búsqueda rápida; / pone el cursor en la búsqueda rápida;
+  Ctrl+Mayús+P inicia la presentación (como F11), y B, durante ella, pone la
+  pantalla negra hasta que se pulsa otra tecla.
+- **Marcadores**: Ctrl+B añade uno en el lugar mostrado, y Ver > Ir a tiene
+  el marcador siguiente y el anterior.
+- **Pestañas**: Archivo > Reabrir la pestaña cerrada (Ctrl+Mayús+T) abre
+  otra vez la última pestaña cerrada, en su página; Alt+Mayús+1 a
+  Alt+Mayús+9 van a una pestaña (9, la última).
+- **Copiar el texto sin saltos de línea** (Ctrl+Mayús+C): el texto
+  seleccionado como un solo párrafo, con las palabras cortadas por un guion
+  al final de una línea unidas de nuevo.
+- **La Lupa** (Mayús+Z): mientras se mantiene pulsado el botón del ratón
+  sobre una página, una lente muestra esa parte tres veces más cerca,
+  dibujada de nuevo, nítida.
+- **Recortar los márgenes** (Ver > Disposición de página): solo la parte
+  entintada de cada página, para que el texto se vea más grande en el mismo
+  espacio.
+- **Resultados de la búsqueda** (Ver > Paneles, F8): todos los lugares de un
+  texto en una lista, con su página y las palabras de alrededor; un clic
+  lleva a cada uno.
+- **Buscar una orden** (Ayuda, Ctrl+Alt+I): cualquier orden de los menús,
+  encontrada por cualquier palabra de su nombre o de su lugar en ellos, y
+  ejecutada.
+- **Comparar visualmente** (Archivo > Comparar): este documento y otro PDF,
+  página por página, lado a lado y con lo que se ve distinto enmarcado, o
+  uno sobre otro (este en rojo, el otro en azul); la página siguiente y la
+  anterior que difieren.
+- **Accesibilidad**: cada campo y cada lista tiene un nombre para los
+  lectores de pantalla; Ver > Panel siguiente (Ctrl+F6) y Panel anterior
+  (Ctrl+Mayús+F6) llevan el teclado de una parte a otra de la ventana;
+  Configuración > Aspecto > Tema tiene Alto contraste.
+- En macOS, la comprobación de las firmas que hace la propia publicación
+  encuentra gpg (las pruebas de firma fallaban en la máquina macOS de GitHub
+  desde la 1.8.17).
+
+## 1.8.18 — 2026-11-23
+
+- **Barras de herramientas que se mantienen juntas**: cuando se suelta una
+  barra, las barras de su fila vuelven a ponerse una junto a otra, desde el
+  comienzo de la fila y en su orden, sin el espacio vacío que antes dejaba
+  un arrastre entre ellas; cada una se queda en su fila. Para tener un
+  espacio vacío donde se quiera, Personalizar las barras de herramientas
+  tiene **Añadir un espacio**, junto a Añadir un separador: un espacio vacío
+  que se estira, como en las barras de herramientas de KDE (al final de una
+  fila empuja lo que sigue hasta el borde de la ventana).
+- Las **asas** de las barras de herramientas, por las que se arrastran, son
+  más anchas (14 píxeles; las de Fusion eran de 9).
+
+## 1.8.17 — 2026-11-22
+
+- **Cada versión, firmada**: además del RPM, cada archivo publicado (la
+  rueda, el código fuente, el ZIP, la AppImage, el paquete de Debian) viene
+  con su firma (`.asc`), con `SHA256SUMS` y su firma, y con la clave
+  pública; la etiqueta de la versión también se firma. Cada firma se
+  comprueba con la clave publicada antes de publicar nada. El README dice
+  cómo comprobar una descarga.
+
+## 1.8.16 — 2026-11-22
+
+- **Zoom hasta el 10000 %** (se detenía en el 1600 %), escrito en el cuadro
+  del zoom o elegido allí (se ofrecen 3200, 6400 y 10000 %), y con Ctrl++ o
+  la rueda: solo se dibuja la parte a la vista, en mosaicos.
+- **Una lista de idiomas de OCR para descargar**: en OCR > Idiomas, cada
+  idioma tiene una casilla; los marcados forman una lista, que se muestra
+  bajo la tabla y que Descargar toma uno tras otro. Uno que no puede
+  descargarse no detiene a los demás, y se dice al final.
+
+## 1.8.15 — 2026-11-22
+
+- **Un solo archivo de configuración**: lo que la ventana guarda de sí misma
+  (su tamaño, la disposición de cada modo, las barras de herramientas, los
+  documentos recientes y los abiertos al final) está ahora también en
+  `config.toml`, después de los ajustes, en las tablas `[window]` e
+  `[impose]`, y ya no en un segundo archivo de Qt (`py-pdftools.conf` en
+  Linux, el registro en Windows, un `.plist` en macOS); el primer arranque
+  lo traslada allí y quita el archivo viejo.
+- **«The tabbar»** en lugar de «the bar of the tabs», en Configuración >
+  General y en la documentación (en inglés).
+- **Nombres más cortos y habituales** para unos noventa elementos de los
+  menús, paneles, herramientas y ajustes, en inglés y en español, después de
+  compararlos con los de PDFCraft: Ajustar página, Ajustar ancho, Vista de
+  dos páginas, Miniaturas de las páginas, Propiedades del documento…, Buscar
+  actualizaciones…, Validar las firmas…, Extraer páginas…, Insertar páginas
+  de un archivo…, Marcar para censurar, Vista previa de la censura, los
+  paneles Campos de formulario y Marcas de censura, Tachado, y otros. Los
+  manuales y sus imágenes usan los nombres nuevos.
+
+## 1.8.14 — 2026-11-22
+
+- **El RPM en Copr**, al que no llegó la 1.8.13: una prueba hacía que Python
+  se cayera al terminar, después de que todas habían pasado (el programa no
+  se veía afectado); la prueba está arreglada.
+- **Windows**: Empezar con la sesión (Configuración > General) es ahora un
+  valor en la clave Run del registro del usuario, así que ya no se muestra
+  una consola por un momento al iniciar la sesión; se quita el archivo .cmd
+  que las versiones anteriores ponían en la carpeta Inicio.
+- **macOS**: la aplicación que hace el instalador abre los PDF desde el
+  Finder (Abrir con), y un documento abierto desde allí, o soltado sobre su
+  icono en el Dock, va al programa que ya está en marcha; un clic en el Dock
+  sin ninguna ventana abierta (en segundo plano) abre una; el icono de la
+  barra de menús es negro, como los demás de allí.
+
+## 1.8.13 — 2026-11-22
+
+- **Las barras de herramientas, al principio**: todas en una fila,
+  Navegación de páginas entre ellas (entre Navegación y Zoom, ya no al pie
+  de la ventana); iconos pequeños (16), también en la barra de los modos,
+  cuyos botones dicen en su ayuda emergente el nombre, la tecla y para qué
+  sirve el modo; y Archivo sin Imprimir, que queda en el menú Archivo
+  (Ctrl+P). Una barra de herramientas ya movida o cambiada conserva su lugar
+  y sus botones.
+- **Las barras de herramientas y los paneles sacados de una ventana con
+  pestañas** se quedaban en la pantalla, cada uno con su icono en la barra
+  de tareas, después de cerrar la ventana, y también cuando otra pestaña
+  pasaba al frente; ahora se ocultan con su pestaña y vuelven con ella.
+
+## 1.8.12 — 2026-11-22
+
+- **Un arranque más rápido**: el espacio de trabajo de Imponer se hace la
+  primera vez que se entra en el modo, no en cada arranque; tesseract se
+  busca en otro hilo mientras se carga lo demás, y Ghostscript cuando se
+  abre el menú Guardar como. Sin documento, la ventana aparece en unos 240
+  ms en lugar de 330.
+- **Los documentos con muchos enlaces se abren más rápido**: adónde va cada
+  enlace se lee del enlace mismo (PyMuPDF volvía a listar las anotaciones de
+  la página por cada enlace); el manual, con 590 enlaces, se lee tres veces
+  más rápido. Los enlaces con direcciones que PyMuPDF no toma por
+  direcciones web, que no mostraban nada en la lista de anotaciones,
+  muestran ahora la dirección.
+- **Ayuda > Buscar una versión nueva** pregunta a GitHub por la última
+  versión (solo entonces: nunca por sí solo, y sin enviar nada sobre el
+  usuario) y, si hay una más nueva, dice cómo instalarla según la manera en
+  que se instaló esta copia (RPM, `.deb`, AppImage, instaladores, código
+  fuente o pip), con un botón que lleva a la página de la versión.
+- **El instalador para Windows** tomaba una opción escrita como para
+  install.sh, `--uninstall`, por el Python que debía usar, y decía que
+  faltaba Python 3.14; ahora acepta `--uninstall`, `--desktop` y `--python`
+  además de `-Uninstall`, `-Desktop` y `-Python`, dice que cualquier otra
+  palabra es una opción desconocida, y que un Python dado con `-Python` no
+  sirve cuando no sirve.
+
+## 1.8.11 — 2026-11-22
+
+- **Índice de palabras** es también un botón de la barra de herramientas
+  Buscar, con un icono propio (una lista de términos con sus páginas, y una
+  lupa).
+
+## 1.8.10 — 2026-11-22
+
+- **Revisar la configuración** pasaba inadvertido al pie de Configuración >
+  General, bajo una lista larga; ahora es un botón en la fila de Aceptar y
+  Cancelar, visible desde todas las pestañas, y una entrada del menú Ayuda.
+- **Configuración > Colores** muestra cada color como una muestra de él, con
+  su nombre en la ayuda emergente, en lugar de su nombre y su significado,
+  que repetían el campo de al lado.
+- **pyHanko con el RPM**: instalado con `pip install --user`, no se
+  encontraba, porque el RPM arranca Python con `-s`, que deja fuera los
+  paquetes del usuario; ahora el programa lo busca allí (después de los del
+  sistema), y Revisar la configuración y el menú dicen cómo instalarlo para
+  cada tipo de instalación.
+- **Zoom animado** con Ctrl y la rueda: el lugar bajo el puntero se desviaba
+  uno o dos píxeles en cada giro, porque los redondeos de las barras de
+  desplazamiento se sumaban cuadro a cuadro; ahora se fija cuando empieza el
+  zoom y se queda quieto (lo encontraron las pruebas en el macOS de GitHub).
+
+## 1.8.9 — 2026-11-22
+
+- **Izquierda y Derecha** pasan las páginas en la vista de las páginas: a la
+  anterior y a la siguiente (un par, con dos lado a lado), mientras las
+  páginas caben a lo ancho de la vista; con un zoom mayor, desplazan la
+  vista de lado como antes, y con anotaciones seleccionadas siguen
+  moviéndolas.
+- **Iconos en Windows y macOS**: la variante clara u oscura del tema de
+  iconos se buscaba sin distinguir mayúsculas, que sus sistemas de archivos
+  pasan por alto, así que podía tomarse un nombre no del todo correcto (lo
+  encontraron las pruebas en el Windows de GitHub).
+
+## 1.8.8 — 2026-11-21
+
+- **Documentos largos, más rápido**: ajustar el zoom (en cada cambio de
+  tamaño de la ventana, y cuando se abre o se cierra un panel) recorría
+  todas las filas de páginas una vez por cada página; con 2000 páginas
+  tardaba 300 ms, ahora 7, y activar dos páginas lado a lado, 96 ms en lugar
+  de 690.
+- **Desplazarse por documentos largos**: la página a la vista, y las páginas
+  que había que dibujar, se encontraban recorriendo todas las páginas en
+  cada paso del desplazamiento (3,3 ms con 2000 páginas, una quinta parte
+  del tiempo de un cuadro); ahora se encuentran por bisección en las filas,
+  en 0,01 ms.
+- **Abrir documentos largos**: al disponer las páginas se pedía a MuPDF dos
+  veces el tamaño de cada página, y se daban a cada página los elementos de
+  su dibujo aunque nunca se viera; con 2000 páginas, 31 ms en lugar de 133,
+  y dos páginas lado a lado se activan en 37 ms.
+- **Zoom animado**: Acercar y Alejar, y Ctrl con la rueda, agrandan o
+  achican las páginas en unos pocos cuadros en lugar de saltar (con la
+  rueda, el lugar bajo el puntero se queda bajo él); la imagen nítida llega
+  cuando el zoom se detiene.
+- **Rueda suave**: un giro de la rueda del ratón se desliza tanto como antes
+  saltaba, en unos pocos cuadros; los giros que llegan entretanto se suman,
+  y un panel táctil, que ya se desplaza por píxeles, se deja como está. Los
+  dos se desactivan en Configuración > Rendimiento > Animar el zoom y el
+  desplazamiento con la rueda.
+- **Páginas mostradas antes**: cada página dibujada para la vista se copiaba
+  y luego se convertía al formato de la pantalla; ahora se convierte una
+  sola vez, al llegar (1,3 ms en lugar de 3 para una página al 300 %). Las
+  miniaturas se quedan en el formato más pequeño.
+- **Colores de la interfaz** (Configuración > Aspecto): Claros y Oscuros no
+  hacían nada donde el tema del escritorio conserva sus propios colores
+  (KDE, mediante su portal); ahora fijan una paleta completa propia del
+  programa, la vista detrás de las páginas los sigue enseguida, y los iconos
+  toman la variante clara u oscura del tema de iconos del escritorio donde
+  está instalada. Como el sistema devuelve los colores y los iconos del
+  escritorio.
+- **El cuadro de la página** se mostraba dos veces, en Navegación de páginas
+  y en la barra de herramientas de arriba, junto al zoom. Ahora está solo en
+  Navegación de páginas (o donde se ponga en Personalizar las barras de
+  herramientas); la barra de arriba, ahora Cuadro del zoom, tiene solo el
+  zoom. Los detalles de la página (su tamaño y su orientación) son la ayuda
+  emergente del recuento, «de 180».
+- **Windows**: escribir sobre un archivo (guardar, proteger con contraseñas,
+  combinar, PDF/A y PDF/X, datos de formulario) espera un momento, hasta
+  unos dos segundos, cuando otro proceso retiene brevemente el archivo (el
+  antivirus, o los procesos que dibujan las páginas al leerlo), en lugar de
+  fallar enseguida (lo encontraron las pruebas en GitHub, que fallaban de
+  vez en cuando).
+
+## 1.8.7 — 2026-11-21
+
+- **Revisar la configuración** se detenía con un error cuando un idioma de
+  OCR elegido en Configuración no estaba instalado, justo el caso que debía
+  señalar; ahora dice cuáles faltan (lo encontraron las pruebas en GitHub,
+  cuyos equipos solo tienen inglés).
+
+## 1.8.6 — 2026-11-21
+
+- **Miniaturas**: en el centro de su panel, por ancho que se haga, no a su
+  izquierda.
+- **Etiquetas de página**: una página se muestra por su etiqueta, o por su
+  número si no tiene, nunca por los dos: las miniaturas dicen «1», no «2  1»,
+  y el recuento junto al cuadro de la página dice solo cuántas páginas hay
+  («5», no «2/5»). La lista de páginas de Foliar sigue mostrando los dos,
+  porque sirve para poner las etiquetas.
+- **Revisar la configuración** (Configuración > General): una lista de lo
+  que py-pdftools necesita y de si lo tiene (Python y sus bibliotecas,
+  pyHanko, tesseract y los idiomas de OCR elegidos, Ghostscript, el espacio
+  de la carpeta temporal), si el archivo de configuración puede leerse y
+  escribirse, cuáles de sus valores no son válidos o no se conocen, y los
+  atajos usados dos veces, cada cosa con lo que hay que hacer; el informe
+  puede copiarse como texto.
+- **Tarjeta gráfica**: Configuración > Rendimiento > Dibujar las páginas con
+  la tarjeta gráfica (OpenGL), desactivado al principio, desde el siguiente
+  arranque, para un desplazamiento y un zoom más suaves. Donde OpenGL no
+  funciona, las páginas se dibujan como de costumbre, y Revisar la
+  configuración dice por qué.
+- **Imponer**: F5 vuelve a ejecutar Vista previa. Era también la tecla del
+  panel de marcadores, y con dos acciones en una tecla Qt no ejecutaba
+  ninguna; los marcadores se retiran mientras Imponer está activo (no
+  muestra páginas), y vuelven después.
+
+## 1.8.5 — 2026-11-21
+
+- **Marcadores**: su panel está oculto por omisión. Solo se abre cuando se
+  pide (Ver > Paneles > Marcadores, F5), no cuando un documento pide que se
+  muestren sus marcadores, ni por la disposición guardada de otra sesión;
+  una vez abierto, se queda en todos los modos hasta que se cierra.
+- **Ayudas emergentes**: las de las barras de herramientas se muestran
+  siempre, incluso con Configuración > Aspecto > Mostrar las ayudas
+  emergentes desactivado, que ahora gobierna solo las demás; los elementos
+  de las barras que no tenían ninguna (el recuento de páginas, los campos de
+  la barra de Imponer, Deshacer aplicación) tienen ahora una.
+- **Búsqueda rápida**: un cuadro en la barra de herramientas Buscar
+  (Ctrl+Mayús+F pone el cursor en él) que encuentra un texto sin abrir el
+  diálogo: Intro va al lugar siguiente, desde la página mostrada,
+  Mayús+Intro al anterior, sin distinguir mayúsculas ni acentos; a su lado,
+  qué lugar de cuántos. Esc vuelve a las páginas.
+- **Página y zoom**: algo de espacio entre el cuadro de la página y el
+  recuento de páginas, que se tocaban.
+
+## 1.8.4 — 2026-11-21
+
+- **Debian y Ubuntu**: cada versión tiene ahora un `.deb`
+  (`py-pdftools_VERSION-1_amd64.deb`), para Debian 12, Ubuntu 22.04 y
+  posteriores, que se instala con `sudo apt install
+  ./py-pdftools_*_amd64.deb`. Trae su propio Python 3.14, Qt y bibliotecas
+  en `/opt/py-pdftools`, como la AppImage, con las órdenes `py-pdftools` y
+  `py-pdftools-gui`, una entrada en el menú y las páginas del manual.
+
+## 1.8.3 — 2026-11-21
+
+- **Windows**: Proteger con contraseñas fallaba, porque escribe sobre el
+  archivo que la ventana tenía abierto, cosa que Windows no permite; ahora
+  el documento se cierra primero, y se muestra de nuevo si la protección
+  falla. Los procesos que dibujan las páginas leen allí el documento en la
+  memoria, para no mantener abierto su archivo: eso también podía hacer
+  fallar el guardado.
+- **Windows**: el CSV de los datos de un formulario, y la tabla de muchos
+  formularios (`py-pdftools form table`), tenían una línea vacía después de
+  cada fila.
+- Las pruebas en GitHub vuelven a pasar en Ubuntu y Windows: en Ubuntu
+  dibujan fuera de la pantalla, y tres pruebas siguen ahora las reglas de
+  Windows.
+
+## 1.8.2 — 2026-11-21
+
+- **Barras de herramientas**: un cambio de su aspecto (texto junto a los
+  iconos o debajo, solo iconos, solo texto, el tamaño de los iconos), de su
+  bloqueo o de sus botones llega ahora a todas las ventanas y pestañas
+  abiertas, no solo a aquella donde se hizo; las otras seguían mostrando las
+  barras como estaban, y el cambio parecía perdido. También se escribe en el
+  disco enseguida.
+
+## 1.8.1 — 2026-11-21
+
+- **Reconocer el texto de estas páginas (OCR)**, en el clic derecho sobre
+  las miniaturas, funciona en todos los modos; estaba en gris en todos menos
+  en el modo OCR.
+- **Extraer a un PDF nuevo** abre el archivo nuevo en una pestaña nueva
+  junto al documento.
+
+## 1.8.0 — 2026-11-21
+
+- **Índice de palabras** (de pdf-word-finder): Editar > Índice de palabras
+  encuentra las palabras, frases o expresiones regulares de una lista y da
+  las páginas donde aparece cada una, por sus etiquetas, como líneas listas
+  para el índice de un libro (`Sharahzad 3, 5, 23, 34`), o en detalle, con
+  cuántas veces y el contexto; copia el resultado, o lo guarda como texto o
+  CSV. En la línea de órdenes: `py-pdftools find-words`, con las opciones de
+  pdf-word-finder.
+- **El cuadro de la página y el cuadro del zoom**, antes fijos sobre las
+  páginas, están en una barra de herramientas propia, Página y zoom, que
+  puede moverse a cualquier parte u ocultarse.
+- **La barra de las pestañas** se oculta mientras una ventana con pestañas
+  tiene un solo documento; Configuración > General > Mostrar la barra de las
+  pestañas con un solo documento abierto (desactivado al principio) la
+  muestra siempre. Con la vista dividida, se muestra siempre.
+- **Configuración** ya no aprieta sus filas en una ventana pequeña, donde
+  los textos bajo un campo quedaban cubiertos por el siguiente: sus pestañas
+  se desplazan.
+- El campo para indicar **otro pdf2iso** ya no está en Configuración ni en
+  los ajustes de la censura: pdf2iso forma parte de py-pdftools.
+- **Página anterior y Página siguiente** están solo en la barra de
+  herramientas Navegación de páginas, ya no también en Navegación.
+- Los manuales de usuario llevan la versión correcta (la 1.7.0 los publicó
+  diciendo 1.6).
+
+## 1.7.0 — 2026-11-21
+
+- **Navegación de páginas**, una barra de herramientas al pie de la ventana:
+  Primera página, Página anterior, el cuadro de la página mostrada («12 de
+  180», que acepta un número o una etiqueta), Página siguiente, Última
+  página. Se edita como las demás en Personalizar las barras de
+  herramientas, donde su cuadro también puede ir en cualquier otra barra.
+- **Archivo > Propiedades del PDF**: qué es el documento (título, autor,
+  fechas, los programas que lo hicieron, versión de PDF, páginas y tamaño de
+  página, si está etiquetado, linealizado, firmado o cifrado, qué no
+  permite) y las fuentes que usa, con su tipo, codificación, incrustación y
+  páginas; Copiar lo pone todo en el portapapeles.
+- **Texto más nítido**: después de la gamma, una máscara de enfoque hace más
+  marcados los bordes de las letras, suave en Más nítido y más fuerte en Lo
+  más nítido; se nota más cuando las páginas se ven con poco zoom.
+- **Menos globos**: la sugerencia de un modo ya no se muestra al elegir un
+  modo, y las ayudas emergentes están desactivadas; Configuración > Aspecto
+  activa cualquiera de las dos (F1 sigue mostrando la sugerencia).
+- Los manuales de usuario tienen un índice (unas 600 entradas en cada
+  idioma).
+
+## 1.6.2 — 2026-11-21
+
+- **El manual de usuario**, en inglés y en español:
+  [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf) y
+  [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf), hechos con LaTeX a partir de
+  `docs/MANUAL_en.tex` y `docs/MANUAL_es.tex`. Explica cómo instalar y
+  arrancar el programa, la ventana, cada modo, el trabajo con archivos
+  enteros, los ajustes, la línea de órdenes y las teclas, con 34 imágenes de
+  la ventana y sus diálogos en cada idioma, que `tools/manual_images.py`
+  vuelve a hacer cada vez que cambia la ventana.
+- Los README decían que el clic derecho sobre una barra de herramientas fija
+  el aspecto de esa barra; desde la 1.6.0 fija el de todas.
+
+## 1.6.1 — 2026-11-21
+
+- **Texto más nítido en las páginas**: Configuración > Aspecto > Texto de
+  las páginas (Como se dibuja, Más nítido, Lo más nítido). MuPDF dibuja
+  suaves los bordes de las letras, sin ajustarlos a los píxeles de la
+  pantalla como hacen las fuentes del escritorio; Más nítido, el valor por
+  omisión, oscurece esos bordes.
+- docs/THIRD-PARTY.md (y TERCEROS_es.md): el software de código abierto que
+  usa py-pdftools, con sus licencias.
+
+## 1.6.0 — 2026-11-21
+
+- **Un arranque más rápido**: Configuración > General > Empezar con la
+  sesión pone py-pdftools en el inicio automático del escritorio, en la
+  bandeja y sin ventana (`py-pdftools-gui --background`); en segundo plano
+  se mantiene una ventana lista para el siguiente documento, que se abre en
+  unos 20 ms en lugar de medio segundo.
+- **Configuración > Aspecto**: los colores de la interfaz (sistema, claros,
+  oscuros), su tamaño, su idioma, las sugerencias de los modos, las barras
+  de herramientas.
+- **Configuración > Documentos**: cómo se muestra un documento abierto por
+  primera vez, si se abre donde se dejó, si se pregunta antes de abrir
+  direcciones web, cuántos documentos recientes se muestran (y borrarlos),
+  dónde empiezan los diálogos de archivos.
+- Corregido: el clic derecho sobre una barra de herramientas fija todas las
+  barras, no solo esa.
+- Corregido: la AppImage abría la ventana con las órdenes más nuevas de la
+  línea de órdenes (combine, export, form...).
+
+## 1.5.0 — 2026-11-21
+
+- **Los menús en grupos**: Archivo, Editar y Ver tienen submenús (Archivo >
+  Nuevo, Exportar, Importar y Seguridad; Editar > Seleccionar, Organizar,
+  Quitar anotaciones; Ver > Paneles, Anotaciones, Ir a, Zoom, Disposición de
+  página).
+- **Barras de herramientas como en KDE**: Configuración > Barras de
+  herramientas (todas) y el clic derecho sobre una barra (esa): la posición
+  del texto (solo iconos, solo texto, junto a los iconos o debajo), el
+  tamaño de los iconos, su bloqueo; el diálogo Personalizar también los fija
+  para cada barra.
+- **Archivo > Exportar** (y `py-pdftools export`): las páginas como imágenes
+  (PNG, JPEG, TIFF; una resolución; gris), las imágenes del documento y el
+  texto (Markdown, HTML, simple).
+- **Dividir** en los marcadores de un nivel (partes con su nombre) y por
+  tamaño (ninguna parte mayor que lo pedido); un archivo por página con el
+  nombre de su etiqueta (`py-pdftools pages --split-bookmarks`,
+  `--split-size`).
+- **La versión de PDF**: Archivo > Guardar una copia > Con otra versión de
+  PDF, y `py-pdftools pdf-version`; se nombra lo que usa el documento y no
+  tiene la versión elegida.
+- **Etiquetas de página bajo las miniaturas, en todos los modos**: una
+  etiqueta cambiada fuera de Foliar (Etiquetas > Numerar esta página, en el
+  menú de las miniaturas) no se veía, porque solo Foliar mostraba etiquetas;
+  ahora la barra de estado dice qué páginas tomaron qué etiquetas, o que ya
+  las tenían.
+- **Ctrl+A en las miniaturas** selecciona todas las páginas (en otras partes
+  sigue seleccionando las anotaciones de la página); su menú tiene
+  Seleccionar todas las páginas.
+- Las etiquetas de página se leen con pikepdf al combinar, exportar y
+  dividir: el PyMuPDF de algunas distribuciones (el de Fedora) leía mal
+  algunas («ageLabel2» por 2).
+- py-pdfocr figura entre los programas de los que viene py-pdftools.
+
+## 1.4.0 — 2026-11-20
+
+- **Archivo > Guardar una copia > Más pequeña** (y `py-pdftools reduce`):
+  una copia que ocupa menos espacio, en uno de cuatro niveles: imágenes
+  dibujadas de nuevo a 220, 150 o 96 ppp (solo las que se muestran por
+  encima de eso), fuentes reducidas a los caracteres usados, y fuera lo que
+  nada usa; el diálogo muestra adónde van los bytes.
+- **Enlaces creados y cambiados**: la herramienta Enlace (J, en Anotar)
+  dibuja un enlace a una página, una dirección u otro PDF; un clic en un
+  enlace lo cambia o lo quita; Editar > Enlaces hace enlaces de las
+  direcciones del texto, o los quita todos. Los enlaces de las páginas
+  giradas se encuentran ahora donde están.
+- **Formularios rellenados**: el panel Formulario (F6) tiene un editor para
+  cada campo, y los clics en la página marcan las casillas de verificación y
+  los botones de opción. Los números, los porcentajes, las fechas y los
+  números de teléfono se comprueban y se muestran en su formato, y las sumas
+  se calculan, como lo piden los scripts del formulario, sin JavaScript.
+- **Datos de formulario**: se exportan e importan como JSON, CSV, XFDF o
+  FDF; una copia con el formulario aplanado; `py-pdftools form show | fill |
+  table | flatten`.
+- **Firmas digitales** (Archivo > Firmas digitales; con pyHanko, una
+  dependencia opcional): se crea un ID digital autofirmado; el documento se
+  firma de forma visible o no, se certifica y se bloquean sus campos, con un
+  sello de tiempo de un servidor si se indica uno; las firmas se comprueban
+  (intactas, válidas, de confianza, qué cambió después de ellas), sus
+  firmantes pasan a ser de confianza, y se abre la versión que firmó cada
+  una.
+
+## 1.3.0 — 2026-11-20
+
+- **Archivo > Combinar archivos** (y `py-pdftools combine`): un PDF hecho de
+  varios, o de algunas de sus páginas en un orden, un archivo tras otro, con
+  sus enlaces, anotaciones y campos de formulario; sus marcadores bajo uno
+  por cada archivo, tal como están, o ninguno; sus etiquetas de página
+  conservadas si se quiere. Los archivos protegidos se leen con sus
+  contraseñas.
+- **Archivo > PDF nuevo a partir de imágenes** (y `py-pdftools
+  from-images`): un PDF de fotografías o escaneos, una página por imagen
+  (cada cuadro de un TIFF), tan grande como es o en papel con un margen; las
+  fotografías se giran como dice la cámara; después puede abrirse en el modo
+  OCR.
 
 ## 1.2.0 — 2026-11-20
 

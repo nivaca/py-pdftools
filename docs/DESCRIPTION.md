@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and nineteen stages.
+I explain how it was made, in a hundred and twenty stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -2932,10 +2932,47 @@ before, so each page now names its colour space first. And MuPDF repairs a
 damaged file without a word when it opens it, so the program now says so,
 and qpdf checks the file and writes a repaired copy.
 
+120. Pages over pages, crops, and a reading bar
+----------------------------------------------
+
+The third level of the list held eleven things of more weight. Some came
+from qpdf (Apache-2.0) and MuPDF (AGPL-3.0, through PyMuPDF): another PDF
+put over or under the pages, as `qpdf --overlay` does, for a letterhead
+with a different first sheet; crops written into the file, each page to
+its content or all to one box, as Skim (BSD) and PDF Arranger
+(GPL-3.0-or-later) do; and, as `mutool trim`, what lies outside a crop
+taken out of the file for good. PyMuPDF's matrix from the page to the PDF
+loses the place of the crop box when the page is turned, so that
+conversion is done by hand, and checked on pages turned all four ways.
+
+Others were for reading. The picture of where a link goes, from Evince
+(GPL-2.0-or-later) and Skim, shows a footnote or a reference without
+leaving the page; the reading bar is Skim's; the frame over the thumbnails
+is Okular's (GPL-2.0-or-later). The dark colours that keep their hues are
+Okular's Invert lightness: each colour is inverted and its hue turned half
+round, which keeps its lightness turned over and its hue as it was, so a
+yellow highlight stays yellow; and the pictures can keep their colours, as
+in Zathura (zlib) and Sioyek (GPL-3.0). The visual comparison now pairs the
+pages by their words before comparing them, as PDF4QT (MIT) does, so that
+one page added doesn't make all the later ones differ. E-books open, made a
+PDF first, as MuPDF and calibre (GPL-3.0) read them. The text exported
+takes the columns in order, with flags MuPDF added lately. And a stroke
+drawn by hand can be steadied, as Xournal++ (GPL-2.0) does: the first way
+I tried, a share of each step, could not be seen with a mouse, which sends
+a hundred moves a second; the line now follows the pointer at a fixed
+distance, as a string pulled along.
+
+Trying it, I asked for some changes. A document that the program makes now
+opens in a new tab, and the one open stays; the settings of the pen went to
+the page Annotations of the Settings dialog; each page of the dialog can be
+reset to its defaults, and Settings > Reset to defaults resets them all;
+the properties of a document scroll; and the tool Link and the searchable
+copy each stay in one menu only.
+
 Testing
 -------
 
-The program has 999 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,029 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -2956,5 +2993,5 @@ each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
-program has 202 files of Python, around 56,700 lines (about a tenth of them
-comments), and 3,743 texts of the interface in Spanish.
+program has 209 files of Python, around 58,200 lines (about a tenth of them
+comments), and 3,822 texts of the interface in Spanish.

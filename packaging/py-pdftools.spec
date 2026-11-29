@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.26.0
+Version:        1.27.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -108,6 +108,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Sun Nov 29 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.27.0-1
+- Overlay and underlay, crops in the file, link previews, reading bar,
+  e-books, reading colours keeping hues, stroke stabilizer, settings resets
+
 * Sat Nov 28 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.26.0-1
 - Paging by screens, halfway jumps, marks, link letters, chapter and near search,
   web look-up, layers panel, picture of an area, selection toolbar, grey/CMYK
