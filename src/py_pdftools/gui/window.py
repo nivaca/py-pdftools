@@ -998,6 +998,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                                   "jumped from (or the start); again, halfway through what is "
                                                   "left"))
         # Los enlaces desde el teclado, como en Zathura: unas letras sobre cada uno (links.py)
+        self.a_caret = self._action(m, tr("Caret navigation"), lambda: None,
+                                    tip=tr("A caret in the text of the pages, moved with the keyboard; Shift (or v) "
+                                           "selects as it moves, Ctrl+C (or y) copies"))
+        self.a_caret.setCheckable(True)
+        self.a_caret.setShortcut(QKeySequence("Shift+F7"))
+        self.a_caret.toggled.connect(self.set_caret)
         self.a_link_hints = self._action(m, tr("Follow a link by its letters"), self.follow_by_letters,
                                          "Ctrl+Shift+K",
                                          tip=tr("Letters over each link in view: type those of one to follow it "
@@ -3677,6 +3683,23 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self.pick([i for i, a in enumerate(self.annotations) if a.page == self.page], False)
 
     # ----------------------------------------------------------------- the text selected (tool Select text)
+
+    def set_caret(self, on: bool) -> bool:
+        """Caret navigation (caret.py): on the first word in view, with the tool Select text."""
+        if on:
+            self.set_tool("selecttext")
+        shown = self.canvas.set_caret(on)
+        if on and not shown:
+            self.a_caret.blockSignals(True)
+            self.a_caret.setChecked(False)
+            self.a_caret.blockSignals(False)
+            self.status(tr("There is no text here for a caret (OCR can give a scanned page its text)"), error=True)
+            return False
+        if on:
+            self.canvas.setFocus()
+            self.status(tr("Arrows move the caret by word and line; Shift (or v) selects; Ctrl+C (or y) copies; "
+                           "Shift+F7 ends it"))
+        return shown
 
     def set_reading_bar(self, on: bool):
         """The reading bar shown or taken away, with the lines and the dimming it had (see readingbar.py)."""

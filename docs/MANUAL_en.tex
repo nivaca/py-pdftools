@@ -920,6 +920,21 @@ Underline, Strike out and Copy, to do it with one click; it goes away when
 the selection goes or the pages scroll, and \menu{Settings\then General\then
 Show a small toolbar beside the text selected} turns it off.
 
+\index{caret navigation}\index{selecting text!with the keyboard}%
+\menu{View\then Go to\then Caret navigation} (\key{Shift+F7}) puts a
+blinking caret before the first word in view, to read and select with the
+keyboard. The arrows move it a word left or right and a line up or down;
+\key{Home} and \key{End} to the ends of the line; \key{Ctrl+Up} and
+\key{Ctrl+Down} to the previous or next paragraph; \key{Ctrl+PgUp} and
+\key{Ctrl+PgDn} to the previous or next page with text, and
+\key{Ctrl+Home} and \key{Ctrl+End} to the start and end of the document.
+With \key{Shift} the moves select, word by word, also across pages;
+\key{Ctrl+C} copies. As in the visual mode of Zathura, \key{h}, \key{j},
+\key{k}, \key{l}, \key{w}, \key{b}, \key{0} and \key{\$} move too,
+\key{v} starts a selection that the moves extend, and \key{y} copies it.
+A click with Select text puts the caret there; \key{Shift+F7} again ends
+it.
+
 \index{looking up the selection}%
 The same menu has \menu{Look up \enquote{\dots}}, a list of sites of the
 web where the text selected is looked up in the browser: Wikipedia,
@@ -2686,6 +2701,7 @@ Key & Action\\
 \key{Shift+Z} & Magnifier\\
 \key{Shift+X} & Picture of an area\\
 \key{Shift+V} & Select objects (of the page itself)\\
+\key{Shift+F7} & caret navigation\\
 \key{F1} & tips for this mode\\
 \key{Ctrl+Shift+P}, \key{Ctrl+Alt+I} & find a command\\
 \key{Ctrl+F6}, \key{Ctrl+Shift+F6} & next and previous panel\\

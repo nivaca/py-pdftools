@@ -143,6 +143,8 @@ class TextSelectMixin:
             return True
         mods = event.modifiers()
         i = self._nearest(n, point)
+        if not mods & Qt.KeyboardModifier.ShiftModifier:
+            self.caret_click(n, i)  # (con el cursor de texto, a esa palabra: caret.py)
         if mods & Qt.KeyboardModifier.ShiftModifier and self.text_sel and "anchor" in self.text_sel and i is not None:
             self.set_text_selection({"anchor": self.text_sel["anchor"], "head": (n, i)})
             return True

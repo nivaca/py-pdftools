@@ -312,7 +312,7 @@ arrangement back, also the next time the program is opened.
 The tool Select text (X), beside Hand in every mode, selects text as in a
 text editor: drag over it (across pages too), Alt+drag for a column,
 double-click a word, triple-click a line, Shift+click to extend. Ctrl+C
-copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the text of the page, and a right click offers
+copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the text of the page, Shift+F7 puts a caret in the text to move and select with the keyboard (Shift and the arrows, or v and y as in Zathura), and a right click offers
 to highlight, underline or strike it out, to mark it for redaction, to
 find it, or to look it up on the web (Look up: Wikipedia, Wiktionary,
 Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with an

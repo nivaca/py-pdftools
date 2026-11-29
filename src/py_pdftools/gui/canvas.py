@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 from ..annotate import annots
 from . import reading
 from .links import FOLLOWED_BY, LinksMixin
+from .caret import CaretMixin
 from .readingbar import MAX_LINES as MAX_BAR_LINES, ReadingBarMixin
 from .scrolling import MAX_ZOOM, MIN_ZOOM, ScrollingMixin
 from .textselect import TEXT_SELECT, TextSelectMixin
@@ -719,7 +720,7 @@ def po_at(objects, point):
     return at(objects, point.x(), point.y())
 
 
-class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, QGraphicsView):
+class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, ScrollingMixin, QGraphicsView):
     """The pages and their annotations. The annotations are identified by their
     index in the window's list; what the user does is reported with the signals."""
 
@@ -800,6 +801,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
         self._init_text_select()
         self._init_links()
         self._init_reading_bar()
+        self._init_caret()
         self._init_scrolling()
         self._drag: dict | None = None
         self._poly: dict | None = None  # (a polygon being made: its page, its points, and its picture)
@@ -2052,8 +2054,28 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, ScrollingMixin, Q
 
     # ----------------------------------------------------------------- the keys and the mouse
 
+    CARET_KEYS = {Qt.Key.Key_H, Qt.Key.Key_J, Qt.Key.Key_K, Qt.Key.Key_L, Qt.Key.Key_W, Qt.Key.Key_B,
+                  Qt.Key.Key_V, Qt.Key.Key_Y, Qt.Key.Key_0, Qt.Key.Key_Dollar, Qt.Key.Key_Home, Qt.Key.Key_End,
+                  Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_PageUp,
+                  Qt.Key.Key_PageDown}
+
+    def event(self, event):
+        # Con el cursor de texto, sus teclas son suyas antes que los atajos de la ventana (H, V, Inicio…: caret.py)
+        if event.type() == QEvent.Type.ShortcutOverride and self.caret is not None and \
+                event.key() in self.CARET_KEYS and \
+                not event.modifiers() & (Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier) and \
+                not (event.modifiers() & Qt.KeyboardModifier.ControlModifier and
+                     event.key() in (Qt.Key.Key_V, Qt.Key.Key_Y, Qt.Key.Key_W, Qt.Key.Key_B, Qt.Key.Key_H,
+                                     Qt.Key.Key_J, Qt.Key.Key_K, Qt.Key.Key_L, Qt.Key.Key_0)):
+            event.accept()
+            return True
+        return super().event(event)
+
     def keyPressEvent(self, event):
         if self._hints is not None and self.hint_key(event):  # (the letters over the links: see links.py)
+            event.accept()
+            return
+        if self.caret is not None and self._editor is None and self.caret_key(event):  # (caret.py)
             event.accept()
             return
         if event.key() == Qt.Key.Key_Escape and self.mode == "signarea":  # (la firma, sin dibujar: cancelada)

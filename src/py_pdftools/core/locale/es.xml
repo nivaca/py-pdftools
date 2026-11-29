@@ -16732,4 +16732,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>{turned} straightened, {cropped} cropped, {split} split</en>
     <tr>{turned} enderezadas, {cropped} recortadas, {split} partidas</tr>
   </text>
+  <text>
+    <en>A caret in the text of the pages, moved with the keyboard; Shift (or v) selects as it moves, Ctrl+C (or y) copies</en>
+    <tr>Un cursor en el texto de las páginas, movido con el teclado; Mayús (o v) selecciona al moverlo, Ctrl+C (o y) copia</tr>
+  </text>
+  <text>
+    <en>Arrows move the caret by word and line; Shift (or v) selects; Ctrl+C (or y) copies; Shift+F7 ends it</en>
+    <tr>Las flechas mueven el cursor por palabras y líneas; Mayús (o v) selecciona; Ctrl+C (o y) copia; Mayús+F7 lo termina</tr>
+  </text>
+  <text>
+    <en>Caret navigation</en>
+    <tr>Navegación con cursor</tr>
+  </text>
+  <text>
+    <en>There is no text here for a caret (OCR can give a scanned page its text)</en>
+    <tr>Aquí no hay texto para un cursor (el OCR puede dar su texto a una página escaneada)</tr>
+  </text>
 </interface>

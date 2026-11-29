@@ -324,7 +324,7 @@ La herramienta Seleccionar texto (X), junto a la Mano en todos los modos,
 selecciona texto como en un editor: arrastrando sobre él (también entre
 páginas), Alt+arrastrar para una columna, doble clic en una palabra,
 triple clic en una línea, Mayús+clic para extender. Ctrl+C lo copia,
-Ctrl+Mayús+C lo copia sin sus saltos de línea, Ctrl+A selecciona el texto de la página, y el botón derecho ofrece
+Ctrl+Mayús+C lo copia sin sus saltos de línea, Ctrl+A selecciona el texto de la página, Mayús+F7 pone un cursor en el texto para moverse y seleccionar con el teclado (Mayús y las flechas, o v e y como en Zathura), y el botón derecho ofrece
 resaltarlo, subrayarlo o tacharlo, marcarlo para censurar, buscarlo, o
 buscarlo en la web (Buscar en: Wikipedia, Wiktionary, Logeion, Perseus, el
 DLE, WorldCat, Google Books; la lista, con una dirección para cada uno, en
