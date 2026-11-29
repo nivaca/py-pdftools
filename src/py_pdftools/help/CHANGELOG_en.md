@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.32.0 — 2026-11-29
 
 - Tools > Count the words: the words and characters of the selection, of
   the page shown and of the whole document.
