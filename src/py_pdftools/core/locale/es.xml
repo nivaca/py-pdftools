@@ -14904,4 +14904,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>To the place marked in this document; again, back to where you were</en>
     <tr>Al lugar marcado en este documento; otra vez, de vuelta a donde estaba</tr>
   </text>
+  <text>
+    <en>Near one another, within</en>
+    <tr>Cerca unas de otras, a no más de</tr>
+  </text>
+  <text>
+    <en>The words of the search found in any order, with at most so many words from the first to the last (not with a regular expression)</en>
+    <tr>Las palabras buscadas, en cualquier orden, con a lo sumo tantas palabras de la primera a la última (no con una expresión regular)</tr>
+  </text>
+  <text>
+    <en>words</en>
+    <tr>palabras</tr>
+  </text>
 </interface>

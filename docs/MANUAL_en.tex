@@ -1190,7 +1190,11 @@ annotation. It can match case and whole words only, use a regular
 expression, ignore accents, take \enquote{u} for \enquote{v} and
 \enquote{i} for \enquote{j} (as in Latin texts), and use wildcards
 (\texttt{*} for any letters, \texttt{?} for one: \texttt{iust*}
-finds \textit{iustitia}, \textit{iustus}, \textit{iusto}). It finds on all pages,
+finds \textit{iustitia}, \textit{iustus}, \textit{iusto}). With \menu{Near one
+another, within} so many words, the words of the search are found in any
+order, as long as there are no more than that many words from the first
+to the last: \texttt{cano arma} within 3 words finds \textit{arma virumque
+cano}, and the whole place is marked. It finds on all pages,
 on the page shown, from it to the end, or in its chapter: the pages of the
 bookmark of the first level the page shown is in, up to the next one
 (\menu{This chapter} is named after it, and is off in a document without

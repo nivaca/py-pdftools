@@ -13,7 +13,7 @@ import re
 from PySide6.QtCore import QStringListModel, Qt, Signal
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QCompleter, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QPushButton, QVBoxLayout,
+    QListWidget, QListWidgetItem, QPushButton, QSpinBox, QVBoxLayout,
 )
 
 from ..annotate.annots import MARKUP, NAMES
@@ -92,6 +92,17 @@ class FindDialog(QDialog):
                                 (self.wildcards, "find_wildcards", True)):
             box.setChecked(self.settings.value(key, usual, type=bool))
             box.toggled.connect(lambda on, k=key: self.settings.setValue(k, on))
+        # Cerca: las palabras en cualquier orden, a no más de tantas palabras (como el «near» de calibre)
+        self.near = QCheckBox(tr("Near one another, within"))
+        self.near.setToolTip(tr("The words of the search found in any order, with at most so many words from "
+                                "the first to the last (not with a regular expression)"))
+        self.near_words = QSpinBox(minimum=1, maximum=200, suffix=" " + tr("words"))
+        self.near_words.setValue(self.settings.value("find_near_words", 10, type=int))
+        self.near_words.valueChanged.connect(self._keep_near)
+        self.near.toggled.connect(self._enable_near)
+        # (una expresión regular no se parte en palabras: con ella, Cerca no vale)
+        self.regex.toggled.connect(self._enable_near)
+        self._enable_near()
         self.scope = QComboBox()
         for value, name in SCOPES:
             self.scope.addItem(tr(name), value)
@@ -133,6 +144,11 @@ class FindDialog(QDialog):
         form.addRow(tr("Find:"), row)
         form.addRow("", options)
         form.addRow("", more)
+        near = QHBoxLayout()
+        near.addWidget(self.near)
+        near.addWidget(self.near_words)
+        near.addStretch(1)
+        form.addRow("", near)
         form.addRow(tr("Where:"), self.scope)
         form.addRow(tr("Mark as:"), self.kind)
         buttons = QHBoxLayout()
@@ -149,6 +165,14 @@ class FindDialog(QDialog):
         lay.addLayout(buttons)
         self.resize(560, 520)
         self._enable()
+
+    def _keep_near(self, words: int):
+        self.settings.setValue("find_near_words", words)
+
+    def _enable_near(self, *_):
+        regex = self.regex.isChecked()
+        self.near.setEnabled(not regex)
+        self.near_words.setEnabled(not regex and self.near.isChecked())
 
     def start(self, text: str = ""):
         if text:
@@ -253,7 +277,9 @@ class FindDialog(QDialog):
                                      self.whole.isChecked(), self.regex.isChecked(), progress,
                                      accents=self.accents.isChecked(), uv=self.uv.isChecked(),
                                      wildcards=self.wildcards.isChecked() and not self.regex.isChecked(),
-                                     cache=self.window.text_index())
+                                     cache=self.window.text_index(),
+                                     near=self.near_words.value()
+                                     if self.near.isChecked() and not self.regex.isChecked() else 0)
             self._remember(self.query.text().strip())
         # Una expresión regular mal escrita se informa en el resumen, sin cuadro de error.
         except re.error as e:

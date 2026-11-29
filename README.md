@@ -325,7 +325,8 @@ highlights every place found and goes from one to the next with Enter, or
 F3 (Shift+F3, back) from anywhere in the window; capitals and accents count
 only if asked. It is instantaneous: it stops at the first place found and
 counts the others afterwards. Find > Find and highlight (Ctrl+Shift+F) is
-the search with every option, on all the pages, the page shown, from it to
+the search with every option (words near one another, in any order,
+among them), on all the pages, the page shown, from it to
 the end, or only in its chapter (its bookmark of the first level).
 Settings > Toolbars > Reset the toolbars puts every toolbar back as it was
 at first, in every mode; the panels stay where they are.

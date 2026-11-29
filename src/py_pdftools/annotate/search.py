@@ -2,7 +2,8 @@
 with wildcards (* and ?) or a regular expression, found across line breaks
 however it is spaced, and across words hyphenated at the end of a line; if
 asked, without minding accents (acción, accion), and with u and v, i and j
-taken as one letter (as in Latin and medieval texts). Each place found is given
+taken as one letter (as in Latin and medieval texts); or several words near one
+another, in any order (within so many words: calibre's search "near"). Each place found is given
 with a rectangle for each of its lines, as the page is shown (what a highlight
 over it needs)."""
 
@@ -132,9 +133,39 @@ def compile_query(query: str, case: bool = False, whole_words: bool = False, reg
     return re.compile(pattern, 0 if case else re.IGNORECASE)
 
 
+def near_spans(searched: str, patterns: list[re.Pattern], within: int) -> list[tuple[int, int]]:
+    """The places of SEARCHED where every one of PATTERNS (a word each) is found, in any order, with at
+    most WITHIN words between the first word of the place and the last: (start, end) of each, from the
+    first word to the end of the last, the shortest such places, none over another."""
+    import bisect
+
+    # Dónde empieza cada palabra del texto: el número de una palabra es su lugar en esta lista
+    starts = [m.start() for m in re.finditer(r"\S+", searched)]
+    found = sorted((m.start(), m.end(), bisect.bisect_right(starts, m.start()) - 1, k)
+                   for k, pattern in enumerate(patterns) for m in pattern.finditer(searched) if m.end() > m.start())
+    out: list[tuple[int, int]] = []
+    need, last_end = len(patterns), -1
+    # Para cada lugar donde podría acabar, el más corto que lo cierra, mirando hacia atrás (pocas palabras)
+    for r in range(len(found)):
+        if found[r][0] < last_end:
+            continue
+        seen: dict[int, int] = {}
+        for i in range(r, -1, -1):
+            if found[r][2] - found[i][2] > within or found[i][0] < last_end:
+                break
+            seen.setdefault(found[i][3], i)
+            if len(seen) == need:
+                start = found[i][0]
+                end = max(found[j][1] for j in range(i, r + 1))
+                out.append((start, end))
+                last_end = end
+                break
+    return out
+
+
 def find_text(doc: pymupdf.Document, query: str, pages: list[int] | None = None, case: bool = False,
               whole_words: bool = False, regex: bool = False, progress=None, accents: bool = False,
-              uv: bool = False, wildcards: bool = False, cache=None, on_page=None) -> list[Match]:
+              uv: bool = False, wildcards: bool = False, cache=None, on_page=None, near: int = 0) -> list[Match]:
     """Where QUERY is on PAGES (0-based; all if None) of DOC, in page order. ON_PAGE, if given, is told the
     places of each page as soon as that page is searched (number, matches), to show them while it goes on. ACCENTS: without
     minding accents; UV: u and v, i and j as one (see fold); WILDCARDS: see compile_query. PROGRESS,
@@ -145,7 +176,10 @@ def find_text(doc: pymupdf.Document, query: str, pages: list[int] | None = None,
 
     The pages are read as annotate/textindex.py reads them: each character's box as plain numbers, not
     turned (the boxes of what is found are turned at the end), and the text kept also without accents;
-    reading a book was some forty times slower when each character became a turned Rect."""
+    reading a book was some forty times slower when each character became a turned Rect.
+
+    NEAR: the words of QUERY found near one another, in any order, with at most NEAR words from the first to
+    the last (not with REGEX; with a single word, as usual)."""
     from .textindex import TextIndex, _Page
 
     if not query.strip():
@@ -154,6 +188,10 @@ def find_text(doc: pymupdf.Document, query: str, pages: list[int] | None = None,
     if folding and not regex:  # (the query is folded as the text is; a regular expression is left as written)
         query = fold(query, accents, uv)[0]
     found_re = compile_query(query, case, whole_words, regex, wildcards)
+    # Cerca: un patrón por palabra, que se buscan por separado y se juntan después (near_spans)
+    words = query.split()
+    near_res = [compile_query(w, case, whole_words, False, wildcards) for w in words] \
+        if near > 0 and not regex and len(words) > 1 else None
     numbers = list(range(doc.page_count) if pages is None else pages)
     out = []
     for done, number in enumerate(numbers, 1):
@@ -174,8 +212,9 @@ def find_text(doc: pymupdf.Document, query: str, pages: list[int] | None = None,
             searched, index = fold(text, accents, uv)
         else:
             searched, index = text, None
-        for m in found_re.finditer(searched):
-            start, end = m.span()
+        spans = near_spans(searched, near_res, near) if near_res is not None else \
+            (m.span() for m in found_re.finditer(searched))
+        for start, end in spans:
             # Las posiciones del texto plegado se traducen a las del original; una coincidencia vacía no sirve.
             if index is not None:
                 if start == end:

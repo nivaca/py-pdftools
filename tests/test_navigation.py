@@ -1147,3 +1147,37 @@ def test_previous_view_comes_back_to_the_same_height(window):
     window.history_step(True)
     after = window._place()
     assert after[0] == before[0] and abs(after[1] - before[1]) < 1
+
+
+def test_near_one_another(tmp_path):
+    """Find > Near one another, within N words (as calibre's 'near'): the words in any order, the place from
+    the first to the last."""
+    from py_pdftools.annotate.search import find_text
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "arma virumque cano Troiae qui primus ab oris", fontsize=11)
+    page.insert_text((72, 100), "Italiam fato profugus Laviniaque venit litora cano arma", fontsize=11)
+    found = find_text(doc, "cano arma", near=3)
+    assert [m.text for m in found] == ["arma virumque cano", "cano arma"]
+    assert len(find_text(doc, "arma oris", near=3)) == 0 and len(find_text(doc, "arma oris", near=8)) == 1
+    # Sin cerca, la frase tal cual; con una palabra, como siempre
+    assert [m.text for m in find_text(doc, "cano arma")] == ["cano arma"]
+    assert len(find_text(doc, "cano", near=3)) == 2
+    two_lines = find_text(doc, "oris italiam", near=2)  # (across a line: a rectangle for each)
+    assert len(two_lines) == 1 and len(two_lines[0].rects) == 2
+
+
+def test_near_in_the_dialog(window):
+    window.find_dialog("Page 6")
+    finder = window.finder
+    assert not finder.near_words.isEnabled()
+    finder.near.setChecked(True)
+    finder.regex.setChecked(True)
+    assert not finder.near.isEnabled() and not finder.near_words.isEnabled()
+    finder.regex.setChecked(False)
+    finder.query.setText("6 Page")
+    finder.search()
+    assert [m.page for m in finder.matches] == [5]
+    finder.near.setChecked(False)
+    finder.close()
