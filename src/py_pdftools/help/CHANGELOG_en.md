@@ -78,6 +78,12 @@ Debian package, the RPM, the wheel and the source, are on
   window fitted to the page, right to left, and the bookmarks open to a
   level (`py-pdftools view --panel`, `--doc-title`, `--fit-window`,
   `--direction`, `--open-bookmarks`).
+- Tools > Words looked up: each word looked up on the web from the
+  selection is kept with its sentence, document and page, to review; a
+  double click opens it there; delete, export as CSV or as flash cards for
+  Anki.
+- Tools > Pictures and their resolution: a double click goes to the
+  picture again (it did nothing).
 
 ## 1.31.0 — 2026-11-29
 

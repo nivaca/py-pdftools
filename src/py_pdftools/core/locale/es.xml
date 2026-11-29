@@ -17796,4 +17796,48 @@ Should the saved PDF also contain the annotations?</en>
     <en>value</en>
     <tr>valor</tr>
   </text>
+  <text>
+    <en>A text file Anki imports: the word in front, its sentence behind</en>
+    <tr>Un archivo de texto que Anki importa: la palabra delante, su oración detrás</tr>
+  </text>
+  <text>
+    <en>Export as CSV…</en>
+    <tr>Exportar como CSV…</tr>
+  </text>
+  <text>
+    <en>Export as flash cards…</en>
+    <tr>Exportar como tarjetas…</tr>
+  </text>
+  <text>
+    <en>No word has been looked up yet.</en>
+    <tr>Aún no se ha buscado ninguna palabra.</tr>
+  </text>
+  <text>
+    <en>Sentence</en>
+    <tr>Oración</tr>
+  </text>
+  <text>
+    <en>The words looked up on the web, each with its sentence: to review them, or export them as flash cards</en>
+    <tr>Las palabras buscadas en la web, cada una con su oración: para repasarlas, o exportarlas como tarjetas</tr>
+  </text>
+  <text>
+    <en>Word</en>
+    <tr>Palabra</tr>
+  </text>
+  <text>
+    <en>Words looked up</en>
+    <tr>Palabras buscadas</tr>
+  </text>
+  <text>
+    <en>Words looked up…</en>
+    <tr>Palabras buscadas…</tr>
+  </text>
+  <text>
+    <en>{count} word looked up</en>
+    <tr>{count} palabra buscada</tr>
+  </text>
+  <text>
+    <en>{count} words looked up</en>
+    <tr>{count} palabras buscadas</tr>
+  </text>
 </interface>

@@ -3382,6 +3382,15 @@ side by side, and the bookmarks open down to a level. As the layout and the
 page, each is written only when it changes, so what the program doesn't
 know of the viewer's preferences stays in the file.
 
+From KOReader's vocabulary builder, the words looked up: each word looked
+up on the web from the selection is kept with the sentence it was in (the
+sentence of its paragraph that holds it), the document and the page, in
+a file of the configuration folder. Tools > Words looked up lists them, to
+review the vocabulary of a reading, opens each where it was, and exports
+them as CSV or as flash cards for Anki. Writing it, I found that the
+double click of the list of pictures called a method the window doesn't
+have, and fixed it.
+
 Testing
 -------
 

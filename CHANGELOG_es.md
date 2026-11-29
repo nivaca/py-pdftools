@@ -89,6 +89,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   izquierda, y los marcadores abiertos hasta un nivel
   (`py-pdftools view --panel`, `--doc-title`, `--fit-window`,
   `--direction`, `--open-bookmarks`).
+- Herramientas > Palabras buscadas: cada palabra buscada en la web desde
+  la selección se guarda con su oración, su documento y su página, para
+  repasarla; un doble clic la abre allí; borrar, exportar como CSV o como
+  tarjetas para Anki.
+- Herramientas > Imágenes y su resolución: un doble clic vuelve a llevar a
+  la imagen (no hacía nada).
 
 ## 1.31.0 — 2026-11-29
 

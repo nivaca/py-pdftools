@@ -743,6 +743,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_word_count = self._action(None, tr("Count the words…"), lambda: self.word_count(),
                                          tip=tr("The words and characters of the selection, of the page shown and "
                                                 "of the whole document"))
+        self.a_looked_up = self._action(None, tr("Words looked up…"), lambda: self.looked_up_dialog(),
+                                        tip=tr("The words looked up on the web, each with its sentence: to review "
+                                               "them, or export them as flash cards"))
         self.a_image_res = self._action(None, tr("Pictures and their resolution…"), lambda: self.image_resolutions(),
                                         tip=tr("Each picture of the document with its resolution as it is placed: "
                                                "those that would print blurred, marked"))
@@ -3306,6 +3309,37 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._start_autosave()
         self._show_panel()
 
+    def keep_looked_up(self, text: str) -> None:
+        """TEXT, looked up on the web, kept with its sentence, its document and its page (core/lookups.py)."""
+        from ..core import lookups
+
+        chosen = self.canvas.selected_words()
+        sentence, page = "", 0
+        if chosen:
+            n = min(chosen)
+            words = self.canvas.word_texts(n)
+            blocks = {words[i][5] for i in chosen[n]}
+            # (el párrafo de la selección, sus palabras en orden; de él, la oración que la contiene)
+            paragraph = " ".join(w[4] for w in words if w[5] in blocks)
+            sentence, page = lookups.sentence_around(paragraph, " ".join(text.split()[:1])), n + 1
+        try:
+            lookups.add(text, sentence, str(self.path) if self.path else "", page)
+        except OSError:
+            pass  # (no se pudo guardar: la búsqueda sigue)
+
+    def looked_up_dialog(self) -> bool:
+        """Tools > Words looked up: the words looked up on the web, to review, delete or export."""
+        from .lookups_dialog import LookedUp
+
+        def go(path, page):
+            if self.path is None or path.resolve() != self.path.resolve():
+                if not path.exists() or not self.open_path(path):
+                    return
+            self.canvas.go_to(min(page, self.doc.page_count) - 1)
+
+        LookedUp(go, self).exec()
+        return True
+
     def word_count(self) -> bool:
         """Tools > Count the words: those of the selection (if there is one), of the page shown and of the
         document (see wordcount.py)."""
@@ -3327,7 +3361,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
         if self.doc is None:
             return False
-        turn = lambda n, r: self.go_to(n, tuple((pymupdf.Rect(r) * self.doc[n].rotation_matrix).normalize()))  # noqa: E731
+        turn = lambda n, r: self.canvas.go_to(n, tuple((pymupdf.Rect(r) * self.doc[n].rotation_matrix).normalize()))  # noqa: E731
         ImageResolutions(self.doc, turn, self).exec()
         return True
 
@@ -4007,8 +4041,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                        lambda: self.find_dialog(" ".join(text.split())))
         from . import lookup
 
-        # (los sitios de la web donde buscarlo: Configuración > Documentos)
-        lookup.add_menu(menu, text, self)
+        # (los sitios de la web donde buscarlo: Configuración > Documentos; la palabra se guarda con su oración)
+        lookup.add_menu(menu, text, self, kept=lambda: self.keep_looked_up(text))
         from . import asking
 
         # (preguntar a un modelo de lenguaje, si se activó: asking.py)
@@ -4758,7 +4792,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         has = self.doc is not None
         for w in (self.a_save_as, self.a_first, self.a_last, self.a_fit, self.a_fit_width, self.a_zoom_in,
                   self.a_zoom_out, self.a_page_number, self.a_flat, self.a_bare, self.a_import_json, self.a_import_pdf,
-                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_next_file, self.a_prev_file, self.a_rename_file, self.a_trash_file, self.a_word_index, self.a_word_count, self.a_image_res, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
+                  self.a_import_xfdf, self.a_import_skim, self.a_print, self.a_doc_props, self.a_reveal, self.a_next_file, self.a_prev_file, self.a_rename_file, self.a_trash_file, self.a_word_index, self.a_word_count, self.a_looked_up, self.a_image_res, self.a_sorter, self.a_find, self.a_find_bar, self.a_compare,
                   *self.tool_actions.values()):
             w.setEnabled(has)
         if not has:

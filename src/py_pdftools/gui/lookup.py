@@ -55,8 +55,9 @@ def look_up(template: str, text: str) -> bool:
     return QDesktopServices.openUrl(QUrl(address(template, text), QUrl.ParsingMode.StrictMode))
 
 
-def add_menu(menu: QMenu, text: str, parent=None) -> QMenu | None:
-    """A submenu of MENU, Look up “TEXT”, with a choice for each site; None if there is no text or no site."""
+def add_menu(menu: QMenu, text: str, parent=None, kept=None) -> QMenu | None:
+    """A submenu of MENU, Look up “TEXT”, with a choice for each site; None if there is no text or no site.
+    KEPT, if given, is called when a site is chosen (the word kept: see core/lookups.py)."""
     words = " ".join(text.split())
     found = sites()
     if not words or not found:
@@ -64,5 +65,5 @@ def add_menu(menu: QMenu, text: str, parent=None) -> QMenu | None:
     short = words if len(words) <= LONGEST else words[:LONGEST - 1] + "…"
     sub = menu.addMenu(tr("Look up “{text}”", text=short))
     for name, template in found:
-        sub.addAction(name, lambda t=template: look_up(t, words))
+        sub.addAction(name, lambda t=template: (kept() if kept is not None else None, look_up(t, words)))
     return sub
