@@ -1760,9 +1760,47 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
     # ----------------------------------------------------------------- documents
 
     def open_dialog(self):
-        name, _ = QFileDialog.getOpenFileName(self, tr("Open PDF"), self.last_dir(), tr("PDF files (*.pdf)"))
+        from ..core import ebooks
+
+        # (los PDF, y los libros que se abren hechos PDF: core/ebooks.py)
+        filters = ";;".join((tr("PDF and e-books (*.pdf {patterns})", patterns=ebooks.filter_pattern()),
+                             tr("PDF files (*.pdf)"),
+                             tr("E-books and other documents ({patterns})", patterns=ebooks.filter_pattern())))
+        name, _ = QFileDialog.getOpenFileName(self, tr("Open PDF"), self.last_dir(), filters)
         if name:
             self.open_path(Path(name))
+
+    def ask_ebook_target(self, source: Path) -> Path | None:
+        """Where to keep the PDF made of SOURCE (beside it, at first); None if cancelled."""
+        name = source.with_suffix(".pdf")
+        if name.exists():
+            name = source.with_name(f"{source.stem} ({source.suffix.lstrip('.').upper()}).pdf")
+        chosen, _ = QFileDialog.getSaveFileName(self, tr("The PDF made of {name}", name=source.name), str(name),
+                                                tr("PDF files (*.pdf)"))
+        if not chosen:
+            return None
+        target = Path(chosen)
+        return target if target.suffix.lower() == ".pdf" else target.with_suffix(".pdf")
+
+    def open_converted(self, source: Path, place: dict | None = None) -> bool:
+        """An e-book (EPUB, MOBI, CBZ...) made a PDF, kept where the user says, and opened."""
+        from ..core import ebooks
+        from .redact import background
+
+        target = self.ask_ebook_target(source)
+        if target is None:
+            return False
+        try:
+            count = background.run(self, tr("Making a PDF of {name}…", name=source.name), ebooks.to_pdf, source,
+                                   target)
+        except ebooks.EbookError as e:
+            self.status(str(e), error=True)
+            return False
+        if not self.open_path(target, place):
+            return False
+        self.status(tr("{name} made a PDF: {path}", name=source.name, path=target) + " ("
+                    + ntr("{count} page", "{count} pages", count) + ")")
+        return True
 
     def open_path(self, path: Path, place: dict | None = None, password: str = "") -> bool:
         """Open the document at PATH (shown at PLACE, if given: see navigation.open_at_start), with PASSWORD if
@@ -1774,6 +1812,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         if not path.is_file():
             self.status(tr("{path} not found", path=path), error=True)
             return False
+        from ..core import ebooks
+
+        if ebooks.convertible(path):  # (un libro electrónico: primero se hace un PDF de él)
+            return self.open_converted(path, place)
         if not self.maybe_discard():
             return False
         if self.path is not None:
@@ -4418,14 +4460,20 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
 
     # ----------------------------------------------------------------- drag and drop
 
+    @staticmethod
+    def _openable(name: str) -> bool:
+        from ..core import ebooks
+
+        return name.lower().endswith(".pdf") or ebooks.convertible(Path(name))
+
     def dragEnterEvent(self, event):
-        if any(u.toLocalFile().lower().endswith(".pdf") for u in event.mimeData().urls()):
+        if any(self._openable(u.toLocalFile()) for u in event.mimeData().urls()):
             event.acceptProposedAction()
 
     def dropEvent(self, event):
-        # Solo se abre el primer PDF soltado: la ventana muestra un documento.
+        # Solo se abre el primer documento soltado: la ventana muestra uno.
         for u in event.mimeData().urls():
-            if u.toLocalFile().lower().endswith(".pdf"):
+            if self._openable(u.toLocalFile()):
                 self.open_path(Path(u.toLocalFile()))
                 break
 

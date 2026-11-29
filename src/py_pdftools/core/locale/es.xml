@@ -15372,4 +15372,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>{here} here and {there} there</en>
     <tr>{here} aquí y {there} allí</tr>
   </text>
+  <text>
+    <en>A DjVu file needs ddjvu, of DjVuLibre (the package djvulibre), to be opened</en>
+    <tr>Un archivo DjVu necesita ddjvu, de DjVuLibre (el paquete djvulibre), para abrirse</tr>
+  </text>
+  <text>
+    <en>E-books and other documents ({patterns})</en>
+    <tr>Libros electrónicos y otros documentos ({patterns})</tr>
+  </text>
+  <text>
+    <en>Making a PDF of {name}…</en>
+    <tr>Haciendo un PDF de {name}…</tr>
+  </text>
+  <text>
+    <en>PDF and e-books (*.pdf {patterns})</en>
+    <tr>PDF y libros electrónicos (*.pdf {patterns})</tr>
+  </text>
+  <text>
+    <en>The PDF made of {name}</en>
+    <tr>El PDF hecho de {name}</tr>
+  </text>
+  <text>
+    <en>{name} made a PDF: {path}</en>
+    <tr>{name}, hecho PDF: {path}</tr>
+  </text>
+  <text>
+    <en>{path} cannot be made a PDF: {error}</en>
+    <tr>No se puede hacer un PDF de {path}: {error}</tr>
+  </text>
+  <text>
+    <en>{path} is not a kind of document that can be opened</en>
+    <tr>{path} no es un tipo de documento que se pueda abrir</tr>
+  </text>
 </interface>

@@ -252,7 +252,9 @@ large). The AppImage and the installers don't bring it.
 The window
 ----------
 
-A document is opened with File > Open, or dropped on the window. Its pages
+A document is opened with File > Open, or dropped on the window; an
+e-book (EPUB, MOBI, FB2, CBZ, XPS, or DjVu with DjVuLibre's ddjvu) is
+first made a PDF, kept where the program is told, and that opens. Its pages
 are shown one under the other, with their thumbnails on the left. The bar
 of modes, at the top (or Ctrl+1 to Ctrl+6), chooses what the window does,
 and how it is arranged:

@@ -258,7 +258,10 @@ grande). La AppImage y los instaladores no lo traen.
 La ventana
 ----------
 
-Un documento se abre con Archivo > Abrir, o soltándolo sobre la ventana. Sus
+Un documento se abre con Archivo > Abrir, o soltándolo sobre la ventana; un
+libro electrónico (EPUB, MOBI, FB2, CBZ, XPS, o DjVu con ddjvu, de
+DjVuLibre) se convierte antes en un PDF, guardado donde se le diga, y ese
+es el que se abre. Sus
 páginas se ven una debajo de otra, con sus miniaturas a la izquierda. La
 barra de modos, arriba (o Ctrl+1 a Ctrl+6), elige qué hace la ventana, y
 cómo se dispone:

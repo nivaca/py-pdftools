@@ -42,7 +42,10 @@ def main(argv: list[str] | None = None) -> int:
     from .navigation import split_place
 
     # (a file may come with a place: book.pdf#page=12, book.pdf#nameddest=intro)
-    files = [a for a in argv if split_place(a)[0].lower().endswith(".pdf")]
+    from ..core.ebooks import KINDS
+
+    # (los PDF, y los libros que se abren hechos PDF: core/ebooks.py)
+    files = [a for a in argv if split_place(a)[0].lower().endswith((".pdf", *KINDS))]
     # In the background (the setting): if the program runs already, it opens the files, at once, and this
     # start ends here, before Qt's widgets and the window are loaded.
     from . import instance
