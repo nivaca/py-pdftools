@@ -15100,4 +15100,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path} cannot be written</en>
     <tr>No se puede escribir {path}</tr>
   </text>
+  <text>
+    <en>Highlight, underline, strike out or copy it with one click</en>
+    <tr>Resaltarlo, subrayarlo, tacharlo o copiarlo con un clic</tr>
+  </text>
+  <text>
+    <en>Show a small toolbar beside the text selected</en>
+    <tr>Mostrar una barra pequeña junto al texto seleccionado</tr>
+  </text>
 </interface>

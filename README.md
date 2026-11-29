@@ -291,7 +291,9 @@ copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the te
 to highlight, underline or strike it out, to mark it for redaction, to
 find it, or to look it up on the web (Look up: Wikipedia, Wiktionary,
 Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with an
-address for each, in Settings > Documents).
+address for each, in Settings > Documents). A small toolbar beside the
+text selected highlights, underlines, strikes out or copies it with one
+click (Settings > General can turn it off).
 
 Settings > General > Keep running in the background makes documents open
 faster: when the last window is closed, py-pdftools goes on running, with

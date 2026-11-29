@@ -3516,6 +3516,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
     def _text_selection_changed(self):
         self.a_copy.setEnabled(bool(self.canvas.text_sel) or bool(self.selected))
         self.a_copy_unwrapped.setEnabled(bool(self.canvas.text_sel))
+        bar = self.__dict__.get("selection_bar")
+        if bar is None and self.canvas.text_sel:
+            from .selectionbar import SelectionBar
+
+            # (la barra junto al texto seleccionado, hecha la primera vez que hace falta: selectionbar.py)
+            bar = self.selection_bar = SelectionBar(self)
+            self.canvas.verticalScrollBar().valueChanged.connect(bar.scrolled)
+            self.canvas.horizontalScrollBar().valueChanged.connect(bar.scrolled)
+            self.canvas.zoom_changed.connect(bar.scrolled)
+        if bar is not None:
+            bar.changed()
 
     def copy_selected_text(self, unwrapped: bool = False) -> str:
         text = self.canvas.selected_text_unwrapped() if unwrapped else self.canvas.selected_text()

@@ -135,6 +135,13 @@ class SettingsDialog(QDialog):
         except config.ConfigError:
             self.warn_many.setChecked(True)
         form.addRow("", self.warn_many)
+        self.selection_bar = QCheckBox(tr("Show a small toolbar beside the text selected"))
+        self.selection_bar.setToolTip(tr("Highlight, underline, strike out or copy it with one click"))
+        try:
+            self.selection_bar.setChecked(bool(config.get("selection_bar")))
+        except config.ConfigError:
+            self.selection_bar.setChecked(True)
+        form.addRow("", self.selection_bar)
         self.reload = QCheckBox(tr("Reload documents when their files change on disk"))
         self.reload.setToolTip(tr("At once if nothing is unsaved here; else py-pdftools asks first"))
         try:
@@ -716,6 +723,8 @@ class SettingsDialog(QDialog):
                 for win in _WINDOWS:  # (every document open, drawn anew with it)
                     if hasattr(win, "set_backend"):
                         win.set_backend(backend)
+            if self.selection_bar.isChecked() != bool(config.get("selection_bar")):
+                config.set("selection_bar", self.selection_bar.isChecked())
             if self.warn_many.isChecked() != bool(config.get("warn_many")):
                 config.set("warn_many", self.warn_many.isChecked())
             if self.lone_tab.isChecked() != bool(config.get("lone_tab")):

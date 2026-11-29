@@ -148,7 +148,7 @@ leyó: lo aprendido se escribió de nuevo, en Python, para este programa.
 | [KDE Plasma](https://kde.org/plasma-desktop/) (Preferencias del sistema) | KDE | GPL-2.0-or-later | Solo una idea: el botón Aplicar del diálogo de Configuración, desactivado hasta que algo cambia |
 | [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher y colaboradores (pwmt.org) | Zlib | Código leído: A medio camino, adelante y atrás (su *bisect*) |
 | [Evince](https://gitlab.gnome.org/GNOME/evince) | El Proyecto GNOME (Marco Pesenti Gritti, Carlos Garcia Campos y colaboradores) | GPL-2.0-or-later | Código leído: la disposición de las páginas guardada para cada documento; copiar la imagen bajo el puntero y la dirección de un enlace |
-| [Xournal++](https://xournalpp.github.io) | Andreas Butti y el equipo de Xournal++ | GPL-2.0 | Código leído: una zona elegida copiada como imagen |
+| [Xournal++](https://xournalpp.github.io) | Andreas Butti y el equipo de Xournal++ | GPL-2.0 | Código leído: una zona elegida copiada como imagen; la barra flotante junto al texto seleccionado |
 | [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka y colaboradores | MIT | Código leído: el panel de las capas de las páginas |
 | [Sioyek](https://github.com/ahrm/sioyek) | ahrm y colaboradores | GPL-3.0 | Código leído: buscar en el capítulo visible, sus marcas y sus sitios donde buscar la selección |
 

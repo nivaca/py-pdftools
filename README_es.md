@@ -302,7 +302,9 @@ Ctrl+Mayús+C lo copia sin sus saltos de línea, Ctrl+A selecciona el texto de l
 resaltarlo, subrayarlo o tacharlo, marcarlo para censurar, buscarlo, o
 buscarlo en la web (Buscar en: Wikipedia, Wiktionary, Logeion, Perseus, el
 DLE, WorldCat, Google Books; la lista, con una dirección para cada uno, en
-Configuración > Documentos).
+Configuración > Documentos). Una barra pequeña junto al texto seleccionado
+lo resalta, subraya, tacha o copia con un clic (Configuración > General
+puede apagarla).
 
 Configuración > General > Seguir funcionando en segundo plano hace que los
 documentos se abran antes: al cerrar la última ventana, py-pdftools sigue

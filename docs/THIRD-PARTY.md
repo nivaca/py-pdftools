@@ -147,7 +147,7 @@ read: what was learnt was written anew, in Python, for this program.
 | [KDE Plasma](https://kde.org/plasma-desktop/) (System Settings) | KDE | GPL-2.0-or-later | An idea only: the button Apply of the Settings dialog, off until something changes |
 | [Zathura](https://pwmt.org/projects/zathura/) | Moritz Lipp, Sebastian Ramacher and contributors (pwmt.org) | Zlib | Source read: Halfway on and Halfway back (its bisect) |
 | [Evince](https://gitlab.gnome.org/GNOME/evince) | The GNOME Project (Marco Pesenti Gritti, Carlos Garcia Campos and contributors) | GPL-2.0-or-later | Source read: the layout of the pages kept for each document; copying the picture under the pointer and the address of a link |
-| [Xournal++](https://xournalpp.github.io) | Andreas Butti and the Xournal++ team | GPL-2.0 | Source read: a selected area copied as a picture |
+| [Xournal++](https://xournalpp.github.io) | Andreas Butti and the Xournal++ team | GPL-2.0 | Source read: a selected area copied as a picture; the floating toolbar beside the text selected |
 | [PDF4QT](https://github.com/JakubMelka/PDF4QT) | Jakub Melka and contributors | MIT | Source read: the panel of the layers of the pages |
 | [Sioyek](https://github.com/ahrm/sioyek) | ahrm and contributors | GPL-3.0 | Source read: finding in the chapter shown, its marks, and its sites to look the selection up in |
 
