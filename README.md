@@ -335,7 +335,10 @@ click adds, renames, moves, indents and styles them, or makes them from
 the headings; Ctrl+B adds one at the place shown, and View > Go to has the
 next and the previous bookmark. Links are followed with a click (with Select, Ctrl+click),
 web and mail addresses written in the text too, and Alt+Left and
-Alt+Right go back and forth through the places jumped to. A document
+Alt+Right go back and forth through the places jumped to. Shift+Page Down
+and Shift+Page Up (View > Go to > Down a screen, Up a screen) scroll the
+height of the window, keeping its last lines in sight (10 % at first:
+Settings > Documents > Overlap when scrolling a screen). A document
 opens where it was left, or as it asks (its page, zoom and thumbnails), and
 `py-pdftools-gui book.pdf#page=12` or `#nameddest=intro` opens it at a
 place. The menu View has two pages side by side (Ctrl+Shift+2, with the

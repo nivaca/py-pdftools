@@ -899,6 +899,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                    [QKeySequence("PgUp")])
         self.a_next = self._action(m, tr("Next page"), lambda: self.show_page(self.canvas.neighbour(self.page, 1)),
                                    [QKeySequence("PgDown")])
+        # (Page Down sigue siendo la página siguiente; estas bajan o suben lo que se ve, menos un trozo)
+        self.a_screen_down = self._action(m, tr("Down a screen"), lambda: self.canvas.scroll_screen(True),
+                                          "Shift+PgDown",
+                                          tip=tr("Down the height of the window, keeping in sight the last "
+                                                 "lines (how many: Settings > Documents)"))
+        self.a_screen_up = self._action(m, tr("Up a screen"), lambda: self.canvas.scroll_screen(False),
+                                        "Shift+PgUp")
         self.a_first = self._action(m, tr("First page"), lambda: self.show_page(0), "Ctrl+Home")
         self.a_last = self._action(m, tr("Last page"), lambda: self.show_page(self.count - 1), "Ctrl+End")
         # La historia de los saltos (enlaces, marcadores, la casilla de la página, Buscar), como en un navegador.

@@ -473,6 +473,14 @@ class SettingsDialog(QDialog):
         self.places = QCheckBox(tr("Restore the last page and zoom of each document"))
         self.places.setChecked(bool(appearance.value("places")))
         form.addRow("", self.places)
+        from .scrolling import MAX_OVERLAP
+
+        # (lo que Bajar una pantalla deja a la vista de lo que se veía)
+        self.overlap = QSpinBox(minimum=0, maximum=MAX_OVERLAP, suffix=" %")
+        self.overlap.setValue(int(appearance.value("overlap") or 0))
+        self.overlap.setToolTip(tr("How much of the window Down a screen and Up a screen (Shift+Page Down, "
+                                   "Shift+Page Up) keep in sight, so that the last lines read are still there"))
+        form.addRow(tr("Overlap when scrolling a screen:"), self.overlap)
         self.ask_links = QCheckBox(tr("Ask before opening a web or mail address"))
         self.ask_links.setChecked(bool(appearance.value("ask_links")))
         form.addRow("", self.ask_links)
@@ -558,6 +566,7 @@ class SettingsDialog(QDialog):
                   "annot_panel": self.annot_panel.isChecked(),
                   "opening": self.opening.currentData(),
                   "places": self.places.isChecked(), "ask_links": self.ask_links.isChecked(),
+                  "overlap": self.overlap.value(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData()}
         changed = {k: v for k, v in values.items() if v != appearance.value(k)}
         if changed:

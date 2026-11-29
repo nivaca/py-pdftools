@@ -1024,3 +1024,47 @@ def test_a_change_of_the_document_stays_at_the_page(tmp_path, monkeypatch):
     finally:
         w.drop_work()
         w.close()
+
+
+def test_down_a_screen(window, monkeypatch):
+    """Down a screen and Up a screen (Shift+Page Down, Shift+Page Up): the height of the view less the
+    overlap of the settings; one page at a time, past the end of a page, the next one; Page Down is still
+    the next page."""
+    from py_pdftools.core import config
+    from py_pdftools.gui import scrolling
+
+    monkeypatch.setattr(scrolling, "SMOOTH", False)
+    c, bar = window.canvas, window.canvas.verticalScrollBar()
+    window.canvas.set_zoom(2.0)
+    QApplication.processEvents()
+    height = c.viewport().height()
+    bar.setValue(0)
+    config.set("overlap", 20)
+    window.a_screen_down.trigger()
+    assert abs(bar.value() - round(height * 0.8)) <= 1
+    window.a_screen_up.trigger()
+    assert bar.value() == 0
+    assert c.scroll_screen(True, overlap=0) and abs(bar.value() - height) <= 1
+    assert c.scroll_screen(False, overlap=0) and bar.value() == 0
+    assert not c.scroll_screen(False)  # (at the top already)
+    assert [s.toString() for s in window.a_screen_down.shortcuts()] == ["Shift+PgDown"]
+    assert [s.toString() for s in window.a_next.shortcuts()] == ["PgDown"]
+    # Una página a la vez: al final de la primera, la segunda desde arriba
+    window.set_continuous(False)
+    QApplication.processEvents()
+    window.show_page(0)
+    bar.setValue(bar.maximum())
+    assert c.scroll_screen(True) and window.page == 1 and bar.value() == bar.minimum()
+    assert c.scroll_screen(False) and window.page == 0 and bar.value() == bar.maximum()
+
+
+def test_the_overlap_in_the_settings(window):
+    from py_pdftools.core import config
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    d = SettingsDialog(window.prefs, window)
+    assert d.overlap.value() == 10  # (the default)
+    d.overlap.setValue(25)
+    d.apply()
+    assert config.get("overlap") == 25
+    d.deleteLater()

@@ -139,7 +139,7 @@ read: what was learnt was written anew, in Python, for this program.
 
 | Project | Authors | Licence | What was taken |
 |---|---|---|---|
-| [Okular](https://okular.kde.org) | KDE (Albert Astals Cid and contributors) | GPL-2.0-or-later | Source read: the arrangement of its toolbars, its default keys, the find bar, the magnifier, Trim margins, and the choice of the backend that draws a document |
+| [Okular](https://okular.kde.org) | KDE (Albert Astals Cid and contributors) | GPL-2.0-or-later | Source read: the arrangement of its toolbars, its default keys, the find bar, the magnifier, Trim margins, the choice of the backend that draws a document, and the overlap of a screen scrolled (ScrollOverlap) |
 | [Skim](https://skim-app.sourceforge.io) | Michael O. McCracken, Christiaan Hofman and contributors | BSD-3-Clause | Source read: the idea of keeping the annotations in a file apart; the format of its notes (`.skim`), read and written; its notes kept in extended attributes |
 | [PDFCraft](https://github.com/storytold/pdfcraft) | ArtCraft Team and the PdfCraft contributors | MIT OR Apache-2.0 | Source read: the navigation (bookmarks, links, history, tabs, split view, reloading), security, combining files and PDFs of pictures, the names of menus and tools, the steps of Escape, ideas for large documents |
 | [calibre](https://calibre-ebook.com) | Kovid Goyal and contributors | GPL-3.0-only | Source read: its themes and icon themes, the palette of tooltips, the dialog of errors, Qt's Fusion style under colours of its own. Copied and made longer: its list of the kinds of files that run when opened (`core/runnable.py`) |

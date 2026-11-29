@@ -5,6 +5,8 @@
   goes, faster the farther it is from where it was pressed, until the next click; held down and dragged, only
   while it is held.
 - (One page at a time, the wheel goes on to the next page past the end of one: see PageCanvas.wheelEvent.)
+- Down a screen, Up a screen (Shift+Page Down, Shift+Page Up): the height of the view, less a share of it
+  that stays in sight (Settings > Documents, OVERLAP), so the last lines read are still there.
 - La rueda desplaza con suavidad, y el zoom (Ctrl+rueda, Acercar, Alejar) se anima: unas pocas imágenes en
   las que la tarjeta gráfica, o el procesador, escala la imagen que ya hay; la nítida se pide al terminar.
   Configuración > Rendimiento puede apagarlo (SMOOTH)."""
@@ -23,6 +25,7 @@ ZOOM_MS = 160  # how long a step of the zoom takes
 SCROLL_MS = 140  # how long a turn of the wheel takes to scroll
 # 5 % to 10000 %, for every zoom (set_zoom too): so deep, only the part in view is drawn, in tiles (see canvas.py)
 MIN_ZOOM, MAX_ZOOM = 0.05, 100
+MAX_OVERLAP = 50  # (per cent of the view kept in sight by Down a screen: more would hardly move)
 
 
 class ScrollingMixin:
@@ -123,6 +126,45 @@ class ScrollingMixin:
         self._scroll_anim.setStartValue(float(bar.value()))
         self._scroll_anim.setEndValue(float(goal))
         self._scroll_anim.start()
+        return True
+
+    def scroll_screen(self, down: bool = True, overlap: int | None = None) -> bool:
+        """Down (or up) the height of the view, less OVERLAP per cent of it (the setting, if None), which stays
+        in sight; one page at a time, past the end of the page, the next one (its top), as the wheel does.
+        Whether it moved."""
+        if self.doc is None:
+            return False
+        if overlap is None:
+            from ..core import config
+
+            try:
+                overlap = int(config.get("overlap"))
+            except (TypeError, ValueError):
+                overlap = 0
+        overlap = max(0, min(overlap, MAX_OVERLAP))
+        self.stop_animations()
+        bar = self.verticalScrollBar()
+        step = max(1, round(self.viewport().height() * (100 - overlap) / 100))
+        if not self.continuous:
+            # Sola una página: al final de ella, la siguiente desde arriba; al principio, la anterior desde abajo
+            if down and bar.value() >= bar.maximum() and self.neighbour(self.page, 1) != self.row_of(self.page)[0]:
+                self.go_to(self.neighbour(self.page, 1))
+                bar.setValue(bar.minimum())
+                return True
+            if not down and bar.value() <= bar.minimum() and self.row_of(self.page)[0] > 0:
+                self.go_to(self.neighbour(self.page, -1))
+                bar.setValue(bar.maximum())
+                return True
+        goal = max(bar.minimum(), min(bar.value() + (step if down else -step), bar.maximum()))
+        if goal == bar.value():
+            return False
+        if SMOOTH and self.isVisible():
+            # (animado como la rueda, hacia la misma meta)
+            self._scroll_anim.setStartValue(float(bar.value()))
+            self._scroll_anim.setEndValue(float(goal))
+            self._scroll_anim.start()
+        else:
+            bar.setValue(goal)
         return True
 
     # ----------------------------------------------------------------- Space: Hand for a moment

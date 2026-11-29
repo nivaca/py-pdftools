@@ -14812,4 +14812,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>the PDF made (with --set or --linearize; one file)</en>
     <tr>el PDF hecho (con --set o --linearize; un archivo)</tr>
   </text>
+  <text>
+    <en>Down a screen</en>
+    <tr>Bajar una pantalla</tr>
+  </text>
+  <text>
+    <en>Up a screen</en>
+    <tr>Subir una pantalla</tr>
+  </text>
+  <text>
+    <en>Down the height of the window, keeping in sight the last lines (how many: Settings &gt; Documents)</en>
+    <tr>Baja la altura de la ventana, dejando a la vista las últimas líneas (cuántas: Configuración &gt; Documentos)</tr>
+  </text>
+  <text>
+    <en>How much of the window Down a screen and Up a screen (Shift+Page Down, Shift+Page Up) keep in sight, so that the last lines read are still there</en>
+    <tr>Cuánto de la ventana dejan a la vista Bajar una pantalla y Subir una pantalla (Mayús+AvPág, Mayús+RePág), para que las últimas líneas leídas sigan ahí</tr>
+  </text>
+  <text>
+    <en>Overlap when scrolling a screen:</en>
+    <tr>Solapamiento al pasar una pantalla:</tr>
+  </text>
 </interface>

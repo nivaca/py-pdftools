@@ -350,7 +350,10 @@ estilo, o los saca de los títulos; Ctrl+B añade uno en el lugar visible, y Ver
 Ir a tiene el marcador siguiente y el anterior. Los enlaces se siguen con un clic (con
 Seleccionar, Ctrl+clic), también las direcciones web y de correo escritas
 en el texto, y Alt+Izquierda y Alt+Derecha van y vuelven por los lugares
-visitados. Un documento se abre donde se dejó, o como pide (su página, su
+visitados. Mayús+AvPág y Mayús+RePág (Ver > Ir a > Bajar una pantalla,
+Subir una pantalla) desplazan la altura de la ventana dejando a la vista
+sus últimas líneas (al principio el 10 %: Configuración > Documentos >
+Solapamiento al pasar una pantalla). Un documento se abre donde se dejó, o como pide (su página, su
 zoom y sus miniaturas), y `py-pdftools-gui libro.pdf#page=12` o
 `#nameddest=intro` lo abre en un lugar. El menú Ver tiene dos páginas lado
 a lado (Ctrl+Mayús+2, con la primera sola como portada si se quiere), los
