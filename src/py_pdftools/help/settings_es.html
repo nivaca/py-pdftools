@@ -196,6 +196,13 @@ y <code>osd</code>, que gira las páginas. <span class="usual">Al principio: eng
 <dt>Girar las páginas que estén de lado o al revés</dt>
 <dd>Antes de leer una página, tesseract halla cómo está y la pone derecha (también en el documento). Necesita el
 modelo <code>osd</code>. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Antes de leer una página</dt>
+<dd>Tres pasos que ayudan con los escaneos pobres, desactivados al principio; el escaneo mismo queda como está.
+<b>Enderezar inclinaciones pequeñas</b> pone derecha para leerla una página algo torcida en el escáner (hasta
+5°), y devuelve las palabras a donde las muestra la página. <b>Quitar las motas</b> quita el polvo y los puntos
+que tesseract puede tomar por letras o tildes. <b>Pasarla a blanco y negro</b> separa la tinta del papel en el
+mejor gris (el método de Otsu), para un escaneo gris o amarillento con letras tenues. Hacen la lectura algo más
+lenta.</dd>
 <dt>Saltar las páginas en blanco</dt>
 <dd>Una página casi sin tinta no se lee: va más rápido, y tesseract no toma una mancha o unas motas por letras.
 <span class="usual">Al principio: activado.</span></dd>

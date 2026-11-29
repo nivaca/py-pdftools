@@ -276,7 +276,8 @@ cómo se dispone:
   Configuración > OCR guarda los idiomas y cómo se leen las páginas (la
   resolución, cómo se corta la página en líneas, cuántas páginas a la vez) y
   una lista de palabras propias, que tesseract prefiere y nunca toma por
-  dudosas; una zona puede leerse de nuevo, en otro idioma, con la
+  dudosas; un escaneo pobre puede enderezarse, limpiarse de motas y pasarse
+  a blanco y negro antes de leerlo; una zona puede leerse de nuevo, en otro idioma, con la
   herramienta Imagen de una zona;
 * **Censurar**: la herramienta Censurar (arrastrar sobre un texto lo marca;
   en otra parte, o con Ctrl, dibuja un recuadro), Buscar y censurar, los

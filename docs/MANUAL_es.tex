@@ -2389,6 +2389,14 @@ La página \menu{OCR} reúne todo lo de leer las páginas escaneadas:
   idiomas.
 \item[Girar las páginas que estén de lado o al revés] antes de leerlas (necesita el
   modelo \texttt{osd} de tesseract).
+\item[Antes de leer una página] tres pasos, desactivados al principio, que
+  ayudan con los escaneos pobres; el escaneo mismo queda como está.
+  \emph{Enderezar inclinaciones pequeñas} pone derecha para leerla una
+  página algo torcida (hasta 5°), y devuelve las palabras a donde las
+  muestra la página; \emph{Quitar las motas} quita el polvo y los puntos que
+  tesseract puede tomar por letras o tildes; \emph{Pasarla a blanco y
+  negro} separa la tinta del papel en el mejor gris (el método de Otsu),
+  para un escaneo gris o amarillento con letras tenues.
 \item[Saltar las páginas en blanco] una página casi sin tinta no se lee: va
   más rápido, y tesseract no toma una mancha por letras (activado al
   principio).

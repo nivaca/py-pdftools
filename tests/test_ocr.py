@@ -374,3 +374,55 @@ def test_an_area_read_again(window, tmp_path, monkeypatch):
     window.maybe_discard = lambda: True  # (the scan was changed: no question about saving it)
     assert window.open_path(tmp_path / "real.pdf")
     assert not window.read_area_again(0, (60, 80, 300, 110))
+
+
+def tilted(path: Path, degrees: float) -> Path:
+    """A scan (see scan) turned a few DEGREES, as a page put askew on the scanner."""
+    from PIL import Image
+
+    text = pymupdf.open()
+    page = text.new_page()
+    for i, line in enumerate(LINES * 3):
+        page.insert_text((60, 90 + i * 34), line, fontsize=15)
+    pix = page.get_pixmap(dpi=200, colorspace=pymupdf.csGRAY)
+    image = Image.frombytes("L", (pix.width, pix.height), pix.samples).rotate(degrees, fillcolor=255,
+                                                                             resample=Image.BICUBIC)
+    out = __import__("io").BytesIO()
+    image.save(out, "PNG")
+    doc = pymupdf.open()
+    doc.new_page().insert_image(doc[0].rect, stream=out.getvalue())
+    doc.save(path)
+    return path
+
+
+def test_cleaning_a_page(tmp_path):
+    """The steps before reading: the tilt found, black and white at Otsu's grey, the boxes turned back."""
+    from PIL import Image
+
+    d = pymupdf.open(tilted(tmp_path / "t.pdf", 2.0))
+    pix = d[0].get_pixmap(dpi=100, colorspace=pymupdf.csGRAY)
+    image = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+    assert abs(ocr.tilt(image) + 2.0) <= 0.5  # (turned back the other way)
+    straight = pymupdf.open(scan(tmp_path / "s.pdf"))[0].get_pixmap(dpi=100, colorspace=pymupdf.csGRAY)
+    assert ocr.tilt(Image.frombytes("L", (straight.width, straight.height), straight.samples)) == 0
+    png, angle = ocr.cleaned(pix.tobytes("png"), True, True, True)
+    done = Image.open(__import__("io").BytesIO(png))
+    hist = done.histogram()
+    assert angle and sum(hist[1:255]) == 0  # (black and white only)
+    assert ocr.back_from_turn((10, 10, 20, 20), 0, 100, 100) == (10, 10, 20, 20)
+    x0, y0, x1, y1 = ocr.back_from_turn((90, 40, 100, 50), 90, 100, 100)
+    assert abs(x0 - 50) < 0.01 and abs(y0 - 90) < 0.01  # (a quarter turn about the centre, back)
+
+
+@needs_tesseract
+def test_a_tilted_scan_read_straight(tmp_path):
+    """Straightened, a page put askew reads its words, and their boxes land where the page shows them."""
+    path = tilted(tmp_path / "t.pdf", 3.0)
+    with __import__("tempfile").TemporaryDirectory() as folder:
+        tessdata = str(ocr.tessdata_for(["eng"], Path(folder)))
+        result = ocr.read_page(str(path), "", 0, "eng", tessdata, clean=(True, False, False))
+    words = [w.text.strip(".,") for w in result.words]
+    assert {"quick", "zebras", "quartz"} <= set(words)
+    fox = next(w for w in result.words if w.text == "fox")
+    # (the first line, near the top: where it is on the tilted page, not on the straightened one)
+    assert 50 < fox.rect[1] < 140 and fox.rect[2] - fox.rect[0] < 60

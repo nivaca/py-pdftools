@@ -593,6 +593,21 @@ class SettingsDialog(QDialog):
         self.ocr_skip_blank.setToolTip(tr("A page with hardly any ink is not read: it goes faster, and tesseract "
                                           "doesn't take a stain for letters"))
         form.addRow("", self.ocr_skip_blank)
+        # Limpiar la página antes de leerla (sobre todo escaneos torcidos o sucios); el escaneo no cambia
+        self.ocr_deskew = QCheckBox(tr("Straighten small tilts (up to 5°)"))
+        self.ocr_despeckle = QCheckBox(tr("Remove specks"))
+        self.ocr_binarize = QCheckBox(tr("Make it black and white"))
+        for box, key, tip in ((self.ocr_deskew, "ocr_deskew", tr("A page scanned a little askew is turned upright to "
+                                                                     "be read; the words go back to where they are")),
+                              (self.ocr_despeckle, "ocr_despeckle", tr("Dust and dots of the scan, which tesseract can "
+                                                                       "take for letters or accents")),
+                              (self.ocr_binarize, "ocr_binarize", tr("A grey or yellowed scan, faint letters: ink "
+                                                                     "and paper parted at the best grey"))):
+            box.setChecked(bool(config.get(key)))
+            box.setToolTip(tip)
+        form.addRow(tr("Before reading a page:"), self.ocr_deskew)
+        form.addRow("", self.ocr_despeckle)
+        form.addRow("", self.ocr_binarize)
         self.ocr_review = QCheckBox(tr("Check the doubtful words before the text is written"))
         self.ocr_review.setChecked(bool(config.get("ocr_review")))
         form.addRow("", self.ocr_review)
@@ -938,7 +953,9 @@ class SettingsDialog(QDialog):
             ocr_values = {"ocr_rotate": self.ocr_rotate.isChecked(), "ocr_review": self.ocr_review.isChecked(),
                           "ocr_doubtful": self.ocr_doubtful.value(), "ocr_dpi": self.ocr_dpi.currentData(),
                           "ocr_psm": self.ocr_psm.currentData(), "ocr_workers": self.ocr_workers.value(),
-                          "ocr_skip_blank": self.ocr_skip_blank.isChecked()}
+                          "ocr_skip_blank": self.ocr_skip_blank.isChecked(),
+                          "ocr_deskew": self.ocr_deskew.isChecked(), "ocr_despeckle": self.ocr_despeckle.isChecked(),
+                          "ocr_binarize": self.ocr_binarize.isChecked()}
             changed = {k: v for k, v in ocr_values.items() if v != config.get(k)}
             if changed:
                 config.set_many(changed)

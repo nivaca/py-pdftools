@@ -57,7 +57,8 @@ def test_run_takes_the_settings(monkeypatch, tmp_path):
 
     seen = []
 
-    def fake(path, password, number, language, tessdata, rotate, dpi, doubtful, psm, words="", skip_blank=False):
+    def fake(path, password, number, language, tessdata, rotate, dpi, doubtful, psm, words="", skip_blank=False,
+             clip=None, clean=(False, False, False)):
         seen.append((dpi, psm))
         return ocr.PageResult(number, 0, ())
 

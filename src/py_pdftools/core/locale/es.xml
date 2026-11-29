@@ -15636,4 +15636,32 @@ Should the saved PDF also contain the annotations?</en>
     <en>The area read again: {count} words</en>
     <tr>La zona, leída de nuevo: {count} palabras</tr>
   </text>
+  <text>
+    <en>A grey or yellowed scan, faint letters: ink and paper parted at the best grey</en>
+    <tr>Un escaneo gris o amarillento, letras tenues: la tinta y el papel separados en el mejor gris</tr>
+  </text>
+  <text>
+    <en>A page scanned a little askew is turned upright to be read; the words go back to where they are</en>
+    <tr>Una página escaneada un poco torcida se endereza para leerla; las palabras vuelven a donde están</tr>
+  </text>
+  <text>
+    <en>Before reading a page:</en>
+    <tr>Antes de leer una página:</tr>
+  </text>
+  <text>
+    <en>Dust and dots of the scan, which tesseract can take for letters or accents</en>
+    <tr>El polvo y los puntos del escaneo, que tesseract puede tomar por letras o tildes</tr>
+  </text>
+  <text>
+    <en>Make it black and white</en>
+    <tr>Pasarla a blanco y negro</tr>
+  </text>
+  <text>
+    <en>Remove specks</en>
+    <tr>Quitar las motas</tr>
+  </text>
+  <text>
+    <en>Straighten small tilts (up to 5°)</en>
+    <tr>Enderezar inclinaciones pequeñas (hasta 5°)</tr>
+  </text>
 </interface>

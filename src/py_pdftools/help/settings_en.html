@@ -188,6 +188,12 @@ accurate model). <b>OCR languages…</b> downloads other languages, the more acc
 <dt>Turn the pages lying sideways or upside down</dt>
 <dd>Before reading a page, tesseract finds how it lies and turns it upright (in the document too). It needs
 the model <code>osd</code>. <span class="usual">At first: off.</span></dd>
+<dt>Before reading a page</dt>
+<dd>Three steps that help with poor scans, each off at first; the scan itself stays as it is.
+<b>Straighten small tilts</b> turns a page put a little askew on the scanner (up to 5°) upright to be read, and
+puts the words back where the page shows them. <b>Remove specks</b> takes out dust and dots that tesseract can
+take for letters or accents. <b>Make it black and white</b> parts ink and paper at the best grey (Otsu's
+method), for a grey or yellowed scan with faint letters. They make the reading a little slower.</dd>
 <dt>Skip blank pages</dt>
 <dd>A page with hardly any ink is not read: it goes faster, and tesseract doesn't take a stain or a few specks
 for letters. <span class="usual">At first: on.</span></dd>

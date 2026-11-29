@@ -25,6 +25,7 @@ import csv
 import dataclasses
 import functools
 import io
+import math
 import multiprocessing
 import os
 import re
@@ -338,6 +339,90 @@ def orientation(page: pymupdf.Page, tessdata: str) -> int:
 
 
 INK = 0.0008  # (a page with less than this share of dark pixels is blank: a few specks, a stain)
+TILT = 5.0  # degrees: the largest tilt looked for when a page is straightened
+TILT_STEP = 0.25
+
+
+# ----------------------------------------------------------------- the page cleaned before it is read (PDFCraft)
+
+def tilt(image) -> float:
+    """The small tilt of the lines of IMAGE (a Pillow picture in grey), in degrees counterclockwise to turn it
+    upright; 0 if it is straight or can't be told. The angle whose rows of pixels differ most from one to the
+    next: lines of text across, gaps between them."""
+    from PIL import Image
+
+    small = image.copy()
+    small.thumbnail((700, 700))
+    best, angle = None, 0.0
+    steps = int(TILT / TILT_STEP)
+    for i in range(-steps, steps + 1):
+        a = i * TILT_STEP
+        turned = small.rotate(a, resample=Image.BILINEAR, fillcolor=255)
+        column = turned.resize((1, turned.height), Image.BOX)
+        # (get_flattened_data en Pillow 12 y después; getdata, que se retira, antes)
+        rows = list(column.get_flattened_data() if hasattr(column, "get_flattened_data") else column.getdata())
+        score = sum((rows[k + 1] - rows[k]) ** 2 for k in range(len(rows) - 1))
+        if best is None or score > best:
+            best, angle = score, a
+    # (un ángulo muy pequeño no vale el giro: lo deja como está)
+    return angle if abs(angle) >= TILT_STEP else 0.0
+
+
+def otsu(image) -> int:
+    """The grey that best parts ink from paper in IMAGE (Otsu's method, on its histogram)."""
+    hist = image.histogram()[:256]
+    total = sum(hist)
+    weighted = sum(i * h for i, h in enumerate(hist))
+    back = back_sum = 0.0
+    best, level = -1.0, 128
+    for t, h in enumerate(hist):
+        back += h
+        if not back or back == total:
+            continue
+        back_sum += t * h
+        mb = back_sum / back
+        mf = (weighted - back_sum) / (total - back)
+        between = back * (total - back) * (mb - mf) ** 2
+        if between > best:
+            best, level = between, t
+    return level
+
+
+def cleaned(png: bytes, deskew: bool, despeckle: bool, binarize: bool) -> tuple[bytes, float]:
+    """The page PNG (grey) cleaned for tesseract: straightened (DESKEW), its specks taken out (DESPECKLE), made
+    black and white (BINARIZE). The new PNG, and the degrees it was turned (to put the words back)."""
+    try:
+        from PIL import Image, ImageFilter
+    except ImportError:  # (sin Pillow: la página tal cual)
+        return png, 0.0
+    image = Image.open(io.BytesIO(png)).convert("L")
+    angle = tilt(image) if deskew else 0.0
+    if angle:
+        image = image.rotate(angle, resample=Image.BICUBIC, fillcolor=255)
+    if despeckle:
+        image = image.filter(ImageFilter.MedianFilter(3))
+    if binarize:
+        level = otsu(image)
+        image = image.point(lambda v: 255 if v > level else 0)
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue(), angle
+
+
+def back_from_turn(box: tuple, angle: float, width: int, height: int) -> tuple:
+    """BOX (x0, y0, x1, y1, pixels of a picture turned ANGLE degrees counterclockwise about its centre) as it
+    is on the picture before it was turned: the box around its four corners turned back."""
+    if not angle:
+        return box
+    t = math.radians(angle)
+    cos, sin = math.cos(t), math.sin(t)
+    cx, cy = width / 2, height / 2
+    xs, ys = [], []
+    for x, y in ((box[0], box[1]), (box[2], box[1]), (box[0], box[3]), (box[2], box[3])):
+        u, v = x - cx, y - cy
+        xs.append(u * cos - v * sin + cx)
+        ys.append(u * sin + v * cos + cy)
+    return min(xs), min(ys), max(xs), max(ys)
 
 
 def read_area(path: Path, password: str, number: int, clip: tuple, language: str,
@@ -388,7 +473,7 @@ def blank(page: pymupdf.Page) -> bool:
 
 def read_page(path: str, password: str, number: int, language: str, tessdata: str, rotate: bool = False,
               dpi: int = DPI, doubtful: float = DOUBTFUL, psm: int = 3, words: str = "",
-              skip_blank: bool = False, clip: tuple | None = None) -> PageResult:
+              skip_blank: bool = False, clip: tuple | None = None, clean: tuple = (False, False, False)) -> PageResult:
     """Page NUMBER of the PDF at PATH read by tesseract in LANGUAGE ('lat+spa'), with the models of TESSDATA;
     turned first, if ROTATE and it lies sideways or upside down. (Run in a process of its own: see run.)"""
     doc = pymupdf.open(path)
@@ -411,8 +496,10 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
         # Las palabras del usuario (WORDS, un archivo): tesseract las prefiere, y no cuentan como dudosas
         mine = _folded(Path(words).read_text(encoding="utf-8").splitlines()) if words else set()
         extra = ["--user-words", words] if words else []
-        tsv = _tesseract(pix.tobytes("png"), ["-l", language, "--tessdata-dir", tessdata, "--psm", str(psm),
-                                              *extra, "-c", "tessedit_create_tsv=1"])
+        # Limpia antes, si se pidió (CLEAN: enderezar, quitar motas, blanco y negro); el giro se deshace abajo
+        image, angle = cleaned(pix.tobytes("png"), *clean) if any(clean) else (pix.tobytes("png"), 0.0)
+        tsv = _tesseract(image, ["-l", language, "--tessdata-dir", tessdata, "--psm", str(psm),
+                                 *extra, "-c", "tessedit_create_tsv=1"])
         scale = 72 / dpi
         words = []
         for row in csv.DictReader(io.StringIO(tsv), delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -428,6 +515,11 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
                 continue
             if mine and known(text, mine):
                 confidence = max(confidence, 100.0)  # (one of the user's own: never doubtful)
+            if angle:
+                # (la caja, del dibujo enderezado al de la página como está)
+                x0, y0, x1, y1 = back_from_turn((left, top, left + width, top + height), angle, pix.width,
+                                                pix.height)
+                left, top, width, height = int(x0), int(y0), int(x1 - x0), int(y1 - y0)
             crop = b""
             if confidence < doubtful:
                 # (the word with a margin around it, as it is on the page: to be checked)
@@ -455,6 +547,7 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
     from .config import get as config_get
 
     skip_blank = bool(config_get("ocr_skip_blank"))
+    clean = (bool(config_get("ocr_deskew")), bool(config_get("ocr_despeckle")), bool(config_get("ocr_binarize")))
     # (un valor escrito a mano fuera de lo que tesseract entiende: el de siempre)
     dpi = dpi if 72 <= dpi <= 1200 else DPI
     psm = psm if psm in LAYOUTS else 3
@@ -479,7 +572,7 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
         pool = ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"))
         try:
             futures = {pool.submit(read_page, str(path), password, n, "+".join(names), tessdata, rotate,
-                                   dpi, doubtful, psm, words, skip_blank): n for n in pages}
+                                   dpi, doubtful, psm, words, skip_blank, None, clean): n for n in pages}
             waiting = set(futures)
             while waiting:
                 if progress is not None and not progress(len(results), len(pages)):
