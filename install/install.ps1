@@ -87,8 +87,10 @@ function Test-Python([string[]]$command) {
     return $null
 }
 
+# 3.14 first: a newer Python may still lack the wheels of a library (lxml had none for 3.15 on Windows, and pip
+# tried to compile it and failed); a newer one only when there is no 3.14.
 function Find-Python {
-    $candidates = @(@("py", "-3.16"), @("py", "-3.15"), @("py", "-3.14"), @("python"), @("python3"))
+    $candidates = @(@("py", "-3.14"), @("py", "-3.15"), @("py", "-3.16"), @("python"), @("python3"))
     foreach ($candidate in $candidates) {
         if (Get-Command $candidate[0] -ErrorAction SilentlyContinue) {
             $found = Test-Python $candidate

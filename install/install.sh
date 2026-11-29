@@ -72,7 +72,8 @@ good_python() {
 
 find_python() {
     local candidate
-    for candidate in python3.16 python3.15 python3.14 python3 \
+    # (3.14 first: a newer Python may still lack the wheels of a library; a newer one when there is no 3.14)
+    for candidate in python3.14 python3.15 python3.16 python3 \
         /opt/homebrew/bin/python3 /usr/local/bin/python3 \
         /Library/Frameworks/Python.framework/Versions/3.1[4-9]/bin/python3; do
         if command -v "$candidate" >/dev/null 2>&1 && good_python "$candidate"; then
