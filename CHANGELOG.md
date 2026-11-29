@@ -5,6 +5,17 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.25.0 — 2026-11-28
+
+- File > Save a copy > Linearized (fast web view) writes the document with
+  its first page first, so that a browser shows it before the whole file
+  has been downloaded; its version and protection are kept. From the
+  command line: `py-pdftools pdf-version FILE --linearize -o OUT` (also
+  with `--set`), and `py-pdftools pdf-version FILE` says which files are
+  linearized.
+- `py-pdftools pdf-version` says that a file is not found, instead of
+  saying that it cannot be read as a PDF.
+
 ## 1.24.0 — 2026-11-27
 
 - The pages can be drawn by another engine (Settings > Performance > Draw

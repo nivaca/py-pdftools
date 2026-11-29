@@ -1,4 +1,4 @@
-# py-pdftools 1.24.0: descripción
+# py-pdftools 1.25.0: descripción
 
 ## Análisis
 
@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 195 archivos de Python, unas 55 200 líneas (una décima parte, comentarios), y 3651 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 195 archivos de Python, unas 55 300 líneas (una décima parte, comentarios), y 3659 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
@@ -86,7 +86,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos a la ve
 
 ## Validación
 
-Hay 964 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes entera y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición y la versión de PDF, la interfaz en español (cada texto traducido y ninguno de sobra) y el empaquetado.
+Hay 967 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes entera y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 Las pruebas de pdf-word-finder vinieron con él, sobre un documento hecho con PyMuPDF. La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. La copia censurada se escribe también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había debajo de los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 
@@ -94,7 +94,7 @@ Otras pruebas abren un documento de 600 páginas y comprueban que lo que se hace
 
 El arranque se midió por partes, sin documento, y pasó de unos 330 a 240 ms, porque lo que no hace falta al principio (Imponer, Tesseract, Ghostscript) espera a que se pida o se busca en otro hilo. La nueva lectura de los enlaces dio lo mismo que la anterior en los 21 PDF del equipo, con más de doce mil enlaces, salvo unos pocos con direcciones que PyMuPDF no reconoce y que antes no se mostraban.
 
-Los nombres de menús y herramientas se cotejaron con los de PDFCraft; unos noventa cambiaron. Las ventanas se revisaron además a ojo, con capturas de cada modo en los dos idiomas, y el manual de usuario se cotejó frase por frase con los menús, las teclas y los diálogos del programa; así apareció un error viejo de los README sobre el clic derecho en las barras. Con la tarjeta gráfica, el texto salía borroso en Xvfb (OpenGL suavizaba la página, caída entre dos píxeles); ahora coincide píxel a píxel con el de MuPDF. El RPM vuelve a correr todas las pruebas con los paquetes de Fedora; así apareció el fallo de las etiquetas de PyMuPDF 1.28. El instalador de Linux se probó en una carpeta personal hecha para la prueba.
+Los nombres de menús y herramientas se cotejaron con los de PDFCraft; unos noventa cambiaron. Las ventanas se revisaron a ojo, con capturas de cada modo en los dos idiomas, y el manual de usuario se cotejó frase por frase con los menús, las teclas y los diálogos del programa; así apareció un error viejo de los README sobre el clic derecho en las barras. Con la tarjeta gráfica, el texto salía borroso en Xvfb (OpenGL suavizaba la página, entre dos píxeles); ahora coincide píxel a píxel con el de MuPDF. El RPM vuelve a correr todas las pruebas con los paquetes de Fedora; así apareció el fallo de las etiquetas de PyMuPDF 1.28. El instalador de Linux se probó en una carpeta personal hecha para la prueba.
 
 Las pruebas corren también en GitHub, en Ubuntu y en Windows, contra el programa instalado; en la versión 1.8.3 volvieron a pasar en ambos, tras corregir dos fallos del programa que solo Windows mostraba (los CSV de formularios con renglones vacíos, y proteger con contraseñas un documento abierto). Allí fallaban desde el principio (faltaban qpdf y pdftotext; en Windows, además, no se puede borrar un archivo abierto ni existe `SIGALRM`), y se corrigió: el flujo instala las herramientas, las pruebas que las necesitan se saltan donde no están y las carpetas temporales se borran aunque quede un archivo abierto. En la 1.8.13 todas pasaron y Python se rompió al terminar, en GitHub y en Copr, de modo que esa versión no llegó a Fedora: una prueba metía en una pestaña una ventana mostrada antes como ventana propia, y la pantalla offscreen de las pruebas fallaba al destruirla. Solo ocurría con el programa instalado como lo instalan los instaladores, no con uv.
 

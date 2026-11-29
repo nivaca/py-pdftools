@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and seventeen stages.
+I explain how it was made, in a hundred and eighteen stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -2864,10 +2864,37 @@ Each engine draws a tile of a deep zoom by itself, and a turned page and a
 page whose crop box is not its media box come out in the same place. If an
 engine fails with a page, MuPDF draws it.
 
+118. A list of ideas from other programs, and linearized copies
+---------------------------------------------------------------
+
+With the program doing most of what I needed, I wanted to know what other
+free readers and editors of PDF do that it doesn't. I read the sources of
+twelve of them: Calibre, Evince, MuPDF, Okular, PDF4QT, PDF Arranger,
+PDFCraft, qpdf, Sioyek, Skim, Xournal++ and Zathura. From them came a list
+of 88 ideas, each with where it is in the other program's source, why it
+would help and what py-pdftools has today. I took out those I don't want
+for now, joined those that are the same idea in several programs, and
+ranked the rest by how hard each one is to build. They are being built in
+that order, the easiest first, with a version after each level of
+difficulty.
+
+The easiest was a linearized copy ("fast web view"), from qpdf
+(Apache-2.0). Such a file has the objects of its first page at its
+beginning, with tables that tell a reader where the rest is, so a browser
+can show the first page before the whole file has been downloaded.
+Document properties already said whether a file was linearized, but
+nothing made one. MuPDF stopped writing them in its version 1.26, so qpdf
+makes the copy, through pikepdf; the copy keeps its version and its
+protection. It is in File > Save a copy, and on the command line in
+`py-pdftools pdf-version --linearize`, whose list of files now also says
+which are linearized. Trying it, the command said of a file that was not
+there that it "cannot be read as a PDF"; now it says that the file is not
+found.
+
 Testing
 -------
 
-The program has 964 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 967 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -2877,7 +2904,7 @@ the moving through a document (bookmarks, links, the history, the views,
 tabs, reloading), the security of documents (text only covered, hidden
 layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
-exports, splitting and the PDF version, the start in the background and the
+exports, splitting, the PDF version and linearized copies, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
 PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
@@ -2888,5 +2915,5 @@ each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test. The
-program has 195 files of Python, around 55,200 lines (about a tenth of them
-comments), and 3,651 texts of the interface in Spanish.
+program has 195 files of Python, around 55,300 lines (about a tenth of them
+comments), and 3,659 texts of the interface in Spanish.
