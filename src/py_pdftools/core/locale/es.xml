@@ -16992,4 +16992,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} were read before (their only text is invisible).</en>
     <tr>{count} se leyeron antes (su único texto es invisible).</tr>
   </text>
+  <text>
+    <en>Add a comment here</en>
+    <tr>Añadir un comentario aquí</tr>
+  </text>
+  <text>
+    <en>Comments you write often: the right click on a page puts one as a note there (Add a comment here)</en>
+    <tr>Comentarios que escribe a menudo: el clic derecho en una página pone uno allí como nota (Añadir un comentario aquí)</tr>
+  </text>
+  <text>
+    <en>My comments:</en>
+    <tr>Mis comentarios:</tr>
+  </text>
+  <text>
+    <en>One on each line: Source?, Cite the edition, Good point…</en>
+    <tr>Uno en cada línea: ¿Fuente?, Cite la edición, Buena observación…</tr>
+  </text>
+  <text>
+    <en>Write your comments in Settings &gt; Annotations…</en>
+    <tr>Escriba sus comentarios en Configuración &gt; Anotaciones…</tr>
+  </text>
 </interface>

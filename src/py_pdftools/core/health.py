@@ -118,7 +118,7 @@ def valid(name: str, value) -> bool:
             return value in LIMITS
         if name == "pen_steady":  # (see gui/canvas.py, STEADY)
             return value in ("off", "some", "more")
-        if name == "lookup":  # (a list of "name | address": see gui/lookup.py)
+        if name in ("lookup", "snippets"):  # (lists of texts: see gui/lookup.py, and the comments of the page menu)
             return isinstance(value, list) and all(isinstance(v, str) for v in value)
         return isinstance(value, str)
     if name.startswith("shortcut_"):

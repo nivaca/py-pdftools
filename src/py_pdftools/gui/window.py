@@ -3187,8 +3187,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
         self._start_autosave()
         self._show_panel()
 
-    def settings_dialog(self):
+    def settings_dialog(self, tab: str = ""):
+        """Settings; TAB: the name of the page to open it at (as its tab says it, translated)."""
         dialog = SettingsDialog(self.prefs, self)
+        tabs = dialog.pages_tabs
+        for i in range(tabs.count()):
+            if tab and tabs.tabText(i).replace("&", "") == tab:
+                tabs.setCurrentIndex(i)
         # (con Aceptar y con Aplicar: los ajustes, en efecto en esta ventana)
         dialog.on_apply = self._settings_applied
         done = dialog.exec() == QDialog.DialogCode.Accepted
@@ -3492,6 +3497,16 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                 rect = (round(x, 2), round(y, 2), round(x + annots.NOTE_SIZE, 2), round(y + annots.NOTE_SIZE, 2))
                 menu.addAction(icon("note"), tr("Add a note here…"),
                                lambda: self.add_drawn(self.new_annotation("note", page, rect)))
+                # Los comentarios propios (Configuración > Anotaciones), como en SumatraPDF: uno, y la nota está
+                comments = menu.addMenu(icon("note"), tr("Add a comment here"))
+                from .prefs import snippets
+
+                for text in snippets():
+                    shown = text if len(text) <= 60 else text[:57] + "…"
+                    comments.addAction(shown.replace("&", "&&"), lambda t=text: self.add_comment(page, rect, t))
+                if not snippets():
+                    comments.addAction(tr("Write your comments in Settings > Annotations…"),
+                                       lambda: self.settings_dialog(tab=tr("Annotations")))
                 if _CLIPBOARD:
                     menu.addAction(self.a_paste)
                 word = self.canvas.word_at(page, point)
@@ -3514,6 +3529,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, R
                                    "page", len(here)), self.select_page)
                 menu.addAction(self.a_clear_page)
         self.show_menu(menu, where)
+
+    def add_comment(self, page: int, rect, text: str) -> None:
+        """A note with TEXT (one of the user's own comments) at RECT of PAGE, as if it had been written there."""
+        # (añadida sin más: add_drawn abriría el editor del texto, que aquí ya está escrito)
+        self.add(dataclasses.replace(self.new_annotation("note", page, rect), contents=text))
 
     def _status_for_selected(self, state: str):
         """Give each selected annotation the review status STATE."""

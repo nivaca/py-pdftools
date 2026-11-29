@@ -16,6 +16,8 @@ Debian package, the RPM, the wheel and the source, are on
   invisible text) can be read again, their old text taken out first
   (Also read again… in the OCR panel, `py-pdftools ocr --again`). Pages
   with visible text are never read.
+- Your own comments: written once in Settings > Annotations (My comments),
+  the right click on a page puts one there as a note (Add a comment here).
 
 ## 1.30.0 — 2026-11-29
 

@@ -61,6 +61,7 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             "link_preview": True,  # (link_preview: a picture of where a link goes, on hover: gui/linkpreview.py)
             "selection_bar": True,  # (selection_bar: the small bar beside the text selected, gui/selectionbar.py)
             "lookup": None,  # (lookup: the sites to look the selection up in, "name | address"; see gui/lookup.py)
+            "snippets": None,  # (snippets: the user's own comments, put as notes from the page's right click)
             "opening": "document", "places": True, "ask_links": True, "recent": 10, "dialogs": "last",
             "annot_panel": False,  # (annot_panel: the panel Annotations shown on entering Annotate: gui/window.py)
             # (annot_storage: where the annotations of a document without a file of them apart are saved: "pdf" or

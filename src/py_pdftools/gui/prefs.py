@@ -69,6 +69,12 @@ def _scrolled(page: QWidget) -> QScrollArea:
     return area
 
 
+
+def snippets() -> list[str]:
+    """The user's own comments (Settings > Annotations), put as notes from the page's right click."""
+    value = config.get("snippets")
+    return [str(v) for v in value if str(v).strip()] if isinstance(value, list) else []
+
 class SettingsDialog(QDialog):
     def __init__(self, prefs: settings.Settings, parent=None):
         super().__init__(parent)
@@ -798,6 +804,13 @@ class SettingsDialog(QDialog):
                                            "python3-enchant and hunspell-es, hunspell-en…"))
         form.addRow(tr("Spelling:"), self.spell_check)
         form.addRow(tr("Dictionary:"), self.spell_language)
+        # Comentarios propios, que el clic derecho de la página pone como notas (los que se repiten al corregir)
+        self.snippets = QPlainTextEdit("\n".join(snippets()))
+        self.snippets.setPlaceholderText(tr("One on each line: Source?, Cite the edition, Good point…"))
+        self.snippets.setToolTip(tr("Comments you write often: the right click on a page puts one as a note "
+                                    "there (Add a comment here)"))
+        self.snippets.setFixedHeight(self.snippets.fontMetrics().lineSpacing() * 6)
+        form.addRow(tr("My comments:"), self.snippets)
         # El lápiz y los trazos a mano, en esta página con lo demás de las anotaciones
         heading = QLabel(tr("The pen"))
         font = heading.font()
@@ -1098,6 +1111,9 @@ class SettingsDialog(QDialog):
             words = [w.strip() for w in self.ocr_words.toPlainText().splitlines() if w.strip()]
             if words != engine.user_words():
                 engine.save_user_words(words)
+            comments = [line.strip() for line in self.snippets.toPlainText().splitlines() if line.strip()]
+            if comments != snippets():
+                config.set("snippets", comments or None)
             if self.pen_steady.currentData() != config.get("pen_steady"):
                 config.set("pen_steady", self.pen_steady.currentData())
             spell = {"spell_check": self.spell_check.isChecked(), "spell_language": self.spell_language.currentData()}

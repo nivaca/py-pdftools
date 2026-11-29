@@ -16,6 +16,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   (solo texto invisible) se pueden leer de nuevo, quitando antes su texto
   viejo (Leer también otra vez… en el panel OCR,
   `py-pdftools ocr --again`). Las páginas con texto visible nunca se leen.
+- Comentarios propios: escritos una vez en Configuración > Anotaciones (Mis
+  comentarios), el clic derecho en una página pone uno allí como nota
+  (Añadir un comentario aquí).
 
 ## 1.30.0 — 2026-11-29
 

@@ -3208,6 +3208,12 @@ can be read again; its old text is removed first, or the page would have
 it twice. A page with visible text is never read. In the OCR panel it is
 a box, and `--again` on the command line.
 
+The third, from SumatraPDF: comments of one's own, written once in the
+settings, which the right click on a page puts as a note. Marking theses
+and papers repeats the same remarks; own stamps were pictures, not text.
+The note is added at once, with its text: the usual way of making a note
+opens a field to write it, which here has nothing to do.
+
 Testing
 -------
 
