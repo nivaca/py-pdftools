@@ -174,14 +174,19 @@ def test_the_zoom_animated_about_a_point(window):
     _wait(canvas._zoom_anim)
     assert abs(canvas.zoom() - 1.5625) < 1e-6 and len(seen) > 2 and abs(seen[-1] - 1.5625) < 1e-6
     assert canvas.render_timer.isActive() and canvas.fit == ""
+    # From a page wider than the window: one narrower is centred, and growing past the width of the view it can't
+    # keep a point still (the scroll it would need is outside the new range), which made this fail by a few pixels
+    # on GitHub's Ubuntu, whose fonts give the view another width
+    canvas.set_zoom(2.5)
     point = QPointF(250, 180)
-    spot = canvas.mapToScene(point.toPoint())
-    # (several turns, to see that the frames don't add up their roundings: within a pixel each way)
+    # (several turns, to see that the frames of each don't add up their roundings: within a pixel each way)
     for _ in range(3):
+        spot = canvas.mapToScene(point.toPoint())
         canvas.wheelEvent(_wheel(canvas, 120, Qt.KeyboardModifier.ControlModifier, point.x(), point.y()))
         _wait(canvas._zoom_anim)
-    assert abs(canvas.zoom() - 1.5625 * 1.15 ** 3) < 1e-6
-    assert (canvas.mapFromScene(spot) - point.toPoint()).manhattanLength() <= 2
+        moved = canvas.mapFromScene(spot) - point.toPoint()
+        assert abs(moved.x()) <= 1 and abs(moved.y()) <= 1
+    assert abs(canvas.zoom() - 2.5 * 1.15 ** 3) < 1e-6
     # A zoom of the program, meanwhile, ends the animation first: its own zoom is the one that stays.
     canvas.zoom_by(2)
     canvas.set_zoom(0.5)
