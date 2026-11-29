@@ -11,9 +11,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
 import pymupdf
-from PySide6.QtCore import QEvent, QObject, QSize, QTimer, QUrl
-from PySide6.QtGui import QDesktopServices, QKeySequence
-from PySide6.QtWidgets import QMessageBox, QStyledItemDelegate, QToolTip
+from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, QUrl
+from PySide6.QtGui import QDesktopServices, QKeySequence, QPalette, QPen
+from PySide6.QtWidgets import (
+    QApplication, QMessageBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolTip,
+)
 
 from ..core.interface import ntr, tr
 
@@ -67,6 +69,38 @@ class CenterThumbnails(QStyledItemDelegate):
 
     def sizeHint(self, option, index) -> QSize:
         return self.window.pages.gridSize()
+
+    def paint(self, painter, option, index):
+        super().paint(painter, option, index)
+        # Sobre la miniatura de una página vista solo en parte, un marco con la parte que se ve, como en Okular
+        part = self.window.part_in_view(index.row())
+        if part is None:
+            return
+        icon_rect = self._icon_rect(option, index)
+        if icon_rect is None:
+            return
+        x0, y0, x1, y1 = part
+        frame = QRectF(icon_rect.x() + x0 * icon_rect.width(), icon_rect.y() + y0 * icon_rect.height(),
+                       (x1 - x0) * icon_rect.width(), (y1 - y0) * icon_rect.height())
+        painter.save()
+        pen = QPen(option.palette.color(QPalette.ColorRole.Highlight), 2)
+        painter.setPen(pen)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRect(frame.adjusted(1, 1, -1, -1))
+        painter.restore()
+
+    def _icon_rect(self, option, index) -> QRectF | None:
+        """Where the picture of the thumbnail is drawn in its cell (the icon, centred in its room)."""
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        if opt.icon.isNull():
+            return None
+        widget = opt.widget
+        style = widget.style() if widget is not None else QApplication.style()
+        room = style.subElementRect(QStyle.SubElement.SE_ItemViewItemDecoration, opt, widget)
+        size = opt.icon.actualSize(opt.decorationSize)
+        return QRectF(room.x() + (room.width() - size.width()) / 2, room.y() + (room.height() - size.height()) / 2,
+                      size.width(), size.height())
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.Resize and event.size().width() != event.oldSize().width():
@@ -170,6 +204,30 @@ class NavigationMixin:
     def reset_history(self):
         self._back, self._forward = [], []
         self._update_history()
+
+    # ----------------------------------------------------------------- the part of a page in view
+
+    def part_in_view(self, n: int) -> tuple[float, float, float, float] | None:
+        """The part of page N in view, as shares of the page (x0, y0, x1, y1 from 0 to 1); None if it is not in
+        view, or wholly (for the frame over its thumbnail: see CenterThumbnails.paint)."""
+        canvas = getattr(self, "canvas", None)
+        item = canvas.pages.get(n) if canvas is not None and self.doc is not None else None
+        if item is None:
+            return None
+        seen = item.mapRectFromScene(canvas.mapToScene(canvas.viewport().rect()).boundingRect()) & item.rect()
+        whole = item.rect()
+        if seen.isEmpty() or whole.width() <= 0 or whole.height() <= 0:
+            return None
+        part = ((seen.left() - whole.left()) / whole.width(), (seen.top() - whole.top()) / whole.height(),
+                (seen.right() - whole.left()) / whole.width(), (seen.bottom() - whole.top()) / whole.height())
+        # (toda la página a la vista: el marco no diría nada)
+        if part[0] <= 0.01 and part[1] <= 0.01 and part[2] >= 0.99 and part[3] >= 0.99:
+            return None
+        return part
+
+    def _view_moved(self, *_):
+        # (la vista se movió: los marcos de las miniaturas se dibujan otra vez)
+        self.pages.viewport().update()
 
     # ----------------------------------------------------------------- a marked place (Skim's Mark page)
 

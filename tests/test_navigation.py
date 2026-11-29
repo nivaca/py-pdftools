@@ -1249,3 +1249,20 @@ def test_links_by_their_letters(tmp_path, monkeypatch):
     finally:
         w.annotations = w.saved = []
         w.close()
+
+
+def test_the_thumbnails_frame_the_part_in_view(window):
+    """As Okular: over the thumbnail of a page partly in view, a frame with that part."""
+    c = window.canvas
+    c.set_zoom(3.0)
+    QApplication.processEvents()
+    window.go_place(1, 200)
+    QApplication.processEvents()
+    part = window.part_in_view(1)
+    assert part is not None and 0 < part[1] < 0.5 and part[3] - part[1] < 0.5
+    assert window.part_in_view(5) is None  # (not in view)
+    c.set_zoom(0.3)  # (whole pages in view: no frame)
+    c.verticalScrollBar().setValue(0)
+    QApplication.processEvents()
+    assert window.part_in_view(0) is None
+    window.pages.viewport().repaint()  # (the delegate paints without fault)

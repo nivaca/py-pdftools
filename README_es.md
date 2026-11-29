@@ -337,7 +337,8 @@ tarjeta gráfica (OpenGL, desactivado al principio, desde el próximo
 inicio), lo que hace más suaves el desplazamiento y el zoom.
 
 Moverse por un documento funciona en todos los modos; las miniaturas se
-muestran u ocultan con F7. Buscar > Buscar mientras se escribe (Ctrl+F o /)
+muestran u ocultan con F7, y un marco sobre una miniatura muestra la parte
+de su página a la vista, con mucho zoom. Buscar > Buscar mientras se escribe (Ctrl+F o /)
 hace bajar un panel pequeño sobre lo alto de las páginas que busca con cada
 letra escrita, resalta todos los lugares encontrados y va de uno al
 siguiente con Intro, o con F3 (Mayús+F3, hacia atrás) desde cualquier parte

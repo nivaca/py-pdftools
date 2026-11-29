@@ -325,7 +325,8 @@ transparency or as outlines, whether text and graphics are smoothed
 zooming smoother.
 
 Moving through a document works in every mode; the thumbnails are shown or
-hidden with F7. Find > Find as you type (Ctrl+F or /) brings down a small
+hidden with F7, and a frame over a thumbnail shows the part of its page in
+view, when zoomed in. Find > Find as you type (Ctrl+F or /) brings down a small
 panel over the top of the pages that searches at every letter typed,
 highlights every place found and goes from one to the next with Enter, or
 F3 (Shift+F3, back) from anywhere in the window; capitals and accents count
