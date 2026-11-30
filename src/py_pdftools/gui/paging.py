@@ -351,7 +351,10 @@ class PagesMixin:
                     pages=page_ranges(pages), file=self.path.name) + "\n\n" + tr("Undo brings them back.")) \
                 != QMessageBox.StandardButton.Yes:
             return False
-        return self.arrange_pages(arrange.Delete(tuple(pages)))
+        done = self.arrange_pages(arrange.Delete(tuple(pages)))
+        if done:  # (dicho, con Deshacer a mano)
+            self.notify(ntr("{count} page deleted", "{count} pages deleted", len(pages)), [self.undo_action()])
+        return done
 
     def selected_pages(self) -> list[int]:
         """The pages chosen (1-based, in order): in the thumbnails, or in Foliate's list (the two are kept

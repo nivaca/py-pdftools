@@ -51,6 +51,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   añadido, página 5»), en el menú y en su ayuda emergente; hecho, lo dice
   la barra de estado, y las anotaciones devueltas se muestran un momento,
   en su página.
+- Un aviso sobre las páginas dice qué se acaba de borrar, con un botón
+  Deshacer: anotaciones borradas con Supr (que no decía nada), las de una
+  página o todas, y páginas.
 
 ## 1.33.0 — 2026-11-30
 

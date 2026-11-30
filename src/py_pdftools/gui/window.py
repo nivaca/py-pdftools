@@ -3076,18 +3076,46 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             annotations[i] = dataclasses.replace(annotations[i], **fields)
         self.change(annotations, self.selected)
 
+    def notify(self, text: str, actions=(), error: bool = False) -> None:
+        """A notice with buttons over the pages (gui/notice.py): ACTIONS are (label, callback)."""
+        from .notice import Notice
+
+        if self.__dict__.get("notice") is None:
+            self.notice = Notice(self.canvas)
+        self.notice.show_notice(text, actions, error)
+
+    def undo_action(self):
+        """(Undo, callback) for a notice: it takes back the step just done, and only that one (if something was
+        done since, it says so instead)."""
+        depth = len(self.undo_stack)
+
+        def undo():
+            if len(self.undo_stack) == depth:
+                self.undo()
+            else:
+                self.status(tr("Something else was done since: use Edit > Undo"), error=True)
+
+        return tr("Undo"), undo
+
+    def deleted(self, count: int) -> None:
+        """COUNT annotations just deleted, said, with Undo (instead of nothing, or of asking first)."""
+        self.notify(ntr("{count} annotation deleted", "{count} annotations deleted", count), [self.undo_action()])
+
     def _remove(self, keep) -> None:
         """Remove the annotations of the mode for which KEEP(annotation) is false (locked ones are always
         kept, and so are those of the other modes)."""
         annotations = [a for a in self.annotations if keep(a) or a.locked or not self.owns(a)]
         if len(annotations) != len(self.annotations):
+            gone = len(self.annotations) - len(annotations)
             self.change(annotations, [])
+            self.deleted(gone)
 
     def delete_selected(self):
         chosen = {i for i in self.selected if not self.annotations[i].locked}
         locked = len(self.selected) - len(chosen)
         if chosen:
             self.change([a for i, a in enumerate(self.annotations) if i not in chosen], [])
+            self.deleted(len(chosen))
         if locked:
             self.status(ntr("{count} annotation is locked, and was kept", "{count} annotations are locked, and "
                             "were kept", locked), error=not chosen)

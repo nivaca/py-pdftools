@@ -47,6 +47,9 @@ Debian package, the RPM, the wheel and the source, are on
   Rectangle added, page 5"), in the menu and its tooltip; once done, the
   status bar says it, and the annotations brought back are shown, on their
   page, for a moment.
+- A notice over the pages says what was just deleted, with an Undo
+  button: annotations deleted with Delete (which said nothing), those of a
+  page or all of them, and pages.
 
 ## 1.33.0 — 2026-11-30
 

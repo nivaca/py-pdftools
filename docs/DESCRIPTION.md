@@ -3552,6 +3552,15 @@ panel already worded each step; Undo and Redo use those words now, in the
 menu and their tooltips, the status bar says what was done, and the
 annotations brought back are shown on their page for a moment.
 
+The twelfth, from GNOME Papers and calibre: annotations deleted with Delete
+went without a word, and pages were deleted after a question whose text
+already said that Undo brought them back. I kept that question, since I had
+wanted it when Delete came to the thumbnails, and added after every deletion
+a notice over the pages that says what went, with an Undo button. It takes
+back that step only: if something else was done since, it says so rather
+than undo the wrong thing. The notice (gui/notice.py) is the one the next
+idea uses too.
+
 Testing
 -------
 

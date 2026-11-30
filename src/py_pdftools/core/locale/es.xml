@@ -18056,4 +18056,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>Undone: {what}</en>
     <tr>Deshecho: {what}</tr>
   </text>
+  <text>
+    <en>Something else was done since: use Edit &gt; Undo</en>
+    <tr>Desde entonces se hizo otra cosa: use Editar &gt; Deshacer</tr>
+  </text>
+  <text>
+    <en>{count} page deleted</en>
+    <tr>{count} página borrada</tr>
+  </text>
+  <text>
+    <en>{count} pages deleted</en>
+    <tr>{count} páginas borradas</tr>
+  </text>
 </interface>
