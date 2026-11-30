@@ -3618,6 +3618,14 @@ out (1-20, !5-7), read by the parser of the page lists that the rest of the
 program uses; and the status bar says which pages are chosen whenever there
 are several.
 
+The twenty-first, from Stirling-PDF and PDF Arranger: in the page sorter, a
+mistake could only be undone by As it was, which threw away everything, and
+only the slider changed the size. The sorter keeps now its arrangement after
+each change, so that Ctrl+Z and Ctrl+Shift+Z go a step at a time; Alt+Up and
+Alt+Down move the pages chosen, as in Foliate's list; and Ctrl with the
+wheel changes the size, there and in the thumbnails, the sorter's kept for
+the next time.
+
 Testing
 -------
 

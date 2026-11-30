@@ -38,7 +38,13 @@ class SorterDialog(QDialog):
         self.window = window
         self.setWindowTitle(tr("Page sorter"))
         self.labels = window.page_labels() if window.doc is not None else []
-        self.side = 180
+        # (el tamaño de la última vez)
+        try:
+            self.side = max(SIZES[0], min(SIZES[1], int(window.settings.value("sorter_side", 180))))
+        except (TypeError, ValueError):
+            self.side = 180
+        self.states: list[tuple] = []  # (each arrangement after a change, for Ctrl+Z: as Stirling-PDF's editor)
+        self.undone: list[tuple] = []
 
         self.grid = QListWidget()
         self.grid.setAccessibleName(tr("Page sorter"))
@@ -77,6 +83,11 @@ class SorterDialog(QDialog):
         self.b_reset = button(tr("As it was"), self.reset, tr("The pages in the order of the document, as at first"))
         QShortcut(QKeySequence(QKeySequence.StandardKey.Delete), self.grid, self.delete)
         QShortcut(QKeySequence("Ctrl+A"), self.grid, self.grid.selectAll)
+        # Deshacer y rehacer paso a paso; Alt+Arriba y Alt+Abajo mueven las elegidas un lugar (como en Foliar)
+        QShortcut(QKeySequence(QKeySequence.StandardKey.Undo), self.grid, self.undo)
+        QShortcut(QKeySequence(QKeySequence.StandardKey.Redo), self.grid, self.redo)
+        QShortcut(QKeySequence("Alt+Up"), self.grid, lambda: self.move(-1))
+        QShortcut(QKeySequence("Alt+Down"), self.grid, lambda: self.move(1))
         self.size = QSlider(Qt.Orientation.Horizontal)
         self.size.setRange(*SIZES)
         self.size.setValue(self.side)
@@ -84,6 +95,9 @@ class SorterDialog(QDialog):
         self.size.setToolTip(tr("The size of the pages"))
         self.size.setAccessibleName(tr("The size of the pages"))
         self.size.valueChanged.connect(self.set_side)
+        from ..ctrlwheel import CtrlWheel
+
+        self._wheel = CtrlWheel(self.grid, self.size)  # (Ctrl y la rueda: el tamaño, como en PDF Arranger)
         tools = QHBoxLayout()
         for b in (self.b_left, self.b_right, self.b_duplicate, self.b_delete, self.b_reset):
             tools.addWidget(b)
@@ -134,13 +148,55 @@ class SorterDialog(QDialog):
 
     def reset(self):
         """The pages as the document has them."""
+        self._show((tuple((page, 0) for page in range(1, self.window.count + 1))))
+        if self.states:
+            self._changed()  # (As it was, a step of its own: Ctrl+Z takes it back too)
+        else:
+            self.states = [self._state()]
+
+    def _state(self) -> tuple:
+        return tuple((item.data(PAGE), item.data(TURN)) for item in self.items())
+
+    def _show(self, state: tuple):
+        """The pages as STATE ((page, turn) each) says."""
         self.grid.clear()
-        for page in range(1, self.window.count + 1):
-            self.grid.addItem(self._item(page))
+        for page, turn in state:
+            self.grid.addItem(self._item(page, turn))
         self.set_side(self.side, force=True)
+
+    def undo(self) -> bool:
+        """The arrangement before the last change (Ctrl+Z)."""
+        if len(self.states) < 2:
+            return False
+        self.undone.append(self.states.pop())
+        self._show(self.states[-1])
+        self._show_state()
+        return True
+
+    def redo(self) -> bool:
+        if not self.undone:
+            return False
+        self.states.append(self.undone.pop())
+        self._show(self.states[-1])
+        self._show_state()
+        return True
+
+    def move(self, step: int) -> bool:
+        """The pages chosen one place earlier (STEP -1) or later (1), still chosen."""
+        rows = sorted(self.grid.row(i) for i in self.chosen())
+        if not rows or rows[0] + step < 0 or rows[-1] + step >= self.grid.count():
+            return False
+        for row in (rows if step < 0 else reversed(rows)):
+            item = self.grid.takeItem(row)
+            self.grid.insertItem(row + step, item)
+            item.setSelected(True)
+        self._changed()
+        return True
         self._changed()
 
     def set_side(self, side: int, force: bool = False):
+        if side != self.side:
+            self.window.settings.setValue("sorter_side", side)  # (la próxima vez, del mismo tamaño)
         if side == self.side and not force:
             return
         self.side = side
@@ -211,6 +267,10 @@ class SorterDialog(QDialog):
 
     def _changed(self):
         self.draw_timer.start(0)
+        state = self._state()
+        if not self.states or state != self.states[-1]:
+            self.states.append(state)
+            self.undone.clear()
         self._show_state()
 
     def _show_state(self):

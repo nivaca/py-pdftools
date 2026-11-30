@@ -424,6 +424,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.thumb_slider.setValue(self.thumb.height())
         self.thumb_slider.setToolTip(tr("The size of the thumbnails"))
         self.thumb_slider.valueChanged.connect(self.set_thumb_size)
+        from .ctrlwheel import CtrlWheel
+
+        self._thumb_wheel = CtrlWheel(self.pages, self.thumb_slider, 16)  # (Ctrl y la rueda: el tamaño)
         self.thumbs_box = left = QWidget()
         lay = QVBoxLayout(left)
         lay.setContentsMargins(0, 0, 0, 0)

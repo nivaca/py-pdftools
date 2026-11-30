@@ -74,6 +74,10 @@ Debian package, the RPM, the wheel and the source, are on
 - The thumbnails' Choose the pages chooses by number too: odd, even, the
   others (the choice inverted), or a list such as 1-20, !5-7; with several
   chosen, the status bar says which.
+- Page sorter: Ctrl+Z and Ctrl+Shift+Z take back and make again each change;
+  Alt+Up and Alt+Down move the pages chosen; Ctrl and the wheel change the
+  size, which is kept. Ctrl and the wheel change the size of the
+  thumbnails too.
 
 ## 1.33.0 — 2026-11-30
 

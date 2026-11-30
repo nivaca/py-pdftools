@@ -81,6 +81,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Elegir las páginas, en las miniaturas, elige también por número:
   impares, pares, las demás (la elección invertida), o una lista como
   1-20, !5-7; con varias elegidas, la barra de estado dice cuáles.
+- Clasificador de páginas: Ctrl+Z y Ctrl+Mayús+Z deshacen y rehacen cada
+  cambio; Alt+Arriba y Alt+Abajo mueven las páginas elegidas; Ctrl y la
+  rueda cambian el tamaño, que se guarda. Ctrl y la rueda cambian también
+  el de las miniaturas.
 
 ## 1.33.0 — 2026-11-30
 
