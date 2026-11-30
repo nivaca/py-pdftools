@@ -1299,14 +1299,36 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
     def reveal_document(self) -> bool:
         """File > Open the folder it is in: the document chosen in the file manager (core/reveal.py)."""
+        if self.path is None:
+            return False
+        return self.reveal_file(self.path)
+
+    @staticmethod
+    def reveal_file(path) -> bool:
+        """PATH shown chosen in the file manager (or its folder opened, where that can't be done)."""
         from PySide6.QtCore import QUrl
         from PySide6.QtGui import QDesktopServices
 
         from ..core.reveal import reveal
 
-        if self.path is None:
-            return False
-        return reveal(self.path, lambda folder: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))))
+        return reveal(Path(path), lambda folder: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))))
+
+    def status_made(self, path, text: str, error: bool = False) -> None:
+        """TEXT, of a file (or a folder) just written at PATH: in the status bar, and in a notice with Open in a tab
+        (a PDF not open already) and Show in the folder, as PDFsam does when a task ends. With ERROR (written, but
+        not as wished), both say it as an error, and the notice stays until closed."""
+        self.status(text, error)
+        path = Path(path)
+        actions = []
+        from .tabs import open_in_tab
+
+        is_open = any(w.path is not None and w.path.resolve() == path.resolve() for w in _WINDOWS + [self]
+                      if getattr(w, "path", None) is not None) if path.exists() else True
+        if path.suffix.lower() == ".pdf" and path.is_file() and not is_open:
+            actions.append((tr("Open in a tab"), lambda: open_in_tab(path, near=self)))
+        if path.exists():
+            actions.append((tr("Show in the folder"), lambda: self.reveal_file(path)))
+        self.notify(text, actions, error)
 
     def check_for_updates(self):
         """Help > Check for a new version (see updating.py)."""
@@ -2718,7 +2740,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         except OSError as e:
             self.status(tr("{path} cannot be written: {error}", path=target, error=e), error=True)
             return None
-        self.status(tr("Saved {path}", path=target))
+        self.status_made(target, tr("Saved {path}", path=target))
         return target
 
     def open_attachment(self, a: Annotation):

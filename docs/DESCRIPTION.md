@@ -3561,6 +3561,13 @@ back that step only: if something else was done since, it says so rather
 than undo the wrong thing. The notice (gui/notice.py) is the one the next
 idea uses too.
 
+The thirteenth, from PDFsam and Stirling-PDF: every copy the program writes
+ended with a line in the status bar, gone in eight seconds, and nothing to
+reach the file. Some thirty places that write a file now go through one
+method that says it in the same notice, with Open in a tab, for a PDF not
+open already, and Show in the folder. Saving the document itself kept its
+plain line: a notice at each Ctrl+S would be a nuisance.
+
 Testing
 -------
 

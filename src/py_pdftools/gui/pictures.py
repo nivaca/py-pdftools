@@ -125,7 +125,7 @@ class PicturesMixin:
         if not image.save(str(target)):
             self.status(tr("{path} cannot be written", path=target), error=True)
             return None
-        self.status(tr("Saved {path}", path=target))
+        self.status_made(target, tr("Saved {path}", path=target))
         return target
 
     # ----------------------------------------------------------------- the picture under the pointer, and links
@@ -186,7 +186,7 @@ class PicturesMixin:
         except OSError as e:
             self.status(str(e), error=True)
             return None
-        self.status(tr("Saved {path}", path=target))
+        self.status_made(target, tr("Saved {path}", path=target))
         return target
 
     def add_picture_actions(self, menu: QMenu, page: int, point) -> None:

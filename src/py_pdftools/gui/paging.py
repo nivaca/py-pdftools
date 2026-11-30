@@ -569,7 +569,7 @@ class PagesMixin:
         except OSError as e:
             self.status(tr("{path} cannot be written: {error}", path=name, error=e), error=True)
             return False
-        self.status(tr("Saved {path}", path=name))
+        self.status_made(name, tr("Saved {path}", path=name))
         return True
 
     def go_to_label(self, label: str):
@@ -1140,7 +1140,7 @@ class PagesMixin:
             return False
         finally:
             whole.unlink(missing_ok=True)
-        self.status(ntr("Saved {count} file: {path}", "Saved {count} files: {path}", len(parts), path=parts[0][0]))
+        self.status_made(parts[0][0], ntr("Saved {count} file: {path}", "Saved {count} files: {path}", len(parts), path=parts[0][0]))
         return True
 
     def _fill_arrange(self, menu: QMenu, skip: tuple[str, ...] = ()):

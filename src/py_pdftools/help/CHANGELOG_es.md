@@ -54,6 +54,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Un aviso sobre las páginas dice qué se acaba de borrar, con un botón
   Deshacer: anotaciones borradas con Supr (que no decía nada), las de una
   página o todas, y páginas.
+- Una copia hecha (más pequeña, para imprimir, las partes de una
+  división, páginas exportadas, la copia de un formulario...) dice adónde
+  fue en un aviso con Abrir en una pestaña y Mostrar en la carpeta, en
+  lugar de una sola línea de la barra de estado.
 
 ## 1.33.0 — 2026-11-30
 

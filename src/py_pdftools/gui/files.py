@@ -121,7 +121,7 @@ class FilesMixin:
             return None
         made = self.open_made(target)
         if made is not None:
-            made.status(tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
+            made.status_made(target, tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
         return made
 
     def ask_images(self):
@@ -177,7 +177,7 @@ class FilesMixin:
             made.clean_scans_dialog((scans.Options(), False))
         if dialog.ocr.isVisible() and dialog.ocr.isChecked():
             made.set_mode("ocr")
-        made.status(tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
+        made.status_made(target, tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
         return made
 
     def images_dialog(self):
@@ -203,7 +203,7 @@ class FilesMixin:
         if made is not None:
             if read_text:  # (el modo OCR, con todas las páginas para leer)
                 made.set_mode("ocr")
-            made.status(tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
+            made.status_made(target, tr("Saved {path}", path=target) + " (" + ntr("{count} page", "{count} pages", count) + ")")
         return made
 
     # ----------------------------------------------------------------- the PDF version
@@ -241,7 +241,7 @@ class FilesMixin:
         except version.VersionError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}, as PDF {version} (it was {before})", path=target, version=chosen,
+        self.status_made(target, tr("Saved {path}, as PDF {version} (it was {before})", path=target, version=chosen,
                        before=current))
         return True
 
@@ -351,7 +351,7 @@ class FilesMixin:
             self.status(str(e), error=True)
             return report
         # (lo que quede, si queda algo, se dice: la copia puede no estar entera)
-        self.status(tr("Saved {path}, repaired", path=target) if not after.damaged else
+        self.status_made(target, tr("Saved {path}, repaired", path=target) if not after.damaged else
                     ntr("Saved {path}; it still has {count} problem", "Saved {path}; it still has {count} problems",
                         len(after.problems), path=target), error=after.damaged)
         return report
@@ -372,7 +372,7 @@ class FilesMixin:
         except outlines.OutlinesError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}, its text made outlines", path=target) + " ("
+        self.status_made(target, tr("Saved {path}, its text made outlines", path=target) + " ("
                     + ntr("{count} page", "{count} pages", count) + ")")
         return True
 
@@ -393,7 +393,7 @@ class FilesMixin:
         except version.VersionError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}, linearized (fast web view)", path=target))
+        self.status_made(target, tr("Saved {path}, linearized (fast web view)", path=target))
         return True
 
     # ----------------------------------------------------------------- exports
@@ -452,7 +452,7 @@ class FilesMixin:
         except export.ExportError as e:
             self.status(str(e), error=True)
             return []
-        self.status(ntr("{count} picture saved in {folder}", "{count} pictures saved in {folder}", len(made),
+        self.status_made(folder, ntr("{count} picture saved in {folder}", "{count} pictures saved in {folder}", len(made),
                         folder=folder))
         return made
 
@@ -475,7 +475,7 @@ class FilesMixin:
         except export.ExportError as e:
             self.status(str(e), error=True)
             return []
-        self.status(ntr("{count} picture saved in {folder}", "{count} pictures saved in {folder}", len(made),
+        self.status_made(folder, ntr("{count} picture saved in {folder}", "{count} pictures saved in {folder}", len(made),
                         folder=folder) if made else tr("The document has no pictures (of that size)"))
         return made
 
@@ -509,7 +509,7 @@ class FilesMixin:
         except export.ExportError as e:
             self.status(str(e), error=True)
             return None
-        self.status(tr("Saved {path}", path=target) if count else
+        self.status_made(target, tr("Saved {path}", path=target) if count else
                     tr("Saved {path}, but the document has no text (scanned pages: OCR first)", path=target),
                     error=not count)
         return target
@@ -585,9 +585,9 @@ class FilesMixin:
             self.status(str(e), error=True)
             return False
         if after >= before:
-            self.status(tr("Saved {path}: it could not be made smaller", path=target))
+            self.status_made(target, tr("Saved {path}: it could not be made smaller", path=target))
         else:
-            self.status(tr("Saved {path}: {before} → {after} ({percent} % less)", path=target,
+            self.status_made(target, tr("Saved {path}: {before} → {after} ({percent} % less)", path=target,
                            before=reduce.size_text(before), after=reduce.size_text(after),
                            percent=round(100 * (before - after) / before)))
         return True
@@ -631,7 +631,7 @@ class FilesMixin:
         except rasterize.RasterizeError as e:
             self.status(str(e), error=True)
             return False
-        self.status(ntr("Saved {path}, with {count} page as a picture",
+        self.status_made(target, ntr("Saved {path}, with {count} page as a picture",
                         "Saved {path}, with {count} pages as pictures", count, path=target))
         # La copia se abre enseguida, en una pestaña junto a este documento.
         from .tabs import open_in_tab
@@ -760,7 +760,7 @@ class FilesMixin:
             except AnnotateError as e:
                 self.status(str(e), error=True)
                 return False
-            self.status(tr("Saved {path}", path=target) + " — "
+            self.status_made(target, tr("Saved {path}", path=target) + " — "
                         + ntr("{count} annotation flattened", "{count} annotations flattened", count))
             return True
         # In the document itself: a change of the document, on a working copy, as a step of the history.
@@ -791,7 +791,7 @@ class FilesMixin:
         except AnnotateError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}", path=target) + " — "
+        self.status_made(target, tr("Saved {path}", path=target) + " — "
                     + ntr("{count} annotation taken out", "{count} annotations taken out", count))
         return True
 
@@ -918,7 +918,7 @@ class FilesMixin:
             return False
         finally:
             progress.close()
-        self.status(tr("Saved {path}", path=target) + " — "
+        self.status_made(target, tr("Saved {path}", path=target) + " — "
                     + ntr("{count} page read", "{count} pages read", pages) + ", "
                     + ntr("{count} word", "{count} words", words))
         if self.ask_open_copy(target):
@@ -1199,7 +1199,7 @@ class FilesMixin:
         except (export.ExportError, pandoc.PandocError, OSError) as e:
             self.status(str(e), error=True)
             return None
-        self.status(tr("Saved {path}", path=target))
+        self.status_made(target, tr("Saved {path}", path=target))
         return target
 
     def ask_document_source(self) -> Path | None:
@@ -1239,7 +1239,7 @@ class FilesMixin:
             return None
         made = self.open_made(target)
         if made is not None:
-            made.status(tr("Saved {path}", path=target) + f" ({pandoc.COMMAND}, {maker})")
+            made.status_made(target, tr("Saved {path}", path=target) + f" ({pandoc.COMMAND}, {maker})")
         return made
 
     def import_dialog(self, kind: str) -> bool:

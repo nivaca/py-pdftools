@@ -335,7 +335,7 @@ class FormMixin:
         except OSError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}", path=target))
+        self.status_made(target, tr("Saved {path}", path=target))
         return True
 
     def import_form_dialog(self, source: Path | None = None) -> bool:
@@ -458,7 +458,7 @@ class FormMixin:
         except printcopy.PrintCopyError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}", path=target))
+        self.status_made(target, tr("Saved {path}", path=target))
         return True
 
     def save_flat_form_dialog(self) -> bool:
@@ -476,5 +476,5 @@ class FormMixin:
         except data.DataError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}, with the form flattened", path=target))
+        self.status_made(target, tr("Saved {path}, with the form flattened", path=target))
         return True

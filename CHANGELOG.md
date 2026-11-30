@@ -50,6 +50,9 @@ Debian package, the RPM, the wheel and the source, are on
 - A notice over the pages says what was just deleted, with an Undo
   button: annotations deleted with Delete (which said nothing), those of a
   page or all of them, and pages.
+- A copy made (smaller, for printing, the parts of a split, pages exported,
+  a form's copy...) says where it went in a notice with Open in a tab and
+  Show in the folder, instead of a line of the status bar alone.
 
 ## 1.33.0 — 2026-11-30
 

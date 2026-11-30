@@ -777,7 +777,7 @@ class RedactMixin:
         except RedactError as e:
             self.status(str(e), error=True)
             return False
-        self.status(tr("Saved {path}, sanitized", path=target))
+        self.status_made(target, tr("Saved {path}, sanitized", path=target))
         return True
 
     # ----------------------------------------------------------------- the redacted copy

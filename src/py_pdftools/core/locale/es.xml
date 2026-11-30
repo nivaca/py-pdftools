@@ -18068,4 +18068,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages deleted</en>
     <tr>{count} páginas borradas</tr>
   </text>
+  <text>
+    <en>Open in a tab</en>
+    <tr>Abrir en una pestaña</tr>
+  </text>
+  <text>
+    <en>Show in the folder</en>
+    <tr>Mostrar en la carpeta</tr>
+  </text>
 </interface>

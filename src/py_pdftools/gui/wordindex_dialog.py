@@ -203,7 +203,7 @@ class WordIndexDialog(QDialog):
             QMessageBox.warning(self, tr("Word index"), tr("{path} could not be written: {error}", path=name,
                                                             error=exc))
             return
-        self.window.status(tr("Saved {path}", path=name))
+        self.window.status_made(name, tr("Saved {path}", path=name))
 
     def save_txt(self):
         self._save(tr("Save the list as text"), tr("Text files (*.txt)"), ".txt",

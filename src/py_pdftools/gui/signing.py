@@ -568,7 +568,7 @@ class SignMixin:
             self.status(str(e), error=True)
             return None
         self.settings.setValue("sign_id", str(target))
-        self.status(tr("Saved {path}, and its certificate {cer}, to give to those who check your signatures",
+        self.status_made(target, tr("Saved {path}, and its certificate {cer}, to give to those who check your signatures",
                        path=target, cer=cer.name))
         return target
 
