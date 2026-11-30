@@ -34,6 +34,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   elegido (un pequeño diálogo si su barra está oculta). La casilla acepta
   +5 y -5, 40 %, y una palabra del título de un marcador, cuyos títulos
   ofrece al escribir; la rueda sobre ella pasa las páginas.
+- Pellizcar para acercar o alejar en un panel o una pantalla táctil,
+  alrededor de los dedos.
 
 ## 1.33.0 — 2026-11-30
 

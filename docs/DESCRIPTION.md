@@ -3512,6 +3512,13 @@ go to a bookmark whose title holds the word typed, offering the titles as
 one types; from Okular, the wheel over it turns pages. Digits typed over the
 pages are left for the colours of the palette.
 
+The eighth, from Okular, Zathura and four of the others: on a laptop,
+pinching the touchpad did nothing, and Ctrl with the wheel was the only way
+to zoom by hand. The pages take now the touchpad's native gesture (sent on
+macOS and on Wayland) and the pinch of a touch screen, which Qt gives only
+to a surface that asks for it. Each step zooms at once about the fingers,
+without the animation of the wheel, so that the page follows the hand.
+
 Testing
 -------
 

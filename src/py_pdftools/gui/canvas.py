@@ -768,6 +768,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.setRenderHint(QPainter.RenderHint.TextAntialiasing)
         self.setDragMode(QGraphicsView.DragMode.NoDrag)
         self.setMouseTracking(True)
+        # (el pellizco de una pantalla táctil llega como gesto de Qt solo si la superficie lo pide; el de un panel
+        # táctil llega siempre, como gesto nativo: viewportEvent)
+        self.viewport().grabGesture(Qt.GestureType.PinchGesture)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setBackgroundBrush(self.palette().dark())
         self.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
@@ -1928,6 +1931,19 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
 
     def viewportEvent(self, event):
         kind = event.type()
+        # Pellizcar para acercar o alejar: el de un panel táctil (gesto nativo: macOS, Wayland) y el de una pantalla
+        # táctil (el gesto de Qt), como en Okular y Zathura
+        if kind == QEvent.Type.NativeGesture and event.gestureType() == Qt.NativeGestureType.ZoomNativeGesture:
+            self.pinch(1.0 + event.value(), self.viewport().mapFromGlobal(event.globalPosition().toPoint()))
+            return True
+        if kind == QEvent.Type.Gesture:
+            gesture = event.gesture(Qt.GestureType.PinchGesture)
+            if gesture is not None:
+                if gesture.changeFlags() & gesture.ChangeFlag.ScaleFactorChanged:
+                    centre = self.viewport().mapFromGlobal(gesture.centerPoint().toPoint())
+                    self.pinch(gesture.scaleFactor(), centre)
+                event.accept(gesture)
+                return True
         if kind in (QEvent.Type.TabletPress, QEvent.Type.TabletMove, QEvent.Type.TabletRelease) \
                 and self._pen_moves_page(event):
             event.accept()  # (and no mouse event is made of it: no menu)

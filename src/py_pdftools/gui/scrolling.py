@@ -75,6 +75,15 @@ class ScrollingMixin:
         self._zoom_anim.setEndValue(goal)
         self._zoom_anim.start()
 
+    def pinch(self, factor: float, point: QPointF) -> None:
+        """One step of a pinch (a touchpad's or a touch screen's): the zoom times FACTOR about POINT of the view, at
+        once, without the animation of the wheel, so that the page follows the fingers."""
+        if factor <= 0 or getattr(self, "doc", None) is None:
+            return
+        self.stop_animations()
+        goal = max(MIN_ZOOM, min(self.zoom() * factor, MAX_ZOOM))
+        self._zoom_about(goal, QPointF(point))
+
     def _zoom_about(self, z: float, point: QPointF, spot: QPointF | None = None):
         """The scale Z, with what is at POINT of the view left there (SPOT, in the scene, if known)."""
         spot = self.mapToScene(point.toPoint()) if spot is None else spot

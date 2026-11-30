@@ -31,6 +31,7 @@ Debian package, the RPM, the wheel and the source, are on
   its toolbar is hidden). The box takes +5 and -5, 40 %, and a word of a
   bookmark's title, offering the titles as one types; the wheel over it
   turns pages.
+- Pinch to zoom on a touchpad or a touch screen, about the fingers.
 
 ## 1.33.0 — 2026-11-30
 
