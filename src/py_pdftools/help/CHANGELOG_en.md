@@ -15,6 +15,10 @@ Debian package, the RPM, the wheel and the source, are on
   after its name (and the window's title, while it is in front); it never
   did. A middle click closes a tab; its menu can close the other tabs, or
   those to its right.
+- Settings > Shortcuts sets the key of every command of the menus, not
+  only of the tools as in 1.32.0 (whose notes said every command): each
+  with its place in the menus, a field to find a command or a key, a key
+  shared with another command marked red as it is typed.
 
 ## 1.32.0 — 2026-11-29
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 import dataclasses
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeySequence
+from PySide6.QtGui import QBrush, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -49,6 +49,11 @@ ACTION_NAMES = {"select": N_("Select"), "selecttext": N_("Select text"), "hand":
                 "duplicate": N_("Duplicate"), "properties": N_("Properties"),
                 "group": N_("Group"), "ungroup": N_("Ungroup"), "replace": N_("Replace text"),
                 "typewriter": N_("Typewriter"), "mark": N_("Check mark"), "signature": N_("Signature")}
+
+
+def _portable(edit) -> str:
+    """The key of EDIT as it is saved: the same text on every system and language."""
+    return edit.keySequence().toString(QKeySequence.SequenceFormat.PortableText)
 
 
 def action_name(action: str) -> str:
@@ -195,8 +200,18 @@ class SettingsDialog(QDialog):
 
         keys = QWidget()
         lay = QVBoxLayout(keys)
+        # Las órdenes de los menús de la ventana (gui/commandkeys.py), tras las herramientas; sin ventana, solo estas
+        from . import commandkeys
+
+        self.window_ = parent if parent is not None and hasattr(parent, "tool_actions") else None
+        commands = commandkeys.commands(self.window_) if self.window_ is not None else []
+        self.find_key = QLineEdit()
+        self.find_key.setPlaceholderText(tr("Find a command or a key"))
+        self.find_key.setClearButtonEnabled(True)
+        self.find_key.textChanged.connect(self._filter_keys)
+        lay.addWidget(self.find_key)
         # Una fila por acción: la columna de la izquierda no se edita; la de la derecha es un editor de teclas.
-        self.keys = QTableWidget(len(settings.SHORTCUTS), 2)
+        self.keys = QTableWidget(len(settings.SHORTCUTS) + len(commands), 2)
         self.keys.setHorizontalHeaderLabels([tr("Action"), tr("Shortcut")])
         self.keys.verticalHeader().setVisible(False)
         self.keys.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -208,6 +223,21 @@ class SettingsDialog(QDialog):
             edit = QKeySequenceEdit(QKeySequence(prefs.shortcut(action)))
             edit.setClearButtonEnabled(True)
             self.key_edits[action] = edit
+            self.keys.setCellWidget(row, 1, edit)
+            edit.keySequenceChanged.connect(self._mark_conflicts)
+        # Las demás órdenes: su ruta en los menús, y la tecla que tienen ahora
+        self.command_edits: dict[str, QKeySequenceEdit] = {}
+        self.command_usual: dict[str, str] = {}
+        for row, (name, title, act) in enumerate(commands, len(settings.SHORTCUTS)):
+            item = QTableWidgetItem(title)
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            self.keys.setItem(row, 0, item)
+            current = act.shortcuts()
+            edit = QKeySequenceEdit(current[0] if current else QKeySequence())
+            edit.setClearButtonEnabled(True)
+            edit.keySequenceChanged.connect(self._mark_conflicts)
+            self.command_edits[name] = edit
+            self.command_usual[name] = commandkeys.usual(act)
             self.keys.setCellWidget(row, 1, edit)
         lay.addWidget(self.keys)
         usual = QPushButton(tr("The usual keys"))
@@ -381,8 +411,13 @@ class SettingsDialog(QDialog):
         here, there = self.pages_tabs.widget(index), usual.pages_tabs.widget(index)
         kept = self._kept_when_reset()
         # Widget a widget, en el mismo orden en los dos diálogos (los hace el mismo código)
+        commands = set(self.command_edits.values()) | {self.find_key}
         for kind in (QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QPlainTextEdit, QKeySequenceEdit):
-            mine, theirs = here.findChildren(kind), there.findChildren(kind)
+            # (las filas de las órdenes y su buscador no los tiene el diálogo de siempre: aparte)
+            mine = [w for w in here.findChildren(kind) if w not in commands and not commands.intersection(
+                {w.parent()})]
+            theirs = [w for w in there.findChildren(kind) if w is not getattr(usual, "find_key", None)
+                      and w.parent() is not getattr(usual, "find_key", None)]
             if len(mine) != len(theirs):
                 continue
             for a, b in zip(mine, theirs):
@@ -407,6 +442,9 @@ class SettingsDialog(QDialog):
         page = self.pages_tabs.widget(index)
         if page is self._colours_page:
             self._usual_colours()
+        if page.isAncestorOf(self.keys):
+            for name, key in self.command_usual.items():
+                self.command_edits[name].setKeySequence(QKeySequence(key))
         if page.isAncestorOf(self.reset) or page is self.reset:
             self.reset.setChecked(True)  # (the tools as they were at first, too)
         if page.isAncestorOf(self.login):
@@ -1024,7 +1062,36 @@ class SettingsDialog(QDialog):
     def _usual_keys(self):
         for action, key in settings.SHORTCUTS.items():
             self.key_edits[action].setKeySequence(QKeySequence(key))
+        for name, key in self.command_usual.items():
+            self.command_edits[name].setKeySequence(QKeySequence(key))
 
+    def _key_rows(self) -> list[tuple[str, str, str, str]]:
+        """(id, name shown, key, usual key) of every row of the page Shortcuts."""
+        rows = [(a, action_name(a), _portable(e), settings.SHORTCUTS[a]) for a, e in self.key_edits.items()]
+        start = len(settings.SHORTCUTS)
+        for i, (name, edit) in enumerate(self.command_edits.items()):
+            rows.append((name, self.keys.item(start + i, 0).text(), _portable(edit), self.command_usual[name]))
+        return rows
+
+    def _filter_keys(self, text: str):
+        """Only the rows whose command or key holds TEXT."""
+        text = text.strip().lower()
+        for row, (_id, name, key, _usual) in enumerate(self._key_rows()):
+            self.keys.setRowHidden(row, bool(text) and text not in name.lower() and text not in key.lower())
+
+    def _mark_conflicts(self, *_):
+        """The rows whose key is also another's, in red, saying whose (as one types)."""
+        rows = self._key_rows()
+        owners: dict[str, list[int]] = {}
+        for row, (_id, _name, key, _usual) in enumerate(rows):
+            if key:
+                owners.setdefault(key, []).append(row)
+        for row, (_id, _name, key, _usual) in enumerate(rows):
+            item = self.keys.item(row, 0)
+            others = [rows[r][1] for r in owners.get(key, []) if r != row] if key else []
+            item.setForeground(QBrush(QColor(200, 40, 40)) if others else QBrush())
+            item.setToolTip(tr("{key} is also the shortcut of: {actions}", key=key, actions=", ".join(others))
+                            if others else "")
     def check_configuration(self, window=None):
         """The check of the configuration (gui/health_dialog.py), with the shortcuts of WINDOW."""
         from .health_dialog import HealthDialog
@@ -1033,20 +1100,23 @@ class SettingsDialog(QDialog):
 
     def shortcuts(self) -> dict[str, str]:
         # PortableText: the same text on every system and language, as it is saved.
-        return {action: edit.keySequence().toString(QKeySequence.SequenceFormat.PortableText)
-                for action, edit in self.key_edits.items()}
+        return {action: _portable(edit) for action, edit in self.key_edits.items()}
+
+    def command_keys(self) -> dict[str, str]:
+        """{action name: key} of the commands of the menus, as the page shows them."""
+        return {name: _portable(edit) for name, edit in self.command_edits.items()}
 
     def conflicts(self) -> list[tuple[str, str, str]]:
-        """(key, action, action) of each key given to two actions."""
-        seen: dict[str, str] = {}
+        """(key, id, id) of each key given to two rows, if one of them was changed (some keys of the program
+        are shared on purpose by actions of different modes: those are left alone)."""
+        seen: dict[str, tuple[str, bool]] = {}
         out = []
-        # Only the first clash is reported; the dialog stays open until it is solved.
-        for action, key in self.shortcuts().items():
+        for ident, _name, key, usual in self._key_rows():
             if not key:
                 continue
-            if key in seen:
-                out.append((key, seen[key], action))
-            seen[key] = action
+            if key in seen and (seen[key][1] or key != usual):
+                out.append((key, seen[key][0], ident))
+            seen.setdefault(key, (ident, key != usual))
         return out
 
     def accept(self):
@@ -1059,10 +1129,24 @@ class SettingsDialog(QDialog):
         clash = self.conflicts()
         if clash:
             key, a, b = clash[0]
+            names = {ident: name for ident, name, _k, _u in self._key_rows()}
             QMessageBox.warning(self, tr("Shortcuts"), tr("{key} is the shortcut of two actions: {first} and "
                                                           "{second}. Give another to one of them.", key=key,
-                                                          first=action_name(a), second=action_name(b)))
+                                                          first=names[a], second=names[b]))
             return False
+        if self.window_ is not None:
+            from . import commandkeys
+
+            # (las teclas de las órdenes: guardadas, y en efecto en todas las ventanas abiertas)
+            try:
+                commandkeys.save(self.command_keys(), self.window_)
+            except OSError:
+                pass
+            from .window import _WINDOWS
+
+            for win in list(_WINDOWS):
+                if win is not self.window_:
+                    commandkeys.apply(win)
         # (performance: kept in the configuration file, and in effect at once)
         from . import performance
 

@@ -3404,6 +3404,17 @@ window tells its tab when that changes, and the tab shows an asterisk, as
 in Okular. A middle click closes a tab, and the tab's menu can close the
 other tabs or those to its right, as in Calibre's editor.
 
+The second was Settings > Shortcuts. In 1.32.0 its list held only the
+tools and a few actions of annotation, though the notes of that version
+said every command. Now every command of the menus is there, with its
+place in them, as in calibre's list of shortcuts: the keys changed are kept
+in a table of the configuration file, only those that differ from the
+program's, and given to the actions when a window is built and when the
+settings are applied. A key shared with another command turns red as it is
+typed. Some keys are shared on purpose by actions of different modes (F5
+is Revert, and Preview in Impose), so OK refuses only a clash in which a
+key changed takes part.
+
 Testing
 -------
 

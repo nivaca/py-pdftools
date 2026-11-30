@@ -31,7 +31,7 @@ from ..annotate.annots import (
     date_text,
 )
 from ..core.interface import N_, ntr, tr
-from . import colors
+from . import colors, commandkeys
 from .canvas import GAP, PageCanvas, page_image
 from .colors import color_name, colors_menu, swatch, swatches
 from .files import FilesMixin, ask_save
@@ -348,6 +348,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._build_form()
         self._build_menus()
         self._build_modes()
+        commandkeys.apply(self)  # (las teclas de las órdenes cambiadas en Configuración > Atajos)
         self._init_toolbars()  # (antes de _restore: las barras añadidas por el usuario también se colocan)
         self._restore()
         self.set_mode(str(self.settings.value("mode", DEFAULT_MODE)))
@@ -1393,6 +1394,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                         "properties": self.a_props, "group": self.a_group, "ungroup": self.a_ungroup})
         for name, act in actions.items():
             act.setShortcut(QKeySequence(self.prefs.shortcut(name)))
+        commandkeys.apply(self)  # (and those of every other command)
         self._toolbar_tips()
 
     # ----------------------------------------------------------------- the modes

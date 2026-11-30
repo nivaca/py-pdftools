@@ -68,7 +68,8 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # (annot_storage: where the annotations of a document without a file of them apart are saved: "pdf" or
             # "file", see gui/storing.py)
             "annot_storage": "pdf",
-            "hide_notes": True}  # (hide_notes: those files hidden, .NAME.pdf.pdfnotes: see annotate/sidecar.py)
+            "hide_notes": True,  # (hide_notes: those files hidden, .NAME.pdf.pdfnotes: see annotate/sidecar.py)
+            "command_keys": None}  # (command_keys: the keys of the menus' commands changed: gui/commandkeys.py)
 
 
 class ConfigError(Exception):

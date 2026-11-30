@@ -15,6 +15,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   un asterisco tras su nombre (y el título de la ventana, mientras está
   delante); nunca lo hacía. Un clic con el botón del medio cierra una
   pestaña; su menú puede cerrar las otras, o las de su derecha.
+- Configuración > Atajos fija la tecla de cada orden de los menús, no solo
+  de las herramientas como en la 1.32.0 (cuyas notas decían cada orden):
+  cada una con su lugar en los menús, un campo para buscar una orden o una
+  tecla, y una tecla que ya tiene otra orden marcada en rojo al escribirla.
 
 ## 1.32.0 — 2026-11-29
 
