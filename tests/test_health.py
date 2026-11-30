@@ -174,7 +174,8 @@ def test_outside_programs(tmp_path, monkeypatch):
 
     from py_pdftools.core import config, health, programs
 
-    fake = tmp_path / "bin" / "lualatex"
+    # (en Windows el PATH halla los programas por su extensión: un .bat)
+    fake = tmp_path / "bin" / ("lualatex.bat" if os.name == "nt" else "lualatex")
     fake.parent.mkdir()
     fake.write_text("#!/bin/sh\n")
     fake.chmod(0o755)
