@@ -89,6 +89,9 @@ Debian package, the RPM, the wheel and the source, are on
   title instead of the file's name when the document asks for it.
 - The recent documents, in a window without a document, show how far each
   was read (the page of how many, a thin bar), and can be pinned to the top.
+- Settings > Documents > Keep the place on the page when turning pages: Next
+  page and Previous page show the new page at the same height and side as
+  the one left, for reading zoomed in.
 
 ## 1.33.0 — 2026-11-30
 

@@ -725,6 +725,12 @@ class SettingsDialog(QDialog):
         self.overlap.setToolTip(tr("How much of the window Down a screen and Up a screen (Shift+Page Down, "
                                    "Shift+Page Up) keep in sight, so that the last lines read are still there"))
         form.addRow(tr("Overlap when scrolling a screen:"), self.overlap)
+        # (la página siguiente a la misma altura, como en SumatraPDF: leer zoom en mano la parte baja de cada escaneo)
+        self.keep_offset = QCheckBox(tr("Keep the place on the page when turning pages"))
+        self.keep_offset.setToolTip(tr("Next page and Previous page show the new page at the same height and side "
+                                       "as the one left, instead of its top: for reading zoomed in"))
+        self.keep_offset.setChecked(bool(appearance.value("keep_offset")))
+        form.addRow("", self.keep_offset)
         self.ask_links = QCheckBox(tr("Ask before opening a web or mail address"))
         self.ask_links.setChecked(bool(appearance.value("ask_links")))
         form.addRow("", self.ask_links)
@@ -1003,6 +1009,7 @@ class SettingsDialog(QDialog):
                   "opening": self.opening.currentData(),
                   "places": self.places.isChecked(), "ask_links": self.ask_links.isChecked(),
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
+                  "keep_offset": self.keep_offset.isChecked(),
                   "link_preview": self.link_preview.isChecked(), "text_order": self.text_order.currentData(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
                   "start_screen": self.start_screen.isChecked(), "synctex_editor": self._synctex_value(),

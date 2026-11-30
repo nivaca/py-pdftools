@@ -1106,9 +1106,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_prev_annot = self._action(m, tr("Previous annotation"), lambda: self.go_annotation(-1))
         m.addSeparator()
         # (with two pages side by side, a pair at a time)
-        self.a_prev = self._action(m, tr("Previous page"), lambda: self.show_page(self.canvas.neighbour(self.page, -1)),
+        self.a_prev = self._action(m, tr("Previous page"), lambda: self.turn_page(-1),
                                    [QKeySequence("PgUp")])
-        self.a_next = self._action(m, tr("Next page"), lambda: self.show_page(self.canvas.neighbour(self.page, 1)),
+        self.a_next = self._action(m, tr("Next page"), lambda: self.turn_page(1),
                                    [QKeySequence("PgDown")])
         # (Page Down sigue siendo la página siguiente; estas bajan o suben lo que se ve, menos un trozo)
         self.a_screen_down = self._action(m, tr("Down a screen"), lambda: self.canvas.scroll_screen(True),
@@ -4507,6 +4507,30 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             # _rows holds the annotations the list shows, in its order: sorted again for drawing.
             return sorted(self._rows)
         return [i for i, a in enumerate(self.annotations) if self.layers.get(a.layer, True)]
+
+    def turn_page(self, step: int):
+        """Next page (STEP 1) or Previous page (-1); with Settings > Documents > Keep the place on the page, at
+        the same height and side of the new page as of the one left (as SumatraPDF's rememberViewOffsetOnPageTurn)."""
+        target = self.canvas.neighbour(self.page, step)
+        old = self.canvas.pages.get(self.page)
+        if not appearance.value("keep_offset") or old is None or self.doc is None:
+            self.show_page(target)
+            return
+        # (lo que se ve, respecto de la esquina de la página dejada)
+        view = self.canvas.mapToScene(self.canvas.viewport().rect().topLeft())
+        offset = view - old.sceneBoundingRect().topLeft()
+        self.show_page(target)
+        new = self.canvas.pages.get(self.page)
+        if new is None:
+            return
+        spot = new.sceneBoundingRect().topLeft() + offset
+        # (la misma esquina de la vista sobre la nueva página)
+        self.canvas.horizontalScrollBar().setValue(self.canvas.horizontalScrollBar().value()
+                                                   + round((spot.x() - self.canvas.mapToScene(0, 0).x())
+                                                           * self.canvas.zoom()))
+        self.canvas.verticalScrollBar().setValue(self.canvas.verticalScrollBar().value()
+                                                 + round((spot.y() - self.canvas.mapToScene(0, 0).y())
+                                                         * self.canvas.zoom()))
 
     def show_page(self, page: int):
         """Bring PAGE into view."""

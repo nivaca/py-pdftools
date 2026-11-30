@@ -98,6 +98,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los documentos recientes, en una ventana sin documento, muestran cuánto
   se leyó cada uno (la página de cuántas, una barra fina), y pueden fijarse
   arriba.
+- Configuración > Documentos > Mantener el lugar en la página al pasar de
+  página: Página siguiente y Página anterior muestran la nueva página a la
+  misma altura y del mismo lado que la que se deja, para leer con zoom.
 
 ## 1.33.0 — 2026-11-30
 

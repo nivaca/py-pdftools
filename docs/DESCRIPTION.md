@@ -3655,6 +3655,12 @@ of how many, and a thin bar along the foot of its picture; and its right
 click pins it to the top of the list, where it stays while others come and
 go.
 
+The twenty-sixth, from SumatraPDF: reading the lower half of each scanned
+page, zoomed in, needed a scroll after every page turn, since Next page
+always showed the top of the next. A setting of Documents makes it keep the
+place instead: the corner of the view is taken on the page left, and put on
+the page come to.
+
 Testing
 -------
 

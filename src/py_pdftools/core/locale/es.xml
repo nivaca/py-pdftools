@@ -18256,4 +18256,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>page {page} of {count}</en>
     <tr>página {page} de {count}</tr>
   </text>
+  <text>
+    <en>Keep the place on the page when turning pages</en>
+    <tr>Mantener el lugar en la página al pasar de página</tr>
+  </text>
+  <text>
+    <en>Next page and Previous page show the new page at the same height and side as the one left, instead of its top: for reading zoomed in</en>
+    <tr>Página siguiente y Página anterior muestran la nueva página a la misma altura y del mismo lado que la que se deja, en lugar de desde arriba: para leer con zoom</tr>
+  </text>
 </interface>
