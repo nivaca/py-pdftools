@@ -3669,6 +3669,14 @@ or not, fitted or at the pages' actual size, and landscape pages turned to
 fill the sheet; the printer, its colour and its two sides, and these
 choices, are kept for the next time.
 
+The twenty-eighth and last, from PDFsam: the Split dialog had four fields
+one under the other, and the first one filled won without a word. Each way
+of splitting has now its button, and only its field is on; the folder has
+Choose…, the names an Insert menu of their fields; and a line under them
+says the names the parts will get, worked out as they are chosen with the
+same functions that write them, but for the split by size, whose parts are
+measured only as they are written.
+
 Testing
 -------
 

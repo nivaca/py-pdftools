@@ -104,6 +104,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Imprimir: una pestaña propia en el diálogo de impresión imprime sin las
   anotaciones, al tamaño real de las páginas, y gira las apaisadas para
   llenar una hoja vertical; la impresora y las elecciones se guardan.
+- Dividir: un botón para cada manera de dividir, solo con su campo activo
+  (antes ganaba el primer campo lleno); Elegir… para la carpeta; Insertar
+  para los campos de los nombres; y los nombres que tendrán las partes,
+  dichos mientras se eligen.
 
 ## 1.33.0 — 2026-11-30
 

@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from ...pages import arrange
-from ...core.interface import N_, tr
+from ...core.interface import N_, ntr, tr
 from ...pages.labels import LabelError
 from ...pages.stamps import compact_pages
 
@@ -242,12 +242,7 @@ class ArrangeDialog(QDialog):
                                    "and {last} its pages, {label} its first page's label, {bookmark} its "
                                    "bookmark, {date} today"))
         if mode == "split":
-            form.addRow(tr("Every so many pages:"), self.every)
-            form.addRow(tr("Or starting at pages:"), self.at)
-            form.addRow(tr("Or at the bookmarks of level:"), self.at_level)
-            form.addRow(tr("Or at most, each:"), self.most)
-            form.addRow(tr("In the folder:"), self.target_folder)
-            form.addRow(tr("Names:"), self.pattern)
+            self._split_rows(form)
         self.labels = QComboBox()
         for code, text in arrange.LABEL_CHOICES.items():
             self.labels.addItem(tr(text), code)
@@ -265,6 +260,93 @@ class ArrangeDialog(QDialog):
         lay.addWidget(self.problem)
         lay.addWidget(buttons)
         self.result_value = None
+        if mode == "split":
+            self._split_changed()  # (the fields of the way chosen, and the names they would give)
+
+    # ----------------------------------------------------------------- the split (as PDFsam's split panel)
+
+    def _split_rows(self, form: QFormLayout):
+        """One radio button for each way of splitting, each with its field (the others off); the folder with
+        Choose…; the names with an Insert menu of their fields; and a line with the names the parts will get."""
+        from PySide6.QtWidgets import QButtonGroup, QHBoxLayout, QMenu, QPushButton, QRadioButton, QToolButton
+
+        self.how = QButtonGroup(self)
+        self.every.setMinimum(1)
+        self.at_level.setMinimum(1)
+        self.at_level.setValue(1)
+        self.most.setMinimum(0.1)
+        self.most.setValue(10)
+        self.split_fields = {"every": self.every, "at": self.at, "bookmarks": self.at_level, "size": self.most}
+        for key, text in (("every", tr("Every so many pages:")), ("at", tr("Starting at pages:")),
+                          ("bookmarks", tr("At the bookmarks of level:")), ("size", tr("At most, each:"))):
+            radio = QRadioButton(text)
+            radio.setProperty("how", key)
+            self.how.addButton(radio)
+            form.addRow(radio, self.split_fields[key])
+        self.how.buttonToggled.connect(lambda *_: self._split_changed())
+        self.how.buttons()[0].setChecked(True)
+        # La carpeta, con Elegir…
+        choose = QPushButton(tr("Choose…"))
+        choose.clicked.connect(self._choose_folder)
+        row = QHBoxLayout()
+        row.addWidget(self.target_folder, 1)
+        row.addWidget(choose)
+        form.addRow(tr("In the folder:"), row)
+        # Los nombres, con un menú que inserta sus campos donde está el cursor
+        insert = QToolButton()
+        insert.setText(tr("Insert"))
+        insert.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        fields = QMenu(insert)
+        for field, what in (("{name}", tr("the document's name")), ("{n}", tr("the part's number")),
+                            ("{first}", tr("its first page")), ("{last}", tr("its last page")),
+                            ("{label}", tr("its first page's label")), ("{bookmark}", tr("its bookmark")),
+                            ("{date}", tr("today's date"))):
+            fields.addAction(f"{field}  {what}", lambda f=field: self.pattern.insert(f))
+        insert.setMenu(fields)
+        row = QHBoxLayout()
+        row.addWidget(self.pattern, 1)
+        row.addWidget(insert)
+        form.addRow(tr("Names:"), row)
+        self.names_shown = QLabel()
+        self.names_shown.setWordWrap(True)
+        self.names_shown.setStyleSheet("color: palette(placeholder-text);")
+        form.addRow("", self.names_shown)
+        for w in (self.every, self.at_level, self.most):
+            w.valueChanged.connect(lambda *_: self._split_changed())
+        for w in (self.at, self.pattern):
+            w.textChanged.connect(lambda *_: self._split_changed())
+
+    def _choose_folder(self):
+        name = QFileDialog.getExistingDirectory(self, tr("In the folder"), self.target_folder.text() or str(self.folder))
+        if name:
+            self.target_folder.setText(name)
+
+    def _split_changed(self):
+        """Only the field of the way chosen on; the names the parts would get, said (not by size: those are
+        measured as they are written)."""
+        if not hasattr(self, "result_value"):  # (the dialog not built yet: at its end)
+            return
+        chosen = self.how.checkedButton().property("how") if self.how.checkedButton() else ""
+        for key, field in self.split_fields.items():
+            field.setEnabled(key == chosen)
+        window = self.parent()
+        source = getattr(window, "file", None)
+        if chosen == "size" or source is None:
+            self.names_shown.setText(tr("The parts are measured as they are written: their names, then."))
+            return
+        try:
+            spec, _folder = self.value()
+            from ...pages import split
+
+            parts = split.plan(spec, source, getattr(window, "password", ""))
+            stem = window.path.stem if getattr(window, "path", None) else "document"
+            labels = window.page_labels() if hasattr(window, "page_labels") else None
+            names = split.file_names(stem, parts, spec.get("pattern", ""), labels)
+        except (LabelError, OSError, RuntimeError, ValueError) as e:
+            self.names_shown.setText(str(e))
+            return
+        shown = ", ".join(names[:2]) + (f" … {names[-1]}" if len(names) > 2 else "")
+        self.names_shown.setText(ntr("{count} file: {names}", "{count} files: {names}", len(names), names=shown))
 
     def choose_source(self):
         name, _ = QFileDialog.getOpenFileName(self, tr("A PDF"), str(self.folder), tr("PDF files (*.pdf)"))
@@ -318,14 +400,17 @@ class ArrangeDialog(QDialog):
             at = arrange.parse_page_list(self.at.text(), n) if self.at.text().strip() else None
             folder = Path(self.target_folder.text().strip() or ".")
             named = {"pattern": self.pattern.text().strip()} if self.pattern.text().strip() else {}
-            # (lo primero que se dé manda: cada N páginas, las páginas de inicio, los marcadores, el tamaño)
-            if self.every.value():
+            # (la manera elegida con su botón: cada N páginas, las páginas de inicio, los marcadores, el tamaño)
+            chosen = self.how.checkedButton().property("how") if self.how.checkedButton() else ""
+            if chosen == "every":
                 return {"every": self.every.value()} | named, folder
-            if at:
+            if chosen == "at":
+                if not at:
+                    raise LabelError(tr("say at which pages each part starts (e.g. 9, 91)"))
                 return {"at": at} | named, folder
-            if self.at_level.value():
+            if chosen == "bookmarks":
                 return {"bookmarks": self.at_level.value()} | named, folder
-            if self.most.value():
+            if chosen == "size":
                 return {"size": int(self.most.value() * 1_000_000)} | named, folder
             raise LabelError(tr("say how to split: every so many pages, at which pages, at the bookmarks, or "
                                 "by size"))

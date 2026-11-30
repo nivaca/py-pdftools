@@ -5812,10 +5812,6 @@ con sus páginas; los que iban a una página borrada van a la siguiente.</tr>
     <tr>Nuevo orden…</tr>
   </text>
   <text>
-    <en>Or starting at pages:</en>
-    <tr>O empezando en las páginas:</tr>
-  </text>
-  <text>
     <en>PAGES PDF [FIRST]</en>
     <tr>PÁGINAS PDF [PRIMERA]</tr>
   </text>
@@ -11859,14 +11855,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>No part bigger than this (to send by mail, to upload): each is measured as it is written</en>
     <tr>Ninguna parte mayor que esto (para enviar por correo, para subir): cada una se mide tal como se escribe</tr>
-  </text>
-  <text>
-    <en>Or at most, each:</en>
-    <tr>O como mucho, cada una:</tr>
-  </text>
-  <text>
-    <en>Or at the bookmarks of level:</en>
-    <tr>O en los marcadores de nivel:</tr>
   </text>
   <text>
     <en>The document has no bookmarks of level {level}</en>
@@ -18283,5 +18271,65 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Turn landscape pages to fill the sheet</en>
     <tr>Girar las páginas apaisadas para llenar la hoja</tr>
+  </text>
+  <text>
+    <en>At most, each:</en>
+    <tr>Como mucho, cada una:</tr>
+  </text>
+  <text>
+    <en>At the bookmarks of level:</en>
+    <tr>En los marcadores del nivel:</tr>
+  </text>
+  <text>
+    <en>In the folder</en>
+    <tr>En la carpeta</tr>
+  </text>
+  <text>
+    <en>Starting at pages:</en>
+    <tr>Empezando en las páginas:</tr>
+  </text>
+  <text>
+    <en>The parts are measured as they are written: their names, then.</en>
+    <tr>Las partes se miden al escribirse: sus nombres, entonces.</tr>
+  </text>
+  <text>
+    <en>its bookmark</en>
+    <tr>su marcador</tr>
+  </text>
+  <text>
+    <en>its first page</en>
+    <tr>su primera página</tr>
+  </text>
+  <text>
+    <en>its first page's label</en>
+    <tr>la etiqueta de su primera página</tr>
+  </text>
+  <text>
+    <en>its last page</en>
+    <tr>su última página</tr>
+  </text>
+  <text>
+    <en>say at which pages each part starts (e.g. 9, 91)</en>
+    <tr>diga en qué páginas empieza cada parte (p. ej. 9, 91)</tr>
+  </text>
+  <text>
+    <en>the document's name</en>
+    <tr>el nombre del documento</tr>
+  </text>
+  <text>
+    <en>the part's number</en>
+    <tr>el número de la parte</tr>
+  </text>
+  <text>
+    <en>today's date</en>
+    <tr>la fecha de hoy</tr>
+  </text>
+  <text>
+    <en>{count} file: {names}</en>
+    <tr>{count} archivo: {names}</tr>
+  </text>
+  <text>
+    <en>{count} files: {names}</en>
+    <tr>{count} archivos: {names}</tr>
   </text>
 </interface>

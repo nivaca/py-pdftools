@@ -95,6 +95,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Print: a tab of its own in the print dialog prints without the
   annotations, at the pages' actual size, and turns landscape pages to fill
   a portrait sheet; the printer and the choices are kept.
+- Split: a button for each way of splitting, only its field on (before, the
+  first field filled won); Choose… for the folder; Insert for the fields of
+  the names; and the names the parts will get, said as they are chosen.
 
 ## 1.33.0 — 2026-11-30
 

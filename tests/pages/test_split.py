@@ -84,15 +84,30 @@ def test_in_the_window(book, tmp_path, monkeypatch):
     QApplication.instance() or QApplication([])
     monkeypatch.setenv("HOME", str(tmp_path))
     d = ArrangeDialog(None, "split", 12, folder=tmp_path)
+
+    def choose(key):
+        next(b for b in d.how.buttons() if b.property("how") == key).setChecked(True)
+
+    # (one way at a time, by its button: only its field is on)
+    choose("bookmarks")
     d.at_level.setValue(1)
-    assert d.value() == ({"bookmarks": 1}, tmp_path)
-    d.at_level.setValue(0)
+    assert d.value() == ({"bookmarks": 1}, tmp_path) and not d.every.isEnabled() and d.at_level.isEnabled()
+    choose("size")
     d.most.setValue(1.5)
     assert d.value() == ({"size": 1_500_000}, tmp_path)
     w = MainWindow()
     w.ask_recover = lambda when: False
     try:
         assert w.open_path(book)
+        # Los nombres que tendrán, a la vista mientras se eligen; los campos, del menú Insertar
+        d = ArrangeDialog(w, "split", w.count, folder=tmp_path)
+        choose("every")
+        d.every.setValue(4)
+        assert d.names_shown.text().startswith("3 files: book-1.pdf, book-2.pdf … book-3.pdf")
+        menu = d.findChildren(__import__("PySide6.QtWidgets", fromlist=["QToolButton"]).QToolButton)[-1].menu()
+        next(a for a in menu.actions() if a.text().startswith("{n}")).trigger()
+        assert d.pattern.text() == "{n}" and d.names_shown.text().startswith("3 files: 1.pdf")
+        d.deleteLater()
         assert w.split_document({"every": 1}, tmp_path / "pages")
         assert len(list((tmp_path / "pages").iterdir())) == 12
         assert (tmp_path / "pages" / "book-01-i.pdf").is_file()
