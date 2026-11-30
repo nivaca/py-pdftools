@@ -458,7 +458,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.zoom_label = QComboBox()
         self.zoom_label.setEditable(True)
         self.zoom_label.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
-        self.zoom_label.setMinimumContentsLength(7)
+        self.zoom_label.setMinimumContentsLength(10)  # (room for "Fit width", the name of a fit)
         self.zoom_label.setToolTip(tr("The zoom: type a percentage and press Enter, or choose"))
         for text, data in ((tr("Fit page"), "page"), (tr("Fit width"), "width"),
                            (tr("Fit height"), "height"), (tr("Fit visible content"), "visible"),
@@ -1142,6 +1142,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                                  "as the window"))
         self.a_actual = self._action(m, tr("Actual size"), self.canvas.actual_size, "Ctrl+Shift+0",
                                      tip=tr("The page at its printed size on this screen"))
+        # Los ajustes, marcados mientras valen (como en Okular): al cambiar el tamaño de la ventana se ajustan otra vez
+        self.fit_actions = {"page": self.a_fit, "width": self.a_fit_width, "height": self.a_fit_height,
+                            "visible": self.a_fit_visible}
+        for act in self.fit_actions.values():
+            act.setCheckable(True)
         m.addSeparator()
         # Girar la vista, no el archivo: el documento se abre otra vez girado como se dejó (view_state).
         self.a_turn_right = self._action(m, tr("Rotate view clockwise"), lambda: self.turn_view(90), "Ctrl+]",
@@ -4378,9 +4383,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.pages_page_shown()
 
     def _show_zoom(self, z: float):
-        """The zoom in its box (not while it is being typed)."""
+        """The zoom in its box (not while it is being typed): the name of the fit while one holds, as Okular's
+        (the window resized, the page is fitted again), else the percentage; the fit ticked in the menu."""
+        fit = getattr(self.canvas, "fit", "")
+        names = {"page": tr("Fit page"), "width": tr("Fit width"), "height": tr("Fit height"),
+                 "visible": tr("Fit visible content")}
         if not self.zoom_label.lineEdit().hasFocus():
-            self.zoom_label.setEditText(f"{z * 100:.0f} %")
+            self.zoom_label.setEditText(names.get(fit) or f"{z * 100:.0f} %")
+        # (el porcentaje, también con un ajuste: en la ayuda emergente)
+        self.zoom_label.setToolTip(tr("The zoom: type a percentage and press Enter, or choose") + f" ({z * 100:.0f} %)")
+        for key, act in getattr(self, "fit_actions", {}).items():
+            act.setChecked(key == fit)
 
     def _choose_zoom(self, value):
         """A fit ('page', 'width'...), 'actual', a factor, or a percentage typed ('150', '150 %')."""
@@ -4390,6 +4403,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.canvas.actual_size()
         elif isinstance(value, float):
             self.canvas.set_zoom(value)
+        elif str(value).strip() in (names := {tr("Fit page"): "page", tr("Fit width"): "width",
+                                               tr("Fit height"): "height", tr("Fit visible content"): "visible"}):
+            self._fit(names[str(value).strip()])  # (the box shows the fit's name: Enter keeps it)
         else:
             text = str(value).replace("%", "").replace(",", ".").strip()
             try:

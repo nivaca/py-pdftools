@@ -10,6 +10,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Corregido: en Windows, Archivo > Este archivo > Renombrar fallaba, porque
   allí no se renombra un archivo abierto: ahora el documento se suelta
   antes, y se abre de nuevo con su nombre nuevo.
+- El cuadro del zoom dice qué ajuste vale (Ajustar al ancho, Ajustar a la
+  página...) en lugar de un porcentaje, que da su ayuda emergente, y Ver >
+  Zoom lo marca.
 
 ## 1.33.0 — 2026-11-30
 

@@ -410,6 +410,14 @@ def test_more_zooms(window, tmp_path):
     assert abs(canvas.zoom() - 2.5) < 1e-6 and window.zoom_label.currentText() == "250 %"
     window._choose_zoom(window.zoom_label.itemData(1))  # (Fit the width, chosen in the box)
     assert canvas.fit == "width"
+    # (the box says the fit, not a percentage, and the menu ticks it; Enter on its name keeps it)
+    assert window.zoom_label.currentText() == "Fit width" and window.a_fit_width.isChecked()
+    assert not window.a_fit.isChecked() and "%" in window.zoom_label.toolTip()
+    window._choose_zoom("Fit width")
+    assert canvas.fit == "width"
+    window._choose_zoom("250 %")
+    assert not window.a_fit_width.isChecked() and window.zoom_label.currentText() == "250 %"
+    window._choose_zoom(window.zoom_label.itemData(1))
     # (the tool Zoom to area: a frame dragged on the page fills the view)
     window.set_tool("zoomarea")
     item = canvas.pages[0]

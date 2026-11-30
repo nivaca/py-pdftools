@@ -10,6 +10,8 @@ Debian package, the RPM, the wheel and the source, are on
 - Fixed: on Windows, File > This file > Rename failed, since a file held
   open can't be renamed there: the document is now let go first, and
   opened again under its new name.
+- The zoom box says which fit holds (Fit width, Fit page...) instead of a
+  percentage, which its tooltip gives, and View > Zoom ticks it.
 
 ## 1.33.0 — 2026-11-30
 

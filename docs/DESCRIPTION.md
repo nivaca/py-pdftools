@@ -3461,6 +3461,16 @@ failed there, since a file held open can't be renamed. The document is now
 let go before, and the rename is tried again for a moment, as saving over a
 file already was.
 
+128. The interface, the small ideas of the third survey
+-------------------------------------------------------
+
+Then came the very small and small ideas of the third survey, each made and
+committed on its own. The first, from Okular: the zoom box showed a
+percentage even while a fit held, so nothing said whether resizing the
+window would fit the page again. It now shows the name of the fit, the menu
+ticks it, and the percentage goes to its tooltip; Enter on that name keeps
+the fit, instead of being refused as a number.
+
 Testing
 -------
 
