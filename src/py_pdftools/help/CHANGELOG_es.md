@@ -41,6 +41,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   scanimage, synctex); vacío, el del PATH, que se muestra en gris. Ayuda >
   Comprobación del sistema dice dónde se halló LaTeX y los demás, y avisa
   de una ruta puesta allí donde no hay programa.
+- Mayús al dibujar: un cuadrado o un círculo, y una línea o una flecha en
+  pasos de 15°; Ctrl dibuja un recuadro desde su centro.
 
 ## 1.33.0 — 2026-11-30
 

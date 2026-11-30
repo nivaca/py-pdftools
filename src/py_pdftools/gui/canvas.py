@@ -193,6 +193,24 @@ def has_comment(a: Annotation) -> bool:
     return not (a.kind == "ink" and text in ("Signature", tr("Signature")))
 
 
+
+def square_end(start: QPointF, end: QPointF) -> QPointF:
+    """END moved so that the box from START to it is square (its larger side kept, the direction too)."""
+    dx, dy = end.x() - start.x(), end.y() - start.y()
+    side = max(abs(dx), abs(dy))
+    return QPointF(start.x() + math.copysign(side, dx or 1), start.y() + math.copysign(side, dy or 1))
+
+
+def angle_end(start: QPointF, end: QPointF, step: float = 15.0) -> QPointF:
+    """END moved so that the line from START to it is at a multiple of STEP degrees (its length kept)."""
+    dx, dy = end.x() - start.x(), end.y() - start.y()
+    length = math.hypot(dx, dy)
+    if not length:
+        return end
+    angle = math.radians(round(math.degrees(math.atan2(dy, dx)) / step) * step)
+    return QPointF(start.x() + length * math.cos(angle), start.y() + length * math.sin(angle))
+
+
 class CommentSign(QGraphicsItem):
     """A small speech balloon with two lines of writing, in the colour of its annotation, beside the annotation's top
     right corner (after the bubble of its replies, if it has one): the annotation has a comment, which the balloon's
@@ -2686,14 +2704,28 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             box = self._callout_box(page, tip, self._clamp(page, point))
             drag["item"].set_annotation(self._new("callout", n, box, (((tip.x(), tip.y()),),)))
         elif kind == "draw":
-            # A box can be dragged in any direction; normalized() puts its corners in order.
-            r = QRectF(drag["start"], self._clamp(page, point)).normalized()
+            # A box can be dragged in any direction; normalized() puts its corners in order. Mayús: un cuadrado
+            # o un círculo; Ctrl: desde el centro (como en Okular y Xournal++)
+            end = self._clamp(page, point)
+            start = drag["start"]
+            mods = event.modifiers()
+            if mods & Qt.KeyboardModifier.ShiftModifier:
+                end = square_end(start, end)
+            # (en Censurar, Ctrl ya dice otra cosa: un recuadro también sobre el texto)
+            if mods & Qt.KeyboardModifier.ControlModifier and self.mode != "redact":
+                start = QPointF(2 * start.x() - end.x(), 2 * start.y() - end.y())
+                start = self._clamp(page, start)
+            r = QRectF(start, end).normalized()
             a, b = (r.left(), r.top()), (r.right(), r.bottom())
             drag["item"].set_annotation(self._new(self.mode, n, (*a, *b), self._box_paths(a, b)))
         elif kind == "ink":
             self._ink_to(drag, point)
         elif kind == "line":
             p = self._clamp(page, point)
+            if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+                # Mayús: la línea en pasos de 15° (horizontal, vertical, a 45°...)
+                first = drag["points"][0]
+                p = self._clamp(page, angle_end(QPointF(*first), p))
             drag["points"] = [drag["points"][0], (p.x(), p.y())]
             paths = (tuple(drag["points"]),)
             drag["item"].set_annotation(self._new(self.mode, n, annots.frame(self.mode, paths, 1), paths))
@@ -2950,6 +2982,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             if kind == "line":
                 # The end of a line is taken from the release, not from the last move, which may lag behind.
                 p = self._clamp(page, point)
+                if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:  # (en pasos de 15°, como al arrastrar)
+                    p = self._clamp(page, angle_end(QPointF(*points[0]), p))
                 points = (points[0], (round(p.x(), 2), round(p.y(), 2)))
             length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]))
             if kind == "ink" and length < MIN_SIZE:  # (a tap with the pen: a dot, as on an i, or a full stop)

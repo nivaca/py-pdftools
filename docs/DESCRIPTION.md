@@ -3531,6 +3531,13 @@ forgotten when the page changes. The check also learnt that three settings
 are tables or lists (the keys of the commands, the colours picked, the
 programs), not texts.
 
+The ninth, from Okular and Xournal++: a straight arrow, a square box or a
+true circle were hard to draw by hand, since the drawing tools paid no heed
+to the keys held. Shift now makes a box square (a circle, with the ellipse)
+and keeps a line at steps of 15°, its length kept; Ctrl draws a box from its
+centre. A line takes its end from where the button is let go, not from the
+last move, so the step is applied there too.
+
 Testing
 -------
 

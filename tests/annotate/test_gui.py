@@ -1498,3 +1498,24 @@ def test_flatten_in_the_document(window):
     assert window.is_modified() and "a box" in window.doc[0].get_text()
     window.undo()
     assert sorted(a.kind for a in window.annotations if a.kind != annots.OTHER) == ["highlight", "note", "rect"]
+
+
+def test_shift_and_ctrl_while_drawing(window):
+    """Shift draws a square (or a circle) and keeps a line at steps of 15°; Ctrl draws a box from its centre."""
+    import math
+
+    shift, ctrl = Qt.KeyboardModifier.ShiftModifier, Qt.KeyboardModifier.ControlModifier
+    window.set_tool("rect")
+    drag(window, (100, 300), (250, 360), mods=shift)
+    x0, y0, x1, y1 = window.annotations[-1].rect
+    assert abs((x1 - x0) - (y1 - y0)) < 2  # (a square: its larger side, 150)
+    assert abs((x1 - x0) - 150) < 3
+    window.set_tool("ellipse")
+    drag(window, (300, 300), (340, 320), mods=ctrl)
+    x0, y0, x1, y1 = window.annotations[-1].rect
+    assert close((x0, y0, x1, y1), (260, 280, 340, 320), 3)  # (from its centre)
+    window.set_tool("line")
+    drag(window, (100, 500), (200, 507), mods=shift)  # (nearly flat: made flat)
+    (a, b), = window.annotations[-1].paths
+    assert abs(a[1] - b[1]) < 1 and abs(math.hypot(b[0] - a[0], b[1] - a[1]) - math.hypot(100, 7)) < 2
+    window.annotations = window.saved = []

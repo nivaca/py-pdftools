@@ -37,6 +37,8 @@ Debian package, the RPM, the wheel and the source, are on
   empty, the one of the PATH, shown in grey. Help > System check says
   where LaTeX and the others were found, and warns of a path set there
   where there is no program.
+- Shift while drawing: a square or a circle, and a line or an arrow at
+  steps of 15°; Ctrl draws a box from its centre.
 
 ## 1.33.0 — 2026-11-30
 
