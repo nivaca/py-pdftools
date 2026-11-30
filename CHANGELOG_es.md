@@ -13,6 +13,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - El cuadro del zoom dice qué ajuste vale (Ajustar al ancho, Ajustar a la
   página...) en lugar de un porcentaje, que da su ayuda emergente, y Ver >
   Zoom lo marca.
+- Los paneles vacíos dicen cómo llenarlos: Marcadores, en un documento sin
+  ellos (Ctrl+B, a partir de los títulos, de un archivo de texto), y
+  Anotaciones, con las teclas de tres herramientas.
 
 ## 1.33.0 — 2026-11-30
 

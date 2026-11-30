@@ -3471,6 +3471,12 @@ window would fit the page again. It now shows the name of the fit, the menu
 ticks it, and the percentage goes to its tooltip; Enter on that name keeps
 the fit, instead of being refused as a number.
 
+The second, from GNOME Papers: the panels Bookmarks and Annotations were
+blank when the document had none, which told nothing of what goes there. A
+grey line over the empty list now says how to fill it, with the keys of the
+moment (they can be changed), and goes when the list has something
+(gui/emptyhint.py).
+
 Testing
 -------
 

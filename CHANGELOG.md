@@ -12,6 +12,9 @@ Debian package, the RPM, the wheel and the source, are on
   opened again under its new name.
 - The zoom box says which fit holds (Fit width, Fit page...) instead of a
   percentage, which its tooltip gives, and View > Zoom ticks it.
+- Empty panels say how to fill them: Bookmarks, in a document without
+  them (Ctrl+B, from the headings, from a text file), and Annotations,
+  with the keys of three tools.
 
 ## 1.33.0 — 2026-11-30
 

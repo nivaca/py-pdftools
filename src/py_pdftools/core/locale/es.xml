@@ -17896,4 +17896,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} files of those names are already in {folder}.</en>
     <tr>{count} archivos de esos nombres ya están en {folder}.</tr>
   </text>
+  <text>
+    <en>No annotations yet. Choose a tool of Annotate ({highlight} highlights, {note} puts a note, {rect} draws a rectangle) and use it on the page; they are listed here.</en>
+    <tr>Aún no hay anotaciones. Elija una herramienta de Anotar ({highlight} resalta, {note} pone una nota, {rect} dibuja un rectángulo) y úsela sobre la página; aquí se listan.</tr>
+  </text>
+  <text>
+    <en>No bookmarks. Ctrl+B adds one at the page shown; the right click makes them from the headings, or reads them from a text file.</en>
+    <tr>No hay marcadores. Ctrl+B añade uno en la página que se ve; el clic derecho los hace a partir de los títulos, o los lee de un archivo de texto.</tr>
+  </text>
 </interface>

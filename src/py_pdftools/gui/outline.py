@@ -58,6 +58,13 @@ class OutlineMixin:
         tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tree.customContextMenuRequested.connect(self._outline_menu)
         tree.itemChanged.connect(self._outline_renamed)
+        from .emptyhint import EmptyHint
+
+        # (sin marcadores: cómo hacerlos, en lugar de un árbol en blanco)
+        self.outline_empty = EmptyHint(tree, tr("No bookmarks. Ctrl+B adds one at the page shown; the right click "
+                                                "makes them from the headings, or reads them from a text file."),
+                                       lambda: self.doc is not None and tree.topLevelItemCount() == 0
+                                       and not self.outline_filter.text())
         for keys, slot in (("F2", self.rename_bookmark), ("Delete", self.delete_bookmark)):
             QShortcut(QKeySequence(keys), tree, slot, context=Qt.ShortcutContext.WidgetShortcut)
         buttons = QHBoxLayout()
@@ -150,6 +157,11 @@ class OutlineMixin:
         self.settings.setValue("outline_open", json.dumps(stored))
 
     def _outline_fill(self):
+        self._outline_fill_tree()
+        if hasattr(self, "outline_empty"):
+            self.outline_empty.check()  # (vacío: cómo hacer marcadores)
+
+    def _outline_fill_tree(self):
         tree = self.outline_tree
         # Las ramas abiertas: las de ahora, si es el mismo documento (un cambio lo rehace); las guardadas, si es
         # otro (como las dejó la última vez, como Papers)

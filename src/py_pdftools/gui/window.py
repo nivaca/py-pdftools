@@ -4697,6 +4697,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.listing.listed.setText(tr("{shown} of {count}", shown=len(order), count=len(self.annotations))
                                     if len(order) != len(self.annotations) else
                                     ntr("{count} annotation", "{count} annotations", len(order)))
+        if not hasattr(self, "annots_empty"):
+            from .emptyhint import EmptyHint
+
+            # (un documento sin anotaciones: cómo hacer la primera, en lugar de una tabla vacía)
+            self.annots_empty = EmptyHint(self.listing.table, "", lambda: self.doc is not None and not self.annotations)
+        # (las teclas de ahora: pueden cambiarse en Configuración > Atajos)
+        keys = {k: self.prefs.shortcut(k) or "—" for k in ("highlight", "note", "rect")}
+        self.annots_empty.label.setText(tr(
+            "No annotations yet. Choose a tool of Annotate ({highlight} highlights, {note} puts a note, {rect} draws "
+            "a rectangle) and use it on the page; they are listed here.", **keys))
+        self.annots_empty.check()
         self._select_rows()
 
     @staticmethod
