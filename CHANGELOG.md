@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.34.0 — 2026-11-30
 
 - Fixed: on Windows, File > This file > Rename failed, since a file held
   open can't be renamed there: the document is now let go first, and

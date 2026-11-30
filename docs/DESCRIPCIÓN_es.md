@@ -1,4 +1,4 @@
-# py-pdftools 1.33.0: descripción
+# py-pdftools 1.34.0: descripción
 
 ## Análisis
 
@@ -24,7 +24,7 @@ Los recuadros de censura son anotaciones de redacción del propio PDF (`/Redact`
 
 ### La ventana al trabajar
 
-Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú de páginas de Foliar; la casilla de la página muestra su etiqueta y acepta una etiqueta o un número. El OCR tiene su modo, entre Leer y Censurar, y un gestor de idiomas que descarga o quita los modelos mejores de tesseract. Una herramienta selecciona texto como un editor, también entre páginas, un panel (F8) da todos los lugares de un texto y otro (F9) los archivos adjuntos. Puede seguir en segundo plano, con un icono en la bandeja. Archivo, Editar y Ver van en submenús, una paleta (Ctrl+Alt+I) busca cualquier orden por su nombre, y las barras se configuran como en KDE: botones, texto, tamaño de los iconos, bloqueo.
+Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú de páginas de Foliar; la casilla de la página muestra su etiqueta y acepta una etiqueta o un número. El OCR tiene su modo, entre Leer y Censurar, y un gestor de idiomas que descarga o quita los modelos mejores de tesseract. Una herramienta selecciona texto como un editor, un panel (F8) da todos los lugares de un texto y otro (F9) los adjuntos. Archivo, Editar y Ver van en submenús, una paleta (Ctrl+Mayús+P) busca cualquier orden, también por otras palabras, y las barras se configuran como en KDE. Avisos sobre las páginas dicen lo borrado (con Deshacer), adónde fue una copia (con Abrir y Mostrar en la carpeta) y qué trae un documento al abrirse.
 
 ### Moverse por el documento
 
@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 256 archivos de Python, unas 68 100 líneas (un 15 %, comentarios y explicaciones de funciones), y 4430 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 261 archivos de Python, unas 69 800 líneas (un 15 %, comentarios y explicaciones de funciones), y 4539 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
@@ -82,7 +82,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee e
 
 ## Validación
 
-Hay 1205 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1239 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 Las pruebas de pdf-word-finder vinieron con él, sobre un documento hecho con PyMuPDF. La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. La copia censurada se escribe también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había debajo de los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 

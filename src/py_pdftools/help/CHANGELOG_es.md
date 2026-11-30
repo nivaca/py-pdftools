@@ -5,7 +5,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.34.0 — 2026-11-30
 
 - Corregido: en Windows, Archivo > Este archivo > Renombrar fallaba, porque
   allí no se renombra un archivo abierto: ahora el documento se suelta
