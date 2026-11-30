@@ -457,6 +457,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.canvas.text_done.connect(self.text_done)
         self.canvas.escaped.connect(self.leave_tool)
         self.canvas.palette_key.connect(self.mark_with_palette)  # (1-9 over a selection: that colour)
+        self.canvas.zoom_changed.connect(lambda _z: self.canvas.update_cursor())  # (the pen's dot, at the zoom)
         self.canvas.zoom_changed.connect(self._show_zoom)
         # La casilla del zoom: un porcentaje escrito, o uno de la lista, o un ajuste (página, ancho, alto...).
         self.zoom_label = QComboBox()
@@ -870,6 +871,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                 act = self._action(sub, tool_name(tool), lambda _=False, t=tool: self.set_tool(t), tip=tr(tip))
                 act.setCheckable(True)
                 act.setIcon(icon(icon_name))
+                act.setProperty("base_icon", icon_name)
                 group.addAction(act)
                 self.tool_actions[tool] = act
         self.tool_actions["select"].setChecked(True)
@@ -1418,6 +1420,19 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.looks_menu(menu)
         return menu
 
+    def tool_colours(self) -> None:
+        """Each tool's button with a stripe of the colour it will use (as Okular's colour buttons), and the canvas
+        told the colour and width of the pens, for their pointer."""
+        for tool, act in self.tool_actions.items():
+            name = act.property("base_icon")
+            if not name:
+                continue
+            color = self.prefs.style(tool).color if tool in settings.STYLES else ""
+            act.setIcon(colors.striped(icon(name), color) if color else icon(name))
+        self.canvas.pen_looks = {t: (self.prefs.style(t).color, self.prefs.style(t).width,
+                                     self.prefs.style(t).opacity) for t in ("ink", "marker") if t in settings.STYLES}
+        self.canvas.update_cursor()
+
     def apply_shortcuts(self):
         """The keys of the settings, given to the actions."""
         # Only these actions have keys the user can change in Settings; the others keep Qt's standard shortcuts.
@@ -1428,6 +1443,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         for name, act in actions.items():
             act.setShortcut(QKeySequence(self.prefs.shortcut(name)))
         commandkeys.apply(self)  # (and those of every other command)
+        self.tool_colours()
         self._toolbar_tips()
 
     # ----------------------------------------------------------------- the modes

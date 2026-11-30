@@ -1787,6 +1787,41 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 return item, edges
         return None, ""
 
+    def tool_cursor(self) -> QCursor:
+        """The pointer of the eraser (a ring of its real size) or of a pen (a dot of its colour and width, at the
+        zoom shown), as Xournal++ draws them: what will be drawn, seen before touching the page."""
+        if self.mode == "eraser":
+            side = 2 * ERASER + 3
+            pixmap = QPixmap(side, side)
+            pixmap.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(pixmap)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(QColor(255, 255, 255), 3))  # (un borde claro bajo el oscuro: se ve sobre todo)
+            painter.drawEllipse(QPointF(side / 2, side / 2), ERASER, ERASER)
+            painter.setPen(QPen(QColor(40, 40, 40), 1))
+            painter.drawEllipse(QPointF(side / 2, side / 2), ERASER, ERASER)
+            painter.end()
+            return QCursor(pixmap)
+        color, width, opacity = getattr(self, "pen_looks", {}).get(self.mode, ("#000000", 1.0, 1.0))
+        diameter = max(3.0, min(64.0, width * self.zoom()))
+        side = int(diameter) + 5
+        pixmap = QPixmap(side, side)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        fill = QColor(color)
+        fill.setAlphaF(max(0.35, float(opacity or 1.0)))  # (el marcador, translúcido)
+        painter.setPen(QPen(QColor(255, 255, 255), 1))
+        painter.setBrush(fill)
+        painter.drawEllipse(QPointF(side / 2, side / 2), diameter / 2, diameter / 2)
+        painter.end()
+        return QCursor(pixmap)
+
+    def update_cursor(self) -> None:
+        """The pointer again, after the tool or its look changed (if a drawn one is in use)."""
+        if self.mode == "eraser" or self.mode in DRAWN:
+            self.viewport().setCursor(self.tool_cursor())
+
     @staticmethod
     def _cursor(edges: str, movable: bool) -> Qt.CursorShape:
         if not movable:
@@ -2669,8 +2704,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 item, edges = self._hit(pos)
                 if page is None:
                     shape = Qt.CursorShape.ArrowCursor
-                elif self.mode == "eraser":
-                    shape = Qt.CursorShape.CrossCursor
+                elif self.mode == "eraser" or self.mode in DRAWN:
+                    shape = None  # (un puntero dibujado: el tamaño de la goma, o el color y el grosor del lápiz)
                 elif item is not None and not (self.mode in TEXT_TOOLS and item.annot.kind in MARKUP):
                     shape = self._cursor(edges, item.movable())
                 elif self.mode in TEXT_TOOLS:
@@ -2680,7 +2715,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                     shape = Qt.CursorShape.CrossCursor
                 else:
                     shape = Qt.CursorShape.ArrowCursor
-                self.viewport().setCursor(QCursor(shape))
+                self.viewport().setCursor(self.tool_cursor() if shape is None else QCursor(shape))
             super().mouseMoveEvent(event)
             return
         page = drag["page"]

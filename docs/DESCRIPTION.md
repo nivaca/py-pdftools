@@ -3574,6 +3574,13 @@ Shift and Ctrl while drawing). The first three times a tool is chosen, a
 line over the pages now says them. The tips of the modes are off at first,
 as I chose long ago, and these go with them: the same setting turns both on.
 
+The fifteenth, from Okular and Xournal++: the colour of the next mark was
+seen only after it was made, and every drawing tool had the same cross for a
+pointer. Each tool's button now has a stripe of its colour, drawn by a small
+icon engine over the theme's icon, so that the icon still follows the theme;
+the pens' pointer is a dot of their colour and width at the zoom shown, and
+the eraser's a ring of its real size.
+
 Testing
 -------
 

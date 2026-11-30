@@ -3,7 +3,8 @@ it means to the user), their names, and the squares that show them."""
 
 from __future__ import annotations
 
-from PySide6.QtGui import QActionGroup, QColor, QIcon, QPainter, QPixmap
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QActionGroup, QColor, QIcon, QIconEngine, QPainter, QPixmap
 from PySide6.QtWidgets import QMenu
 
 from ..annotate import settings
@@ -138,3 +139,36 @@ def pick(initial, parent=None, title: str = ""):
         except OSError:
             pass  # (se pierden al salir, como antes)
     return chosen
+
+
+# ----------------------------------------------------------------- tool icons with their colour
+
+class _Striped(QIconEngine):
+    """BASE (an icon of the theme, drawn as the theme draws it) with a stripe of COLOR along its bottom."""
+
+    def __init__(self, base: QIcon, color: str):
+        super().__init__()
+        self.base, self.color = base, color
+
+    def paint(self, painter: QPainter, rect, mode, state):
+        self.base.paint(painter, rect, Qt.AlignmentFlag.AlignCenter, mode, state)
+        if self.color:
+            # (una franja del color de la herramienta abajo, como la de los botones de color de Okular)
+            high = max(2, rect.height() // 7)
+            painter.fillRect(rect.left() + 1, rect.bottom() - high + 1, rect.width() - 2, high, QColor(self.color))
+
+    def pixmap(self, size, mode, state):
+        pixmap = QPixmap(size)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        self.paint(painter, pixmap.rect(), mode, state)
+        painter.end()
+        return pixmap
+
+    def clone(self):
+        return _Striped(self.base, self.color)
+
+
+def striped(base: QIcon, color: str) -> QIcon:
+    """BASE with a stripe of COLOR along its bottom (the colour the tool will use)."""
+    return QIcon(_Striped(base, color))

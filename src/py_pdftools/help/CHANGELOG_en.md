@@ -56,6 +56,9 @@ Debian package, the RPM, the wheel and the source, are on
 - With Settings > Appearance > Show a hint, the first three times a tool is
   chosen a line over the pages says what the mouse and the keys do with it
   (Shift, Ctrl, Alt, Space...).
+- The tool buttons show the colour each will use, in a stripe; the pens'
+  pointer is a dot of their colour and width at the zoom, the eraser's a
+  ring of its size.
 
 ## 1.33.0 — 2026-11-30
 

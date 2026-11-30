@@ -61,6 +61,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Con Configuración > Aspecto > Mostrar un consejo, las tres primeras
   veces que se elige una herramienta una línea sobre las páginas dice qué
   hacen con ella el ratón y las teclas (Mayús, Ctrl, Alt, Espacio...).
+- Los botones de las herramientas muestran el color que cada una usará, en
+  una franja; el puntero de los lápices es un punto de su color y su grosor
+  al zoom, el de la goma un anillo de su tamaño.
 
 ## 1.33.0 — 2026-11-30
 
