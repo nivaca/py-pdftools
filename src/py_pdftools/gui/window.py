@@ -4713,9 +4713,35 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._page_shown(self.page)
         return False
 
+    def _where(self, page: int) -> str:
+        """Where PAGE is, in a few words: its chapter, its number of how many, how far into the document."""
+        if self.doc is None or not self.count:
+            return ""
+        from .finder import chapter_of
+
+        toc = self.__dict__.get("_where_toc")
+        if toc is None or self.__dict__.get("_where_doc") is not self.doc:
+            try:
+                toc = self.doc.get_toc()
+            except (RuntimeError, ValueError):
+                toc = []
+            self._where_toc, self._where_doc = toc, self.doc
+        found = chapter_of(toc, page, self.count)
+        text = tr("page {page} of {count} ({percent} %)", page=page + 1, count=self.count,
+                  percent=round(100 * (page + 1) / self.count))
+        return f"{found[0]} · {text}" if found else text
+
     def _page_shown(self, page: int):
         """PAGE is the one in view now (turned to, or scrolled to)."""
         self.page = page
+        # Dónde se está, siempre a la vista en la barra de estado (como Sioyek y SumatraPDF)
+        if self.__dict__.get("where_label") is None:
+            from PySide6.QtWidgets import QLabel
+
+            self.where_label = QLabel()
+            self.where_label.setAccessibleName(tr("Where you are"))
+            self.statusBar().addPermanentWidget(self.where_label)
+        self.where_label.setText(self._where(page))
         found = self.page_labels() if self.doc is not None else []
         label = found[page] if page < len(found) else ""
         # La casilla muestra la etiqueta (o el número, sin etiqueta); junto a ella, cuántas páginas hay, con los
@@ -5238,9 +5264,23 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         # A working copy means changes to the document itself (Pages, Impose) not yet saved.
         return self.annotations != self.saved or self.layers != self.saved_layers or self.work is not None
 
+    def _doc_title(self) -> str:
+        """The document's own title, if it asks viewers to show it instead of the file's name (DisplayDocTitle,
+        set in Pages > Initial view); else ''."""
+        if self.doc is None:
+            return ""
+        try:
+            prefs = self.doc.xref_get_key(self.doc.pdf_catalog(), "ViewerPreferences/DisplayDocTitle")
+            title = (self.doc.metadata or {}).get("title", "").strip()
+        except (RuntimeError, ValueError):
+            return ""
+        return title if prefs[1] == "true" and title else ""
+
     def _update_title(self):
-        # [*] es el marcador de Qt: muestra un asterisco cuando setWindowModified(True).
-        name = f"{self.path.name}[*] — py-pdftools" if self.path else "py-pdftools"
+        # [*] es el marcador de Qt: muestra un asterisco cuando setWindowModified(True). El título del documento
+        # en lugar del nombre del archivo, si el documento lo pide (como Evince y Zathura)
+        shown = self._doc_title() or (self.path.name if self.path else "")
+        name = f"{shown}[*] — py-pdftools" if self.path else "py-pdftools"
         self.setWindowTitle(name)
         self.setWindowModified(self.is_modified())
         # (setWindowModified no avisa a nadie: la pestaña y la ventana de pestañas se ponen al día aquí)

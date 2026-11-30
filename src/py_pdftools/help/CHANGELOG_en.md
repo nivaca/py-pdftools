@@ -84,6 +84,9 @@ Debian package, the RPM, the wheel and the source, are on
   the bottom too.
 - Search results, in a document with bookmarks, groups the places found
   under the chapter they are in, with how many.
+- The status bar says always where one is: the chapter, the page of how
+  many, and how far into the document. The window bar shows the document's
+  title instead of the file's name when the document asks for it.
 
 ## 1.33.0 — 2026-11-30
 

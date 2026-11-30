@@ -91,6 +91,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   tiene también Al principio y Al final.
 - Resultados de la búsqueda, en un documento con marcadores, agrupa los
   lugares hallados bajo el capítulo en que están, con cuántos.
+- La barra de estado dice siempre dónde se está: el capítulo, la página de
+  cuántas, y qué parte del documento. La barra de la ventana muestra el
+  título del documento en lugar del nombre del archivo cuando el documento
+  lo pide.
 
 ## 1.33.0 — 2026-11-30
 

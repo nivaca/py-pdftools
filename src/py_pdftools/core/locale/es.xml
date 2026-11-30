@@ -18236,4 +18236,12 @@ Should the saved PDF also contain the annotations?</en>
     <en>Before the first bookmark</en>
     <tr>Antes del primer marcador</tr>
   </text>
+  <text>
+    <en>Where you are</en>
+    <tr>Dónde está</tr>
+  </text>
+  <text>
+    <en>page {page} of {count} ({percent} %)</en>
+    <tr>página {page} de {count} ({percent} %)</tr>
+  </text>
 </interface>

@@ -158,6 +158,7 @@ class OutlineMixin:
         self.settings.setValue("outline_open", json.dumps(stored))
 
     def _outline_fill(self):
+        self._where_toc = None  # (the chapters of the status bar, read again: gui/window._where)
         self._outline_fill_tree()
         if hasattr(self, "outline_empty"):
             self.outline_empty.check()  # (vacío: cómo hacer marcadores)

@@ -3640,6 +3640,14 @@ is in, found with the same function that names the chapter in the status
 bar, with how many there are; the first chapter is open and the others
 folded. A document without bookmarks keeps the flat list.
 
+The twenty-fourth, from Sioyek, SumatraPDF and Evince: in a long book, where
+one was meant the bookmarks panel open, and the status bar had only passing
+messages. Its right end says now always the chapter, the page of how many
+and how far into the document, the chapters read once and again when the
+bookmarks change. And the window bar shows the document's title when the
+file asks viewers to (as Initial view can set it), which this program itself
+had not done.
+
 Testing
 -------
 
