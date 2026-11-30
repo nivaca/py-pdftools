@@ -59,6 +59,9 @@ Debian package, the RPM, the wheel and the source, are on
 - The tool buttons show the colour each will use, in a stripe; the pens'
   pointer is a dot of their colour and width at the zoom, the eraser's a
   ring of its size.
+- Help > User manual opens the manual, which now goes with the program (a
+  smaller copy, 1.5 MB), in a tab; Shift+F1 opens it at the section of the
+  mode in use. A window without recent documents points to it.
 
 ## 1.33.0 — 2026-11-30
 

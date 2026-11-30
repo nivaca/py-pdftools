@@ -76,7 +76,10 @@ class StartScreen(QWidget):
         font = self.title.font()
         font.setPointSizeF(font.pointSizeF() * 1.3)
         self.title.setFont(font)
-        self.empty = QLabel(tr("No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here."))
+        # (la primera vez: también dónde está el manual y cómo hallar cualquier orden)
+        self.empty = QLabel(tr("No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here.") + "\n\n"
+                            + tr("New here? Help ▸ User manual explains it all; Ctrl+Shift+P finds any command by "
+                                 "its name."))
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty.setWordWrap(True)
         self.grid = QListWidget()

@@ -1197,6 +1197,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         m = self.menuBar().addMenu(tr("&Help"))
         self.a_tips = self._action(m, tr("Tips for this mode"), self.show_tips, "F1",
                                    tip=tr("What can be done in this mode, and how, shown over the pages"))
+        # El manual, que va con el programa (help/MANUAL_*.pdf), en una pestaña: entero, o en la sección del modo
+        self.a_manual = self._action(m, tr("User manual"), lambda: self.open_manual(),
+                                     tip=tr("The manual of py-pdftools, in a tab"))
+        self.a_manual_here = self._action(m, tr("User manual of this mode"), lambda: self.open_manual(here=True),
+                                          "Shift+F1", tip=tr("The manual, at the section of the mode in use"))
         # La paleta de órdenes: Ctrl+Shift+P, como en VS Code; también Ctrl+Alt+I, la tecla de la barra de órdenes
         # de los programas de KDE
         self.a_palette = self._action(m, tr("Find a command…"), self.command_palette,
@@ -1331,6 +1336,46 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         if path.exists():
             actions.append((tr("Show in the folder"), lambda: self.reveal_file(path)))
         self.notify(text, actions, error)
+
+    # El orden de la sección de cada modo entre las del manual (las mismas en los dos idiomas)
+    MANUAL_SECTIONS = {"read": 4, "annotate": 5, "redact": 7, "ocr": 8, "pages": 9, "impose": 11}
+
+    @staticmethod
+    def manual_path() -> Path | None:
+        """The manual of the language of the interface (or the English one): the copy that goes with the program,
+        or that of docs/ when running from the source."""
+        from ..core import interface
+
+        here = Path(__file__).resolve().parent.parent
+        lang = "es" if interface.code().startswith("es") else "en"
+        for folder in (here / "help", here.parent.parent / "docs"):
+            for code in (lang, "en"):
+                path = folder / f"MANUAL_{code}.pdf"
+                if path.is_file():
+                    return path
+        return None
+
+    def open_manual(self, here: bool = False):
+        """Help > User manual: the manual in a tab (HERE: at the section of the mode in use). Its window."""
+        from .tabs import open_in_tab
+
+        path = self.manual_path()
+        if path is None:
+            self.status(tr("The manual is not installed with this copy of py-pdftools"), error=True)
+            return None
+        place = ""
+        if here and self.mode in self.MANUAL_SECTIONS:
+            try:
+                import pymupdf
+
+                with pymupdf.open(path) as doc:
+                    tops = [e for e in doc.get_toc() if e[0] == 1]
+                n = self.MANUAL_SECTIONS[self.mode]
+                if n < len(tops):
+                    place = f"#page={tops[n][2]}"
+            except (RuntimeError, ValueError):
+                place = ""
+        return open_in_tab(f"{path}{place}", near=self)
 
     def check_for_updates(self):
         """Help > Check for a new version (see updating.py)."""

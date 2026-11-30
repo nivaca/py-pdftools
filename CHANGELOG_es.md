@@ -64,6 +64,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los botones de las herramientas muestran el color que cada una usará, en
   una franja; el puntero de los lápices es un punto de su color y su grosor
   al zoom, el de la goma un anillo de su tamaño.
+- Ayuda > Manual de usuario abre el manual, que ahora va con el programa
+  (una copia más pequeña, de 1,5 MB), en una pestaña; Mayús+F1 lo abre en
+  la sección del modo en uso. Una ventana sin documentos recientes indica
+  dónde está.
 
 ## 1.33.0 — 2026-11-30
 

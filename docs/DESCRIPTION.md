@@ -3581,6 +3581,15 @@ icon engine over the theme's icon, so that the icon still follows the theme;
 the pens' pointer is a dot of their colour and width at the zoom shown, and
 the eraser's a ring of its real size.
 
+The sixteenth, from Papers, Evince and Sioyek: the manual was thorough but
+couldn't be reached from the program, which didn't even carry it. The two
+manuals now go with it, made smaller by the program's own Smaller copy (from
+7 MB to 1.5 MB each, their pictures at 150 dpi), and Help > User manual
+opens the one of the interface's language in a tab; Shift+F1 opens it at the
+section of the mode in use, found by its place among the bookmarks, the same
+in both languages. The copies are made again only when the manuals change
+their pages, so that the repository doesn't grow at each commit.
+
 Testing
 -------
 

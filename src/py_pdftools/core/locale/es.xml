@@ -18120,4 +18120,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>Hold the button down on a page: a lens shows that part closer.</en>
     <tr>Mantenga pulsado el botón sobre una página: una lupa muestra esa parte más de cerca.</tr>
   </text>
+  <text>
+    <en>New here? Help ▸ User manual explains it all; Ctrl+Shift+P finds any command by its name.</en>
+    <tr>¿Es nuevo aquí? Ayuda ▸ Manual de usuario lo explica todo; Ctrl+Mayús+P halla cualquier orden por su nombre.</tr>
+  </text>
+  <text>
+    <en>The manual is not installed with this copy of py-pdftools</en>
+    <tr>El manual no está instalado con esta copia de py-pdftools</tr>
+  </text>
+  <text>
+    <en>The manual of py-pdftools, in a tab</en>
+    <tr>El manual de py-pdftools, en una pestaña</tr>
+  </text>
+  <text>
+    <en>The manual, at the section of the mode in use</en>
+    <tr>El manual, en la sección del modo en uso</tr>
+  </text>
+  <text>
+    <en>User manual</en>
+    <tr>Manual de usuario</tr>
+  </text>
+  <text>
+    <en>User manual of this mode</en>
+    <tr>Manual de usuario de este modo</tr>
+  </text>
 </interface>
