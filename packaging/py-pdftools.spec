@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.36.0
+Version:        1.37.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -113,6 +113,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.37.0-1
+- Version 1.37.0: File > Quit closes only the windows when running in the
+  background (a setting); Ctrl+Q in an empty tab.
+
 * Mon Nov 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.36.0-1
 - Version 1.36.0: zoom in full screen; a fix for zooming at the highest zoom.
 
