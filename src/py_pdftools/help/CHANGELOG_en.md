@@ -10,6 +10,8 @@ Debian package, the RPM, the wheel and the source, are on
 - The dialogs of copies and exports (smaller, pages as pictures, export,
   crop, combine, overlay, for printing, PDF from images) remember their
   choices and their size; Defaults puts back those of the start.
+- Annotate has a toolbar Colour and width: the palette's colours and three
+  widths, which change the annotations chosen, or the tool in use.
 
 ## 1.34.0 — 2026-11-30
 

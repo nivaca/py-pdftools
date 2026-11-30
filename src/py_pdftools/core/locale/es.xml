@@ -18336,4 +18336,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>The choices as they were at first</en>
     <tr>Las elecciones como eran al principio</tr>
   </text>
+  <text>
+    <en>Choose a tool, or annotations, first</en>
+    <tr>Elija antes una herramienta, o anotaciones</tr>
+  </text>
+  <text>
+    <en>Colour and width</en>
+    <tr>Color y grosor</tr>
+  </text>
+  <text>
+    <en>Colour: {name} (of the annotations chosen, or of the tool)</en>
+    <tr>Color: {name} (de las anotaciones elegidas, o de la herramienta)</tr>
+  </text>
+  <text>
+    <en>New annotations ({kind}) will be so</en>
+    <tr>Las anotaciones nuevas ({kind}) serán así</tr>
+  </text>
+  <text>
+    <en>Width: {width} pt (of the annotations chosen, or of the tool)</en>
+    <tr>Grosor: {width} pt (de las anotaciones elegidas, o de la herramienta)</tr>
+  </text>
+  <text>
+    <en>{width} pt</en>
+    <tr>{width} pt</tr>
+  </text>
 </interface>

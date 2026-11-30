@@ -11,6 +11,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   imágenes, exportar, recortar, combinar, superponer, para imprimir, PDF de
   imágenes) recuerdan sus elecciones y su tamaño; Por omisión devuelve las
   del principio.
+- Anotar tiene una barra Color y grosor: los colores de la paleta y tres
+  grosores, que cambian las anotaciones elegidas, o la herramienta en uso.
 
 ## 1.34.0 — 2026-11-30
 

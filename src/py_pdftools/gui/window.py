@@ -1280,6 +1280,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.tool_bars.append(bar)
             if name == "notes":  # (la herramienta Enlace, que no hace anotaciones, va con las notas)
                 bar.addAction(self.tool_actions["link"])
+        # La barra de estilo: los colores de la paleta y unos grosores, a un clic (como las de Skim y Xournal++)
+        self.tool_bars.append(self.toolbar_of("style", tr("Colour and width"), self._style_actions()))
         self.apply_shortcuts()
 
         from .menus import regroup
@@ -3212,6 +3214,48 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                       "vcenter": (ref[1] + ref[3]) / 2 - (y0 + h / 2)}.get(how, 0)
                 annotations[i] = annots.moved(annotations[i], dx, dy)
         self.change(annotations, self.selected)
+
+    WIDTHS = (1.0, 2.0, 4.0)  # points: the widths of the style bar
+
+    def _style_actions(self) -> list[QAction]:
+        """The actions of the style bar: a swatch for each colour of the palette, and the widths."""
+        from .colors import color_name, swatch
+
+        out = []
+        for n, (color, _meaning) in enumerate(self.prefs.palette, 1):
+            act = QAction(swatch(color), color_name(color), self)
+            act.setToolTip(tr("Colour: {name} (of the annotations chosen, or of the tool)", name=color_name(color)))
+            act.triggered.connect(lambda _=False, c=color: self.apply_style("color", c))
+            out.append(act)
+        for width in self.WIDTHS:
+            # (una raya del grosor, dibujada)
+            pix = QPixmap(22, 22)
+            pix.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(pix)
+            painter.setPen(QPen(self.palette().color(self.palette().ColorRole.WindowText), width * 1.5))
+            painter.drawLine(3, 11, 19, 11)
+            painter.end()
+            act = QAction(QIcon(pix), tr("{width} pt", width=f"{width:g}"), self)
+            act.setToolTip(tr("Width: {width} pt (of the annotations chosen, or of the tool)", width=f"{width:g}"))
+            act.triggered.connect(lambda _=False, w=width: self.apply_style("width", w))
+            out.append(act)
+        self.style_actions = out
+        return out
+
+    def apply_style(self, field: str, value) -> bool:
+        """The style bar: FIELD ('color', 'width') of the annotations chosen, if there are; else of the tool in use
+        (its next annotations). Whether something changed."""
+        if self.selected:
+            self._change_selected(**{field: value})
+            return True
+        tool = self.canvas.mode
+        if tool not in settings.STYLES:
+            self.status(tr("Choose a tool, or annotations, first"), error=True)
+            return False
+        style = self.prefs.style(tool)
+        self.set_prefs(self.prefs.with_style(tool, dataclasses.replace(style, **{field: value})))
+        self.status(tr("New annotations ({kind}) will be so", kind=tool_name(tool).lower()))
+        return True
 
     def _change_selected(self, **changes):
         annotations = list(self.annotations)

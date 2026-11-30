@@ -3704,6 +3704,12 @@ since pages and paths belong to each document, and so are the choices that
 depend on the moment, as the pages chosen in Crop, or OCR where it isn't
 installed.
 
+The second, from Skim and Xournal++: the colours of the palette, which carry
+meanings, were two clicks away, behind a tool's menu, and the width only in
+a dialog. Annotate has now a toolbar with the nine colours and three widths:
+a click changes the annotations chosen, or, with none chosen, the tool in
+use, for its next ones.
+
 Testing
 -------
 
