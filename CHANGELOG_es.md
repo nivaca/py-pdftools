@@ -5,12 +5,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.33.0 — 2026-11-30
 
 - Corregido: sin portapapeles (un sistema sin escritorio, como el que
   construye el RPM), abrir una ventana fallaba, porque la comprobación de
   una imagen para pegar no encontraba nada a qué preguntar. Por eso la
-  1.32.0 no está en Copr ni en el repositorio APT.
+  1.32.0 no llegó a Copr, al repositorio APT ni a los instaladores de
+  Windows y macOS: esta versión lleva allí sus cambios.
 - Pestañas: una pestaña cuyo documento tiene cambios sin guardar muestra
   un asterisco tras su nombre (y el título de la ventana, mientras está
   delante); nunca lo hacía. Un clic con el botón del medio cierra una

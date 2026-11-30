@@ -5,12 +5,13 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.33.0 — 2026-11-30
 
 - Fixed: without a clipboard (a system with no desktop, as the one that
   builds the RPM), opening a window failed, as the check for a picture to
-  paste found nothing to ask. 1.32.0 is therefore not on Copr nor in the
-  APT repository.
+  paste found nothing to ask. So 1.32.0 never reached Copr, the APT
+  repository nor the Windows and macOS installers: this version takes its
+  changes there.
 - Tabs: a tab whose document has changes not saved shows an asterisk
   after its name (and the window's title, while it is in front); it never
   did. A middle click closes a tab; its menu can close the other tabs, or

@@ -1,4 +1,4 @@
-# py-pdftools 1.31.0: descripción
+# py-pdftools 1.33.0: descripción
 
 ## Análisis
 
@@ -8,7 +8,7 @@ El requisito central era no perder nada de lo que cada programa ya hacía bien. 
 
 Lo demás vino de las diferencias entre ellos. py-annotate guarda en el mismo documento; py-redact escribe siempre una copia nueva, porque censurar no tiene vuelta atrás; py-foliation guardaba sus cambios en memoria hasta guardar el archivo. Se decidió guardar en el documento todo menos la censura, que sigue escribiendo una copia, comprobada, como en py-redact. La ventana y la línea de órdenes tenían que estar en español y en inglés, y el programa debía instalarse en Linux, Windows y macOS.
 
-El uso diario trajo más requisitos, tomados de otros visores de PDF: una barra para ir a la primera, la anterior, la siguiente y la última página, con la casilla de la página; una ventana con las propiedades del PDF (sus metadatos, su contenido, su seguridad y sus fuentes); y menos ayudas a la vista: los consejos de los modos y las ayudas emergentes quedaron desactivados al principio, y se activan en Configuración > Aspecto. Después, la barra de las pestañas quedó oculta con un solo documento (salvo que una opción la pida), los botones de página anterior y siguiente quedaron solo en la barra de páginas, y la configuración dejó de pedir otro pdf2iso, que ya forma parte del programa; sus pestañas se desplazan cuando la ventana es pequeña. El panel de los marcadores dejó de abrirse solo: aunque el documento lo pida (`/PageMode /UseOutlines`) o la disposición guardada de un modo lo traiga, está oculto hasta que el usuario lo abre con F5. Las ayudas emergentes de las barras de herramientas, en cambio, se ven siempre, aunque el ajuste de las demás esté apagado. Y para buscar una palabra sin abrir un diálogo se añadió Buscar mientras se escribe (Ctrl+F). Las barras se agruparon por clases de trabajo, y pueden restablecerse. Las miniaturas quedaron en el centro de su panel, por ancho que sea, y muestran la etiqueta de cada página o, si no la tiene, su número, nunca los dos. Configuración > General tiene además una revisión de la configuración (`core/health.py`, `gui/health_dialog.py`): lo que el programa necesita y si lo tiene, los ajustes del archivo que no valen y los atajos repetidos, cada cosa con lo que hay que hacer. Salir con varios documentos abiertos pregunta antes (una opción lo apaga), y el texto y el informe de anotaciones se exportan también en texto simple.
+El uso diario trajo más requisitos, tomados de otros visores de PDF: una barra para ir a la primera, la anterior, la siguiente y la última página, con la casilla de la página; una ventana con las propiedades del PDF (sus metadatos, su contenido, su seguridad y sus fuentes); y menos ayudas a la vista: los consejos de los modos y las ayudas emergentes quedaron desactivados al principio, y se activan en Configuración > Aspecto. Después, la barra de las pestañas quedó oculta con un solo documento (salvo que una opción la pida), los botones de página anterior y siguiente quedaron solo en la barra de páginas, y la configuración dejó de pedir otro pdf2iso, que ya forma parte del programa; sus pestañas se desplazan cuando la ventana es pequeña. El panel de los marcadores dejó de abrirse solo: aunque el documento lo pida (`/PageMode /UseOutlines`) o la disposición guardada de un modo lo traiga, está oculto hasta que se abre con F12. Las ayudas emergentes de las barras de herramientas, en cambio, se ven siempre, aunque el ajuste de las demás esté apagado. Y para buscar una palabra sin abrir un diálogo se añadió Buscar mientras se escribe (Ctrl+F). Las barras se agruparon por clases de trabajo, y pueden restablecerse. Las miniaturas quedaron en el centro de su panel, por ancho que sea, y muestran la etiqueta de cada página o, si no la tiene, su número, nunca los dos. Configuración > General tiene además una revisión de la configuración (`core/health.py`, `gui/health_dialog.py`): lo que el programa necesita y si lo tiene, los ajustes del archivo que no valen y los atajos repetidos, cada cosa con lo que hay que hacer. Salir con varios documentos abiertos pregunta antes (una opción lo apaga), y el texto y el informe de anotaciones se exportan también en texto simple.
 
 Por último se incorporó pdf-word-finder, otro programa del autor: dada una lista de palabras, frases o expresiones regulares, dice en qué páginas aparece cada una, según el número impreso en ellas (sus etiquetas), en renglones listos para el índice de un libro. Su búsqueda y su informe se copiaron sin cambiar sus reglas en `pages/wordfinder.py`; el texto lo lee ahora PyMuPDF, y las etiquetas, el mismo lector que el resto del programa. Su ventana pasó a ser Editar > Índice de palabras, y su línea de órdenes, `py-pdftools find-words`.
 
@@ -28,7 +28,7 @@ Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú
 
 ### Moverse por el documento
 
-Los marcadores son un panel común a todos los modos, y allí se editan; Ctrl+B añade uno, y Ver > Ir a lleva al siguiente o al anterior. Se siguen los enlaces y las direcciones escritas en el texto; cada salto queda en un historial (Alt+Izquierda, Alt+Derecha). La vista admite dos páginas lado a lado, más zooms, una lupa que vuelve a dibujar la página bajo el puntero (`gui/magnifier.py`), el giro sin tocar el archivo, colores de lectura, márgenes recortados y pantalla completa. Las pestañas pueden verse dos a la vez. Un archivo que otro programa cambia se vuelve a abrir. Las teclas son las de Okular donde hacen lo mismo: F7, F3, /, Ctrl+Mayús+C, Ctrl+Mayús+T, Alt+Mayús+1 a 9, Ctrl+Mayús+P y, en la presentación, B.
+Los marcadores son un panel común a todos los modos, y allí se editan; Ctrl+B añade uno, y Ver > Ir a lleva al siguiente o al anterior. Se siguen los enlaces y las direcciones escritas en el texto; cada salto queda en un historial (Alt+Izquierda, Alt+Derecha). La vista admite dos páginas lado a lado, más zooms, una lupa, el giro sin tocar el archivo, colores de lectura, márgenes recortados y pantalla completa. Las pestañas pueden verse dos a la vez. Un archivo que otro programa cambia se vuelve a abrir. Las teclas son las de Okular donde hacen lo mismo. Una pestaña con cambios sin guardar lleva un asterisco, y cualquier orden de los menús puede recibir otra tecla en Configuración > Atajos.
 
 ### Seguridad, formularios y archivos nuevos
 
@@ -36,11 +36,11 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 243 archivos de Python, unas 65 400 líneas (una décima parte, comentarios), y 4218 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 256 archivos de Python, unas 68 100 líneas (un 15 %, comentarios y explicaciones de funciones), y 4430 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
-Un script copió los módulos y reescribió sus importaciones. Dos módulos homónimos que diferían se unieron en uno. Las cuatro traducciones se unieron en un archivo, y de 35 textos con dos traducciones se eligió una, salvo donde el sentido cambiaba (*izquierda* como alineación, *izquierdo* como margen). Las claves que los programas antiguos escriben en un PDF conservan su nombre, para que sus documentos se sigan leyendo.
+Un script copió los módulos y reescribió sus importaciones. Las cuatro traducciones se unieron en un archivo, y de 35 textos con dos traducciones se eligió una, salvo donde el sentido cambiaba (*izquierda* como alineación, *izquierdo* como margen). Las claves que los programas antiguos escriben en un PDF conservan su nombre, para que sus documentos se sigan leyendo.
 
 ### La línea de órdenes
 
@@ -52,17 +52,9 @@ Cada cambio del documento lo escribe primero con sus anotaciones, lo cambia con 
 
 Las copias están en `~/.cache/py-pdftools/work`, no en /tmp (en Fedora, en la memoria); el historial guarda diez cambios.
 
-### Documentos con miles de anotaciones
-
-Con 3000 anotaciones, cambiar las etiquetas tardaba 2 s (las anotaciones se leían dos veces); ahora, 0,3.
-
 ### pdf2iso, incluido
 
 pdf2iso, que hace las copias PDF/A y PDF/X, es ahora un módulo del paquete (`core/pdf2iso.py`) y una orden, `py-pdftools pdf2iso`; solo Ghostscript sigue fuera.
-
-### Las etiquetas de página
-
-El PyMuPDF 1.28 de Fedora leía mal `/Type /PageLabel`: las etiquetas las lee el motor de py-foliation.
 
 ### Documentos grandes
 
@@ -80,13 +72,17 @@ Pandoc, opcional como tesseract (`core/pandoc.py`), convierte en Word, ODT, EPUB
 
 Como en Okular, las páginas puede dibujarlas MuPDF, PDFium (Qt PDF en Fedora; pypdfium2 en los demás) o Poppler (pdftoppm) (`core/backends.py`). MuPDF quita antes las anotaciones que la ventana dibuja y pasa al otro motor un PDF de esa sola página. El arranque bajó de 510 a 405 ms hasta la primera página.
 
+### Los programas de fuera
+
+Abierto desde el menú del escritorio, no recibe el PATH que añade la configuración de Fish, Zsh o Bash (como TeX Live en `/opt/texlive`). Al empezar añade las carpetas habituales de TeX Live y las halladas la vez anterior, y en otro hilo pregunta su PATH a cada intérprete instalado (`core/searchpath.py`).
+
 ### OCR
 
 El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee el lugar y la confianza de cada palabra. El texto va invisible, como un cambio que se deshace, tras revisar las dudosas junto a su imagen, con Occulta, la fuente sin dibujos de OCRmyPDF: cualquier escritura del plano básico de Unicode, no solo Latin-1. Las páginas de lado se giran antes (modelo osd).
 
 ## Validación
 
-Hay 1135 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1205 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 Las pruebas de pdf-word-finder vinieron con él, sobre un documento hecho con PyMuPDF. La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. La copia censurada se escribe también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había debajo de los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 
