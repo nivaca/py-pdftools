@@ -30,9 +30,49 @@ def _label(act: QAction) -> str:
     return act.text().replace("&&", "\0").replace("&", "").replace("\0", "&")
 
 
-def commands(window) -> list[tuple[str, QAction]]:
-    """Every action of WINDOW's menus that can be used now, with its path in them ('View › Zoom › Fit width');
-    then those only on a toolbar shown (the modes, some tools), with the toolbar's name."""
+# Otras palabras para las órdenes, en los dos idiomas (como las etiquetas de las herramientas de Stirling-PDF): quien
+# busca «merge», «compress» o «unlock» halla Combinar, Tamaño reducido o Proteger
+SYNONYMS = {
+    "a_combine": "merge join concatenate append unir juntar fusionar concatenar",
+    "a_smaller": "compress shrink reduce optimize size comprimir reducir optimizar tamaño",
+    "a_protect": "password encrypt decrypt lock unlock security contraseña cifrar descifrar bloquear desbloquear",
+    "a_crop": "trim margins cut recortar márgenes",
+    "a_sign": "signature certificate firma certificado",
+    "a_images": "pictures photos jpg png scans imágenes fotos escaneos",
+    "a_print": "printer imprimir impresora",
+    "a_redact_save": "censor black out anonymize tachar anonimizar",
+    "a_compare": "diff differences versions diferencias versiones",
+    "a_word_count": "count words characters contar palabras caracteres",
+    "a_ocr": "recognise recognize text scan searchable reconocer texto escaneo",
+    "a_rasterize": "flatten image picture aplanar imagen",
+    "a_export_pages": "png jpg images pictures imágenes",
+    "a_sorter": "reorder arrange organize ordenar organizar",
+}
+RECENT = 10  # (the commands used last, kept: they come first)
+
+
+def _english() -> dict[str, str]:
+    """{translated text: its English}, to find a command by its English name in another language."""
+    from ..core import interface
+
+    texts = getattr(interface, "_texts", None) or {}
+    return {_plain(v): k for k, v in texts.items() if isinstance(v, str)}
+
+
+def words_of(window, path: str, act: QAction) -> str:
+    """What a command is found by: its path, its English name, and the other words for it."""
+    names = window.__dict__.get("_action_names")
+    if names is None:
+        names = window._action_names = {id(v): k for k, v in vars(window).items()
+                                        if k.startswith("a_") and isinstance(v, QAction)}
+    english = _english().get(_plain(_label(act)), "")
+    return " ".join((path, english, SYNONYMS.get(names.get(id(act), ""), "")))
+
+
+def commands(window, everything: bool = False) -> list[tuple[str, QAction]]:
+    """Every action of WINDOW's menus that can be used now (with EVERYTHING, also those that can't), with its
+    path in them ('View › Zoom › Fit width'); then those only on a toolbar shown (the modes, some tools), with
+    the toolbar's name."""
     out, seen = [], set()
 
     def walk(menu: QMenu, path: list[str]):
@@ -42,10 +82,10 @@ def commands(window) -> list[tuple[str, QAction]]:
             if act.isSeparator() or not act.isVisible() or id(act) in seen:
                 continue
             if act.menu() is not None:
-                if act.isEnabled():
+                if act.isEnabled() or everything:
                     walk(act.menu(), [*path, _label(act)])
                 continue
-            if act.isEnabled() and act.text().strip():
+            if (act.isEnabled() or everything) and act.text().strip():
                 seen.add(id(act))
                 out.append((" › ".join([*path, _label(act)]), act))
 
@@ -65,15 +105,22 @@ def commands(window) -> list[tuple[str, QAction]]:
     return out
 
 
-def matching(found: list[tuple[str, QAction]], query: str) -> list[tuple[str, QAction]]:
-    """Those of FOUND whose path has every word of QUERY (in any order); those whose name begins with the
-    first word go first."""
+def matching(found: list[tuple[str, QAction]], query: str, words_for=None, recent=()) -> list[tuple[str, QAction]]:
+    """Those of FOUND whose words (WORDS_FOR(path, action), else the path) have every word of QUERY, in any
+    order; the usable first, then those used lately (RECENT, paths, the newest first), then those whose name
+    begins with the first word."""
     words = _plain(query).split()
+    seen = {p: i for i, p in enumerate(recent)}
+
+    def key(h):
+        name = _plain(h[0].rsplit(" › ", 1)[-1])
+        return (not h[1].isEnabled(), seen.get(h[0], len(seen)), not (words and name.startswith(words[0])))
+
     if not words:
-        return list(found)
-    hits = [(path, act) for path, act in found if all(w in _plain(path) for w in words)]
-    # (primero las que tienen la palabra al principio del nombre de la acción, no solo en su camino)
-    return sorted(hits, key=lambda h: not _plain(h[0].rsplit(" › ", 1)[-1]).startswith(words[0]))
+        return sorted(found, key=key)
+    hits = [(path, act) for path, act in found
+            if all(w in _plain(words_for(path, act) if words_for else path) for w in words)]
+    return sorted(hits, key=key)
 
 
 class Palette(QDialog):
@@ -82,7 +129,8 @@ class Palette(QDialog):
     def __init__(self, window):
         super().__init__(window, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         self.window = window
-        self.found = commands(window)
+        self.found = commands(window, everything=True)
+        self.recent = recent_commands(window)
         self.chosen: QAction | None = None
         self.box = QLineEdit()
         self.box.setPlaceholderText(tr("Find a command…"))
@@ -106,7 +154,7 @@ class Palette(QDialog):
 
     def fill(self, query: str):
         self.list.clear()
-        for path, act in matching(self.found, query)[:SHOWN]:
+        for path, act in matching(self.found, query, lambda p, a: words_of(self.window, p, a), self.recent)[:SHOWN]:
             keys = act.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
             text = f"{path}    ({keys})" if keys else path
             if act.isCheckable():
@@ -114,6 +162,12 @@ class Palette(QDialog):
             item = QListWidgetItem(act.icon() if not act.icon().isNull() else self.blank, text)
             item.setData(ACTION, act)
             item.setToolTip(act.toolTip() if act.toolTip() != _label(act) else "")
+            if not act.isEnabled():
+                # (gris, y por qué: sin documento, casi nada se puede)
+                item.setForeground(self.palette().color(self.palette().ColorGroup.Disabled,
+                                                        self.palette().ColorRole.Text))
+                item.setToolTip(tr("Not available now: open a document first") if self.window.doc is None
+                                else tr("Not available now (in this mode, or with what is chosen)"))
             self.list.addItem(item)
         if self.list.count():
             self.list.setCurrentRow(0)
@@ -131,10 +185,16 @@ class Palette(QDialog):
         return super().eventFilter(obj, event)
 
     def run(self, item: QListWidgetItem | None):
-        """The command of ITEM, after the palette has closed (so that a dialog it opens is not under it)."""
+        """The command of ITEM, after the palette has closed (so that a dialog it opens is not under it); one not
+        available now only says why."""
         if item is None:
             return
-        self.chosen = item.data(ACTION)
+        act = item.data(ACTION)
+        if not act.isEnabled():
+            self.window.status(item.toolTip(), error=True)
+            return
+        self.chosen = act
+        remember(self.window, next((p for p, a in self.found if a is act), ""))
         self.accept()
 
     def place(self):
@@ -154,3 +214,24 @@ def open_palette(window) -> QAction | None:
         palette.chosen.trigger()
         return palette.chosen
     return None
+
+
+def recent_commands(window) -> list[str]:
+    """The paths of the commands run from the palette lately, the newest first."""
+    import json
+
+    try:
+        found = json.loads(str(window.settings.value("palette_recent", "[]")))
+    except ValueError:
+        return []
+    return [p for p in found if isinstance(p, str)][:RECENT]
+
+
+def remember(window, path: str) -> None:
+    """PATH (a command run from the palette) first among the recent ones."""
+    import json
+
+    if not path:
+        return
+    kept = [path] + [p for p in recent_commands(window) if p != path]
+    window.settings.setValue("palette_recent", json.dumps(kept[:RECENT]))

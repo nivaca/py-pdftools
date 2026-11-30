@@ -74,6 +74,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - De un archivo abierto desde una carpeta temporal (un adjunto de correo,
   /tmp, un adjunto abierto de un PDF) se avisa, con Guardar como…: la
   carpeta puede vaciarse.
+- La paleta de órdenes halla una orden por otras palabras para ella (unir,
+  comprimir, desbloquear...) y por su nombre en inglés; las usadas por
+  última vez van primero, y las que no pueden usarse ahora aparecen en
+  gris, diciendo por qué.
 
 ## 1.33.0 — 2026-11-30
 

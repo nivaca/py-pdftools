@@ -68,6 +68,9 @@ Debian package, the RPM, the wheel and the source, are on
 - A file opened from a temporary folder (a mail attachment, /tmp, an
   attachment opened from a PDF) is warned of, with Save as…: the folder
   may be emptied.
+- The command palette finds a command by other words for it (merge,
+  compress, unlock...) and by its English name; those run last come first,
+  and those not usable now are listed in grey, saying why.
 
 ## 1.33.0 — 2026-11-30
 

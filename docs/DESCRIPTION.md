@@ -3602,6 +3602,15 @@ the browser's downloads in /tmp, or an attachment opened from another PDF
 lives in a folder the system may empty, and the annotations saved in it go
 with it. The notice of the opening now warns of it first, with Save as…
 
+The nineteenth, from Stirling-PDF, PDFCraft and Sioyek: the command palette
+found a command only by the words of its menus, so that merge, compress or
+unlock found nothing, and in Spanish the English name didn't help. It now
+looks also through other words for the commands most sought, in both
+languages, and through each command's English name, taken from the
+translations themselves; the commands run last come first; and those that
+can't be used now, which it hid, are listed in grey and say why, so that a
+search is never answered with silence.
+
 Testing
 -------
 
