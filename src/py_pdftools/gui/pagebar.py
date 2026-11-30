@@ -5,12 +5,43 @@ toolbars: each toolbar it is on gets a box of its own, and all of them show the 
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QSizePolicy, QWidget, QWidgetAction
+from PySide6.QtCore import QStringListModel, Qt, QTimer
+from PySide6.QtWidgets import QCompleter, QHBoxLayout, QLabel, QLineEdit, QSizePolicy, QWidget, QWidgetAction
 
 from ..core.interface import tr
 
 NAME = "pagenav"  # (the object name of the toolbar, which keeps its place between sessions)
+
+
+class PageBox(QLineEdit):
+    """The box of the page: all its text chosen when it gets the focus (to type over it), the wheel over it turns
+    the pages, and the titles of the bookmarks offered as one types (as Evince's and Okular's)."""
+
+    def __init__(self, window, parent=None):
+        super().__init__(parent)
+        self.main = window  # (not 'window': QWidget.window() is Qt's own)
+        self.titles = QStringListModel(self)
+        found = QCompleter(self.titles, self)
+        found.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        found.setFilterMode(Qt.MatchFlag.MatchContains)
+        self.setCompleter(found)
+
+    def focusInEvent(self, event):
+        super().focusInEvent(event)
+        # (los títulos de los marcadores de ahora; todo el texto elegido, después del clic que dio el foco)
+        doc = getattr(self.main, "doc", None)
+        try:
+            self.titles.setStringList(sorted({e[1].strip() for e in doc.get_toc() if e[1].strip()}) if doc else [])
+        except (RuntimeError, ValueError):
+            self.titles.setStringList([])
+        QTimer.singleShot(0, self.selectAll)
+
+    def wheelEvent(self, event):
+        # Hacia arriba, la página anterior; hacia abajo, la siguiente
+        step = event.angleDelta().y()
+        if step and getattr(self.main, "doc", None) is not None:
+            (self.main.a_prev if step > 0 else self.main.a_next).trigger()
+        event.accept()
 
 
 class PageNumberAction(QWidgetAction):
@@ -33,7 +64,7 @@ class PageNumberAction(QWidgetAction):
         widget.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
         lay = QHBoxLayout(widget)
         lay.setContentsMargins(4, 0, 4, 0)
-        box = QLineEdit(widget)
+        box = PageBox(self.window, widget)
         box.setObjectName("page")
         box.setAlignment(Qt.AlignmentFlag.AlignCenter)
         box.setFixedWidth(64)

@@ -1137,6 +1137,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_page_number = PageNumberAction(self)
         self._update_history()
         m.addSeparator()
+        self.a_goto_page = self._action(None, tr("Go to page…"), lambda: self.focus_page_box(), "Ctrl+Alt+P",
+                                        tip=tr("Type a page, a label, +5 or -5, 40 %, or a word of a bookmark"))
         self.a_fit = self._action(m, tr("Fit page"), lambda: self._fit("page"), "Ctrl+0")
         self.a_fit_width = self._action(m, tr("Fit width"), lambda: self._fit("width"), "Ctrl+9")
         self.a_fit_height = self._action(m, tr("Fit height"), lambda: self._fit("height"), "Ctrl+8")
@@ -4338,6 +4340,21 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         """Every page chosen in the thumbnails (and in Foliate's list, which follows them)."""
         self.pages.selectAll()
 
+    def focus_page_box(self) -> bool:
+        """View > Go to > Go to page: the keyboard in the box of the page (of a toolbar shown); without one, a
+        small dialog asks for the page. Whether a page was asked for."""
+        if self.doc is None:
+            return False
+        box = next((b for b in self.a_page_number.boxes() if b.isVisible()), None)
+        if box is not None:
+            box.setFocus(Qt.FocusReason.ShortcutFocusReason)
+            return True
+        text, ok = QInputDialog.getText(self, tr("Go to page"),
+                                        tr("A page, a label, +5 or -5, 40 %, or a word of a bookmark:"))
+        if ok and text.strip():
+            self.go_to_typed(text)
+        return ok
+
     def go_to_typed(self, typed: str) -> bool:
         """Go to the page TYPED names: the page shown, if it is its label; else a page with that label (any
         case; Enter again goes to the next one with it); else '(3)', the third page; else a page number."""
@@ -4356,7 +4373,26 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         if digits.isdigit() and 1 <= int(digits) <= self.count:
             self.go_place(int(digits) - 1)
             return True
-        self.status(tr("No page is labelled {label}", label=text), error=True)
+        # +5 y -5: tantas páginas desde la que se ve; 40 %: esa parte del documento (como en KOReader)
+        compact = text.replace(" ", "")
+        if compact[:1] in "+-" and compact[1:].isdigit():
+            self.go_place(max(0, min(self.count - 1, self.page + int(compact))))
+            return True
+        if compact.endswith("%") and compact[:-1].replace(".", "", 1).isdigit():
+            share = min(100.0, float(compact[:-1]))
+            self.go_place(min(self.count - 1, int(self.count * share / 100)))
+            return True
+        # Una palabra que no es una página: el primer marcador cuyo título la contiene (como en Evince)
+        try:
+            toc = self.doc.get_toc()
+        except (RuntimeError, ValueError):
+            toc = []
+        hit = next((e for e in toc if e[1].strip().casefold() == text.casefold()), None) or \
+            next((e for e in toc if text.casefold() in e[1].casefold()), None)
+        if hit is not None and hit[2] >= 1:
+            self.go_place(hit[2] - 1)
+            return True
+        self.status(tr("No page is labelled {label}, and no bookmark has it", label=text), error=True)
         self._page_shown(self.page)
         return False
 

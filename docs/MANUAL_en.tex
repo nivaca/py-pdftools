@@ -555,7 +555,13 @@ The panel of the thumbnails (\key{F7}) shows the pages small, each with its
 label (see section~\ref{sec:labels}), or its number in the file if it has
 none, never both: in figure~\ref{fig:read_en}, the first page is labelled
 \enquote{i}, the second \enquote{1}. The box of the page shows it the same
-way, and the count beside the box is only how many pages there are. A dot
+way, and the count beside the box is only how many pages there are. The box
+takes a label or a number, but also \texttt{+5} or \texttt{-5} (pages from
+the one shown), \texttt{40\,\%} (that far into the document) or a word of
+a bookmark's title, whose titles it offers as one types; the wheel over it
+turns the pages. \menu{View\then Go to\then Go to page} (\key{Ctrl+Alt+P})
+puts the keyboard in it, its text chosen; if its toolbar is hidden, a small
+dialog asks instead. A dot
 and a number after the label say how many annotations or boxes the page has. The slider under the
 thumbnails changes their size. The border between the panel and the pages,
 marked with dots, can be dragged to make the panel wider or narrower, or to
@@ -2982,6 +2988,7 @@ Key & Action\\
 \key{Ctrl+Shift+B} & reading bar\\
 \key{Left}, \key{Right} & previous and next page, in the view of the pages\\
 \key{Ctrl+Home}, \key{Ctrl+End} & first and last page\\
+\key{Ctrl+Alt+P} & go to a page (the keyboard in the box of the page)\\
 \key{Alt+Left}, \key{Alt+Right} & previous and next view (also the mouse's side buttons)\\
 \key{Ctrl+B} & add a bookmark at the place shown\\
 \key{Ctrl+0}, \key{Ctrl+9}, \key{Ctrl+8}, \key{Ctrl+7} & fit the page, the width, the height, the inked area\\

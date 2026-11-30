@@ -26,6 +26,11 @@ Debian package, the RPM, the wheel and the source, are on
   together: the first in the window, each of the others in a tab of its
   own beside it (before, only the first opened). Open in a new tab takes
   several too, and every kind of document the program opens.
+- Go to page from the keyboard: View > Go to > Go to page (Ctrl+Alt+P) puts
+  the keyboard in the box of the page, its text chosen (a small dialog if
+  its toolbar is hidden). The box takes +5 and -5, 40 %, and a word of a
+  bookmark's title, offering the titles as one types; the wheel over it
+  turns pages.
 
 ## 1.33.0 — 2026-11-30
 

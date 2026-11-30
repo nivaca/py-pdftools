@@ -29,6 +29,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   pestaña propia junto a él (antes solo se abría el primero). Abrir en una
   pestaña nueva también toma varios, y toda clase de documento que el
   programa abre.
+- Ir a una página con el teclado: Ver > Ir a > Ir a la página
+  (Ctrl+Alt+P) pone el teclado en la casilla de la página, con su texto
+  elegido (un pequeño diálogo si su barra está oculta). La casilla acepta
+  +5 y -5, 40 %, y una palabra del título de un marcador, cuyos títulos
+  ofrece al escribir; la rueda sobre ella pasa las páginas.
 
 ## 1.33.0 — 2026-11-30
 

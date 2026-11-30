@@ -3503,6 +3503,15 @@ and each of the others in a tab of its own beside it, in order; a file that
 can't be opened leaves no empty tab behind. Open in a new tab took only PDF
 files; it takes now everything the program opens.
 
+The seventh put the page within reach of the keyboard. Nothing took the
+keyboard to the box of the page; View > Go to > Go to page (Ctrl+Alt+P,
+since Ctrl+L turns pages and Ctrl+G groups annotations) does now, its text
+chosen, as SumatraPDF's, or asks in a small dialog when the toolbar hides
+it. The box learnt from KOReader to take +5, -5 and 40 %, and from Evince to
+go to a bookmark whose title holds the word typed, offering the titles as
+one types; from Okular, the wheel over it turns pages. Digits typed over the
+pages are left for the colours of the palette.
+
 Testing
 -------
 

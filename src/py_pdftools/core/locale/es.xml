@@ -17936,4 +17936,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>Weak</en>
     <tr>Débil</tr>
   </text>
+  <text>
+    <en>A page, a label, +5 or -5, 40 %, or a word of a bookmark:</en>
+    <tr>Una página, una etiqueta, +5 o -5, 40 %, o una palabra de un marcador:</tr>
+  </text>
+  <text>
+    <en>Go to page</en>
+    <tr>Ir a la página</tr>
+  </text>
+  <text>
+    <en>Go to page…</en>
+    <tr>Ir a la página…</tr>
+  </text>
+  <text>
+    <en>No page is labelled {label}, and no bookmark has it</en>
+    <tr>Ninguna página tiene la etiqueta {label}, y ningún marcador la tiene</tr>
+  </text>
+  <text>
+    <en>Type a page, a label, +5 or -5, 40 %, or a word of a bookmark</en>
+    <tr>Escriba una página, una etiqueta, +5 o -5, 40 %, o una palabra de un marcador</tr>
+  </text>
 </interface>
