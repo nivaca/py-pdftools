@@ -36,4 +36,7 @@ def test_the_dialog(tmp_path, monkeypatch):
     dialog = whatsnew.WhatsNew()
     assert __version__ in dialog.windowTitle()
     text = dialog.text.toPlainText()
-    assert "1.30.0" in text and "full list" in text
+    from py_pdftools import __version__
+
+    # (the version of the program among those shown: a fixed one falls out as new ones come)
+    assert __version__ in text and "full list" in text

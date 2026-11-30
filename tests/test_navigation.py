@@ -545,7 +545,43 @@ def test_full_screen_presentation(window, book, monkeypatch):
     assert show.black
     key(Qt.Key.Key_Right)
     assert not show.black and show.page == 0
-    key(Qt.Key.Key_Down)
+    # El zoom (Ctrl++, Ctrl+-, Ctrl+0, Ctrl y la rueda): con zoom, la rueda y un arrastre mueven la página
+    def ctrl(k):
+        show.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, k, Qt.KeyboardModifier.ControlModifier))
+
+    fitted = show.image.height()  # (a page standing, fitted by its height)
+    ctrl(Qt.Key.Key_Plus)
+    assert show.zoom > 1 and show.image.height() > fitted * 1.2
+    ctrl(Qt.Key.Key_0)
+    assert show.zoom == 1 and show.offset.y() == 0
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QMouseEvent, QWheelEvent
+
+    def wheel(dy, mods):
+        show.wheelEvent(QWheelEvent(QPointF(100, 100), QPointF(100, 100), QPoint(0, 0), QPoint(0, dy),
+                                    Qt.MouseButton.NoButton, mods, Qt.ScrollPhase.NoScrollPhase, False))
+
+    for _ in range(4):
+        wheel(120, Qt.KeyboardModifier.ControlModifier)  # (about the pointer)
+    assert show.zoom > 2 and show.page == 0
+    top = show.offset.y()
+    wheel(-240, Qt.KeyboardModifier.NoModifier)  # (zoomed in: the wheel moves the page, doesn't turn it)
+    assert show.offset.y() < top and show.page == 0
+
+    def mouse(kind, x, y, buttons):
+        event = QMouseEvent(kind, QPointF(x, y), QPointF(x, y), Qt.MouseButton.LeftButton, buttons,
+                            Qt.KeyboardModifier.NoModifier)
+        {QEvent.Type.MouseButtonPress: show.mousePressEvent, QEvent.Type.MouseMove: show.mouseMoveEvent,
+         QEvent.Type.MouseButtonRelease: show.mouseReleaseEvent}[kind](event)
+
+    before = show.offset.y()
+    mouse(QEvent.Type.MouseButtonPress, 200, 300, Qt.MouseButton.LeftButton)
+    mouse(QEvent.Type.MouseMove, 200, 360, Qt.MouseButton.LeftButton)
+    mouse(QEvent.Type.MouseButtonRelease, 200, 360, Qt.MouseButton.NoButton)
+    assert show.offset.y() > before and show.page == 0  # (a drag: moved, not turned)
+    mouse(QEvent.Type.MouseButtonPress, 200, 360, Qt.MouseButton.LeftButton)
+    mouse(QEvent.Type.MouseButtonRelease, 200, 360, Qt.MouseButton.NoButton)
+    assert show.page == 1 and show.zoom > 2  # (a click: the next page, still zoomed)
     key(Qt.Key.Key_Escape)
     assert not show.isVisible() and window.page == 1  # (the window, at the page reached)
     assert asked == ["Inhibit", "UnInhibit"]

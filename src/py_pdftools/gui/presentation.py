@@ -1,7 +1,9 @@
 """Full screen, as a presentation (View > Full screen, F11): one page at a time (or the pair,
 with two pages side by side), fitted on black. Arrows, Page Up/Down, Space, a click or the wheel turn the
 pages; Home and End go to the first and the last; B makes the screen black, and any key brings the page
-back; links are followed; Escape or a right click goes back to the window, at the page reached. A page with a display time (/Dur) turns by itself, and one with a transition (/Trans)
+back; links are followed; Escape or a right click goes back to the window, at the page reached. Ctrl with the
+wheel (about the pointer), Ctrl++ and Ctrl+- zoom, Ctrl+0 fits the page again; zoomed in, the wheel and a drag move
+about the page, and a turn keeps the zoom, from the top of the next. A page with a display time (/Dur) turns by itself, and one with a transition (/Trans)
 comes in fading. The pointer hides when it stays still."""
 
 from __future__ import annotations
@@ -15,6 +17,8 @@ from . import reading
 from .canvas import page_image
 
 HIDE_POINTER_MS = 2000
+MAX_ZOOM = 3.0  # (times the page fitted: the picture is drawn whole, so not more)
+ZOOM_STEP = 1.25
 FADE_STEPS, FADE_MS = 10, 300
 
 
@@ -34,6 +38,9 @@ class Presentation(QWidget):
         self.fade = 1.0
         self.black = False  # (B: la pantalla en negro, como en Okular)
         self.boxes: list[tuple[QRectF, int, float]] = []  # (where each page is drawn, its number, its scale)
+        self.zoom = 1.0  # (times the page fitted to the screen)
+        self.offset = QPointF(0, 0)  # (where the top-left corner of the picture is on the screen)
+        self._press: QPointF | None = None  # (a drag that moves a zoomed page)
         self.setWindowTitle(window.windowTitle())
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
@@ -81,27 +88,64 @@ class Presentation(QWidget):
         i = next((k for k, r in enumerate(rows) if self.page in r), 0)
         target = rows[max(0, min(i + step, len(rows) - 1))][0]
         if target != self.page:
+            self.offset = QPointF(self.offset.x(), 0)  # (con zoom: la página siguiente desde arriba)
             self.show_page(target)
 
+    # ----------------------------------------------------------------- the zoom
+
+    def set_zoom(self, zoom: float, about: QPointF | None = None):
+        """The zoom ZOOM (1: the page fitted), what is at ABOUT on the screen (its middle, if None) left there."""
+        zoom = max(1.0, min(MAX_ZOOM, zoom))
+        if abs(zoom - self.zoom) < 1e-9:
+            return
+        about = QPointF(self.width() / 2, self.height() / 2) if about is None else QPointF(about)
+        # (el punto del dibujo bajo ABOUT, que debe seguir bajo él)
+        spot = (about - self.offset) / self.zoom
+        self.zoom = zoom
+        self.image = self._draw()
+        self.offset = about - spot * zoom
+        self._clamp()
+        self.update()
+
+    def _clamp(self):
+        """The picture kept on the screen: centred where it is smaller, without black beyond its edges."""
+        if self.image is None:
+            return
+        w, h = self.image.width() / self.devicePixelRatioF(), self.image.height() / self.devicePixelRatioF()
+        x = (self.width() - w) / 2 if w <= self.width() else min(0.0, max(self.width() - w, self.offset.x()))
+        y = (self.height() - h) / 2 if h <= self.height() else min(0.0, max(self.height() - h, self.offset.y()))
+        self.offset = QPointF(x, y)
+
+    def pan(self, dx: float, dy: float):
+        self.offset = QPointF(self.offset.x() + dx, self.offset.y() + dy)
+        self._clamp()
+        self.update()
+
     def _draw(self) -> QImage:
-        """The page (or the pair) fitted in the screen, on black."""
+        """The page (or the pair) fitted in the screen, times the zoom: as big as that (the screen shows the part
+        at self.offset), on black."""
         size = self.size()
-        image = QImage(size, QImage.Format.Format_RGB32)
-        image.fill(QColor("black"))
         numbers = self.row(self.page)
         rects = [self.doc[n].rect for n in numbers]
         gap = 8
         total_w = sum(r.width for r in rects) + gap * (len(rects) - 1)
         total_h = max(r.height for r in rects)
-        scale = min(size.width() / total_w, size.height() / total_h) * self.devicePixelRatioF()
+        scale = min(size.width() / total_w, size.height() / total_h) * self.devicePixelRatioF() * self.zoom
+        ratio = self.devicePixelRatioF()
+        # (el dibujo, del tamaño de las páginas con el zoom; sin zoom, el de la pantalla, como siempre)
+        width = max(size.width(), round(total_w * scale / ratio)) if self.zoom > 1 else size.width()
+        height = max(size.height(), round(total_h * scale / ratio)) if self.zoom > 1 else size.height()
+        image = QImage(round(width * ratio), round(height * ratio), QImage.Format.Format_RGB32)
+        image.setDevicePixelRatio(ratio)
+        image.fill(QColor("black"))
         p = QPainter(image)
-        x = (size.width() - total_w * scale / self.devicePixelRatioF()) / 2
+        x = (width - total_w * scale / ratio) / 2
         self.boxes = []
         for n, r in zip(numbers, rects):
             picture = page_image(self.doc[n], scale, tint=reading.TINT, screen=True, backend=self.window.canvas.backend)
             picture.setDevicePixelRatio(self.devicePixelRatioF())
             w, h = r.width * scale / self.devicePixelRatioF(), r.height * scale / self.devicePixelRatioF()
-            box = QRectF(x, (size.height() - h) / 2, w, h)
+            box = QRectF(x, (height - h) / 2, w, h)
             p.drawImage(box, picture)
             self.boxes.append((box, n, w / r.width))
             x += w + gap
@@ -138,26 +182,34 @@ class Presentation(QWidget):
             p.end()
             return
         if self.previous is not None:
-            p.drawImage(0, 0, self.previous)
+            p.drawImage(self.offset, self.previous)
             p.setOpacity(self.fade)
         if self.image is not None:
-            p.drawImage(0, 0, self.image)
+            p.drawImage(self.offset, self.image)
         p.end()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if self.doc is not None and self.isVisible():
             self.image = self._draw()
+            self._clamp()
             self.update()
 
     # ----------------------------------------------------------------- input
 
     def keyPressEvent(self, event):
         key = event.key()
+        ctrl = event.modifiers() & Qt.KeyboardModifier.ControlModifier
         if self.black and key not in (Qt.Key.Key_Escape, Qt.Key.Key_F11):
             # (with the screen black, any key shows the page again, and only that)
             self.black = False
             self.update()
+        elif ctrl and key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal):  # (Ctrl++, también Ctrl+= sin Mayús)
+            self.set_zoom(self.zoom * ZOOM_STEP)
+        elif ctrl and key == Qt.Key.Key_Minus:
+            self.set_zoom(self.zoom / ZOOM_STEP)
+        elif ctrl and key == Qt.Key.Key_0:  # (la página ajustada otra vez)
+            self.set_zoom(1.0)
         elif key == Qt.Key.Key_B:
             self.black = True
             self.update()
@@ -176,6 +228,7 @@ class Presentation(QWidget):
             super().keyPressEvent(event)
 
     def _link_at(self, pos: QPointF) -> tuple[int, dict] | None:
+        pos = pos - self.offset  # (las cajas están en el dibujo, que la pantalla muestra desde offset)
         for box, n, scale in self.boxes:
             if box.contains(pos):
                 point = QPointF((pos.x() - box.x()) / scale, (pos.y() - box.y()) / scale)
@@ -188,6 +241,16 @@ class Presentation(QWidget):
             return
         if event.button() != Qt.MouseButton.LeftButton:
             return
+        self._press = event.position()
+        self._dragged = False
+
+    def mouseReleaseEvent(self, event):
+        # Un clic (sin arrastrar): un enlace, o la página siguiente; un arrastre solo movió la página con zoom
+        if event.button() != Qt.MouseButton.LeftButton or self._press is None:
+            return
+        dragged, self._press = getattr(self, "_dragged", False), None
+        if dragged:
+            return
         found = self._link_at(event.position())
         if found is not None and found[1] is not None:
             n, link = found
@@ -199,13 +262,30 @@ class Presentation(QWidget):
         self.turn(1)
 
     def mouseMoveEvent(self, event):
+        if self._press is not None and self.zoom > 1:
+            moved = event.position() - self._press
+            if self._dragged or moved.manhattanLength() > 4:
+                self._dragged = True
+                self.pan(moved.x(), moved.y())
+                self._press = event.position()
+                self.setCursor(QCursor(Qt.CursorShape.ClosedHandCursor))
+                return
         found = self._link_at(event.position())
         over = found is not None and found[1] is not None
         self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor if over else Qt.CursorShape.ArrowCursor))
         self.idle.start()
 
     def wheelEvent(self, event):
-        self.turn(-1 if event.angleDelta().y() > 0 else 1)
+        step = event.angleDelta().y()
+        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            # Ctrl y la rueda: el zoom, alrededor del puntero
+            if step:
+                self.set_zoom(self.zoom * (ZOOM_STEP if step > 0 else 1 / ZOOM_STEP), event.position())
+            return
+        if self.zoom > 1:  # (con zoom, la rueda mueve la página; sin él, la pasa)
+            self.pan(event.angleDelta().x() / 2, step / 2)
+            return
+        self.turn(-1 if step > 0 else 1)
 
     def closeEvent(self, event):
         self.timed.stop()

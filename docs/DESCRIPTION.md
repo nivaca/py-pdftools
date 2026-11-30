@@ -3718,6 +3718,14 @@ and leaves the pages with every tool; Alt alone shows the menus, and Escape,
 when nothing is chosen nor being written, or Ctrl+F11 again, brings back
 what was shown.
 
+Full screen (F11), the presentation, couldn't zoom: a small figure or a
+footnote on a projector stayed small. It zooms now with Ctrl and the wheel,
+about the pointer, and with Ctrl++, Ctrl+- and Ctrl+0; the page is drawn
+whole at the zoom, three times the fit at most, and the screen shows the
+part at hand. Zoomed in, the wheel and a drag move about the page, a click
+still turns it (on letting go, so that a drag isn't taken for one), and the
+next page keeps the zoom, from its top.
+
 Testing
 -------
 

@@ -5,6 +5,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- La pantalla completa (F11) hace zoom: Ctrl con la rueda, Ctrl++, Ctrl+-,
+  Ctrl+0; con zoom, la rueda y un arrastre mueven la página, y un clic
+  sigue pasándola.
+
 ## 1.35.0 — 2026-11-30
 
 - Los diálogos de copias y exportaciones (más pequeña, páginas como
