@@ -18,6 +18,8 @@ Debian package, the RPM, the wheel and the source, are on
 - Colours chosen with Other colour… are kept: the last four in the colour
   menus, all of them among the dialog's custom colours, also after the
   program is started again.
+- Protect with passwords: a bar under each password says how strong it is
+  as it is typed, and an eye in its field shows what was typed.
 
 ## 1.33.0 — 2026-11-30
 

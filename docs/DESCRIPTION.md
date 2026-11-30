@@ -3483,6 +3483,13 @@ only while it runs. Every colour dialog of the program now goes through one
 function that gives the dialog the colours picked before and keeps the one
 chosen, and the colour menus offer the last four.
 
+The fourth, from PDF4QT: the passwords of Protect were typed blind, twice,
+with nothing to say whether they were worth much. A bar under each now gives
+a rough strength as it is typed, from its length and the kinds of characters
+it uses, less when it repeats them, and an eye in the field shows what was
+typed in both fields of that password. The eye needed two icons of the
+program's own, for themes that lack them.
+
 Testing
 -------
 

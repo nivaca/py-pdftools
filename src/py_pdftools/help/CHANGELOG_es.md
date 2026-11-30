@@ -19,6 +19,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los colores elegidos con Otro color… se guardan: los cuatro últimos en
   los menús de color, y todos entre los colores personalizados del
   diálogo, también al volver a abrir el programa.
+- Proteger con contraseñas: una barra bajo cada contraseña dice qué tan
+  sólida es mientras se escribe, y un ojo en su campo muestra lo escrito.
 
 ## 1.33.0 — 2026-11-30
 

@@ -112,3 +112,31 @@ def unprotect(source: Path, target: Path, password: str = "") -> None:
     if not current.owner:
         raise ProtectionError(tr("Its protection can be removed only with its permissions password"))
     _write(source, password, target, False)
+
+
+# ----------------------------------------------------------------- how strong a password is
+
+# (bits: below each, the name of the level; as the strength bar of PDF4QT, a rough guess, not a promise)
+LEVELS = ((28, N_("Very weak")), (36, N_("Weak")), (60, N_("Fair")), (128, N_("Strong")))
+STRONGEST = N_("Very strong")
+
+
+def strength(password: str) -> tuple[int, str]:
+    """(bits, level) of PASSWORD: its length times the bits of the kinds of characters it uses (lower case, upper
+    case, digits, signs, others), lessened when it repeats characters (aaaa..., 121212...)."""
+    import math
+
+    if not password:
+        return 0, ""
+    pool = 0
+    pool += 26 if any(c.islower() and c.isascii() for c in password) else 0
+    pool += 26 if any(c.isupper() and c.isascii() for c in password) else 0
+    pool += 10 if any(c.isdigit() for c in password) else 0
+    pool += 33 if any(not c.isalnum() and c.isascii() for c in password) else 0
+    pool += 100 if any(not c.isascii() for c in password) else 0  # (letras con acento, otras escrituras)
+    bits = len(password) * math.log2(max(pool, 2))
+    # Un carácter repetido aporta poco: se cuenta la parte de caracteres distintos (al menos la mitad del valor)
+    bits *= max(0.5, min(1.0, len(set(password)) / len(password) * 1.25))
+    bits = int(bits)
+    level = next((name for top, name in LEVELS if bits < top), STRONGEST)
+    return bits, level

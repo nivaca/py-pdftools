@@ -17904,4 +17904,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>No bookmarks. Ctrl+B adds one at the page shown; the right click makes them from the headings, or reads them from a text file.</en>
     <tr>No hay marcadores. Ctrl+B añade uno en la página que se ve; el clic derecho los hace a partir de los títulos, o los lee de un archivo de texto.</tr>
   </text>
+  <text>
+    <en>Fair</en>
+    <tr>Aceptable</tr>
+  </text>
+  <text>
+    <en>Hide the password</en>
+    <tr>Ocultar la contraseña</tr>
+  </text>
+  <text>
+    <en>Show the password</en>
+    <tr>Mostrar la contraseña</tr>
+  </text>
+  <text>
+    <en>Strength of the password</en>
+    <tr>Solidez de la contraseña</tr>
+  </text>
+  <text>
+    <en>Strong</en>
+    <tr>Fuerte</tr>
+  </text>
+  <text>
+    <en>Very strong</en>
+    <tr>Muy fuerte</tr>
+  </text>
+  <text>
+    <en>Very weak</en>
+    <tr>Muy débil</tr>
+  </text>
+  <text>
+    <en>Weak</en>
+    <tr>Débil</tr>
+  </text>
 </interface>

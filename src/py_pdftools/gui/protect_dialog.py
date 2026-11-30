@@ -4,17 +4,54 @@
 from __future__ import annotations
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QLineEdit, QVBoxLayout,
+    QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QLineEdit, QProgressBar, QVBoxLayout,
 )
 
 from ..core.interface import tr
-from ..core.protection import PERMISSIONS, Protection
+from ..core.protection import PERMISSIONS, Protection, strength
 
 
 def _password() -> QLineEdit:
     edit = QLineEdit()
     edit.setEchoMode(QLineEdit.EchoMode.Password)
     return edit
+
+
+def _strength_bar(edit: QLineEdit) -> QProgressBar:
+    """A bar under EDIT that says how strong its password is, as it is typed (as PDF4QT's)."""
+    bar = QProgressBar()
+    bar.setRange(0, 100)
+    bar.setMaximumHeight(bar.fontMetrics().height() + 4)
+    bar.setAccessibleName(tr("Strength of the password"))
+
+    def update(text: str):
+        bits, level = strength(text)
+        bar.setValue(min(bits, 100))
+        bar.setFormat(tr(level) if level else "")
+        # (rojo, ámbar o verde, según el nivel)
+        colour = "#d32f2f" if bits < 36 else "#f9a825" if bits < 60 else "#2e7d32"
+        bar.setStyleSheet(f"QProgressBar::chunk {{ background: {colour}; }}")
+
+    edit.textChanged.connect(update)
+    update("")
+    return bar
+
+
+def _eye(edits: tuple[QLineEdit, ...]) -> None:
+    """An eye in the first of EDITS that shows or hides what is typed in all of them."""
+    from .window import icon
+
+    act = edits[0].addAction(icon("view-visible"), QLineEdit.ActionPosition.TrailingPosition)
+    act.setCheckable(True)
+    act.setToolTip(tr("Show the password"))
+
+    def toggled(on: bool):
+        for e in edits:
+            e.setEchoMode(QLineEdit.EchoMode.Normal if on else QLineEdit.EchoMode.Password)
+        act.setIcon(icon("view-hidden" if on else "view-visible"))
+        act.setToolTip(tr("Hide the password") if on else tr("Show the password"))
+
+    act.toggled.connect(toggled)
 
 
 class ProtectDialog(QDialog):
@@ -37,7 +74,10 @@ class ProtectDialog(QDialog):
         self.open_pw, self.open_again = _password(), _password()
         form = QFormLayout(self.ask_open)
         form.addRow(tr("Password:"), self.open_pw)
+        self.open_strength = _strength_bar(self.open_pw)
+        form.addRow("", self.open_strength)
         form.addRow(tr("Again:"), self.open_again)
+        _eye((self.open_pw, self.open_again))
 
         self.restrict = QGroupBox(tr("Restrict what may be done with it"))
         self.restrict.setCheckable(True)
@@ -45,7 +85,10 @@ class ProtectDialog(QDialog):
         self.owner_pw, self.owner_again = _password(), _password()
         form = QFormLayout(self.restrict)
         form.addRow(tr("Permissions password:"), self.owner_pw)
+        self.owner_strength = _strength_bar(self.owner_pw)
+        form.addRow("", self.owner_strength)
         form.addRow(tr("Again:"), self.owner_again)
+        _eye((self.owner_pw, self.owner_again))
         self.allow: dict[str, QCheckBox] = {}
         for key, name in PERMISSIONS:
             box = QCheckBox(tr(name))
