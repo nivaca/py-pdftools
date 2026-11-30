@@ -3391,6 +3391,19 @@ them as CSV or as flash cards for Anki. Writing it, I found that the
 double click of the list of pictures called a method the window doesn't
 have, and fixed it.
 
+127. The interface, from a third survey
+---------------------------------------
+
+The third survey of the programs in `local-only/` looked only at the
+interface: how commands are found, how the program answers, the keys and
+the mouse. Before choosing among its ideas, I fixed five things it found
+wrong. The first was the tabs: a tab whose document had changes not saved
+looked like the others, because the window marked itself as changed with
+Qt's `[*]`, which tells nobody, and the tab copied only its title. Now the
+window tells its tab when that changes, and the tab shows an asterisk, as
+in Okular. A middle click closes a tab, and the tab's menu can close the
+other tabs or those to its right, as in Calibre's editor.
+
 Testing
 -------
 

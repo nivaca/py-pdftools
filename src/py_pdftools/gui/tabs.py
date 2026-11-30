@@ -9,7 +9,7 @@ is, so that two windows side by side don't take each other's keys)."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QCheckBox, QMainWindow, QMenu, QMessageBox, QSplitter, QTabWidget
 
@@ -84,8 +84,30 @@ class TabHost(QMainWindow):
         tabs.currentChanged.connect(lambda _i: self._title())
         tabs.tabBar().setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tabs.tabBar().customContextMenuRequested.connect(lambda pos, t=tabs: self._menu(t, pos))
+        tabs.tabBar().setElideMode(Qt.TextElideMode.ElideRight)  # (long names shortened at the end)
+        tabs.tabBar().installEventFilter(self)  # (middle click closes the tab)
         self.splitter.addWidget(tabs)
         return tabs
+
+    def eventFilter(self, obj, event):
+        # Un clic con el botón del medio sobre una pestaña la cierra, como en los navegadores
+        if event.type() == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.MiddleButton:
+            tabs = next((t for t in self.sides if t.tabBar() is obj), None)
+            index = obj.tabAt(event.position().toPoint()) if tabs is not None else -1
+            if index >= 0:
+                tabs.widget(index).close()
+                return True
+        return super().eventFilter(obj, event)
+
+    def close_others(self, keep, right_only: bool = False) -> int:
+        """Close the tabs but KEEP (with RIGHT_ONLY, only those to its right on its side); how many closed.
+        Each asks for its changes not saved; one that stays stops nothing."""
+        tabs = self.side_of(keep)
+        if right_only:
+            others = [tabs.widget(i) for i in range(tabs.indexOf(keep) + 1, tabs.count())]
+        else:
+            others = [w for w in self.windows() if w is not keep]
+        return sum(1 for w in others if w.close())
 
     # ----------------------------------------------------------------- the windows in it
 
@@ -110,7 +132,7 @@ class TabHost(QMainWindow):
         keep_shortcuts_inside(win)
         tabs = self.sides[side]
         index = tabs.addTab(win, self._tab_text(win))
-        tabs.setTabToolTip(index, str(win.path) if win.path is not None else "")
+        tabs.setTabToolTip(index, self._tab_tip(win))
         win.windowTitleChanged.connect(lambda _t, w=win: self._retitle(w))
         tabs.show()
         win.show()
@@ -240,26 +262,41 @@ class TabHost(QMainWindow):
         # (la carpeta del documento, con él elegido: core/reveal.py)
         menu.addAction(tr("Open the folder it is in"), win.reveal_document).setEnabled(win.path is not None)
         menu.addAction(tr("Close"), win.close)
+        many = len(self.windows()) > 1
+        menu.addAction(tr("Close the other tabs"), lambda: self.close_others(win)).setEnabled(many)
+        menu.addAction(tr("Close the tabs to the right"), lambda: self.close_others(win, right_only=True)) \
+            .setEnabled(tabs.indexOf(win) < tabs.count() - 1)
         menu.exec(tabs.tabBar().mapToGlobal(pos))
 
     # ----------------------------------------------------------------- titles
 
     @staticmethod
     def _tab_text(win) -> str:
-        return win.path.name if win.path is not None else tr("No document")
+        if win.path is None:
+            return tr("No document")
+        # Un asterisco tras el nombre: el documento tiene cambios sin guardar
+        return win.path.name + (" *" if win.isWindowModified() else "")
+
+    @staticmethod
+    def _tab_tip(win) -> str:
+        if win.path is None:
+            return ""
+        return str(win.path) + ("\n" + tr("Changes not saved") if win.isWindowModified() else "")
 
     def _retitle(self, win):
         tabs = self.side_of(win)
         if tabs is not None:
             i = tabs.indexOf(win)
             tabs.setTabText(i, self._tab_text(win))
-            tabs.setTabToolTip(i, str(win.path) if win.path is not None else "")
+            tabs.setTabToolTip(i, self._tab_tip(win))
         self._title()
 
     def _title(self):
         win = self.current()
         if win is not None:
+            # (el título lleva el [*] de Qt: el asterisco sale si esta ventana se marca como cambiada)
             self.setWindowTitle(win.windowTitle())
+            self.setWindowModified(win.isWindowModified())
 
     def closeEvent(self, event):
         from . import _QUITTING

@@ -4855,6 +4855,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         name = f"{self.path.name}[*] — py-pdftools" if self.path else "py-pdftools"
         self.setWindowTitle(name)
         self.setWindowModified(self.is_modified())
+        # (setWindowModified no avisa a nadie: la pestaña y la ventana de pestañas se ponen al día aquí)
+        if getattr(self, "host", None) is not None:
+            self.host._retitle(self)
 
     def ask_unsaved(self) -> QMessageBox.StandardButton:
         return ask_save(self, tr("Unsaved annotations"),

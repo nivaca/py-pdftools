@@ -104,3 +104,38 @@ def test_the_setting_in_the_dialog(pdfs):
     dialog.warn_many.setChecked(False)
     dialog.accept()
     assert config.get("warn_many") is False
+
+
+def test_tabs_show_what_is_not_saved(pdfs, monkeypatch):
+    """A tab whose document has changes not saved says so (an asterisk, and in its tooltip and the window's
+    title); a middle click closes a tab; Close the other tabs leaves only one."""
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    from py_pdftools.annotate.annots import Annotation
+    from py_pdftools.gui.tabs import open_in_tab
+
+    first = open_in_tab(pdfs[0])
+    second = open_in_tab(pdfs[1], near=first)
+    host = first.host
+    asking(monkeypatch, (True, True))
+    tabs = host.side_of(first)
+    first.add(Annotation("rect", 0, (100, 100, 200, 200), "#ff0000"))
+    QApplication.processEvents()
+    assert tabs.tabText(tabs.indexOf(first)) == "one.pdf *" and tabs.tabText(tabs.indexOf(second)) == "two.pdf"
+    host.show_window(first)
+    assert host.isWindowModified()
+    first.annotations = first.saved = []
+    first.refresh()
+    assert tabs.tabText(tabs.indexOf(first)) == "one.pdf" and not host.isWindowModified()
+    bar = tabs.tabBar()
+    count = tabs.count()
+    pos = QPointF(bar.tabRect(tabs.indexOf(second)).center())
+    release = QMouseEvent(QEvent.Type.MouseButtonRelease, pos, pos, Qt.MouseButton.MiddleButton,
+                          Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier)
+    QApplication.sendEvent(bar, release)
+    QApplication.processEvents()
+    assert tabs.count() == count - 1
+    open_in_tab(pdfs[1], near=first)
+    QApplication.processEvents()
+    assert host.close_others(first) >= 1 and host.windows() == [first]

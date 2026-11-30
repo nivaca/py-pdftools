@@ -11,6 +11,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   construye el RPM), abrir una ventana fallaba, porque la comprobación de
   una imagen para pegar no encontraba nada a qué preguntar. Por eso la
   1.32.0 no está en Copr ni en el repositorio APT.
+- Pestañas: una pestaña cuyo documento tiene cambios sin guardar muestra
+  un asterisco tras su nombre (y el título de la ventana, mientras está
+  delante); nunca lo hacía. Un clic con el botón del medio cierra una
+  pestaña; su menú puede cerrar las otras, o las de su derecha.
 
 ## 1.32.0 — 2026-11-29
 

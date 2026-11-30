@@ -17840,4 +17840,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} words looked up</en>
     <tr>{count} palabras buscadas</tr>
   </text>
+  <text>
+    <en>Changes not saved</en>
+    <tr>Cambios sin guardar</tr>
+  </text>
+  <text>
+    <en>Close the other tabs</en>
+    <tr>Cerrar las otras pestañas</tr>
+  </text>
+  <text>
+    <en>Close the tabs to the right</en>
+    <tr>Cerrar las pestañas de la derecha</tr>
+  </text>
 </interface>

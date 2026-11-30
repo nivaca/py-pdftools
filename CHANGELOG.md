@@ -11,6 +11,10 @@ Debian package, the RPM, the wheel and the source, are on
   builds the RPM), opening a window failed, as the check for a picture to
   paste found nothing to ask. 1.32.0 is therefore not on Copr nor in the
   APT repository.
+- Tabs: a tab whose document has changes not saved shows an asterisk
+  after its name (and the window's title, while it is in front); it never
+  did. A middle click closes a tab; its menu can close the other tabs, or
+  those to its right.
 
 ## 1.32.0 — 2026-11-29
 
