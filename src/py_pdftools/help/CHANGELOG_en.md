@@ -71,6 +71,9 @@ Debian package, the RPM, the wheel and the source, are on
 - The command palette finds a command by other words for it (merge,
   compress, unlock...) and by its English name; those run last come first,
   and those not usable now are listed in grey, saying why.
+- The thumbnails' Choose the pages chooses by number too: odd, even, the
+  others (the choice inverted), or a list such as 1-20, !5-7; with several
+  chosen, the status bar says which.
 
 ## 1.33.0 — 2026-11-30
 

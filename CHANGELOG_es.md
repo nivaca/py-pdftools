@@ -78,6 +78,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   comprimir, desbloquear...) y por su nombre en inglés; las usadas por
   última vez van primero, y las que no pueden usarse ahora aparecen en
   gris, diciendo por qué.
+- Elegir las páginas, en las miniaturas, elige también por número:
+  impares, pares, las demás (la elección invertida), o una lista como
+  1-20, !5-7; con varias elegidas, la barra de estado dice cuáles.
 
 ## 1.33.0 — 2026-11-30
 

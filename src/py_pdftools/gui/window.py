@@ -4540,6 +4540,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             pl.blockSignals(False)
             self._update_page_actions()
             self.ocr_refresh()
+            # (cuáles están elegidas, si son varias: «Páginas 1-3, 7 elegidas, de 120», como PDF Arranger)
+            if len(rows) > 1:
+                from ..core.docinfo import page_ranges
+
+                self.status(tr("Pages {pages} chosen, of {count}", pages=page_ranges([r + 1 for r in sorted(rows)]),
+                               count=self.count))
         finally:
             self._syncing_selection = False
 
@@ -4569,6 +4575,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         for kind, text in (("blank", tr("Blank")), ("pictures", tr("With pictures")), ("no_text", tr("Without text")),
                            ("landscape", tr("Landscape")), ("word", tr("Containing a word…"))):
             pick.addAction(text, lambda k=kind: self.choose_pages(k))
+        # Por su número, como en PDF Arranger: impares, pares, las demás, o una lista escrita
+        pick.addSeparator()
+        pick.addAction(tr("Odd pages"), lambda: self.choose_by_number("odd"))
+        pick.addAction(tr("Even pages"), lambda: self.choose_by_number("even"))
+        pick.addAction(tr("The others (the choice inverted)"), lambda: self.choose_by_number("invert"))
+        pick.addAction(tr("By number…"), lambda: self.choose_by_number())
         a = menu.addAction(tr("Recognise the text of these pages (OCR)…") if len(pages) > 1
                            else tr("Recognise the text of this page (OCR)…"),
                            lambda: self.recognise_dialog(chosen=True))
@@ -4591,6 +4603,37 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         found = pagepick.pick(self.doc, kind, word or "")
         self._choose_rows(found)
         self.status(ntr("{count} page chosen", "{count} pages chosen", len(found)))
+        return found
+
+    def choose_by_number(self, spec: str | None = None) -> list[int]:
+        """Pages chosen in the thumbnails by number: 'odd', 'even', 'invert' (those not chosen now), or a list such
+        as '1-10, 15, last' where '!' leaves pages out ('1-20, !5-7'); asked for if SPEC is None."""
+        from ..core.pagesel import PageError, parse_pages
+
+        if self.doc is None:
+            return []
+        if spec is None:
+            spec, ok = QInputDialog.getText(self, tr("Choose the pages"), tr(
+                "The pages to choose (1-10, 15, last; ! leaves some out: 1-20, !5-7; odd, even):"))
+            if not ok or not spec.strip():
+                return []
+        if spec == "invert":
+            now = {i.row() for i in self.pages.selectedIndexes()}
+            found = [n for n in range(self.count) if n not in now]
+        else:
+            parts = [p.strip() for p in spec.split(",") if p.strip()]
+            keep = ", ".join(p for p in parts if not p.startswith("!"))
+            drop = ", ".join(p[1:] for p in parts if p.startswith("!"))
+            try:
+                chosen = set(parse_pages(keep, self.count)) if keep else set(range(self.count))
+                chosen -= set(parse_pages(drop, self.count)) if drop else set()
+            except PageError as e:
+                self.status(str(e), error=True)
+                return []
+            found = sorted(chosen)
+        self._choose_rows(found)  # (the status bar says which: _thumbs_selection_changed)
+        if len(found) < 2:
+            self.status(ntr("{count} page chosen", "{count} pages chosen", len(found)))
         return found
 
     def _choose_rows(self, rows: list[int]):

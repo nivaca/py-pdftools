@@ -18188,4 +18188,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>Not available now: open a document first</en>
     <tr>No disponible ahora: abra antes un documento</tr>
   </text>
+  <text>
+    <en>By number…</en>
+    <tr>Por su número…</tr>
+  </text>
+  <text>
+    <en>Pages {pages} chosen, of {count}</en>
+    <tr>Páginas {pages} elegidas, de {count}</tr>
+  </text>
+  <text>
+    <en>The others (the choice inverted)</en>
+    <tr>Las demás (la elección invertida)</tr>
+  </text>
+  <text>
+    <en>The pages to choose (1-10, 15, last; ! leaves some out: 1-20, !5-7; odd, even):</en>
+    <tr>Las páginas que elegir (1-10, 15, last; ! deja fuera algunas: 1-20, !5-7; odd, even):</tr>
+  </text>
 </interface>

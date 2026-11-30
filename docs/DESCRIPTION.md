@@ -3611,6 +3611,13 @@ translations themselves; the commands run last come first; and those that
 can't be used now, which it hid, are listed in grey and say why, so that a
 search is never answered with silence.
 
+The twentieth, from PDF Arranger and Stirling-PDF: the thumbnails chose
+pages by what they held, but not by their number. Choose the pages takes now
+the odd ones, the even ones, the others, or a list in which ! leaves pages
+out (1-20, !5-7), read by the parser of the page lists that the rest of the
+program uses; and the status bar says which pages are chosen whenever there
+are several.
+
 Testing
 -------
 
