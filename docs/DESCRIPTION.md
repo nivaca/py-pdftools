@@ -3433,6 +3433,11 @@ name the two places that take a drag, the list of pages of Foliate and the
 page sorter; dragging in the thumbnails themselves stays among the ideas of
 the survey.
 
+The fourth was small: By name, in New PDF from images, sorted the names as
+text, so a scan_10 came before a scan_2, as PDFsam avoids with its
+numerical order. It now sorts with the key the folder's PDFs already had,
+which reads the numbers in a name as numbers.
+
 Testing
 -------
 

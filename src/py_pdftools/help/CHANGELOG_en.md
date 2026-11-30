@@ -28,6 +28,8 @@ Debian package, the RPM, the wheel and the source, are on
 - The manuals said the pages could be dragged in the thumbnails, which
   they can't: they now name where they can (the list of pages of Foliate,
   and Tools > Page sorter).
+- Fixed: By name, in New PDF from images, sorted the names as text
+  (scan_10 before scan_2); numbers are now sorted as numbers.
 
 ## 1.32.0 — 2026-11-29
 

@@ -274,8 +274,14 @@ class ImagesDialog(_ListDialog):
         return item
 
     def sort_by_name(self):
-        self.tree.sortItems(0, Qt.SortOrder.AscendingOrder)
-        self.tree.setSortingEnabled(False)  # (y después, otra vez a mano)
+        """The pictures in natural order of their names: scan_2 before scan_10 (sortItems compares text)."""
+        from pathlib import Path
+
+        from .thisfile import natural
+
+        items = [self.tree.takeTopLevelItem(0) for _ in range(self.tree.topLevelItemCount())]
+        items.sort(key=lambda item: natural(Path(item.data(0, PATH) or item.text(0))))
+        self.tree.addTopLevelItems(items)
 
     def set_corners(self, dialog=None) -> bool:
         """The corners of the page in the picture chosen, set by hand (and, if asked, those of the pictures after

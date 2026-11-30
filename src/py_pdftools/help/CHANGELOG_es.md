@@ -29,6 +29,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los manuales decían que las páginas podían arrastrarse en las
   miniaturas, y no se puede: ahora dicen dónde sí (la lista de páginas de
   Foliar, y Herramientas > Clasificador de páginas).
+- Corregido: Por nombre, en Nuevo PDF a partir de imágenes, ordenaba los
+  nombres como texto (scan_10 antes que scan_2); ahora los números se
+  ordenan como números.
 
 ## 1.32.0 — 2026-11-29
 

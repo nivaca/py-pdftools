@@ -101,6 +101,15 @@ def test_in_the_window(pics, tmp_path, monkeypatch):
         d.add_paths([pics[1], pics[0]])
         d.sort_by_name()
         assert [p.name for p in d.paths()] == ["tall.jpg", "wide.png"]
+        # (en orden natural: scan_2 antes que scan_10, no como texto)
+        import shutil
+
+        numbered = [shutil.copy(pics[0], tmp_path / f"scan_{n}{pics[0].suffix}") for n in (10, 2, 1)]
+        d2 = ImagesDialog(w)
+        d2.add_paths([type(pics[0])(p) for p in numbered])
+        d2.sort_by_name()
+        assert [p.stem for p in d2.paths()] == ["scan_1", "scan_2", "scan_10"]
+        d2.deleteLater()
         d.paper.setCurrentIndex(d.paper.findData("A4"))
         assert d.orientation.isEnabled()
         out = tmp_path / "o.pdf"
