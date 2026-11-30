@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import time
+from pathlib import Path
 
 import pymupdf
 import pytest
@@ -81,12 +82,15 @@ def test_a_document_opened_again_shows_them_without_drawing(pdf, tmp_path, monke
     app = QApplication.instance() or QApplication([])
     monkeypatch.setenv("HOME", str(tmp_path))
     drawn = []
+    # (only the pages of this document: windows left by other tests, in one process, may draw theirs)
     monkeypatch.setattr(window_module, "page_image",
-                        lambda page, *args, **kwargs: drawn.append(page.number) or PAGE_IMAGE(page, *args, **kwargs))
+                        lambda page, *args, **kwargs: (drawn.append(page.number) if Path(page.parent.name) == pdf
+                                                       else None) or PAGE_IMAGE(page, *args, **kwargs))
     performance.apply({**performance.settings(), "thumb_cache": True})
     try:
         w = _open(pdf, drawn, app)
-        assert sorted(drawn) == [0, 1, 2, 3, 4] and len(list(thumbcache.folder().glob("*/*"))) == 5
+        # (at least its five: windows left by other tests, in one process, may store theirs too)
+        assert sorted(drawn) == [0, 1, 2, 3, 4] and len(list(thumbcache.folder().glob("*/*"))) >= 5
         w.close()
         drawn.clear()
         w = _open(pdf, drawn, app)

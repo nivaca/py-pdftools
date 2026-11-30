@@ -94,11 +94,18 @@ class ThisFileMixin:
             self.status(tr("{file} exists already", file=new.name), error=True)
             return False
         self.remember_file_place()
+        from ..core.replacing import replace
+
+        # En Windows no se renombra un archivo abierto: el documento se cierra antes (y los procesos que dibujan
+        # las páginas lo sueltan en un momento: replace lo reintenta); si falla, vuelve a abrirse donde estaba
+        self._close_doc()
         try:
-            old.rename(new)
+            replace(old, new)
             for side in self._side_files(old):
-                side.rename(side.with_name(side.name.replace(old.name, new.name, 1)))
+                replace(side, side.with_name(side.name.replace(old.name, new.name, 1)))
         except OSError as e:
+            self.path = None
+            self.open_path(old if old.exists() else new)
             self.status(tr("Could not rename {file}: {error}", file=old.name, error=e), error=True)
             return False
         # El lugar guardado y el puesto en los recientes pasan al nombre nuevo

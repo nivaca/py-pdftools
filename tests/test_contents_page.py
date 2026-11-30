@@ -4,6 +4,8 @@ a bookmark to it; the labels of the book kept, the contents unlabelled."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pikepdf
 import pymupdf
 import pytest
@@ -80,4 +82,5 @@ def test_the_temporary_source_is_let_go(tmp_path):
 
     source = book(tmp_path / "book.pdf", False)
     assert main(["bookmarks", "contents", str(source), "-o", str(tmp_path / "out.pdf")]) == 0
-    assert not arrange._SOURCES
+    # (only those of this test: in one process, others may have left theirs, as CI runs them)
+    assert not [key for key in arrange._SOURCES if tmp_path in Path(key[0]).parents]

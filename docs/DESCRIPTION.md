@@ -3452,6 +3452,15 @@ used, often far from the Markdown or Word file it came from. The PDF is
 now offered beside the original, in its folder and with its name, and
 another place can still be chosen in the same dialog.
 
+After 1.33.0, the tests failed on GitHub, where they all run in one process,
+and passed here, where each file has a process of its own. Two only looked
+at more than their own: one wanted the whole cache of source PDFs empty,
+another counted the pages drawn by windows that earlier tests had left; now
+each looks at its own files. The third was a real fault on Windows: Rename
+failed there, since a file held open can't be renamed. The document is now
+let go before, and the rename is tried again for a moment, as saving over a
+file already was.
+
 Testing
 -------
 
