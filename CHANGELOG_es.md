@@ -101,6 +101,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Configuración > Documentos > Mantener el lugar en la página al pasar de
   página: Página siguiente y Página anterior muestran la nueva página a la
   misma altura y del mismo lado que la que se deja, para leer con zoom.
+- Imprimir: una pestaña propia en el diálogo de impresión imprime sin las
+  anotaciones, al tamaño real de las páginas, y gira las apaisadas para
+  llenar una hoja vertical; la impresora y las elecciones se guardan.
 
 ## 1.33.0 — 2026-11-30
 

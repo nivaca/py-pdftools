@@ -7,8 +7,9 @@ from pathlib import Path
 
 import pymupdf
 from PySide6.QtCore import QRectF
-from PySide6.QtGui import QImage, QPainter
+from PySide6.QtGui import QImage, QPainter, QTransform
 from PySide6.QtPrintSupport import QPrintDialog, QPrinter
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QWidget
 
 from ..annotate import annots
 from ..annotate.annots import Annotation
@@ -32,10 +33,73 @@ def printable(source: Path, annotations: list[Annotation], password: str = "", w
     return doc
 
 
+class PrintOptions(QWidget):
+    """The tab of the print dialog with this program's own options (as Okular's PDF Options): the annotations or
+    not, the pages fitted to the sheet or at their size, and landscape pages turned to fill a portrait sheet."""
+
+    def __init__(self, kept: dict):
+        super().__init__()
+        self.setWindowTitle(tr("Options of py-pdftools"))
+        form = QFormLayout(self)
+        self.annotations = QCheckBox(tr("Print the annotations"))
+        self.annotations.setChecked(kept.get("annotations", True))
+        self.scale = QComboBox()
+        self.scale.addItem(tr("Fit to the sheet"), "fit")
+        self.scale.addItem(tr("Actual size"), "actual")
+        self.scale.setCurrentIndex(max(0, self.scale.findData(kept.get("scale", "fit"))))
+        self.scale.setToolTip(tr("Actual size prints the page as large as it is: for forms, and for measuring"))
+        self.turn = QCheckBox(tr("Turn landscape pages to fill the sheet"))
+        self.turn.setChecked(kept.get("turn", True))
+        form.addRow(self.annotations)
+        form.addRow(tr("Size:"), self.scale)
+        form.addRow(self.turn)
+
+    def values(self) -> dict:
+        return {"annotations": self.annotations.isChecked(), "scale": self.scale.currentData(),
+                "turn": self.turn.isChecked()}
+
+
+def _kept(settings) -> dict:
+    import json
+
+    try:
+        found = json.loads(str(settings.value("printing", "{}"))) if settings is not None else {}
+    except ValueError:
+        found = {}
+    return found if isinstance(found, dict) else {}
+
+
+def _printer(settings, kept: dict) -> QPrinter:
+    """A printer with the settings of the last time (as Evince keeps them): the printer, colour, both sides."""
+    printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+    if kept.get("printer"):
+        printer.setPrinterName(kept["printer"])
+    if "color" in kept:
+        printer.setColorMode(QPrinter.ColorMode.Color if kept["color"] else QPrinter.ColorMode.GrayScale)
+    if "duplex" in kept:
+        try:
+            printer.setDuplex(QPrinter.DuplexMode(kept["duplex"]))
+        except ValueError:
+            pass
+    return printer
+
+
+def _keep(settings, printer: QPrinter, options: dict) -> None:
+    import json
+
+    if settings is None:
+        return
+    settings.setValue("printing", json.dumps({
+        **options, "printer": printer.printerName(), "color": printer.colorMode() == QPrinter.ColorMode.Color,
+        "duplex": printer.duplex().value}))
+
+
 def print_document(parent, source: Path, annotations: list[Annotation], password: str = "", page: int = 0,
                    with_them: bool = True) -> bool:
     """Ask for a printer and the pages, and print. Returns whether it was printed."""
-    printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+    settings = getattr(parent, "settings", None)
+    kept = _kept(settings)
+    printer = _printer(settings, kept)
     printer.setDocName(source.name)
     # The document is not open yet, so the page count is unknown: the range is left wide open and
     # print_document clips it to the real number of pages.
@@ -45,9 +109,13 @@ def print_document(parent, source: Path, annotations: list[Annotation], password
     dialog.setOption(QPrintDialog.PrintDialogOption.PrintPageRange, True)
     dialog.setOption(QPrintDialog.PrintDialogOption.PrintCurrentPage, True)
     dialog.setMinMax(1, 999999)
+    options = PrintOptions(kept if with_them else {**kept, "annotations": False})
+    dialog.setOptionTabs([options])
     if dialog.exec() != QPrintDialog.DialogCode.Accepted:
         return False
-    doc = printable(source, annotations, password, with_them)
+    chosen = options.values()
+    _keep(settings, printer, chosen)
+    doc = printable(source, annotations, password, chosen["annotations"])
     try:
         if printer.printRange() == QPrinter.PrintRange.PageRange:
             # El diálogo cuenta las páginas desde 1; aquí se pasan a índices desde 0, sin salir del documento.
@@ -56,7 +124,7 @@ def print_document(parent, source: Path, annotations: list[Annotation], password
             numbers = [page]
         else:
             numbers = list(range(doc.page_count))
-        return render(printer, doc, numbers)
+        return render(printer, doc, numbers, actual=chosen["scale"] == "actual", turn=chosen["turn"])
     finally:
         doc.close()
 
@@ -81,9 +149,11 @@ def print_area(parent, source: Path, annotations: list[Annotation], password: st
         doc.close()
 
 
-def render(printer, doc: pymupdf.Document, numbers: list[int], clip: tuple | None = None) -> bool:
+def render(printer, doc: pymupdf.Document, numbers: list[int], clip: tuple | None = None, actual: bool = False,
+           turn: bool = False) -> bool:
     """Draw pages NUMBERS of DOC on PRINTER (any QPagedPaintDevice: a QPdfWriter too), one on each sheet; only
-    CLIP of them (points of the page as shown), if given, at the resolution that fills the sheet."""
+    CLIP of them (points of the page as shown), if given, at the resolution that fills the sheet. ACTUAL: at
+    their size, not fitted; TURN: a page lying across on a sheet standing (or the other way) turned to fill it."""
     painter = QPainter()
     if not painter.begin(printer):
         return False
@@ -105,9 +175,14 @@ def render(printer, doc: pymupdf.Document, numbers: list[int], clip: tuple | Non
                 pix = doc[n].get_pixmap(dpi=dpi, alpha=False)
             image = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888)
             area = painter.viewport()
-            # TODO: a landscape page on a portrait sheet is only shrunk, not turned; rotating it would
-            # use the sheet better.
-            scale = min(area.width() / image.width(), area.height() / image.height())
+            # Una página apaisada en una hoja vertical (o al revés), girada para llenarla
+            if turn and clip is None and (image.width() > image.height()) != (area.width() > area.height()):
+                image = image.transformed(QTransform().rotate(90))
+            # Ajustada a la hoja, o a su tamaño (los píxeles a DPI, en los puntos de la impresora)
+            if actual and clip is None:
+                scale = printer.resolution() / dpi
+            else:
+                scale = min(area.width() / image.width(), area.height() / image.height())
             w, h = image.width() * scale, image.height() * scale
             # La página se centra en la hoja, con sus proporciones.
             painter.drawImage(QRectF((area.width() - w) / 2, (area.height() - h) / 2, w, h), image)

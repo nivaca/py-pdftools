@@ -18264,4 +18264,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>Next page and Previous page show the new page at the same height and side as the one left, instead of its top: for reading zoomed in</en>
     <tr>Página siguiente y Página anterior muestran la nueva página a la misma altura y del mismo lado que la que se deja, en lugar de desde arriba: para leer con zoom</tr>
   </text>
+  <text>
+    <en>Actual size prints the page as large as it is: for forms, and for measuring</en>
+    <tr>Tamaño real imprime la página tan grande como es: para formularios, y para medir</tr>
+  </text>
+  <text>
+    <en>Fit to the sheet</en>
+    <tr>Ajustar a la hoja</tr>
+  </text>
+  <text>
+    <en>Options of py-pdftools</en>
+    <tr>Opciones de py-pdftools</tr>
+  </text>
+  <text>
+    <en>Print the annotations</en>
+    <tr>Imprimir las anotaciones</tr>
+  </text>
+  <text>
+    <en>Turn landscape pages to fill the sheet</en>
+    <tr>Girar las páginas apaisadas para llenar la hoja</tr>
+  </text>
 </interface>

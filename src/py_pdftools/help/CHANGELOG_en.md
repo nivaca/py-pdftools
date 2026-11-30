@@ -92,6 +92,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Settings > Documents > Keep the place on the page when turning pages: Next
   page and Previous page show the new page at the same height and side as
   the one left, for reading zoomed in.
+- Print: a tab of its own in the print dialog prints without the
+  annotations, at the pages' actual size, and turns landscape pages to fill
+  a portrait sheet; the printer and the choices are kept.
 
 ## 1.33.0 — 2026-11-30
 

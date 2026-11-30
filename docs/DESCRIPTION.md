@@ -3661,6 +3661,14 @@ always showed the top of the next. A setting of Documents makes it keep the
 place instead: the corner of the view is taken on the page left, and put on
 the page come to.
 
+The twenty-seventh, from Okular and Evince: printing always fitted each page
+to the sheet, with the annotations, and forgot the printer each time; a
+landscape page on a portrait sheet was only shrunk, as an old note in the
+code said. The print dialog has now a tab of its own, with the annotations
+or not, fitted or at the pages' actual size, and landscape pages turned to
+fill the sheet; the printer, its colour and its two sides, and these
+choices, are kept for the next time.
+
 Testing
 -------
 

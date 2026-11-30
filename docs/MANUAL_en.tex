@@ -815,7 +815,11 @@ PDF version, PDF/A and PDF/X\ldots), \menu{Export}, \menu{Import} and
   its entry in the recent documents go with it (changes not saved are saved
   first). \menu{Move to the trash} sends the file to the trash of the
   system, after asking, and opens the next PDF of the folder.
-\item[Print] (\key{Ctrl+P}) prints the pages with their annotations.
+\item[Print] (\key{Ctrl+P}) prints the pages with their annotations. The
+tab \menu{Options of py-pdftools} of the print dialog prints them without
+their annotations, at their actual size instead of fitted to the sheet
+(for forms, or to measure), and turns a page lying across to fill a sheet
+standing; the printer and these choices are kept for the next time.
 \item[Close document] (\key{Ctrl+W}) closes this document only, its tab
   or its window; the program stays open, and after the last document an
   empty window is left. \textup{\textit{Quit}} (\key{Ctrl+Q} or
