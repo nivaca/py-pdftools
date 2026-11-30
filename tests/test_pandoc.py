@@ -154,8 +154,10 @@ def test_pdf_from_a_document(win, tmp_path):
     source.write_text(TEXT, encoding="utf-8")
     out = tmp_path / "notes.pdf"
     win.ask_document_source = lambda: source
-    win.ask_new_pdf = lambda title, name: out
+    offered = []
+    win.ask_new_pdf = lambda title, name: (offered.append(name), out)[1]
     made = win.from_document_dialog()
+    assert offered == [str(out)]  # (offered beside the original, with its name)
     assert made is not None and made.path == out and out.is_file()
     if made is not win:
         made.close()

@@ -34,6 +34,9 @@ Debian package, the RPM, the wheel and the source, are on
   write over files of the same names without a word: the program asks
   whether to replace them, give the new ones another name, or skip those
   already there.
+- A document made a PDF by Pandoc (Markdown, Word, Org...), from File >
+  New or by opening it, has its PDF offered beside it, in its folder and
+  with its name, instead of in the last folder used.
 
 ## 1.32.0 — 2026-11-29
 

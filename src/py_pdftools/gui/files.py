@@ -52,8 +52,9 @@ class FilesMixin:
     # ----------------------------------------------------------------- new documents, from others
 
     def ask_new_pdf(self, title: str, name: str) -> Path | None:
-        """Where to write a new PDF (NAME, in the last folder used, at first; if NAME begins with the name of the
-        document's file and that says nothing, download (3)..., with its title instead: core/filename.py)."""
+        """Where to write a new PDF (NAME, in the last folder used, at first, or where NAME says if it is a whole
+        path; if NAME begins with the name of the document's file and that says nothing, download (3)..., with
+        its title instead: core/filename.py)."""
         path = getattr(self, "path", None)
         if path is not None and self.doc is not None and name.startswith(path.stem):
             from ..core.filename import suggested
@@ -1227,7 +1228,8 @@ class FilesMixin:
             self.status(tr("{path}: not a kind of document {command} can read", path=source.name,
                            command=pandoc.COMMAND), error=True)
             return None
-        target = self.ask_new_pdf(tr("New PDF from a document"), f"{source.stem}.pdf")
+        # (en la carpeta del documento, al principio: el PDF junto a su original; el diálogo deja elegir otra)
+        target = self.ask_new_pdf(tr("New PDF from a document"), str(source.parent / f"{source.stem}.pdf"))
         if target is None or self.path is not None and self._same_file(target) or target == source:
             return None
         try:

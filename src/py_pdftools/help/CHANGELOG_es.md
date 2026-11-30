@@ -36,6 +36,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   ya no escriben sobre archivos del mismo nombre sin decir nada: el
   programa pregunta si reemplazarlos, dar otro nombre a los nuevos, u
   omitir los que ya están.
+- Un documento que Pandoc convierte en PDF (Markdown, Word, Org...), desde
+  Archivo > Nuevo o al abrirlo, tiene su PDF ofrecido junto a él, en su
+  carpeta y con su nombre, en lugar de en la última carpeta usada.
 
 ## 1.32.0 — 2026-11-29
 

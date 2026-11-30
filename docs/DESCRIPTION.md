@@ -3447,6 +3447,11 @@ file. The names of a split are known before it is written; those of the
 pictures depend on what the document holds, so the choice goes down to
 the function that writes them.
 
+A document made a PDF by Pandoc was offered to be saved in the last folder
+used, often far from the Markdown or Word file it came from. The PDF is
+now offered beside the original, in its folder and with its name, and
+another place can still be chosen in the same dialog.
+
 Testing
 -------
 
