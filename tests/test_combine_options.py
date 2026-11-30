@@ -47,3 +47,25 @@ def test_fields_apart(tmp_path):
     combine.combine(parts, out, fields_apart=True)
     found = {w.field_name: w.field_value for page in pymupdf.open(out) for w in page.widgets()}
     assert found == {"1.name": "Ana", "2.name": "Ben"}
+
+
+def test_the_dialog(tmp_path):
+    """Combine files: To the top and To the bottom, By name (numbers as numbers), the total of pages, and
+    the documents open added at once."""
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.combine_dialog import CombineDialog
+
+    QApplication.instance() or QApplication([])
+    parts = [make(tmp_path / f"scan_{n}.pdf", n) for n in (10, 2, 1)]
+    d = CombineDialog()
+    d.add_paths([p.path for p in parts])
+    assert "13 pages in all" in d.total.text()
+    d.sort_by_name()
+    assert [p.stem for p in d.paths()] == ["scan_1", "scan_2", "scan_10"]
+    d.tree.topLevelItem(2).setSelected(True)
+    d.move_to_end(False)
+    assert [p.stem for p in d.paths()] == ["scan_10", "scan_1", "scan_2"]
+    d.tree.topLevelItem(0).setText(1, "99")  # (a page it hasn't: said, in red)
+    assert d.problem.text() and not d.b_ok.isEnabled() and not d.total.text()
+    d.deleteLater()

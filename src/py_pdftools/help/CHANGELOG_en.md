@@ -78,6 +78,10 @@ Debian package, the RPM, the wheel and the source, are on
   Alt+Up and Alt+Down move the pages chosen; Ctrl and the wheel change the
   size, which is kept. Ctrl and the wheel change the size of the
   thumbnails too.
+- Combine files: To the top, To the bottom, By name (numbers as numbers), Add
+  the documents open, the total of pages the PDF will have, and what keeps
+  it from being made, in red. New PDF from images has To the top and To
+  the bottom too.
 
 ## 1.33.0 — 2026-11-30
 

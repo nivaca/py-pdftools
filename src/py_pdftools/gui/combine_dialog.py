@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from ..core.interface import N_, tr
+from ..core.interface import N_, ntr, tr
 from ..pages import combine
 from ..pages.combine import CombineError, PasswordNeeded
 
@@ -71,10 +71,17 @@ class _ListDialog(QDialog):
         self.tree.model().rowsInserted.connect(lambda *_a: self._check())
         self.tree.model().rowsRemoved.connect(lambda *_a: self._check())
         self.buttons_row = QHBoxLayout()
-        for text, slot in ((tr("Add…"), self.add_dialog), (tr("Remove"), self.remove),
-                           (tr("Up"), lambda: self.move(-1)), (tr("Down"), lambda: self.move(1))):
+        # (arriba y abajo del todo, y por nombre, como en la tabla de archivos de PDFsam)
+        for text, slot, tip in ((tr("Add…"), self.add_dialog, ""), (tr("Remove"), self.remove, ""),
+                                (tr("Up"), lambda: self.move(-1), ""), (tr("Down"), lambda: self.move(1), ""),
+                                (tr("To the top"), lambda: self.move_to_end(False), ""),
+                                (tr("To the bottom"), lambda: self.move_to_end(True), ""),
+                                (tr("By name"), self.sort_by_name,
+                                 tr("In the order of their names, numbers as numbers: 2 before 10"))):
             b = QPushButton(text)
             b.clicked.connect(slot)
+            if tip:
+                b.setToolTip(tip)
             self.buttons_row.addWidget(b)
         self.buttons_row.addStretch(1)
         self.form = QFormLayout()
@@ -116,6 +123,24 @@ class _ListDialog(QDialog):
         for item in self.tree.selectedItems():
             self.tree.takeTopLevelItem(self.tree.indexOfTopLevelItem(item))
 
+    def move_to_end(self, last: bool):
+        """The rows chosen to the top, or (LAST) to the bottom, in their order."""
+        rows = sorted(self.tree.indexOfTopLevelItem(i) for i in self.tree.selectedItems())
+        items = [self.tree.takeTopLevelItem(r) for r in reversed(rows)][::-1]
+        for k, item in enumerate(items):
+            self.tree.insertTopLevelItem(self.tree.topLevelItemCount() if last else k, item)
+            item.setSelected(True)
+        self._check()
+
+    def sort_by_name(self):
+        """The files in natural order of their names: scan_2 before scan_10 (sortItems compares text)."""
+        from .thisfile import natural
+
+        items = [self.tree.takeTopLevelItem(0) for _ in range(self.tree.topLevelItemCount())]
+        items.sort(key=lambda item: natural(Path(item.data(0, PATH) or item.text(0))))
+        self.tree.addTopLevelItems(items)
+        self._check()
+
     def move(self, step: int):
         rows = sorted((self.tree.indexOfTopLevelItem(i) for i in self.tree.selectedItems()), reverse=step > 0)
         if not rows or not 0 <= rows[0] + step < self.tree.topLevelItemCount():
@@ -156,7 +181,16 @@ class CombineDialog(_ListDialog):
             self.form.addRow(box)
         self.problem = QLabel()
         self.problem.setWordWrap(True)
+        self.problem.setStyleSheet("color: #c0392b;")  # (en rojo: lo que impide hacer el PDF)
+        self.total = QLabel()
+        self.total.setAccessibleName(tr("Pages in all"))
+        self.form.addRow(self.total)
         self.form.addRow(self.problem)
+        # Los documentos abiertos en pestañas, de una vez (solo el que se ve venía añadido)
+        opened = QPushButton(tr("Add the documents open"))
+        opened.setToolTip(tr("Every document open in the windows and tabs of py-pdftools"))
+        opened.clicked.connect(self.add_open_documents)
+        self.buttons_row.insertWidget(1, opened)
         self.tree.setToolTip(tr("Pages: which pages of each file, in their order ('1-3, 7', 'last-1'); empty "
                                 "for all. Double-click to change them"))
         if first is not None:
@@ -207,11 +241,33 @@ class CombineDialog(_ListDialog):
                 return str(e)
         return ""
 
+    def add_open_documents(self) -> int:
+        """The documents open in the windows and tabs, those not in the list yet, added; how many."""
+        from .window import _WINDOWS
+
+        here = {Path(p).resolve() for p in self.paths()}
+        found = []
+        for win in list(_WINDOWS) + [self.parent()]:
+            path = getattr(win, "path", None)
+            if path is not None and path.suffix.lower() == ".pdf" and path.resolve() not in here:
+                here.add(path.resolve())
+                found.append(path)
+        self.add_paths(found)
+        return len(found)
+
     def _check(self):
         if not hasattr(self, "problem"):
             return super()._check()
         text = self.problem_text()
         self.problem.setText(text)
+        # (cuántas páginas tendrá el PDF, con las elegidas de cada archivo)
+        total = 0
+        if not text:
+            for r in range(self.tree.topLevelItemCount()):
+                item = self.tree.topLevelItem(r)
+                total += len(combine.chosen_pages(combine.Part(Path(item.data(0, PATH)), item.text(1)),
+                                                  int(item.data(2, PATH))))
+        self.total.setText(ntr("{count} page in all", "{count} pages in all", total) if total else "")
         self.b_ok.setEnabled(self.tree.topLevelItemCount() > 0 and not text)
 
     def parts(self) -> list[combine.Part]:
@@ -233,16 +289,12 @@ class ImagesDialog(_ListDialog):
         self.title = tr(self.title)
         self.filter_text = tr(self.filter_text, patterns=" ".join(combine.IMAGES))
         super().__init__([tr("Picture"), tr("Folder")], parent)
-        sort = QPushButton(tr("By name"))
-        sort.setToolTip(tr("Put the pictures in the order of their names (as a camera or a scanner numbers them)"))
-        sort.clicked.connect(self.sort_by_name)
-        self.buttons_row.insertWidget(4, sort)
         # Las esquinas de la página en la foto elegida, a mano (corners_dialog.py); se guardan por archivo
         self.corners: dict[str, tuple] = {}
         self.corners_button = QPushButton(tr("Corners…"))
         self.corners_button.setToolTip(tr("Set the four corners of the page in the picture chosen, to flatten it"))
         self.corners_button.clicked.connect(self.set_corners)
-        self.buttons_row.insertWidget(5, self.corners_button)
+        self.buttons_row.insertWidget(self.buttons_row.count() - 1, self.corners_button)  # (before the stretch)
         self.paper = QComboBox()
         self.paper.addItem(tr("As big as each picture"), "")
         for name in combine.PAPERS:
@@ -272,16 +324,6 @@ class ImagesDialog(_ListDialog):
         item.setData(0, PATH, str(path))
         item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsDropEnabled)
         return item
-
-    def sort_by_name(self):
-        """The pictures in natural order of their names: scan_2 before scan_10 (sortItems compares text)."""
-        from pathlib import Path
-
-        from .thisfile import natural
-
-        items = [self.tree.takeTopLevelItem(0) for _ in range(self.tree.topLevelItemCount())]
-        items.sort(key=lambda item: natural(Path(item.data(0, PATH) or item.text(0))))
-        self.tree.addTopLevelItems(items)
 
     def set_corners(self, dialog=None) -> bool:
         """The corners of the page in the picture chosen, set by hand (and, if asked, those of the pictures after

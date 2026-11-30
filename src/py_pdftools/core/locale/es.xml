@@ -10841,10 +10841,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Imágenes ({patterns})</tr>
   </text>
   <text>
-    <en>Put the pictures in the order of their names (as a camera or a scanner numbers them)</en>
-    <tr>Ordenar las imágenes por su nombre (como las numera una cámara o un escáner)</tr>
-  </text>
-  <text>
     <en>The margin leaves no room for the pictures</en>
     <tr>El margen no deja espacio para las imágenes</tr>
   </text>
@@ -18203,5 +18199,37 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>The pages to choose (1-10, 15, last; ! leaves some out: 1-20, !5-7; odd, even):</en>
     <tr>Las páginas que elegir (1-10, 15, last; ! deja fuera algunas: 1-20, !5-7; odd, even):</tr>
+  </text>
+  <text>
+    <en>Add the documents open</en>
+    <tr>Añadir los documentos abiertos</tr>
+  </text>
+  <text>
+    <en>Every document open in the windows and tabs of py-pdftools</en>
+    <tr>Cada documento abierto en las ventanas y pestañas de py-pdftools</tr>
+  </text>
+  <text>
+    <en>In the order of their names, numbers as numbers: 2 before 10</en>
+    <tr>En el orden de sus nombres, los números como números: 2 antes que 10</tr>
+  </text>
+  <text>
+    <en>Pages in all</en>
+    <tr>Páginas en total</tr>
+  </text>
+  <text>
+    <en>To the bottom</en>
+    <tr>Al final</tr>
+  </text>
+  <text>
+    <en>To the top</en>
+    <tr>Al principio</tr>
+  </text>
+  <text>
+    <en>{count} page in all</en>
+    <tr>{count} página en total</tr>
+  </text>
+  <text>
+    <en>{count} pages in all</en>
+    <tr>{count} páginas en total</tr>
   </text>
 </interface>

@@ -85,6 +85,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   cambio; Alt+Arriba y Alt+Abajo mueven las páginas elegidas; Ctrl y la
   rueda cambian el tamaño, que se guarda. Ctrl y la rueda cambian también
   el de las miniaturas.
+- Combinar archivos: Al principio, Al final, Por nombre (los números como
+  números), Añadir los documentos abiertos, el total de páginas que tendrá
+  el PDF, y en rojo lo que impide hacerlo. Nuevo PDF a partir de imágenes
+  tiene también Al principio y Al final.
 
 ## 1.33.0 — 2026-11-30
 

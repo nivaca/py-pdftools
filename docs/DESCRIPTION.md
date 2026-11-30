@@ -3626,6 +3626,13 @@ Alt+Down move the pages chosen, as in Foliate's list; and Ctrl with the
 wheel changes the size, there and in the thumbnails, the sorter's kept for
 the next time.
 
+The twenty-second, from PDFsam: the list of Combine files had no sort and no
+total, and a long list was put in order a step at a time. It has now To the
+top, To the bottom and By name, with the natural order of the fourth fix,
+shared with the list of pictures; the total of pages the PDF will have; Add
+the documents open, which takes every document of the windows and tabs; and
+what keeps the PDF from being made, now in red.
+
 Testing
 -------
 
