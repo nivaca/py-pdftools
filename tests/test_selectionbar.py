@@ -72,3 +72,25 @@ def test_in_a_document_that_cannot_change(window, monkeypatch):
     monkeypatch.setattr(window.canvas, "editable", False)  # (as a document whose protection forbids it)
     bar = select_line(window)
     assert bar.isVisible() and bar.buttons["copy"].isVisible() and not bar.buttons["highlight"].isVisible()
+
+
+def test_marking_what_is_selected(window):
+    """A markup tool's key over a selection marks it, the tool staying as it was (as Skim); 1-9 and the colours
+    of the bar highlight it in that colour of the palette (as calibre)."""
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+
+    w = window
+    w.set_tool("select")
+    w.canvas.select_all_text(0)
+    w.set_tool("underline")
+    assert [a.kind for a in w.annotations] == ["underline"] and w.canvas.mode == "select"
+    assert not w.canvas.text_sel
+    w.canvas.select_all_text(1)
+    QApplication.sendEvent(w.canvas, QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_2, Qt.KeyboardModifier.NoModifier,
+                                               "2"))
+    assert w.annotations[-1].kind == "highlight" and w.annotations[-1].color == w.prefs.palette[1][0]
+    bar = select_line(w)
+    assert len(bar.swatches) == len(w.prefs.palette) and "(3)" in bar.swatches[2].toolTip()
+    bar.swatches[2].click()
+    assert w.annotations[-1].color == w.prefs.palette[2][0] and len(w.annotations) == 3

@@ -456,6 +456,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.canvas.page_changed.connect(self._page_shown)
         self.canvas.text_done.connect(self.text_done)
         self.canvas.escaped.connect(self.leave_tool)
+        self.canvas.palette_key.connect(self.mark_with_palette)  # (1-9 over a selection: that colour)
         self.canvas.zoom_changed.connect(self._show_zoom)
         # La casilla del zoom: un porcentaje escrito, o uno de la lista, o un ajuste (página, ancho, alto...).
         self.zoom_label = QComboBox()
@@ -2906,8 +2907,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             if (annotation.contents, annotation.rich) != (old.contents, old.rich):  # (its text, or its formatting)
                 self.replace(index, dataclasses.replace(old, contents=annotation.contents, rich=annotation.rich))
 
-    def add_markup(self, page: int, rects: list[Rect], kind: str | None = None):
-        """A highlight (or the kind of markup of the tool) over the lines of text RECTS of PAGE."""
+    def add_markup(self, page: int, rects: list[Rect], kind: str | None = None, color: str | None = None):
+        """A highlight (or the kind of markup of the tool) over the lines of text RECTS of PAGE (in COLOR, if
+        given)."""
         if self.canvas.mode == "redact":  # (boxes over them)
             self.add_redact_text(page, rects)
             return
@@ -2916,7 +2918,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         if kind == "replace":
             self.replace_text(page, rects)
             return
-        self.add(self.new_annotation(kind, page, annots.union(rects), quads=tuple(rects)))
+        made = self.new_annotation(kind, page, annots.union(rects), quads=tuple(rects))
+        self.add(dataclasses.replace(made, color=color) if color else made)
 
     def replace_text(self, page: int, rects: list[Rect], text: str | None = None):
         """Propose a replacement for the text under RECTS of PAGE: it is struck out, and an insert-text
@@ -2961,7 +2964,23 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             if x0 - 2 <= point[0] <= x1 + 2 and y0 - 2 <= point[1] <= y1 + 2:
                 self.add_markup(page, annots.text_rects(found, i, i))
 
+    def mark_with_palette(self, n: int) -> bool:
+        """1-9 with text selected: a highlight in the colour N of the palette."""
+        palette = self.prefs.palette
+        if not 1 <= n <= len(palette) or not self.canvas.text_sel:
+            return False
+        return self.mark_selected_text("highlight", palette[n - 1][0])
+
     def set_tool(self, tool: str):
+        # Una herramienta de marcar con texto elegido lo marca enseguida, y la herramienta sigue siendo la de antes
+        # (como en Skim)
+        if tool in MARKUP and self.canvas.text_sel and self.canvas.editable and self.canvas.mode != tool:
+            before = self.canvas.mode
+            done = self.mark_selected_text(tool)
+            if before in self.tool_actions:
+                self.tool_actions[before].setChecked(True)
+            if done:
+                return
         # Cambiar de herramienta cierra el texto que se esté escribiendo en el lienzo.
         self.canvas.commit_text()
         self.canvas.set_mode(tool)
@@ -4066,12 +4085,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         asking.add_menu(menu, self, text)
         self.show_menu(menu, where)
 
-    def mark_selected_text(self, kind: str) -> bool:
-        """The text selected, marked (KIND: highlight...), one mark for each page it is on."""
+    def mark_selected_text(self, kind: str, color: str | None = None) -> bool:
+        """The text selected, marked (KIND: highlight...), one mark for each page it is on; in COLOR, if given
+        (else the tool's)."""
         if not self.canvas.editable:
             return False
         for page, rects in self.canvas.selection_rects().items():
-            self.add_markup(page, rects, kind)
+            self.add_markup(page, rects, kind, color)
         self.canvas.clear_text_selection()
         return True
 

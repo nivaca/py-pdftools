@@ -18040,4 +18040,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>{path} is not there: the one of the PATH is used</en>
     <tr>{path} no está: se usa el del PATH</tr>
   </text>
+  <text>
+    <en>Highlight in this colour: {name} ({key})</en>
+    <tr>Resaltar con este color: {name} ({key})</tr>
+  </text>
 </interface>

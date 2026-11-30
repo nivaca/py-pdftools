@@ -43,6 +43,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   de una ruta puesta allí donde no hay programa.
 - Mayús al dibujar: un cuadrado o un círculo, y una línea o una flecha en
   pasos de 15°; Ctrl dibuja un recuadro desde su centro.
+- Con texto seleccionado, la tecla de una herramienta de marcar (H, U, S,
+  Q) lo marca enseguida, y la herramienta sigue siendo la de antes; 1 a 9
+  lo resaltan con ese color de la paleta, y la barra pequeña de la
+  selección tiene también esos colores.
 
 ## 1.33.0 — 2026-11-30
 

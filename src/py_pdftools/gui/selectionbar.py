@@ -43,6 +43,20 @@ class SelectionBar(QFrame):
         self.buttons["copy"] = copy
         for b in self.buttons.values():
             lay.addWidget(b)
+        # Los colores de la paleta (como los botones de resaltado de calibre): un clic resalta con ese color;
+        # 1 a 9 hacen lo mismo con el teclado
+        from .colors import color_name, swatch
+
+        lay.addSpacing(4)
+        self.swatches: list[QToolButton] = []
+        for n, (color, _meaning) in enumerate(window.prefs.palette, 1):
+            # (su nombre y su sentido, como en los menús de color: «Amarillo — Importante»)
+            b = self._button(swatch(color), tr("Highlight in this colour: {name} ({key})", name=color_name(color),
+                                                key=n))
+            b.setProperty("number", n)
+            b.clicked.connect(self._palette)
+            lay.addWidget(b)
+            self.swatches.append(b)
         self.hide()
         self.timer = QTimer(self, singleShot=True, interval=WAIT_MS)
         self.timer.timeout.connect(self.place)
@@ -60,6 +74,11 @@ class SelectionBar(QFrame):
         kind = self.sender().property("mark")
         self.hide()
         self.window.mark_selected_text(kind)
+
+    def _palette(self, *_):
+        n = self.sender().property("number")
+        self.hide()
+        self.window.mark_with_palette(n)
 
     def _copy(self, *_):
         self.window.copy_selected_text()

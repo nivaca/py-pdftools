@@ -39,6 +39,10 @@ Debian package, the RPM, the wheel and the source, are on
   where there is no program.
 - Shift while drawing: a square or a circle, and a line or an arrow at
   steps of 15°; Ctrl draws a box from its centre.
+- With text selected, the key of a markup tool (H, U, S, Q) marks it at
+  once, the tool staying as it was; 1 to 9 highlight it in that colour of
+  the palette, and the small toolbar of the selection has those colours
+  too.
 
 ## 1.33.0 — 2026-11-30
 

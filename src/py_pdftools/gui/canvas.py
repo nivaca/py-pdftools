@@ -774,6 +774,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
     menu_asked = Signal(int, object, int, object)  # index (-1: none), place on the screen, page, place on it
     text_done = Signal(int, object)  # index (-1: a new one), the annotation with the text written
     escaped = Signal()  # Escape while writing on the page: the text kept, the tool to be left
+    palette_key = Signal(int)  # 1-9 with text selected: mark it in that colour of the palette (as calibre)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -2249,6 +2250,12 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             return
         if event.key() == Qt.Key.Key_Escape and self.text_sel:  # (the text selected, unselected)
             self.clear_text_selection()
+            event.accept()
+            return
+        # 1 a 9 con texto elegido: resaltarlo con ese color de la paleta
+        if self.text_sel and self._editor is None and Qt.Key.Key_1 <= event.key() <= Qt.Key.Key_9 and \
+                not event.modifiers() & ~Qt.KeyboardModifier.KeypadModifier:
+            self.palette_key.emit(event.key() - Qt.Key.Key_0)
             event.accept()
             return
         if self._editor is not None:

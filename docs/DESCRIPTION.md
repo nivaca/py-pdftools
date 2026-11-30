@@ -3538,6 +3538,14 @@ and keeps a line at steps of 15°, its length kept; Ctrl draws a box from its
 centre. A line takes its end from where the button is let go, not from the
 last move, so the step is applied there too.
 
+The tenth, from Skim and calibre: the colours of the palette carry meanings
+(yellow important, green definitions), but marking a word as a definition
+took the tool, its menu of colours, and the drag again, since choosing the
+tool threw the selection away. With text selected, the key of a markup tool
+now marks it at once and leaves the tool as it was; 1 to 9 highlight it in
+that colour of the palette, which has nine; and the small toolbar of the
+selection shows the nine colours too.
+
 Testing
 -------
 
