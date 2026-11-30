@@ -19,6 +19,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
   de las herramientas como en la 1.32.0 (cuyas notas decían cada orden):
   cada una con su lugar en los menús, un campo para buscar una orden o una
   tecla, y una tecla que ya tiene otra orden marcada en rojo al escribirla.
+- Corregido: abierto desde el menú del escritorio, el programa no
+  encontraba LaTeX, Pandoc u otros programas instalados en carpetas que
+  solo la configuración del intérprete de órdenes añade al PATH (un TeX
+  Live en /opt/texlive puesto en config.fish, por ejemplo). Ahora pregunta
+  su PATH a los intérpretes instalados (Fish, Zsh, Bash), en segundo plano,
+  guarda lo hallado para la siguiente vez, y busca también en las carpetas
+  habituales de TeX Live.
 
 ## 1.32.0 — 2026-11-29
 

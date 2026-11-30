@@ -19,6 +19,12 @@ Debian package, the RPM, the wheel and the source, are on
   only of the tools as in 1.32.0 (whose notes said every command): each
   with its place in the menus, a field to find a command or a key, a key
   shared with another command marked red as it is typed.
+- Fixed: started from the desktop's menu, the program didn't find LaTeX,
+  Pandoc or other programs installed in folders that only the shell's
+  configuration adds to PATH (a TeX Live in /opt/texlive set in
+  config.fish, for instance). It now asks the shells installed (Fish, Zsh,
+  Bash) for their PATH, in the background, keeps what it found for the
+  next start, and looks in TeX Live's usual folders too.
 
 ## 1.32.0 — 2026-11-29
 

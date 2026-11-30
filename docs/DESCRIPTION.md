@@ -3415,6 +3415,18 @@ typed. Some keys are shared on purpose by actions of different modes (F5
 is Revert, and Preview in Impose), so OK refuses only a clash in which a
 key changed takes part.
 
+Meanwhile I found that the program, started from the menu of the desktop,
+didn't see my LaTeX, though `which pdflatex` found it in a terminal. TeX
+Live was in `/opt/texlive`, and only the configuration of Fish put it in
+the PATH; the desktop session never reads that file, and Bash, the login
+shell, doesn't know it. At the start the program now adds TeX Live's usual
+folders and those found the time before, and then, in another thread, asks
+each shell installed (Fish, Zsh, Bash) for its PATH, reading what each
+prints between two marks, past any greeting. What is new goes at the end
+of the PATH, so the system's folders keep their place, and it is kept in
+the configuration folder for the next start. Asking the three shells takes
+about 190 milliseconds, in the background (core/searchpath.py).
+
 Testing
 -------
 

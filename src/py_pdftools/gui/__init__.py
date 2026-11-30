@@ -69,8 +69,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     # Tesseract (sus idiomas) y Ghostscript se buscan ya, en otro hilo, mientras se carga lo demás: buscarlos
     # los ejecuta, y la ventana los necesita (el menú OCR, Guardar como PDF/A).
-    from ..core import conform, ocr, once
+    from ..core import conform, ocr, once, searchpath
 
+    # (abierto desde el menú del escritorio, el PATH no tiene lo que añade el intérprete de órdenes: TeX Live en
+    # /opt/texlive, por ejemplo; se añade antes de buscar nada)
+    searchpath.widen()
     once.ahead(ocr.system_tessdata, conform.ghostscript)
     # El idioma configurado se fija antes de crear la ventana: sus textos se traducen al construirse.
     from ..core import interface
