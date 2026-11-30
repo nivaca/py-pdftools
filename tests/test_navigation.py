@@ -1358,3 +1358,16 @@ def test_reading_colours_that_keep_hues_and_pictures(tmp_path):
     assert min(px(drawn, 250, 250)) > 250  # (spared: as it is)
     drawn = rendering.render(path, "", (1, 1), 0, 1.0, tint=(0xFFFFFF, 0x000000, 1))
     assert min(px(drawn, 250, 250)) > 250 and max(px(drawn, 500, 700)) < 5
+
+
+def test_zoom_at_its_highest_does_nothing(window, monkeypatch):
+    """At the highest zoom, another step in asks nothing of the animation (which gave None, an error)."""
+    from py_pdftools.gui import scrolling
+
+    canvas = window.canvas
+    monkeypatch.setattr(scrolling, "SMOOTH", True)
+    canvas.set_zoom(scrolling.MAX_ZOOM)
+    canvas.zoom_smoothly(1.25)
+    assert canvas.zoom() == scrolling.MAX_ZOOM and not canvas._animating(canvas._zoom_anim)
+    canvas._zoom_anim.valueChanged.emit(None)  # (and a None from Qt is let go)
+    assert canvas.zoom() == scrolling.MAX_ZOOM

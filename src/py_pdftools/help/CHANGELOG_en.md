@@ -10,6 +10,7 @@ Debian package, the RPM, the wheel and the source, are on
 - Full screen (F11) zooms: Ctrl with the wheel, Ctrl++, Ctrl+-, Ctrl+0;
   zoomed in, the wheel and a drag move about the page, and a click still
   turns it.
+- Fixed: zooming in further at the highest zoom (10,000 %) gave an error.
 
 ## 1.35.0 — 2026-11-30
 

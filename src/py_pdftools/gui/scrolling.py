@@ -41,7 +41,9 @@ class ScrollingMixin:
         self._zoom_anim = QVariantAnimation(self)
         self._zoom_anim.setDuration(ZOOM_MS)
         self._zoom_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._zoom_anim.valueChanged.connect(lambda z: self._zoom_about(float(z), self._zoom_point, self._zoom_spot))
+        # (Qt da None como valor si el inicio y el fin coinciden: se pasa por alto)
+        self._zoom_anim.valueChanged.connect(
+            lambda z: None if z is None else self._zoom_about(float(z), self._zoom_point, self._zoom_spot))
         self._zoom_anim.finished.connect(self._zoom_done)
         self._zoom_point = QPointF()
         # (lo que está bajo ese punto, en la escena, fijado al empezar: recalcularlo en cada cuadro sumaba los
@@ -51,7 +53,8 @@ class ScrollingMixin:
         self._scroll_anim = QVariantAnimation(self)
         self._scroll_anim.setDuration(SCROLL_MS)
         self._scroll_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
-        self._scroll_anim.valueChanged.connect(lambda v: self.verticalScrollBar().setValue(round(float(v))))
+        self._scroll_anim.valueChanged.connect(
+            lambda v: None if v is None else self.verticalScrollBar().setValue(round(float(v))))
         self.verticalScrollBar().sliderPressed.connect(self._scroll_anim.stop)
 
     # ----------------------------------------------------------------- zoom and wheel, animated
@@ -64,6 +67,9 @@ class ScrollingMixin:
         the settings say so, else at once. A step asked while another runs goes on from where that one goes."""
         start = float(self._zoom_anim.endValue()) if self._animating(self._zoom_anim) else self.zoom()
         goal = max(MIN_ZOOM, min(start * factor, MAX_ZOOM))
+        # Ya en el zoom más alto (o el más bajo): nada que animar
+        if abs(goal - self.zoom()) < 1e-9 and not self._animating(self._zoom_anim):
+            return
         self._zoom_point = QPointF(self.viewport().rect().center()) if point is None else QPointF(point)
         self._zoom_spot = self.mapToScene(self._zoom_point.toPoint())
         self._zoom_anim.stop()
