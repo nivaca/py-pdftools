@@ -3519,6 +3519,18 @@ macOS and on Wayland) and the pinch of a touch screen, which Qt gives only
 to a surface that asks for it. Each step zooms at once about the fingers,
 without the animation of the wheel, so that the page follows the hand.
 
+After the PATH of the shells, the outside programs got a page of their own.
+The system check didn't look for LaTeX at all, and nothing let one choose a
+second installation of a program. Every lookup of an outside program now
+goes through one module (core/programs.py), which takes first the path set
+in Settings > Programs and else the names of the program in the PATH; the
+page shows in grey the one each field would use when empty. The system check
+says where LaTeX and the smaller programs were found, and warns of a path
+set where there is no program. The lookups that were kept for speed are
+forgotten when the page changes. The check also learnt that three settings
+are tables or lists (the keys of the commands, the colours picked, the
+programs), not texts.
+
 Testing
 -------
 

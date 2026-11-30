@@ -371,7 +371,10 @@ El programa los encuentra donde los encontraría el intérprete de órdenes
 de una terminal: además de las carpetas del sistema, las que añade la
 configuración de Fish, Zsh o Bash (un TeX Live instalado en
 \texttt{/opt/texlive}, por ejemplo), aunque el programa se abra desde el
-menú del escritorio, que no lee esa configuración.
+menú del escritorio, que no lee esa configuración. Para cada uno puede
+elegirse otro en \menu{Configuración\then Programas}, y
+\menu{Ayuda\then Comprobación del sistema} dice dónde se halló cada uno
+(sección~\ref{sec:programs}).
 
 \noindent\index{appimage@AppImage}\index{instaladores}\index{pyhanko@pyHanko}\index{firmas digitales}%
 Las firmas digitales necesitan pyHanko: la AppImage y los
@@ -2978,6 +2981,19 @@ a las habituales.
   arriba va primero); cancelarla deja el documento que estaba abierto.
   Desactivado al principio. La idea es de Okular.
 \end{description}
+
+\subsection{Programas}
+\label{sec:programs}
+
+\index{programas de fuera}\index{tex live@TeX Live}\index{configuracion@configuración!programas}%
+\menu{Programas} dice dónde está cada programa de fuera: LuaLaTeX, XeLaTeX
+y pdfLaTeX (los sellos de fórmulas y los PDF que hace Pandoc), Typst,
+Pandoc, Tesseract, Ghostscript, veraPDF, pdftoppm (el motor Poppler), ddjvu
+(libros DjVu), scanimage (escanear) y synctex. Un campo vacío usa el que se
+halla en el PATH, que muestra en gris; \menu{Elegir\ldots} fija otro, por
+ejemplo una segunda instalación de TeX Live. \menu{Ayuda\then Comprobación
+del sistema} dice dónde se halló cada uno, y avisa de una ruta puesta aquí
+donde no hay programa.
 
 \subsection{Dónde se guarda la configuración}
 \label{sec:files-kept}

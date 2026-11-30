@@ -362,7 +362,9 @@ The program finds them where the shell of a terminal would: besides the
 folders of the system, those that the configuration of Fish, Zsh or Bash
 adds (a TeX Live installed in \texttt{/opt/texlive}, for instance), even
 when the program is started from the menu of the desktop, which doesn't
-read that configuration.
+read that configuration. Another one can be chosen for each in
+\menu{Settings\then Programs}, and \menu{Help\then System check} says
+where each was found (section~\ref{sec:programs}).
 
 \noindent\index{appimage@AppImage}\index{installers}\index{pyhanko@pyHanko}\index{digital signatures}%
 Digital signatures need pyHanko: the AppImage and the installers
@@ -2818,6 +2820,19 @@ the three has a button to bring back the usual ones.
   one above comes first); cancelling it leaves the document that was open.
   Off at first. The idea is Okular's.
 \end{description}
+
+\subsection{Programs}
+\label{sec:programs}
+
+\index{programs, outside}\index{tex live@TeX Live}\index{settings!programs}%
+\menu{Programs} says where each outside program is: LuaLaTeX, XeLaTeX and
+pdfLaTeX (formula stamps, and the PDFs Pandoc makes), Typst, Pandoc,
+Tesseract, Ghostscript, veraPDF, pdftoppm (the engine Poppler), ddjvu (DjVu
+books), scanimage (scanning) and synctex. An empty field uses the one
+found in the PATH, which it shows in grey; \menu{Choose\ldots} sets
+another, for a second installation of TeX Live, say. \menu{Help\then System
+check} says where each was found, and warns of a path set here where there
+is no program.
 
 \subsection{Where the settings are kept}
 \label{sec:files-kept}

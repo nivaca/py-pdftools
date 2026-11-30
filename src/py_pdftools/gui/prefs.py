@@ -8,6 +8,8 @@ reset to its defaults (Reset this page)."""
 from __future__ import annotations
 
 import dataclasses
+import os
+import shutil
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QKeySequence
@@ -331,6 +333,7 @@ class SettingsDialog(QDialog):
         self.ask_backend.setToolTip(tr("When more than one can draw here; the one chosen above comes first"))
         form.addRow("", self.ask_backend)
         tabs.addTab(_scrolled(perf), tr("Performance"))
+        tabs.addTab(_scrolled(self._programs_tab()), tr("Programs"))
 
         # Aceptar, Aplicar y Cancelar, como en KDE Plasma: Aplicar deja la ventana abierta, y solo se puede pulsar
         # cuando algo cambió desde la última vez
@@ -462,7 +465,7 @@ class SettingsDialog(QDialog):
 
     # (the sections of the help, in the order of the pages: help/settings_LANG.html)
     HELP_SECTIONS = ("general", "appearance", "documents", "annotations", "ocr", "colours", "shortcuts",
-                     "categories", "performance")
+                     "categories", "performance", "programs")
 
     def help_url(self, index: int | None = None):
         """The help of the settings (in the language of the interface, else English), at the section of page
@@ -1123,6 +1126,44 @@ class SettingsDialog(QDialog):
         if self.put_in_effect():
             super().accept()
 
+    def _programs_tab(self) -> QWidget:
+        """Settings > Programs: where each outside program is (core/programs.py); empty, the one of the PATH,
+        which the field shows in grey."""
+        from ..core import programs
+
+        page = QWidget()
+        form = QFormLayout(page)
+        intro = QLabel(tr("The outside programs py-pdftools uses. Leave a field empty to use the one found in the "
+                          "PATH (shown in grey), or choose another."))
+        intro.setWordWrap(True)
+        form.addRow(intro)
+        given = programs.chosen()
+        self.program_paths: dict[str, QLineEdit] = {}
+        for ident, (name, names, use) in programs.PROGRAMS.items():
+            edit = QLineEdit(given.get(ident, ""))
+            # (el que se usaría sin ruta: el del PATH, o que no se encontró)
+            found = shutil.which(names[0]) or next((p for p in map(shutil.which, names) if p), None)
+            edit.setPlaceholderText(found or tr("not found"))
+            edit.setToolTip(tr(use))
+            edit.setClearButtonEnabled(True)
+            choose = QPushButton(tr("Choose…"))
+            choose.clicked.connect(lambda _=False, e=edit, n=name: self._choose_program(e, n))
+            row = QHBoxLayout()
+            row.addWidget(edit, 1)
+            row.addWidget(choose)
+            form.addRow(f"{name}:", row)
+            self.program_paths[ident] = edit
+        return page
+
+    def _choose_program(self, edit: QLineEdit, name: str):
+        from PySide6.QtWidgets import QFileDialog
+
+        start = edit.text() or edit.placeholderText()
+        path, _ = QFileDialog.getOpenFileName(self, tr("Where {name} is", name=name),
+                                              start if os.path.sep in start else os.path.expanduser("~"))
+        if path:
+            edit.setText(path)
+
     def put_in_effect(self) -> bool:
         """Keep the settings chosen and put them in effect (OK and Apply); False if they can't be (two actions
         with one shortcut), and then the window stays open."""
@@ -1134,6 +1175,13 @@ class SettingsDialog(QDialog):
                                                           "{second}. Give another to one of them.", key=key,
                                                           first=names[a], second=names[b]))
             return False
+        # (los programas de fuera: guardados, y buscados de nuevo)
+        from ..core import programs
+
+        try:
+            programs.save({k: e.text() for k, e in self.program_paths.items()})
+        except OSError:
+            pass
         if self.window_ is not None:
             from . import commandkeys
 

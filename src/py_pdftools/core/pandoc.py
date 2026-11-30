@@ -54,11 +54,20 @@ class PandocError(Exception):
 @functools.cache
 def program() -> str | None:
     """Where Pandoc is (None if it isn't installed)."""
-    return shutil.which("pandoc")
+    from .programs import find
+
+    return find("pandoc")
 
 
 def available() -> bool:
     return program() is not None
+
+
+def _engine_path(name: str) -> str:
+    """Where the engine NAME is (Settings > Programs, or the PATH): Pandoc takes a path as well as a name."""
+    from .programs import PROGRAMS, find
+
+    return (find(name) if name in PROGRAMS else shutil.which(name)) or name
 
 
 @functools.cache
@@ -76,7 +85,10 @@ def version() -> str:
 @functools.cache
 def engine() -> str | None:
     """The program that makes the PDFs (None if there is none)."""
-    return next((name for name in ENGINES if shutil.which(name)), None)
+    from .programs import PROGRAMS, find
+
+    # (los de Configuración > Programas también; los demás, por su nombre en el PATH)
+    return next((name for name in ENGINES if (find(name) if name in PROGRAMS else shutil.which(name))), None)
 
 
 # Fuentes con griego, cirílico y los signos de las ediciones, que la de LaTeX (Latin Modern) no tiene: la
@@ -193,7 +205,7 @@ def to_pdf(source: Path, target: Path) -> str:
         out = work / "out.pdf"
         # Las imágenes de un .docx, un .odt o un .epub, sacadas aquí; las que el documento cita, buscadas junto a él.
         args = ["--from", kind, str(source.resolve()), "--standalone", "--output", str(out),
-                f"--pdf-engine={maker}", "--extract-media=media", "--resource-path",
+                f"--pdf-engine={_engine_path(maker)}", "--extract-media=media", "--resource-path",
                 os.pathsep.join([str(source.resolve().parent), "."])]
         if maker in LATEX:
             # Márgenes razonables (los de LaTeX son anchos), y los enlaces en color, no en recuadros.

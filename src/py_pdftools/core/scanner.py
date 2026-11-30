@@ -9,7 +9,6 @@ from __future__ import annotations
 import dataclasses
 import os
 import re
-import shutil
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -42,7 +41,9 @@ class Choices:
 
 
 def program() -> str | None:
-    return shutil.which("scanimage")
+    from .programs import find
+
+    return find("scanimage")
 
 
 def available() -> bool:

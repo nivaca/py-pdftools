@@ -70,7 +70,8 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             "annot_storage": "pdf",
             "hide_notes": True,  # (hide_notes: those files hidden, .NAME.pdf.pdfnotes: see annotate/sidecar.py)
             "command_keys": None,
-            "custom_colors": None}  # (custom_colors: the colours picked with Other colour…, newest first: gui/colors.py)  # (command_keys: the keys of the menus' commands changed: gui/commandkeys.py)
+            "custom_colors": None,
+            "programs": None}  # (programs: paths of outside programs set in Settings > Programs: core/programs.py)  # (custom_colors: the colours picked with Other colour…, newest first: gui/colors.py)  # (command_keys: the keys of the menus' commands changed: gui/commandkeys.py)
 
 
 class ConfigError(Exception):

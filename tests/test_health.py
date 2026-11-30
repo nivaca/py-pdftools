@@ -165,3 +165,51 @@ def test_where_the_check_is(window, monkeypatch):
     assert not hasattr(d, "check")
     assert all(b.text() != "System check…" for b in d.findChild(QDialogButtonBox).buttons())
     assert len(opened) == 1
+
+
+def test_outside_programs(tmp_path, monkeypatch):
+    """LaTeX and the other outside programs are reported where they were found; a path set in Settings >
+    Programs that isn't there is warned of, and the one of the PATH used; table settings are valid."""
+    import os
+
+    from py_pdftools.core import config, health, programs
+
+    fake = tmp_path / "bin" / "lualatex"
+    fake.parent.mkdir()
+    fake.write_text("#!/bin/sh\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ.get("PATH", ""))
+    check = health.latex()
+    assert check.status == health.OK and str(fake) in check.detail
+    config.set("programs", {"pandoc": str(tmp_path / "nowhere" / "pandoc")})
+    assert programs.given_but_missing("pandoc")
+    warned = [c for c in health.programs() if c.status == health.WARNING]
+    assert warned and "nowhere" in warned[0].detail
+    assert health.valid("programs", {"pandoc": "/x"}) and health.valid("custom_colors", ["#123456"])
+    assert health.valid("command_keys", {"a_open": "Ctrl+O"})
+    # A path set where the program is: used before the PATH's
+    other = tmp_path / "other" / "lualatex"
+    other.parent.mkdir()
+    other.write_text("#!/bin/sh\n")
+    other.chmod(0o755)
+    config.set("programs", {"lualatex": str(other)})
+    assert programs.find("lualatex") == str(other)
+
+
+def test_the_page_programs(tmp_path):
+    """Settings > Programs keeps the paths given, and only those (an empty field: the PATH's)."""
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.annotate import settings
+    from py_pdftools.core import config
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    QApplication.instance() or QApplication([])
+    d = SettingsDialog(settings.Settings())
+    assert "lualatex" in d.program_paths and "tesseract" in d.program_paths
+    d.program_paths["lualatex"].setText("/opt/tex/bin/lualatex")
+    assert d.put_in_effect()
+    assert config.get("programs") == {"lualatex": "/opt/tex/bin/lualatex"}
+    d.program_paths["lualatex"].setText("")
+    assert d.put_in_effect() and config.get("programs") is None
+    d.deleteLater()

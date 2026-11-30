@@ -1,8 +1,9 @@
 """Revisión de la configuración (Configuración > General > Revisar la configuración): qué tiene py-pdftools
 para trabajar y si sus ajustes están bien. Revisa la versión de Python y de las bibliotecas, pyHanko (las
 firmas), el archivo de configuración (si se lee, si la carpeta admite escribir, qué valores no valen o no se
-conocen), tesseract y los idiomas del OCR, Ghostscript (PDF/A y PDF/X), Pandoc (los documentos), los motores que
-dibujan las páginas y el espacio de la carpeta temporal.
+conocen), tesseract y los idiomas del OCR, Ghostscript (PDF/A y PDF/X), Pandoc (los documentos), LaTeX (los sellos
+de fórmulas), los demás programas de fuera (core/programs.py), los motores que dibujan las páginas y el espacio de la
+carpeta temporal.
 Cada revisión da un Check: su estado, lo que se revisó, lo que se halló y, si algo falla, qué hacer. La
 ventana añade las suyas (los atajos repetidos: véase gui/health_dialog.py)."""
 
@@ -118,8 +119,10 @@ def valid(name: str, value) -> bool:
             return value in LIMITS
         if name == "pen_steady":  # (see gui/canvas.py, STEADY)
             return value in ("off", "some", "more")
-        if name in ("lookup", "snippets"):  # (lists of texts: see gui/lookup.py, and the comments of the page menu)
+        if name in ("lookup", "snippets", "custom_colors"):  # (lists of texts: gui/lookup.py, the page menu, colors.py)
             return isinstance(value, list) and all(isinstance(v, str) for v in value)
+        if name in ("command_keys", "programs"):  # (tables of texts: gui/commandkeys.py, core/programs.py)
+            return isinstance(value, dict) and all(isinstance(v, str) for v in value.values())
         return isinstance(value, str)
     if name.startswith("shortcut_"):
         return settings.valid("shortcut", value)
@@ -242,6 +245,40 @@ def documents() -> list[Check]:
     return out
 
 
+def latex() -> Check:
+    """LuaLaTeX, XeLaTeX and pdfLaTeX: where each is (formula stamps, PDFs made by Pandoc)."""
+    from .programs import LATEX, PROGRAMS, find
+
+    title = tr("LaTeX (formula stamps, PDFs from documents)")
+    found = [(PROGRAMS[n][0], find(n)) for n in LATEX]
+    here = [f"{name} ({path})" for name, path in found if path]
+    if not here:
+        return Check(INFO, title, tr("Not found: formulas can't be stamped, and Pandoc needs Typst for its PDFs"),
+                     tr("Install TeX Live (texlive-luatex), or say where it is in Settings > Programs"))
+    return Check(OK, title, "; ".join(here))
+
+
+def programs() -> list[Check]:
+    """The smaller outside programs (veraPDF, ddjvu, scanimage, synctex), and any path set in Settings > Programs
+    where there is no program."""
+    from .programs import PROGRAMS, find, given_but_missing
+
+    out = []
+    for ident in ("verapdf", "ddjvu", "scanimage", "synctex"):
+        name, _names, use = PROGRAMS[ident]
+        path = find(ident)
+        out.append(Check(OK, f"{name} ({tr(use)})", path) if path else
+                   Check(INFO, f"{name} ({tr(use)})", tr("Not found"),
+                         tr("Install it, or say where it is in Settings > Programs")))
+    for ident, (name, _names, _use) in PROGRAMS.items():
+        wrong = given_but_missing(ident)
+        if wrong:
+            out.append(Check(WARNING, tr("{name}, as set in Settings > Programs", name=name),
+                             tr("{path} is not there: the one of the PATH is used", path=wrong),
+                             tr("Choose it again in Settings > Programs, or leave the field empty")))
+    return out
+
+
 def engines() -> Check:
     """The engines that can draw the pages here (Settings > Performance), and the one chosen."""
     from . import backends
@@ -277,7 +314,8 @@ def temporary() -> Check:
 
 def run() -> list[Check]:
     """Every check, in the order they are shown."""
-    return [python(), *libraries(), signatures(), *configuration(), *ocr(), ghostscript(), *documents(), engines(), temporary()]
+    return [python(), *libraries(), signatures(), *configuration(), *ocr(), ghostscript(), *documents(), latex(),
+            *programs(), engines(), temporary()]
 
 
 def report(checks: list[Check]) -> str:

@@ -17956,4 +17956,88 @@ Should the saved PDF also contain the annotations?</en>
     <en>Type a page, a label, +5 or -5, 40 %, or a word of a bookmark</en>
     <tr>Escriba una página, una etiqueta, +5 o -5, 40 %, o una palabra de un marcador</tr>
   </text>
+  <text>
+    <en>Choose it again in Settings &gt; Programs, or leave the field empty</en>
+    <tr>Elíjalo de nuevo en Configuración &gt; Programas, o deje vacío el campo</tr>
+  </text>
+  <text>
+    <en>Install TeX Live (texlive-luatex), or say where it is in Settings &gt; Programs</en>
+    <tr>Instale TeX Live (texlive-luatex), o diga dónde está en Configuración &gt; Programas</tr>
+  </text>
+  <text>
+    <en>Install it, or say where it is in Settings &gt; Programs</en>
+    <tr>Instálelo, o diga dónde está en Configuración &gt; Programas</tr>
+  </text>
+  <text>
+    <en>LaTeX (formula stamps, PDFs from documents)</en>
+    <tr>LaTeX (sellos de fórmulas, PDF de documentos)</tr>
+  </text>
+  <text>
+    <en>Not found: formulas can't be stamped, and Pandoc needs Typst for its PDFs</en>
+    <tr>No se encontró: no pueden sellarse fórmulas, y Pandoc necesita Typst para sus PDF</tr>
+  </text>
+  <text>
+    <en>PDFs made by Pandoc</en>
+    <tr>PDF hechos por Pandoc</tr>
+  </text>
+  <text>
+    <en>Programs</en>
+    <tr>Programas</tr>
+  </text>
+  <text>
+    <en>The outside programs py-pdftools uses. Leave a field empty to use the one found in the PATH (shown in grey), or choose another.</en>
+    <tr>Los programas de fuera que usa py-pdftools. Deje vacío un campo para usar el que se halla en el PATH (en gris), o elija otro.</tr>
+  </text>
+  <text>
+    <en>Where {name} is</en>
+    <tr>Dónde está {name}</tr>
+  </text>
+  <text>
+    <en>checking PDF/A copies</en>
+    <tr>comprobar las copias PDF/A</tr>
+  </text>
+  <text>
+    <en>copies as PDF/A and PDF/X</en>
+    <tr>copias PDF/A y PDF/X</tr>
+  </text>
+  <text>
+    <en>documents exported, PDFs made of documents</en>
+    <tr>documentos exportados, PDF hechos de documentos</tr>
+  </text>
+  <text>
+    <en>formula stamps</en>
+    <tr>sellos de fórmulas</tr>
+  </text>
+  <text>
+    <en>formula stamps, PDFs made by Pandoc</en>
+    <tr>sellos de fórmulas, PDF hechos por Pandoc</tr>
+  </text>
+  <text>
+    <en>going from the PDF to the LaTeX source</en>
+    <tr>ir del PDF a la fuente LaTeX</tr>
+  </text>
+  <text>
+    <en>not found</en>
+    <tr>no se encontró</tr>
+  </text>
+  <text>
+    <en>opening DjVu books</en>
+    <tr>abrir libros DjVu</tr>
+  </text>
+  <text>
+    <en>scanning</en>
+    <tr>escanear</tr>
+  </text>
+  <text>
+    <en>the drawing engine Poppler</en>
+    <tr>el motor de dibujo Poppler</tr>
+  </text>
+  <text>
+    <en>{name}, as set in Settings &gt; Programs</en>
+    <tr>{name}, según Configuración &gt; Programas</tr>
+  </text>
+  <text>
+    <en>{path} is not there: the one of the PATH is used</en>
+    <tr>{path} no está: se usa el del PATH</tr>
+  </text>
 </interface>

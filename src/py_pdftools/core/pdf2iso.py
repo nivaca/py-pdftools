@@ -158,7 +158,12 @@ def parse_target(text: str) -> Target:
 def find_ghostscript() -> str:
     """Find the Ghostscript command and check that it is recent enough."""
     names = ["gswin64c", "gswin32c", "gs"] if os.name == "nt" else ["gs"]
-    path = next(filter(None, map(shutil.which, names)), None)
+    try:
+        from .programs import find  # (the one set in Settings > Programs first)
+
+        path = find("ghostscript")
+    except ImportError:  # (pdf2iso, run as a script of its own)
+        path = next(filter(None, map(shutil.which, names)), None)
     if path is None:
         raise ConversionError("Ghostscript not found (looked for: %s); install it "
                               "(the package is called ghostscript on most systems)"
@@ -186,7 +191,12 @@ def find_verapdf(explicit: str | None, required: bool,
         if path is None:
             raise ConversionError(f"veraPDF not found at {explicit}")
         return path
-    path = shutil.which("verapdf")
+    try:
+        from .programs import find
+
+        path = find("verapdf")
+    except ImportError:
+        path = shutil.which("verapdf")
     if path is None and required:
         raise ConversionError(f"{needed_by} given but veraPDF was not found; install it "
                               "from https://verapdf.org/software/ or give its path "

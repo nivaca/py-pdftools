@@ -23,7 +23,6 @@ en blanco por el motor elegido.
 from __future__ import annotations
 
 import functools
-import shutil
 import subprocess
 
 import pymupdf
@@ -63,7 +62,9 @@ def _pypdfium2() -> bool:
 
 @functools.cache
 def _pdftoppm() -> str | None:
-    return shutil.which("pdftoppm")
+    from .programs import find
+
+    return find("pdftoppm")
 
 
 def why_not(backend: str) -> str:

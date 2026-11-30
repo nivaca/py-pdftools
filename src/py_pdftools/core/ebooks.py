@@ -6,7 +6,6 @@ idea es de MuPDF y de calibre."""
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -76,7 +75,9 @@ def to_pdf(source: Path, target: Path, size: tuple[float, float] = PAGE, font_si
 
 
 def _djvu(source: Path, target: Path) -> int:
-    program = shutil.which(DDJVU)
+    from .programs import find
+
+    program = find("ddjvu")
     if program is None:
         raise EbookError(tr("A DjVu file needs ddjvu, of DjVuLibre (the package djvulibre), to be opened"))
     try:

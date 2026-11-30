@@ -32,6 +32,11 @@ Debian package, the RPM, the wheel and the source, are on
   bookmark's title, offering the titles as one types; the wheel over it
   turns pages.
 - Pinch to zoom on a touchpad or a touch screen, about the fingers.
+- Settings > Programs: where each outside program is (LaTeX, Typst, Pandoc,
+  Tesseract, Ghostscript, veraPDF, pdftoppm, ddjvu, scanimage, synctex);
+  empty, the one of the PATH, shown in grey. Help > System check says
+  where LaTeX and the others were found, and warns of a path set there
+  where there is no program.
 
 ## 1.33.0 — 2026-11-30
 

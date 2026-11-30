@@ -54,7 +54,7 @@ def test_an_epub(tmp_path):
 def test_a_cbz_and_a_djvu_without_ddjvu(tmp_path, monkeypatch):
     assert ebooks.to_pdf(cbz(tmp_path / "c.cbz"), tmp_path / "c.pdf") == 3
     (tmp_path / "d.djvu").write_bytes(b"AT&TFORM")
-    monkeypatch.setattr(ebooks.shutil, "which", lambda name: None)
+    monkeypatch.setattr("shutil.which", lambda name: None)  # (no ddjvu: core/programs looks in the PATH)
     with pytest.raises(ebooks.EbookError, match="ddjvu"):
         ebooks.to_pdf(tmp_path / "d.djvu", tmp_path / "d.pdf")
     with pytest.raises(ebooks.EbookError):

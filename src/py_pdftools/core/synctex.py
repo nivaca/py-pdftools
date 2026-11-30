@@ -51,7 +51,9 @@ class Source:
 
 
 def program() -> str | None:
-    return shutil.which("synctex")
+    from .programs import find
+
+    return find("synctex")
 
 
 def sync_file(pdf: Path) -> Path | None:

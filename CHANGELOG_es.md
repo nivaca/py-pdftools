@@ -36,6 +36,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   ofrece al escribir; la rueda sobre ella pasa las páginas.
 - Pellizcar para acercar o alejar en un panel o una pantalla táctil,
   alrededor de los dedos.
+- Configuración > Programas: dónde está cada programa de fuera (LaTeX,
+  Typst, Pandoc, Tesseract, Ghostscript, veraPDF, pdftoppm, ddjvu,
+  scanimage, synctex); vacío, el del PATH, que se muestra en gris. Ayuda >
+  Comprobación del sistema dice dónde se halló LaTeX y los demás, y avisa
+  de una ruta puesta allí donde no hay programa.
 
 ## 1.33.0 — 2026-11-30
 

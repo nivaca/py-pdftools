@@ -191,7 +191,9 @@ def setting(name: str, usual: int) -> int:
 @functools.cache
 def program() -> str | None:
     """The tesseract program (None if it is not installed)."""
-    return shutil.which("tesseract")
+    from .programs import find
+
+    return find("tesseract")
 
 
 @functools.cache

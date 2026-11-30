@@ -5,7 +5,6 @@ texto de LaTeX queda en la anotación (su contenido), para volver a hacerla."""
 
 from __future__ import annotations
 
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -31,7 +30,10 @@ class FormulaError(Exception):
 
 
 def engine() -> str | None:
-    return next((e for e in ENGINES if shutil.which(e)), None)
+    from ..core.programs import find
+
+    # (el camino del programa: el de Configuración > Programas, o el del PATH)
+    return next((path for e in ENGINES if (path := find(e))), None)
 
 
 def available() -> bool:
