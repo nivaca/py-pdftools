@@ -24,6 +24,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los botones laterales del ratón (Atrás y Adelante) recorren los lugares
   a los que se saltó, como Alt+Izquierda y Alt+Derecha, en cualquier parte
   de la ventana.
+- Varios archivos soltados sobre la ventana, o elegidos en Archivo > Abrir,
+  se abren juntos: el primero en la ventana, cada uno de los demás en una
+  pestaña propia junto a él (antes solo se abría el primero). Abrir en una
+  pestaña nueva también toma varios, y toda clase de documento que el
+  programa abre.
 
 ## 1.33.0 — 2026-11-30
 

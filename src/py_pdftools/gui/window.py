@@ -1832,11 +1832,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.status(tr("No tab was closed"))
 
     def open_tab_dialog(self):
-        name, _ = QFileDialog.getOpenFileName(self, tr("Open PDF"), self.last_dir(), tr("PDF files (*.pdf)"))
-        if name:
-            from .tabs import open_in_tab
-
-            open_in_tab(Path(name), near=self)
+        # (todo lo que abre, varios a la vez, cada uno en su pestaña)
+        names, _ = QFileDialog.getOpenFileNames(self, tr("Open PDF"), self.last_dir(), self._open_filters())
+        if names:
+            self.open_paths([Path(n) for n in names], all_in_tabs=True)
 
     def split_tab(self):
         """This tab to the other side of its window (the split view), or back."""
@@ -1925,18 +1924,22 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
     # ----------------------------------------------------------------- documents
 
     def open_dialog(self):
+        # (varios a la vez: el primero aquí, los demás en pestañas)
+        names, _ = QFileDialog.getOpenFileNames(self, tr("Open PDF"), self.last_dir(), self._open_filters())
+        if names:
+            self.open_paths([Path(n) for n in names])
+
+    def _open_filters(self) -> str:
+        """The kinds of files the Open dialogs offer: everything it opens first."""
         from ..core import formats
 
         # (los PDF, y los libros y documentos que se abren hechos PDF: core/formats.py)
         everything = formats.patterns(formats.ASSOCIATED) + " *.txt"
-        filters = ";;".join((tr("Everything it opens ({patterns})", patterns=everything),
-                             tr("PDF files (*.pdf)"),
-                             tr("E-books and other documents ({patterns})", patterns=formats.patterns(formats.EBOOKS)),
-                             tr("Documents made a PDF by Pandoc ({patterns})",
-                                patterns=formats.patterns(formats.DOCUMENTS) + " *.txt")))
-        name, _ = QFileDialog.getOpenFileName(self, tr("Open PDF"), self.last_dir(), filters)
-        if name:
-            self.open_path(Path(name))
+        return ";;".join((tr("Everything it opens ({patterns})", patterns=everything),
+                          tr("PDF files (*.pdf)"),
+                          tr("E-books and other documents ({patterns})", patterns=formats.patterns(formats.EBOOKS)),
+                          tr("Documents made a PDF by Pandoc ({patterns})",
+                             patterns=formats.patterns(formats.DOCUMENTS) + " *.txt")))
 
     def ask_ebook_target(self, source: Path) -> Path | None:
         """Where to keep the PDF made of SOURCE (beside it, at first); None if cancelled."""
@@ -4924,11 +4927,27 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             event.acceptProposedAction()
 
     def dropEvent(self, event):
-        # Solo se abre el primer documento soltado: la ventana muestra uno.
-        for u in event.mimeData().urls():
-            if self._openable(u.toLocalFile()):
-                self.open_path(Path(u.toLocalFile()))
-                break
+        # El primero se abre aquí, como siempre; los demás, cada uno en una pestaña propia junto a él
+        self.open_paths([Path(u.toLocalFile()) for u in event.mimeData().urls() if self._openable(u.toLocalFile())])
+
+    def open_paths(self, paths: list[Path], all_in_tabs: bool = False) -> int:
+        """PATHS opened: the first here (in a tab of its own too, with ALL_IN_TABS), the others each in a tab beside
+        it, as Okular and SumatraPDF open several files dropped or chosen. How many opened."""
+        from .tabs import open_in_tab
+
+        done = 0
+        here = self
+        for i, path in enumerate(paths):
+            if i == 0 and not all_in_tabs:
+                done += bool(self.open_path(path))
+                continue
+            win = open_in_tab(path, near=here)
+            if win is not None and win.path is None:
+                win.close()  # (no se pudo abrir: no queda una pestaña en blanco; el error ya se dijo)
+            elif win is not None:
+                done += 1
+                here = win  # (en orden, cada uno tras el anterior)
+        return done
 
     # ----------------------------------------------------------------- messages
 

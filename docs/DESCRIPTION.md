@@ -3496,6 +3496,13 @@ the whole application, now takes them over any part of a window (the pages,
 a panel, the thumbnails) and gives them to the history of jumps, as Alt+Left
 and Alt+Right.
 
+The sixth, from Okular and SumatraPDF: of several files dropped on the
+window only the first opened, and the Open dialogs took one file, though the
+program has tabs. Now the first opens in the window, as one file always did,
+and each of the others in a tab of its own beside it, in order; a file that
+can't be opened leaves no empty tab behind. Open in a new tab took only PDF
+files; it takes now everything the program opens.
+
 Testing
 -------
 

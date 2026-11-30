@@ -22,6 +22,10 @@ Debian package, the RPM, the wheel and the source, are on
   as it is typed, and an eye in its field shows what was typed.
 - The mouse's side buttons (Back and Forward) go back and forth through the
   places jumped to, as Alt+Left and Alt+Right, anywhere in the window.
+- Several files dropped on the window, or chosen in File > Open, open
+  together: the first in the window, each of the others in a tab of its
+  own beside it (before, only the first opened). Open in a new tab takes
+  several too, and every kind of document the program opens.
 
 ## 1.33.0 — 2026-11-30
 
