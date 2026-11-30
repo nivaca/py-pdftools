@@ -17,6 +17,7 @@ from ..core.interface import tr
 
 PICTURE = 160  # pixels: the longer side of each first page
 _SEEN: dict[tuple[str, float], tuple[QImage | None, str, str]] = {}  # ((path, mtime): picture, title, author)
+_COUNTS: dict[tuple[str, float], int] = {}  # ((path, mtime): how many pages)
 
 
 def first_page(path: Path) -> tuple[QImage | None, str, str]:
@@ -32,6 +33,7 @@ def first_page(path: Path) -> tuple[QImage | None, str, str]:
                 meta = doc.metadata or {}
                 title = (meta.get("title") or "").strip() or path.stem
                 author = (meta.get("author") or "").strip()
+                _COUNTS[key] = doc.page_count
                 if doc.page_count:
                     page = doc[0]
                     scale = PICTURE / max(page.rect.width, page.rect.height, 1)
@@ -44,8 +46,17 @@ def first_page(path: Path) -> tuple[QImage | None, str, str]:
     return _SEEN[key]
 
 
-def framed(image: QImage | None) -> QIcon:
-    """IMAGE on a square of PICTURE pixels, with a thin frame (a grey page if there is none)."""
+def page_count(path: Path) -> int:
+    """How many pages PATH has (0 if unknown), as first_page read it."""
+    try:
+        return _COUNTS.get((str(path), path.stat().st_mtime), 0)
+    except OSError:
+        return 0
+
+
+def framed(image: QImage | None, read: float | None = None) -> QIcon:
+    """IMAGE on a square of PICTURE pixels, with a thin frame (a grey page if there is none); READ (0 to 1), how
+    far it was read, as a thin bar along its foot (as KOReader's covers)."""
     canvas = QPixmap(PICTURE + 8, PICTURE + 8)
     canvas.fill(Qt.GlobalColor.transparent)
     p = QPainter(canvas)
@@ -59,6 +70,10 @@ def framed(image: QImage | None) -> QIcon:
         p.drawImage(x, y, image)
     p.setPen(QColor(0, 0, 0, 90))
     p.drawRect(x, y, w - 1, h - 1)
+    if read is not None:
+        # (la barra de lo leído, sobre el pie de la página)
+        p.fillRect(x, y + h - 5, w, 5, QColor(0, 0, 0, 60))
+        p.fillRect(x, y + h - 5, round(w * max(0.0, min(1.0, read))), 5, QColor("#1e88e5"))
     p.end()
     return QIcon(canvas)
 
@@ -119,9 +134,11 @@ class StartScreen(QWidget):
         """The list again, from the recent files (those still there); the pictures come one by one."""
         self.grid.clear()
         self._waiting = []
-        for path in self.window_.recent_files():
-            if not path.is_file():
-                continue
+        # Los fijados primero (en el orden de los recientes), como en la página de inicio de SumatraPDF
+        pinned = self.pinned()
+        recent = [p for p in self.window_.recent_files() if p.is_file()]
+        recent = [p for p in recent if str(p) in pinned] + [p for p in recent if str(p) not in pinned]
+        for path in recent:
             item = QListWidgetItem(framed(None), path.stem)
             item.setData(Qt.ItemDataRole.UserRole, str(path))
             item.setToolTip(str(path))
@@ -154,11 +171,20 @@ class StartScreen(QWidget):
                 image, title, author = first_page(path)
             except OSError:
                 continue
-            item.setIcon(framed(image))
+            # Cuánto se leyó: la página guardada de su lugar, de cuántas
+            count = page_count(path)
+            place = self.window_._places().get(self.window_._file_key(path))
+            at = place[0] + 1 if isinstance(place, list) and place and isinstance(place[0], int) else 0
+            read = at / count if at and count else None
+            item.setIcon(framed(image, read))
             # (un título o un autor muy largo, acortado: la celda tiene sitio para unas tres líneas)
             short = title if len(title) <= 48 else title[:46].rstrip() + "…"
             who = author if len(author) <= 30 else author[:28].rstrip() + "…"
-            item.setText(f"{short}\n{who}" if who else short)
+            mark = "📌 " if str(path) in self.pinned() else ""
+            lines = [mark + short] + ([who] if who else [])
+            if read is not None:
+                lines.append(tr("page {page} of {count}", page=at, count=count))
+            item.setText("\n".join(lines))
             item.setToolTip(f"{title}\n{author}\n{path}" if author else f"{title}\n{path}")
             break
         if self._waiting:
@@ -175,5 +201,29 @@ class StartScreen(QWidget):
         menu.addAction(tr("Open"), lambda: self._open(item))
         path = Path(item.data(Qt.ItemDataRole.UserRole))
         menu.addAction(tr("Remove from the list"), lambda: self.forget.emit(path))
+        if str(path) in self.pinned():
+            menu.addAction(tr("Unpin"), lambda: self.pin(path, False))
+        else:
+            menu.addAction(tr("Pin to the top"), lambda: self.pin(path, True))
         menu.exec(self.grid.viewport().mapToGlobal(pos))
         menu.deleteLater()
+
+    # ----------------------------------------------------------------- pinned documents
+
+    def pinned(self) -> list[str]:
+        """The paths pinned to the top of the list."""
+        import json
+
+        try:
+            found = json.loads(str(self.window_.settings.value("pinned_recent", "[]")))
+        except ValueError:
+            return []
+        return [p for p in found if isinstance(p, str)]
+
+    def pin(self, path: Path, on: bool) -> None:
+        """PATH pinned to the top of the list (ON), or no longer."""
+        import json
+
+        kept = [p for p in self.pinned() if p != str(path)] + ([str(path)] if on else [])
+        self.window_.settings.setValue("pinned_recent", json.dumps(kept))
+        self.refresh()

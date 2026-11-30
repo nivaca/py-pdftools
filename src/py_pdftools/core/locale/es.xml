@@ -18244,4 +18244,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>page {page} of {count} ({percent} %)</en>
     <tr>página {page} de {count} ({percent} %)</tr>
   </text>
+  <text>
+    <en>Pin to the top</en>
+    <tr>Fijar arriba</tr>
+  </text>
+  <text>
+    <en>Unpin</en>
+    <tr>Soltar</tr>
+  </text>
+  <text>
+    <en>page {page} of {count}</en>
+    <tr>página {page} de {count}</tr>
+  </text>
 </interface>

@@ -75,3 +75,31 @@ def test_the_list_cleared_by_its_button(window, tmp_path):
     assert window.start.grid.count() == 0 and not window.start.clear.isVisibleTo(window)
     assert window.start.empty.isVisibleTo(window)
     assert not window.m_recent.actions()[-1].isEnabled()  # (File ▸ Open recent: empty too)
+
+
+def test_progress_and_pins(window, tmp_path):
+    """A recent document shows how far it was read (page of how many, and a bar), and can be pinned to the top."""
+    import json
+
+    from PySide6.QtCore import Qt
+
+    doc = pymupdf.open()
+    for _ in range(10):
+        doc.new_page()
+    doc.save(tmp_path / "long.pdf")
+    long, short = (tmp_path / "long.pdf").resolve(), made(tmp_path / "short.pdf").resolve()
+    window._set_recent([short, long])
+    places = {window._file_key(long): [3, 0.0, 1.0, "", {}]}  # (left at its fourth page)
+    window.settings.setValue("places", json.dumps(places))
+    window.show_start()
+    start = window.start
+    while start._waiting:
+        start._draw_next()
+    texts = {start.grid.item(i).data(Qt.ItemDataRole.UserRole): start.grid.item(i).text()
+             for i in range(start.grid.count())}
+    assert "page 4 of 10" in texts[str(long)] and "page" not in texts[str(short)]
+    assert start.grid.item(0).data(Qt.ItemDataRole.UserRole) == str(short)
+    start.pin(long, True)
+    assert start.grid.item(0).data(Qt.ItemDataRole.UserRole) == str(long)
+    start.pin(long, False)
+    assert start.grid.item(0).data(Qt.ItemDataRole.UserRole) == str(short)

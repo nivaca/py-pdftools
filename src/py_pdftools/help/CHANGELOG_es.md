@@ -95,6 +95,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   cuántas, y qué parte del documento. La barra de la ventana muestra el
   título del documento en lugar del nombre del archivo cuando el documento
   lo pide.
+- Los documentos recientes, en una ventana sin documento, muestran cuánto
+  se leyó cada uno (la página de cuántas, una barra fina), y pueden fijarse
+  arriba.
 
 ## 1.33.0 — 2026-11-30
 

@@ -3648,6 +3648,13 @@ bookmarks change. And the window bar shows the document's title when the
 file asks viewers to (as Initial view can set it), which this program itself
 had not done.
 
+The twenty-fifth, from KOReader and SumatraPDF: the recent documents showed
+their first page, title and author, but not how far they had been read,
+though the place of each was kept. Each shows now the page it was left at,
+of how many, and a thin bar along the foot of its picture; and its right
+click pins it to the top of the list, where it stays while others come and
+go.
+
 Testing
 -------
 
