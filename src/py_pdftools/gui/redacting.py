@@ -20,7 +20,7 @@ from pathlib import Path
 from PySide6.QtCore import QItemSelection, QItemSelectionModel, Qt
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QAbstractItemView, QColorDialog, QComboBox, QDialog, QDockWidget, QFileDialog, QFormLayout, QHeaderView,
+    QAbstractItemView, QComboBox, QDialog, QDockWidget, QFileDialog, QFormLayout, QHeaderView,
     QInputDialog, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -47,6 +47,7 @@ from .redact.hidden_dialog import HiddenDialog
 from .redact.meta_dialog import MetadataDialog
 from .redact.prefs import SettingsDialog
 from .redact.props import PropertiesDialog
+from . import colors
 
 # El tipo de anotación de los recuadros: la marca /Redact del PDF.
 KIND = "redact"
@@ -350,7 +351,7 @@ class RedactMixin:
     def choose_redact_color(self):
         chosen = [self.annotations[i] for i in self.selected if self.annotations[i].kind == KIND]
         current = chosen[0].fill if chosen else self.redact_prefs.color
-        color = QColorDialog.getColor(QColor(current or "#000000"), self, tr("The colour of the boxes"))
+        color = colors.pick(QColor(current or "#000000"), self, tr("The colour of the boxes"))
         if color.isValid():
             self.set_redact_color(color.name())
 

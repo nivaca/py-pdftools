@@ -13,13 +13,14 @@ import pikepdf
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QGroupBox,
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QGroupBox,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox, QPushButton, QRadioButton, QSpinBox, QVBoxLayout,
 )
 
 from ...pages import stamps
 from ...core.interface import tr
 from ...pages.labels import LabelError
+from .. import colors
 
 PREVIEW = QSize(300, 390)  # the largest preview of a page
 
@@ -45,7 +46,7 @@ class ColorButton(QPushButton):
         self.setToolTip(self.color)
 
     def _choose(self):
-        chosen = QColorDialog.getColor(QColor(self.color), self, tr("Color"))
+        chosen = colors.pick(QColor(self.color), self, tr("Color"))
         if chosen.isValid():
             self.set_color(chosen.name())
             self.colorChanged()

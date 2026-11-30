@@ -3477,6 +3477,12 @@ grey line over the empty list now says how to fill it, with the keys of the
 moment (they can be changed), and goes when the list has something
 (gui/emptyhint.py).
 
+The third, from calibre and Skim: a colour chosen with Other colour… was
+lost when the program ended, since Qt keeps the custom colours of its dialog
+only while it runs. Every colour dialog of the program now goes through one
+function that gives the dialog the colours picked before and keeps the one
+chosen, and the colour menus offer the last four.
+
 Testing
 -------
 

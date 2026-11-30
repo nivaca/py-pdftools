@@ -21,11 +21,12 @@ import pymupdf
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QColorDialog, QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu, QMessageBox, QToolButton,
+    QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu, QMessageBox, QToolButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from ..core.interface import ntr, tr
+from . import colors
 
 PAGE, TOP = Qt.ItemDataRole.UserRole, Qt.ItemDataRole.UserRole + 1  # (the page, 0-based; the y it points at)
 DEST = Qt.ItemDataRole.UserRole + 2  # (the rest of the bookmark, as PyMuPDF gives it: its kind, colour, style...)
@@ -498,7 +499,7 @@ class OutlineMixin:
             dest[key] = not dest.get(key)
         elif key == "color":
             start = QColor.fromRgbF(*dest["color"][:3]) if dest.get("color") else QColor("black")
-            chosen = QColorDialog.getColor(start, self, tr("Colour"))
+            chosen = colors.pick(start, self, tr("Colour"))
             if not chosen.isValid():
                 return False
             dest["color"] = (chosen.redF(), chosen.greenF(), chosen.blueF())

@@ -16,6 +16,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los paneles vacíos dicen cómo llenarlos: Marcadores, en un documento sin
   ellos (Ctrl+B, a partir de los títulos, de un archivo de texto), y
   Anotaciones, con las teclas de tres herramientas.
+- Los colores elegidos con Otro color… se guardan: los cuatro últimos en
+  los menús de color, y todos entre los colores personalizados del
+  diálogo, también al volver a abrir el programa.
 
 ## 1.33.0 — 2026-11-30
 

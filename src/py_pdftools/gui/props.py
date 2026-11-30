@@ -10,7 +10,6 @@ from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
-    QColorDialog,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -51,6 +50,7 @@ from ..annotate.annots import (
 )
 from ..core.interface import ntr, tr
 from .colors import color_name, swatch, swatches
+from . import colors
 
 # Un centinela propio y no None: None o '' pueden ser valores reales de una propiedad (sin color).
 SAME = object()  # (a property that differs among the annotations: left as each has it)
@@ -110,7 +110,7 @@ class ColorButton(QPushButton):
     def _dialog(self):
         # Con varios colores distintos (SAME) o sin color, el diálogo empieza en negro.
         start = QColor(self.color) if isinstance(self.color, str) and self.color else QColor("#000000")
-        chosen = QColorDialog.getColor(start, self, tr("Colour"))
+        chosen = colors.pick(start, self, tr("Colour"))
         if chosen.isValid():
             self.set_color(chosen.name())
 

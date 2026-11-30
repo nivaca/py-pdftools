@@ -6,12 +6,13 @@ from PySide6.QtGui import QColor
 import dataclasses
 
 from PySide6.QtWidgets import (
-    QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QPushButton, QSpinBox, QVBoxLayout,
 )
 
 from ...core.interface import N_, tr
 from ...redact.settings import DEFAULTS, Settings
+from .. import colors
 
 IMAGES = [("pixels", N_("Blank the part under the box")), ("whole", N_("Remove the whole image")),
           ("none", N_("Leave the images as they are"))]
@@ -85,13 +86,13 @@ class SettingsDialog(QDialog):
         self.color_button.setText(self._color_name(self.color))
 
     def _choose(self):
-        chosen = QColorDialog.getColor(QColor(self.color), self, tr("The colour of the boxes"))
+        chosen = colors.pick(QColor(self.color), self, tr("The colour of the boxes"))
         if chosen.isValid():
             self.color = chosen.name()
             self._show_color()
 
     def _choose_outline(self):
-        chosen = QColorDialog.getColor(QColor(self.outline), self, tr("Outline"))
+        chosen = colors.pick(QColor(self.outline), self, tr("Outline"))
         if chosen.isValid():
             self.outline = chosen.name()
             self.outline_button.setIcon(self._swatch(self.outline))

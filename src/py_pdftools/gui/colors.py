@@ -85,6 +85,15 @@ def colors_menu(menu: QMenu, title: str, current: str | None, choose, choices, o
         act.setCheckable(True)
         act.setChecked(value == current)
         group.addAction(act)
+    # Los últimos colores elegidos a mano, que no están en la paleta
+    recent = [c for c in picked() if c not in [v for v, _ in choices]][:IN_MENUS]
+    if recent:
+        sub.addSeparator()
+        for value in recent:
+            act = sub.addAction(swatch(value), value, lambda v=value: choose(v))
+            act.setCheckable(True)
+            act.setChecked(value == current)
+            group.addAction(act)
     sub.addSeparator()
     entry = sub.addAction(tr("Other colour…"), other)
     # Un color fuera de la paleta se muestra en «Otro color», para que se vea cuál es.
@@ -92,3 +101,40 @@ def colors_menu(menu: QMenu, title: str, current: str | None, choose, choices, o
         entry.setText(tr("Other colour ({color})…", color=current))
         entry.setIcon(swatch(current))
     return sub
+
+
+# ----------------------------------------------------------------- the colours picked by hand
+
+KEPT = 16  # (as many as the custom colours of Qt's colour dialog)
+IN_MENUS = 4  # (the newest, offered in the colour menus)
+
+
+def picked() -> list[str]:
+    """The colours picked with Other colour… (and those added as custom in the dialog), the newest first."""
+    from ..core import config
+
+    value = config.get("custom_colors")
+    return [c for c in value if isinstance(c, str) and QColor(c).isValid()] if isinstance(value, list) else []
+
+
+def pick(initial, parent=None, title: str = ""):
+    """Qt's colour dialog, with the colours picked before among its custom ones (Qt forgets them when the
+    program ends, as calibre noted); the one chosen is kept first. Returns the QColor (invalid if cancelled)."""
+    from PySide6.QtWidgets import QColorDialog
+
+    from ..core import config
+
+    kept = picked()
+    for i in range(min(KEPT, QColorDialog.customCount())):
+        QColorDialog.setCustomColor(i, QColor(kept[i]) if i < len(kept) else QColor("white"))
+    chosen = QColorDialog.getColor(QColor(initial), parent, title)
+    # (los que se añadieron en el diálogo, y el elegido delante; el blanco de las casillas vacías, fuera)
+    added = [QColorDialog.customColor(i).name() for i in range(min(KEPT, QColorDialog.customCount()))]
+    new = ([chosen.name()] if chosen.isValid() else []) + kept + added
+    new = [c for c in dict.fromkeys(new) if c != "#ffffff"][:KEPT]
+    if new != kept:
+        try:
+            config.set("custom_colors", new)
+        except OSError:
+            pass  # (se pierden al salir, como antes)
+    return chosen

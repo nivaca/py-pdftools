@@ -16,7 +16,7 @@ import pymupdf
 from PySide6.QtCore import QByteArray, QEvent, QItemSelection, QItemSelectionModel, QObject, QPoint, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QImage, QKeySequence, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QColorDialog, QComboBox, QDialog, QDockWidget, QFileDialog, QHBoxLayout,
+    QAbstractItemView, QApplication, QComboBox, QDialog, QDockWidget, QFileDialog, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QMainWindow, QMenu, QMessageBox,
     QSlider, QSplitter, QStackedWidget, QToolBar, QToolButton, QVBoxLayout, QWidget,
 )
@@ -2389,7 +2389,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                        color=color_name(color)))
 
     def choose_tool_color(self, tool: str):
-        chosen = QColorDialog.getColor(QColor(self.prefs.style(tool).color), self, tr("Colour"))
+        chosen = colors.pick(QColor(self.prefs.style(tool).color), self, tr("Colour"))
         if chosen.isValid():
             self.set_tool_color(tool, chosen.name())
 
@@ -3218,7 +3218,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             current = self.prefs.style(self.canvas.mode).color
         else:
             return
-        chosen = QColorDialog.getColor(QColor(current), self, tr("Colour"))
+        chosen = colors.pick(QColor(current), self, tr("Colour"))
         if chosen.isValid():
             self.set_color(chosen.name())
 
@@ -3439,11 +3439,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             custom = None
         if name == "custom" and ask:
             before = custom or (0xFFFFFF, 0x000000)
-            text = QColorDialog.getColor(QColor(f"#{before[0]:06x}"), self, tr("The colour of the text"))
+            text = colors.pick(QColor(f"#{before[0]:06x}"), self, tr("The colour of the text"))
             if not text.isValid():
                 self._check_reading()
                 return False
-            page = QColorDialog.getColor(QColor(f"#{before[1]:06x}"), self, tr("The colour of the page"))
+            page = colors.pick(QColor(f"#{before[1]:06x}"), self, tr("The colour of the page"))
             if not page.isValid():
                 self._check_reading()
                 return False

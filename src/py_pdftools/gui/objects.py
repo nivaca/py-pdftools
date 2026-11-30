@@ -10,12 +10,13 @@ import pikepdf
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QApplication, QColorDialog, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout, QInputDialog,
+    QApplication, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout, QInputDialog,
     QLabel, QMenu, QVBoxLayout,
 )
 
 from ..core import pageobjects as po
 from ..core.interface import ntr, tr
+from . import colors
 
 MM = 72 / 25.4
 SPOT = 1.5  # points: how near a box must be to the one expected to be chosen again after a change
@@ -207,7 +208,7 @@ class ObjectsMixin:
         return self.object_scaled(page, obj, obj.rect, (x0, y0, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f))
 
     def _ask_colour(self, title: str) -> tuple | None:
-        chosen = QColorDialog.getColor(QColor("black"), self, title)
+        chosen = colors.pick(QColor("black"), self, title)
         return (chosen.redF(), chosen.greenF(), chosen.blueF()) if chosen.isValid() else None
 
     def colour_objects(self, page: int, objects: list[po.PageObject], which: str,

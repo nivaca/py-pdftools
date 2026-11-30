@@ -28,7 +28,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QToolTip,
-    QApplication, QColorDialog, QGraphicsItem, QGraphicsPathItem, QGraphicsPixmapItem, QGraphicsRectItem,
+    QApplication, QGraphicsItem, QGraphicsPathItem, QGraphicsPixmapItem, QGraphicsRectItem,
     QGraphicsScene,
     QGraphicsTextItem, QGraphicsView, QMenu,
 )
@@ -46,6 +46,7 @@ from ..annotate.annots import (
 )
 from ..core.interface import tr
 from .paint import _font, paint, qrect
+from . import colors
 
 GAP = 12  # points between the pages, and around them
 MIN_SIZE = 3.0  # points: a smaller drag is a click
@@ -645,7 +646,7 @@ class TextEditor(QGraphicsTextItem):
     def _choose_color(self):
         self.busy = True
         try:
-            chosen = QColorDialog.getColor(self.defaultTextColor(), None, tr("Colour of the text"))
+            chosen = colors.pick(self.defaultTextColor(), None, tr("Colour of the text"))
         finally:
             self.busy = False
         if chosen.isValid():

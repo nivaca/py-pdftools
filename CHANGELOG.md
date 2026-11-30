@@ -15,6 +15,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Empty panels say how to fill them: Bookmarks, in a document without
   them (Ctrl+B, from the headings, from a text file), and Annotations,
   with the keys of three tools.
+- Colours chosen with Other colour… are kept: the last four in the colour
+  menus, all of them among the dialog's custom colours, also after the
+  program is started again.
 
 ## 1.33.0 — 2026-11-30
 
