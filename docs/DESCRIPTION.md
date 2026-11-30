@@ -3590,6 +3590,13 @@ section of the mode in use, found by its place among the bookmarks, the same
 in both languages. The copies are made again only when the manuals change
 their pages, so that the repository doesn't grow at each commit.
 
+The seventeenth, from Okular and Papers: a document with attached files,
+layers or a signature said so, if at all, in a line of the status bar, and
+nobody learnt of panels they had never opened. When it opens, a notice now
+names what it holds that a hidden panel would show, with a button to open
+each, and Validate… for the signatures, whose checking takes a moment and so
+is left to be asked for; it is shown once a session for each file.
+
 Testing
 -------
 

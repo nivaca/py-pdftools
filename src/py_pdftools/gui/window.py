@@ -2141,6 +2141,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                     + (" — " + self._kept_note if self._kept_note else "")
                     + (" — " + tr("the file is damaged (MuPDF repaired it to open it): Tools > Check the file")
                        if self.__dict__.get("_damaged") else ""), error=bool(self.__dict__.get("_damaged")))
+        self.document_notice(path, signed)
         # Una copia de recuperación igual a lo que tiene el archivo no se ofrece: se guardó después.
         kept = recovery.find(path)
         if kept is not None and kept[1] != found:
@@ -3197,6 +3198,39 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             fields = {k: v for k, v in changes.items() if k != "fill" or annotations[i].kind in FILLED}
             annotations[i] = dataclasses.replace(annotations[i], **fields)
         self.change(annotations, self.selected)
+
+    def document_notice(self, path: Path, signed: int) -> bool:
+        """What the document holds that a hidden panel would show (attached files, bookmarks, layers, digital
+        signatures), said in a notice with a button for each, as Okular's bars when a document opens: once a
+        session for each file. Whether there was anything to say."""
+        seen = self.__dict__.setdefault("_noticed", set())
+        key = str(Path(path).resolve())
+        if key in seen or self.doc is None:
+            return False
+        seen.add(key)
+        parts, actions = [], []
+        attached = len(self.attached_files())
+        if attached and not self.attach_dock.isVisible():
+            parts.append(ntr("{count} attached file", "{count} attached files", attached))
+            actions.append((tr("Attached files"), lambda: self.attach_dock.show()))
+        try:
+            marks = len(self.doc.get_toc())
+        except (RuntimeError, ValueError):
+            marks = 0
+        if marks and not self.outline_dock.isVisible():
+            parts.append(ntr("{count} bookmark", "{count} bookmarks", marks))
+            actions.append((tr("Bookmarks"), lambda: self.outline_dock.show()))
+        layers = len(self._layer_configs())
+        if layers and not self.layers_dock.isVisible():
+            parts.append(ntr("{count} layer", "{count} layers", layers))
+            actions.append((tr("Layers"), lambda: self.layers_dock.show()))
+        if signed:
+            parts.append(ntr("{count} digital signature", "{count} digital signatures", signed))
+            actions.append((tr("Validate…"), lambda: self.signatures_dialog()))
+        if not parts:
+            return False
+        self.notify(tr("This document has {things}.", things=", ".join(parts)), actions)
+        return True
 
     def notify(self, text: str, actions=(), error: bool = False) -> None:
         """A notice with buttons over the pages (gui/notice.py): ACTIONS are (label, callback)."""

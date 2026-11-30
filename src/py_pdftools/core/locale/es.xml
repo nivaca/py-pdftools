@@ -18144,4 +18144,36 @@ Should the saved PDF also contain the annotations?</en>
     <en>User manual of this mode</en>
     <tr>Manual de usuario de este modo</tr>
   </text>
+  <text>
+    <en>This document has {things}.</en>
+    <tr>Este documento tiene {things}.</tr>
+  </text>
+  <text>
+    <en>Validate…</en>
+    <tr>Validar…</tr>
+  </text>
+  <text>
+    <en>{count} bookmark</en>
+    <tr>{count} marcador</tr>
+  </text>
+  <text>
+    <en>{count} bookmarks</en>
+    <tr>{count} marcadores</tr>
+  </text>
+  <text>
+    <en>{count} digital signature</en>
+    <tr>{count} firma digital</tr>
+  </text>
+  <text>
+    <en>{count} digital signatures</en>
+    <tr>{count} firmas digitales</tr>
+  </text>
+  <text>
+    <en>{count} layer</en>
+    <tr>{count} capa</tr>
+  </text>
+  <text>
+    <en>{count} layers</en>
+    <tr>{count} capas</tr>
+  </text>
 </interface>

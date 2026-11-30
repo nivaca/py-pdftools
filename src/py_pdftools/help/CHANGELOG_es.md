@@ -68,6 +68,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   (una copia más pequeña, de 1,5 MB), en una pestaña; Mayús+F1 lo abre en
   la sección del modo en uso. Una ventana sin documentos recientes indica
   dónde está.
+- Un documento abierto dice lo que tiene que mostraría un panel oculto
+  (archivos adjuntos, marcadores, capas, firmas digitales), en un aviso
+  con un botón para cada cosa; una vez por sesión.
 
 ## 1.33.0 — 2026-11-30
 
