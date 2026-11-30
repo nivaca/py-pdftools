@@ -5,6 +5,13 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Fixed: without a clipboard (a system with no desktop, as the one that
+  builds the RPM), opening a window failed, as the check for a picture to
+  paste found nothing to ask. 1.32.0 is therefore not on Copr nor in the
+  APT repository.
+
 ## 1.32.0 — 2026-11-29
 
 - Tools > Count the words: the words and characters of the selection, of

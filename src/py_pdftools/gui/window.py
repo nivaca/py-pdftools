@@ -3098,7 +3098,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         """The picture on the clipboard, put there by another program (a screenshot, a figure): None if there is
         none, or if what was copied last were annotations of this program."""
         board = QApplication.clipboard()
-        if board.ownsClipboard() or not board.mimeData().hasImage():
+        data = board.mimeData() if board is not None else None
+        # (sin portapapeles, como en un sistema sin escritorio, mimeData() no da nada)
+        if data is None or board.ownsClipboard() or not data.hasImage():
             return None
         image = board.image()
         return None if image.isNull() else image

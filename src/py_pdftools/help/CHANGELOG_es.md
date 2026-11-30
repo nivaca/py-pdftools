@@ -5,6 +5,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Corregido: sin portapapeles (un sistema sin escritorio, como el que
+  construye el RPM), abrir una ventana fallaba, porque la comprobación de
+  una imagen para pegar no encontraba nada a qué preguntar. Por eso la
+  1.32.0 no está en Copr ni en el repositorio APT.
+
 ## 1.32.0 — 2026-11-29
 
 - Herramientas > Contar las palabras: las palabras y los caracteres de la

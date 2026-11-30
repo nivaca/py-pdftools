@@ -38,3 +38,27 @@ def test_paste_picture(tmp_path, monkeypatch):
     finally:
         w.maybe_discard = lambda: True
         w.close()
+
+
+def test_no_clipboard_at_all(monkeypatch):
+    """Without a clipboard (a build system without a desktop, as Copr's), mimeData() gives None."""
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+
+    class Board:
+        def mimeData(self):
+            return None
+
+        def ownsClipboard(self):
+            return False
+
+    w = MainWindow()
+    try:
+        monkeypatch.setattr(QApplication, "clipboard", staticmethod(lambda: Board()))
+        assert w._clipboard_picture() is None
+    finally:
+        monkeypatch.undo()
+        w.close()
