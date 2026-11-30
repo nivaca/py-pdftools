@@ -17860,4 +17860,40 @@ Should the saved PDF also contain the annotations?</en>
     <en>{key} is also the shortcut of: {actions}</en>
     <tr>{key} es también el atajo de: {actions}</tr>
   </text>
+  <text>
+    <en>Files already there</en>
+    <tr>Archivos que ya están</tr>
+  </text>
+  <text>
+    <en>Keep both</en>
+    <tr>Conservar ambos</tr>
+  </text>
+  <text>
+    <en>Nothing written: every part was there already</en>
+    <tr>No se escribió nada: todas las partes ya estaban</tr>
+  </text>
+  <text>
+    <en>Replace them</en>
+    <tr>Reemplazarlos</tr>
+  </text>
+  <text>
+    <en>Skip those</en>
+    <tr>Omitir esos</tr>
+  </text>
+  <text>
+    <en>The files already there stay; only the others are written</en>
+    <tr>Los archivos que ya están se quedan; solo se escriben los demás</tr>
+  </text>
+  <text>
+    <en>The new files get another name: name (2)</en>
+    <tr>Los archivos nuevos reciben otro nombre: nombre (2)</tr>
+  </text>
+  <text>
+    <en>{count} file of those names is already in {folder}.</en>
+    <tr>{count} archivo de esos nombres ya está en {folder}.</tr>
+  </text>
+  <text>
+    <en>{count} files of those names are already in {folder}.</en>
+    <tr>{count} archivos de esos nombres ya están en {folder}.</tr>
+  </text>
 </interface>

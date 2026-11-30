@@ -3438,6 +3438,15 @@ text, so a scan_10 came before a scan_2, as PDFsam avoids with its
 numerical order. It now sorts with the key the folder's PDFs already had,
 which reads the numbers in a name as numbers.
 
+The fifth: splitting a document, or exporting its pages or pictures, into
+a folder that already had files of those names wrote over them without a
+word. Now the program asks, as PDFsam does, whether to replace them, to
+give the new ones a free name (name (2), name (3)...), or to skip those
+already there. Keep both is the default, so that Enter never loses a
+file. The names of a split are known before it is written; those of the
+pictures depend on what the document holds, so the choice goes down to
+the function that writes them.
+
 Testing
 -------
 

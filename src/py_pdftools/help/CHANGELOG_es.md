@@ -32,6 +32,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Corregido: Por nombre, en Nuevo PDF a partir de imágenes, ordenaba los
   nombres como texto (scan_10 antes que scan_2); ahora los números se
   ordenan como números.
+- Dividir, y Archivo > Exportar (las páginas como imágenes, las imágenes),
+  ya no escriben sobre archivos del mismo nombre sin decir nada: el
+  programa pregunta si reemplazarlos, dar otro nombre a los nuevos, u
+  omitir los que ya están.
 
 ## 1.32.0 — 2026-11-29
 

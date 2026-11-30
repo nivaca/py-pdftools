@@ -1100,8 +1100,28 @@ class PagesMixin:
         except LabelError as e:
             self.status(str(e), error=True)
             return False
-        return self.write_parts([(folder / name, list(range(first, last + 1)))
-                                 for name, (first, last, _) in zip(names, parts, strict=True)])
+        planned = [(folder / name, list(range(first, last + 1))) for name, (first, last, _) in
+                   zip(names, parts, strict=True)]
+        # Partes cuyo nombre ya existe en la carpeta: reemplazarlas, otro nombre, u omitirlas (se pregunta)
+        there = [target for target, _ in planned if target.exists()]
+        if there:
+            from ..core.filename import resolve
+
+            existing = self.ask_existing(len(there), folder)
+            if existing is None:
+                return False
+            taken: list[Path] = []
+            kept = []
+            for target, pages in planned:
+                where = resolve(target, existing, taken)
+                if where is not None:
+                    taken.append(where)
+                    kept.append((where, pages))
+            planned = kept
+            if not planned:
+                self.status(tr("Nothing written: every part was there already"))
+                return False
+        return self.write_parts(planned)
 
     def write_parts(self, parts: list[tuple[Path, list[int]]]) -> bool:
         """Save some pages, as they are now (with their annotations), as new files: [(target, pages)]."""

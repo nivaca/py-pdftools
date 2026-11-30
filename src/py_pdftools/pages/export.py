@@ -14,6 +14,7 @@ from pathlib import Path
 import pymupdf
 
 from ..core import pdfdoc
+from ..core.filename import resolve
 from ..core.interface import tr
 
 PICTURE_FORMATS = ("png", "jpg", "tiff")
@@ -41,6 +42,25 @@ def _names(doc: pymupdf.Document, pages: list[int]) -> dict[int, str]:
         safe = re.sub(r"[^\w.-]+", "_", label).strip("_")
         out[n] = f"{n + 1:0{width}}" + (f"-{safe}" if safe and safe != str(n + 1) else "")
     return out
+
+
+def page_paths(source: Path, folder: Path, pages: list[int] | None = None, fmt: str = "png", password: str = "",
+               stem: str = "") -> list[Path]:
+    """The files export_pages would write (to ask first about those already there)."""
+    with _open(source, password) as doc:
+        pages = list(range(doc.page_count)) if pages is None else pages
+        names = _names(doc, pages)
+    stem = stem or source.stem
+    return [folder / f"{stem}-{names[n]}.{fmt}" for n in pages]
+
+
+def image_paths_there(folder: Path, stem: str) -> list[Path]:
+    """The pictures of an earlier export_images of STEM already in FOLDER (STEM-p3-1.jpg...)."""
+    form = re.compile(rf"{re.escape(stem)}-p\d+-\d+\.\w+")
+    try:
+        return [p for p in folder.iterdir() if form.fullmatch(p.name)] if folder.is_dir() else []
+    except OSError:
+        return []
 
 
 # ----------------------------------------------------------------- TIFF (PyMuPDF writes none without Pillow)
@@ -96,10 +116,11 @@ def write_tiff(pix: pymupdf.Pixmap, path: Path, dpi: int):
 
 def export_pages(source: Path, folder: Path, pages: list[int] | None = None, fmt: str = "png", dpi: int = 150,
                  gray: bool = False, quality: int = 90, password: str = "", stem: str = "",
-                 progress=None) -> list[Path]:
+                 progress=None, existing: str = "replace") -> list[Path]:
     """PAGES (0-based; all if None) of SOURCE drawn as pictures in FOLDER, in the format FMT (of
     PICTURE_FORMATS), at DPI, in grey if GRAY; a JPEG with QUALITY. Named STEM-number(-label).ext.
-    PROGRESS(done, total), if given, after each. Returns their paths."""
+    PROGRESS(done, total), if given, after each. A file of that name already there: replaced, the new one
+    renamed, or skipped, as EXISTING says (core/filename.resolve). Returns their paths."""
     if fmt not in PICTURE_FORMATS:
         raise ExportError(tr("Unknown format: {format}", format=fmt))
     folder.mkdir(parents=True, exist_ok=True)
@@ -109,8 +130,12 @@ def export_pages(source: Path, folder: Path, pages: list[int] | None = None, fmt
         stem = stem or source.stem
         out = []
         for i, n in enumerate(pages):
+            path = resolve(folder / f"{stem}-{names[n]}.{fmt}", existing)
+            if path is None:  # (ya estaba, y se pidió dejarlo)
+                if progress is not None:
+                    progress(i + 1, len(pages))
+                continue
             pix = doc[n].get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY if gray else pymupdf.csRGB, alpha=False)
-            path = folder / f"{stem}-{names[n]}.{fmt}"
             try:
                 if fmt == "tiff":
                     write_tiff(pix, path, dpi)
@@ -131,7 +156,7 @@ def export_pages(source: Path, folder: Path, pages: list[int] | None = None, fmt
 # ----------------------------------------------------------------- the pictures it holds
 
 def export_images(source: Path, folder: Path, pages: list[int] | None = None, smallest: int = 32,
-                  password: str = "", stem: str = "") -> list[Path]:
+                  password: str = "", stem: str = "", existing: str = "replace") -> list[Path]:
     """The pictures that PAGES (all if None) of SOURCE show, each once, written in FOLDER as they are
     stored (JPEG as JPEG...), or as PNG if a mask makes parts of them transparent; those smaller than
     SMALLEST pixels on a side (marks, rules) left out. Returns their paths."""
@@ -150,14 +175,18 @@ def export_images(source: Path, folder: Path, pages: list[int] | None = None, sm
                 base = folder / f"{stem}-p{n + 1:0{width}}-{k}"
                 try:
                     if smask:
+                        path = resolve(base.with_suffix(".png"), existing)
+                        if path is None:
+                            continue
                         pix = pymupdf.Pixmap(pymupdf.Pixmap(doc, xref), pymupdf.Pixmap(doc, smask))
-                        path = base.with_suffix(".png")
                         pix.save(path)
                     else:
                         found = doc.extract_image(xref)
                         if not found or not found.get("image"):
                             continue
-                        path = base.with_suffix("." + found.get("ext", "png"))
+                        path = resolve(base.with_suffix("." + found.get("ext", "png")), existing)
+                        if path is None:
+                            continue
                         path.write_bytes(found["image"])
                 except (OSError, RuntimeError, ValueError) as e:
                     raise ExportError(tr("{path} cannot be written: {error}", path=base, error=e)) from None

@@ -71,3 +71,34 @@ def suggested(doc: pymupdf.Document, stem: str) -> str:
             title = ""
     name = safe(title)
     return name if name and not meaningless(name) else stem
+
+
+# Lo que se hace con un archivo que ya existe donde se va a escribir otro del mismo nombre
+EXISTING = ("replace", "rename", "skip")
+
+
+def free_name(path, taken=()):
+    """PATH, or PATH with " (2)", " (3)"... before its extension, the first that neither exists nor is in TAKEN."""
+    from pathlib import Path
+
+    path = Path(path)
+    taken = {Path(p) for p in taken}
+    if not path.exists() and path not in taken:
+        return path
+    n = 2
+    while True:
+        other = path.with_name(f"{path.stem} ({n}){path.suffix}")
+        if not other.exists() and other not in taken:
+            return other
+        n += 1
+
+
+def resolve(path, existing: str = "replace", taken=()):
+    """Where to write PATH, as EXISTING says for a file already there: itself ('replace'), a free name
+    ('rename'), or None ('skip')."""
+    from pathlib import Path
+
+    path = Path(path)
+    if not path.exists() and path not in {Path(p) for p in taken}:
+        return path
+    return {"replace": path, "rename": free_name(path, taken), "skip": None}[existing]

@@ -21,6 +21,22 @@ from . import colors
 from .colors import color_name
 
 
+def ask_existing(parent, title: str, text: str) -> str | None:
+    """What to do with files already there (as PDFsam asks): 'replace', 'rename' (the new ones get another
+    name), 'skip' (those already there are left), or None (cancelled)."""
+    box = QMessageBox(QMessageBox.Icon.Question, title, text, parent=parent)
+    # (Reemplazar no es la opción por omisión: perder un archivo no debe hacerse con Intro)
+    keep = box.addButton(tr("Keep both"), QMessageBox.ButtonRole.AcceptRole)
+    replace = box.addButton(tr("Replace them"), QMessageBox.ButtonRole.DestructiveRole)
+    skip = box.addButton(tr("Skip those"), QMessageBox.ButtonRole.AcceptRole)
+    box.addButton(QMessageBox.StandardButton.Cancel)
+    keep.setToolTip(tr("The new files get another name: name (2)"))
+    skip.setToolTip(tr("The files already there stay; only the others are written"))
+    box.setDefaultButton(keep)
+    box.exec()
+    return {id(keep): "rename", id(replace): "replace", id(skip): "skip"}.get(id(box.clickedButton()))
+
+
 def ask_save(parent, title: str, text: str) -> QMessageBox.StandardButton:
     """Ask whether to save what is unsaved before going on: Save (the default), Discard or Cancel."""
     box = QMessageBox(QMessageBox.Icon.Warning, title, text,
@@ -394,6 +410,17 @@ class FilesMixin:
         folder = QFileDialog.getExistingDirectory(self, tr("The folder to export to"), self.last_dir())
         return (dialog.options(), Path(folder)) if folder else None
 
+    def ask_existing(self, count: int, folder: Path) -> str | None:
+        """What to do with COUNT files of those names already in FOLDER (see ask_existing)."""
+        return ask_existing(self, tr("Files already there"),
+                            ntr("{count} file of those names is already in {folder}.",
+                                "{count} files of those names are already in {folder}.", count, folder=folder))
+
+    def _existing_in(self, folder: Path, there: list[Path]) -> str | None:
+        """For an export into FOLDER where THERE are already: 'replace' if there are none; else what to do with
+        them, asked (None: cancelled)."""
+        return self.ask_existing(len(there), folder) if there else "replace"
+
     def export_pages_dialog(self) -> list[Path]:
         """File > Export > Pages as pictures (with the annotations as last saved)."""
         from ..pages import export
@@ -406,7 +433,19 @@ class FilesMixin:
             return []
         options, folder = chosen
         try:
-            made = background.run(self, tr("Drawing the pages…"), export.export_pages, self.file, folder,
+            planned = export.page_paths(self.file, folder, options["pages"], options["fmt"], self.password,
+                                        self.path.stem)
+        except export.ExportError as e:
+            self.status(str(e), error=True)
+            return []
+        existing = self._existing_in(folder, [p for p in planned if p.exists()])
+        if existing is None:
+            return []
+        try:
+            import functools
+
+            job = functools.partial(export.export_pages, existing=existing)
+            made = background.run(self, tr("Drawing the pages…"), job, self.file, folder,
                                   options["pages"], options["fmt"], options["dpi"], options["gray"],
                                   options["quality"], self.password, self.path.stem)
         except export.ExportError as e:
@@ -426,9 +465,12 @@ class FilesMixin:
         if chosen is None:
             return []
         options, folder = chosen
+        existing = self._existing_in(folder, export.image_paths_there(folder, self.path.stem))
+        if existing is None:
+            return []
         try:
             made = export.export_images(self.file, folder, options["pages"], options["smallest"], self.password,
-                                        self.path.stem)
+                                        self.path.stem, existing=existing)
         except export.ExportError as e:
             self.status(str(e), error=True)
             return []

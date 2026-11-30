@@ -30,6 +30,10 @@ Debian package, the RPM, the wheel and the source, are on
   and Tools > Page sorter).
 - Fixed: By name, in New PDF from images, sorted the names as text
   (scan_10 before scan_2); numbers are now sorted as numbers.
+- Split, and File > Export (pages as pictures, the pictures), no longer
+  write over files of the same names without a word: the program asks
+  whether to replace them, give the new ones another name, or skip those
+  already there.
 
 ## 1.32.0 — 2026-11-29
 
