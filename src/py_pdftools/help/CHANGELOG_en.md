@@ -82,6 +82,8 @@ Debian package, the RPM, the wheel and the source, are on
   the documents open, the total of pages the PDF will have, and what keeps
   it from being made, in red. New PDF from images has To the top and To
   the bottom too.
+- Search results, in a document with bookmarks, groups the places found
+  under the chapter they are in, with how many.
 
 ## 1.33.0 — 2026-11-30
 

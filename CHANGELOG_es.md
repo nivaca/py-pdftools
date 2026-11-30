@@ -89,6 +89,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   números), Añadir los documentos abiertos, el total de páginas que tendrá
   el PDF, y en rojo lo que impide hacerlo. Nuevo PDF a partir de imágenes
   tiene también Al principio y Al final.
+- Resultados de la búsqueda, en un documento con marcadores, agrupa los
+  lugares hallados bajo el capítulo en que están, con cuántos.
 
 ## 1.33.0 — 2026-11-30
 

@@ -18232,4 +18232,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} pages in all</en>
     <tr>{count} páginas en total</tr>
   </text>
+  <text>
+    <en>Before the first bookmark</en>
+    <tr>Antes del primer marcador</tr>
+  </text>
 </interface>

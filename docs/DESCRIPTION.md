@@ -3633,6 +3633,13 @@ shared with the list of pictures; the total of pages the PDF will have; Add
 the documents open, which takes every document of the windows and tabs; and
 what keeps the PDF from being made, now in red.
 
+The twenty-third, from calibre and Skim: three hundred places found in a
+long book, in one flat list, said nothing of where a word gathers. In a
+document with bookmarks, Search results puts each place under the chapter it
+is in, found with the same function that names the chapter in the status
+bar, with how many there are; the first chapter is open and the others
+folded. A document without bookmarks keeps the flat list.
+
 Testing
 -------
 

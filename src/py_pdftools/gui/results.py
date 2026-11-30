@@ -21,6 +21,7 @@ from ..annotate.search import Match, find_text
 from ..core.interface import tr
 
 MATCH = Qt.ItemDataRole.UserRole  # (the index of the place found, in the list of matches)
+CHAPTER = Qt.ItemDataRole.UserRole + 7  # (the title of a chapter's branch)
 
 
 class _Rich(QStyledItemDelegate):
@@ -174,6 +175,32 @@ class ResultsMixin:
         labels = self.page_labels() if hasattr(self, "page_labels") else []
         waiting: list = []  # (los lugares hallados que aún no están en la lista)
         last = [time.perf_counter()]
+        # Con marcadores, los lugares van bajo el capítulo en que están, con cuántos (como en calibre y Skim)
+        from .finder import chapter_of
+
+        try:
+            toc = self.doc.get_toc()
+        except (RuntimeError, ValueError):
+            toc = []
+        grouped = any(e[0] == 1 for e in toc)
+        self.results_list.setRootIsDecorated(grouped)
+        chapters: dict = {}
+
+        def branch(m) -> QTreeWidgetItem | None:
+            found = chapter_of(toc, m.page, self.count) if grouped else None
+            key = found[:2] if found else ("", -1)
+            if key not in chapters:
+                item = QTreeWidgetItem([key[0] or tr("Before the first bookmark"), ""])
+                item.setFirstColumnSpanned(True)
+                font = item.font(0)
+                font.setBold(True)
+                item.setFont(0, font)
+                item.setData(0, CHAPTER, key[0] or "")
+                self.results_list.addTopLevelItem(item)
+                item.setFirstColumnSpanned(True)
+                item.setExpanded(not chapters)  # (abierto el primero; los demás, plegados)
+                chapters[key] = item
+            return chapters[key]
 
         def show_waiting():
             items = []
@@ -184,9 +211,16 @@ class ResultsMixin:
                 item = QTreeWidgetItem([label, _short(m.context)])
                 item.setData(0, MATCH, i)
                 item.setToolTip(1, " ".join(m.context.split()))
-                items.append(item)
+                if grouped:
+                    parent = branch(m)
+                    parent.addChild(item)
+                    parent.setText(0, f"{parent.data(0, CHAPTER) or tr('Before the first bookmark')} "
+                                      f"({parent.childCount()})")
+                else:
+                    items.append(item)
             waiting.clear()
-            self.results_list.addTopLevelItems(items)
+            if items:
+                self.results_list.addTopLevelItems(items)
 
         def on_page(_number, found):
             if run == self._results_run:
