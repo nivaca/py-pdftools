@@ -21,7 +21,9 @@ DEAD_ZONE = 8  # pixels around the place pressed where the autoscroll stands sti
 SPEED = 1 / 6  # (pixels scrolled at each step, for each pixel away from that place)
 STEP_MS = 16
 SMOOTH = True  # (zooming and scrolling with the wheel animated: Settings > Performance, see performance.py)
-ZOOM_MS = 160  # how long a step of the zoom takes
+# How long a step of the zoom takes: 160 ms with OutCubic did a third of the step in the first frame, and looked
+# like a jump; 220 ms with OutSine spreads it over some 14 frames, none above about a tenth of it
+ZOOM_MS = 220
 SCROLL_MS = 140  # how long a turn of the wheel takes to scroll
 # 5 % to 10000 %, for every zoom (set_zoom too): so deep, only the part in view is drawn, in tiles (see canvas.py)
 MIN_ZOOM, MAX_ZOOM = 0.05, 100
@@ -40,7 +42,7 @@ class ScrollingMixin:
         # El zoom animado: de la escala de ahora a la buscada, alrededor de un punto de la vista que no se mueve
         self._zoom_anim = QVariantAnimation(self)
         self._zoom_anim.setDuration(ZOOM_MS)
-        self._zoom_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._zoom_anim.setEasingCurve(QEasingCurve.Type.OutSine)  # (empieza enseguida, y frena sin saltos)
         # (Qt da None como valor si el inicio y el fin coinciden: se pasa por alto)
         self._zoom_anim.valueChanged.connect(
             lambda z: None if z is None else self._zoom_about(float(z), self._zoom_point, self._zoom_spot))

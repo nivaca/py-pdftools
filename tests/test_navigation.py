@@ -1371,3 +1371,15 @@ def test_zoom_at_its_highest_does_nothing(window, monkeypatch):
     assert canvas.zoom() == scrolling.MAX_ZOOM and not canvas._animating(canvas._zoom_anim)
     canvas._zoom_anim.valueChanged.emit(None)  # (and a None from Qt is let go)
     assert canvas.zoom() == scrolling.MAX_ZOOM
+
+
+def test_a_step_of_zoom_is_spread_over_its_frames(window):
+    """A step of the zoom at 60 frames a second: no frame takes more than about a tenth of it (with 160 ms and
+    OutCubic the first took nearly a third, and the zoom looked like a jump), and it ends without a jerk."""
+    from py_pdftools.gui import scrolling
+
+    anim = window.canvas._zoom_anim
+    curve, frames = anim.easingCurve(), max(1, anim.duration() // 16)
+    shares = [curve.valueForProgress((k + 1) / frames) - curve.valueForProgress(k / frames) for k in range(frames)]
+    assert anim.duration() == scrolling.ZOOM_MS and frames >= 12
+    assert max(shares) < 0.13 and shares == sorted(shares, reverse=True) and shares[-1] < 0.02

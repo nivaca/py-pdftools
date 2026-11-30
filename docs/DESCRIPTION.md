@@ -3738,6 +3738,14 @@ hides its page and shows the start screen, so the page couldn't take the
 focus, and it stayed on the window of tabs. Now the focus goes to the start
 screen's list, or to the tab's own window when the list is hidden.
 
+The animated zoom looked jaggy. Each frame took under 5 ms, so speed wasn't
+the cause. A trace of one step, frame by frame, showed the shape of the
+animation was: 160 ms with an OutCubic curve did nearly a third of the step
+in the first frame and crawled at the end, so a step looked like a jump. It
+now lasts 220 ms with an OutSine curve: some fifteen frames, none above an
+eighth of the step, slowing evenly to the end. A test checks the shape of
+the curve, not the timing, which a busy machine spoils.
+
 Testing
 -------
 
