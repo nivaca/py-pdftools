@@ -432,10 +432,6 @@
     <tr>Deshacer</tr>
   </text>
   <text>
-    <en>Undo ({count})</en>
-    <tr>Deshacer ({count})</tr>
-  </text>
-  <text>
     <en>Unsaved annotations</en>
     <tr>Anotaciones sin guardar</tr>
   </text>
@@ -18043,5 +18039,21 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Highlight in this colour: {name} ({key})</en>
     <tr>Resaltar con este color: {name} ({key})</tr>
+  </text>
+  <text>
+    <en>Redo: {what}</en>
+    <tr>Rehacer: {what}</tr>
+  </text>
+  <text>
+    <en>Redone: {what}</en>
+    <tr>Rehecho: {what}</tr>
+  </text>
+  <text>
+    <en>Undo: {what}</en>
+    <tr>Deshacer: {what}</tr>
+  </text>
+  <text>
+    <en>Undone: {what}</en>
+    <tr>Deshecho: {what}</tr>
   </text>
 </interface>

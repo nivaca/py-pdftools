@@ -47,6 +47,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Q) lo marca enseguida, y la herramienta sigue siendo la de antes; 1 a 9
   lo resaltan con ese color de la paleta, y la barra pequeña de la
   selección tiene también esos colores.
+- Deshacer y Rehacer dicen qué desharían o reharían («Deshacer: Rectángulo
+  añadido, página 5»), en el menú y en su ayuda emergente; hecho, lo dice
+  la barra de estado, y las anotaciones devueltas se muestran un momento,
+  en su página.
 
 ## 1.33.0 — 2026-11-30
 

@@ -3546,6 +3546,12 @@ now marks it at once and leaves the tool as it was; 1 to 9 highlight it in
 that colour of the palette, which has nine; and the small toolbar of the
 selection shows the nine colours too.
 
+The eleventh, from Xournal++: Undo said only how many steps there were, and
+taking back a change on a page out of view seemed to do nothing. The History
+panel already worded each step; Undo and Redo use those words now, in the
+menu and their tooltips, the status bar says what was done, and the
+annotations brought back are shown on their page for a moment.
+
 Testing
 -------
 

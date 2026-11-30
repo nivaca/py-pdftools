@@ -43,6 +43,10 @@ Debian package, the RPM, the wheel and the source, are on
   once, the tool staying as it was; 1 to 9 highlight it in that colour of
   the palette, and the small toolbar of the selection has those colours
   too.
+- Undo and Redo say what they would take back or make again ("Undo:
+  Rectangle added, page 5"), in the menu and its tooltip; once done, the
+  status bar says it, and the annotations brought back are shown, on their
+  page, for a moment.
 
 ## 1.33.0 — 2026-11-30
 

@@ -3799,11 +3799,47 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         # Group needs at least two annotations that are not all in one group already.
         self.a_group.setEnabled(n > 1 and len({self.annotations[i].group or i for i in self.selected}) > 1)
         self.a_ungroup.setEnabled(any(self.annotations[i].group for i in self.selected))
-        self.a_undo.setText(tr("Undo") if not self.undo_stack else tr("Undo ({count})", count=len(self.undo_stack)))
+        self._undo_texts()
+
+    def _undo_texts(self):
+        # (qué deshace y qué rehace, en el menú y su ayuda emergente, como en Xournal++; también en los botones)
+        undo, redo = self.step_text(True), self.step_text(False)
+        self.a_undo.setText(tr("Undo: {what}", what=undo) if undo else tr("Undo"))
+        self.a_undo.setToolTip(tr("Undo: {what}", what=undo) + f" ({len(self.undo_stack)})" if undo else tr("Undo"))
+        self.a_redo.setText(tr("Redo: {what}", what=redo) if redo else tr("Redo"))
+        self.a_redo.setToolTip(tr("Redo: {what}", what=redo) if redo else tr("Redo"))
+
+    def step_text(self, back: bool) -> str:
+        """What Undo (BACK) or Redo would take back or make again, in a few words ('' if nothing)."""
+        from .history import describe
+
+        stack = self.undo_stack if back else self.redo_stack
+        if not stack:
+            return ""
+        top = stack[-1]
+        if isinstance(top, DocState):  # (un cambio del documento: el mensaje que su estado guarda)
+            return top.what or tr("A change of the document")
+        # (el cambio que deshacer anula iba de la lista guardada a la de ahora; el que rehacer repite, al revés)
+        return describe(top, self.annotations) if back else describe(self.annotations, top)
+
+    def _show_step(self, before: list, what: str, back: bool):
+        """After Undo (BACK) or Redo: what it was, said, and the annotations it brought back or changed, shown."""
+        self.status(tr("Undone: {what}", what=what) if back else tr("Redone: {what}", what=what))
+        if not isinstance(before, list):
+            return
+        olds = {id(a) for a in before}
+        touched = [a for a in self.annotations if id(a) not in olds]
+        if touched:
+            first = min(touched, key=lambda a: (a.page, a.rect[1]))
+            self.canvas.flash(first.page, first.rect)  # (traída a la vista, y señalada un momento)
 
     def undo(self):
         self.canvas.commit_text()
         self.keep_comment()
+        what, before = self.step_text(True), self.annotations
+        if what:
+            # (al final, dicho y mostrado: _show_step)
+            QTimer.singleShot(0, lambda: self._show_step(before, what, True))
         if self.undo_stack and isinstance(self.undo_stack[-1], DocState):  # (a change of the document itself)
             state = self.undo_stack.pop()
             # Antes de volver atrás, el estado actual (archivo, anotaciones y página) se guarda para poder rehacer;
@@ -3820,6 +3856,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
     # TODO: unlike undo, redo doesn't commit the text being written on the canvas, nor keep the comment typed
     # in the panel, before it changes the state: they may be lost.
     def redo(self):
+        what, before = self.step_text(False), self.annotations
+        if what:
+            QTimer.singleShot(0, lambda: self._show_step(before, what, False))
         if self.redo_stack and isinstance(self.redo_stack[-1], DocState):
             state = self.redo_stack.pop()
             self.undo_stack.append(dataclasses.replace(self._state(), what=state.what))
@@ -4221,6 +4260,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
     def refresh(self, pages: bool = True, table: bool = True):
         """Show the annotations again, after a change."""
         self.history_refresh()  # (cada cambio, deshacer y rehacer pasan por aquí; solo si el panel se ve)
+        self._undo_texts()
         if table:
             self._fill_filters()
             self._fill_table()
