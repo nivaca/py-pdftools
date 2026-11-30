@@ -3690,6 +3690,20 @@ those of the same name; each request is tried again for a while if the
 network fails. The token is that of tea's configuration, or CODEBERG_TOKEN.
 Tests check what it would ask, with the network replaced.
 
+130. More of the third survey
+-----------------------------
+
+Then came three more ideas of the third survey. The first, from PDFsam,
+calibre and PDF4QT: the dialogs of copies and exports started from the same
+values every time, so that one who always exports at 300 dpi in grey set it
+again each time. One helper, called at the end of each dialog, takes its
+check boxes, lists and number fields as they are, as the usual ones, puts
+back those of the last time, keeps them with the dialog's size when it is
+accepted, and gives it a Defaults button. The fields of text are left out,
+since pages and paths belong to each document, and so are the choices that
+depend on the moment, as the pages chosen in Crop, or OCR where it isn't
+installed.
+
 Testing
 -------
 

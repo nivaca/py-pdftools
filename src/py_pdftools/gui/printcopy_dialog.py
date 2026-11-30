@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinB
 
 from ..core.interface import tr
 from ..pages.printcopy import Options
+from .remember import remember
 
 
 class PrintCopyDialog(QDialog):
@@ -39,6 +40,7 @@ class PrintCopyDialog(QDialog):
         for w in (self.black_text, self.black_lines):
             lay.addWidget(w)
         lay.addWidget(buttons)
+        remember(self, "printcopy", buttons)  # (las elecciones de la última vez: remember.py)
 
     def options(self) -> Options:
         return Options(self.boxes.isChecked(), self.draft.isChecked(),

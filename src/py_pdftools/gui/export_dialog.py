@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 
 from ..core.interface import tr
 from ..core.pagesel import PageError, parse_pages
+from .remember import remember
 
 
 class PagesChoice(QLineEdit):
@@ -71,6 +72,7 @@ class ExportDialog(QDialog):
         lay.addWidget(buttons)
         self.setMinimumWidth(420)
         self._check()
+        remember(self, f"export_{kind}", buttons)  # (las elecciones de la última vez: remember.py)
 
     def _check(self):
         try:

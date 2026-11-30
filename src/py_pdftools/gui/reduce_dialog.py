@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 
 from ..core.interface import tr
 from ..pages import reduce
+from .remember import remember
 
 
 class ReduceDialog(QDialog):
@@ -51,6 +52,7 @@ class ReduceDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
+        remember(self, "reduce", buttons)  # (las elecciones de la última vez: remember.py)
 
     def level(self) -> str:
         return next((k for k, b in self.buttons.items() if b.isChecked()), "medium")

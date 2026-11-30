@@ -11,6 +11,7 @@ from ..core.interface import tr
 from ..core.pagesel import PageError
 from ..pages import rasterize
 from .export_dialog import PagesChoice
+from .remember import remember
 
 
 class RasterizeDialog(QDialog):
@@ -51,6 +52,7 @@ class RasterizeDialog(QDialog):
         lay.addWidget(buttons)
         self.setMinimumWidth(440)
         self._check()
+        remember(self, "rasterize", buttons)  # (las elecciones de la última vez: remember.py)
 
     def _format_changed(self, _index: int):
         self.quality.setEnabled(self.format.currentData() == "jpg")

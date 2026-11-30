@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from ..core.interface import N_, ntr, tr
 from ..pages import combine
 from ..pages.combine import CombineError, PasswordNeeded
+from .remember import remember
 
 PATH = Qt.ItemDataRole.UserRole  # (la ruta de una fila)
 PASSWORD = Qt.ItemDataRole.UserRole + 1
@@ -196,6 +197,7 @@ class CombineDialog(_ListDialog):
         if first is not None:
             self.add_paths([first[0]], {first[0]: first[1]})
         self._check()
+        remember(self, "combine", self.box)  # (las opciones de la última vez: remember.py)
 
     def ask_password(self, path: Path) -> str | None:
         text, ok = QInputDialog.getText(self, tr("Password"), tr("{name} is protected. Its password:",
@@ -317,6 +319,8 @@ class ImagesDialog(_ListDialog):
         self.form.addRow(self.straighten)
         self.form.addRow(self.ocr)
         self._check()
+        # (las elecciones de la última vez; el OCR, solo si lo hay aquí)
+        remember(self, "images", self.box, skip=() if ocr else (self.ocr,))
 
     def make_item(self, path: Path) -> QTreeWidgetItem | None:
         item = QTreeWidgetItem([path.name, str(path.parent)])

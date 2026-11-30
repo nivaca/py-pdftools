@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 
 from ..core.interface import tr
 from ..pages.overlay import MAPPINGS
+from .remember import remember
 
 
 class OverlayDialog(QDialog):
@@ -50,6 +51,7 @@ class OverlayDialog(QDialog):
         lay.addLayout(form)
         lay.addWidget(buttons)
         self._enable()
+        remember(self, "overlay", buttons)  # (las elecciones de la última vez: remember.py)
 
     def _choose(self, *_):
         name, _ = QFileDialog.getOpenFileName(self, tr("The PDF to put over or under"), self.folder,

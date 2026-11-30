@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.interface import ntr, tr
+from .remember import remember
 
 HOWS = ("each", "combined", "margins", "area", "reset")
 
@@ -66,6 +67,8 @@ class CropDialog(QDialog):
         lay.addWidget(buttons)
         self.how.idToggled.connect(self._enable)
         self._enable()
+        # (las elecciones de la última vez, salvo qué páginas: eso depende de la elección de ahora)
+        remember(self, "crop", buttons, skip=(self.only_chosen, self.all_pages))
 
     def _margins(self) -> QWidget:
         box = QWidget()

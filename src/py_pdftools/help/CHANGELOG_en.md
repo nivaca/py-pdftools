@@ -5,6 +5,12 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The dialogs of copies and exports (smaller, pages as pictures, export,
+  crop, combine, overlay, for printing, PDF from images) remember their
+  choices and their size; Defaults puts back those of the start.
+
 ## 1.34.0 — 2026-11-30
 
 - Fixed: on Windows, File > This file > Rename failed, since a file held

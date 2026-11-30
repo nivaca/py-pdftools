@@ -18332,4 +18332,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} files: {names}</en>
     <tr>{count} archivos: {names}</tr>
   </text>
+  <text>
+    <en>The choices as they were at first</en>
+    <tr>Las elecciones como eran al principio</tr>
+  </text>
 </interface>
