@@ -181,7 +181,8 @@ def test_outside_programs(tmp_path, monkeypatch):
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", str(fake.parent) + os.pathsep + os.environ.get("PATH", ""))
     check = health.latex()
-    assert check.status == health.OK and str(fake) in check.detail
+    # (en Windows, which da la extensión en mayúsculas: LUALATEX.BAT)
+    assert check.status == health.OK and str(fake).casefold() in check.detail.casefold()
     config.set("programs", {"pandoc": str(tmp_path / "nowhere" / "pandoc")})
     assert programs.given_but_missing("pandoc")
     warned = [c for c in health.programs() if c.status == health.WARNING]
