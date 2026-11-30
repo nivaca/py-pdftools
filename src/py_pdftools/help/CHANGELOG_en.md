@@ -25,6 +25,9 @@ Debian package, the RPM, the wheel and the source, are on
   config.fish, for instance). It now asks the shells installed (Fish, Zsh,
   Bash) for their PATH, in the background, keeps what it found for the
   next start, and looks in TeX Live's usual folders too.
+- The manuals said the pages could be dragged in the thumbnails, which
+  they can't: they now name where they can (the list of pages of Foliate,
+  and Tools > Page sorter).
 
 ## 1.32.0 — 2026-11-29
 

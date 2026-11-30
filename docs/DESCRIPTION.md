@@ -3427,6 +3427,12 @@ of the PATH, so the system's folders keep their place, and it is kept in
 the configuration folder for the next start. Asking the three shells takes
 about 190 milliseconds, in the background (core/searchpath.py).
 
+The third was the manual, which said twice that pages could be dragged in
+the thumbnails. They can't: the panel lays them out fixed. The manuals now
+name the two places that take a drag, the list of pages of Foliate and the
+page sorter; dragging in the thumbnails themselves stays among the ideas of
+the survey.
+
 Testing
 -------
 

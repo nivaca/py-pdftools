@@ -26,6 +26,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   su PATH a los intérpretes instalados (Fish, Zsh, Bash), en segundo plano,
   guarda lo hallado para la siguiente vez, y busca también en las carpetas
   habituales de TeX Live.
+- Los manuales decían que las páginas podían arrastrarse en las
+  miniaturas, y no se puede: ahora dicen dónde sí (la lista de páginas de
+  Foliar, y Herramientas > Clasificador de páginas).
 
 ## 1.32.0 — 2026-11-29
 
