@@ -1988,7 +1988,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # Pellizcar para acercar o alejar: el de un panel táctil (gesto nativo: macOS, Wayland) y el de una pantalla
         # táctil (el gesto de Qt), como en Okular y Zathura
         if kind == QEvent.Type.NativeGesture and event.gestureType() == Qt.NativeGestureType.ZoomNativeGesture:
-            self.pinch(1.0 + event.value(), self.viewport().mapFromGlobal(event.globalPosition().toPoint()))
+            # (el lugar de los dedos en la vista: el del evento mismo, que la vista recibe; el global, pasado a la
+            # vista, no coincidía en macOS)
+            self.pinch(1.0 + event.value(), event.position())
             return True
         if kind == QEvent.Type.Gesture:
             gesture = event.gesture(Qt.GestureType.PinchGesture)

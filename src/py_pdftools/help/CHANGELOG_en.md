@@ -15,6 +15,8 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Full screen for reading (Ctrl+F11): the menus, toolbars and status
   bar hidden, the pages and every tool as they are; Alt shows the menus,
   Escape or Ctrl+F11 brings everything back. F11 stays the presentation.
+- Fixed: pinching to zoom on a Mac touchpad didn't keep the place under the
+  fingers.
 
 ## 1.34.0 — 2026-11-30
 

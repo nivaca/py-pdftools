@@ -17,6 +17,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   barras y la barra de estado, las páginas y todas las herramientas como
   están; Alt muestra los menús, Escape o Ctrl+F11 devuelve todo. F11 sigue
   siendo la presentación.
+- Corregido: pellizcar para el zoom en el panel táctil de un Mac no dejaba
+  bajo los dedos lo que estaba bajo ellos.
 
 ## 1.34.0 — 2026-11-30
 
