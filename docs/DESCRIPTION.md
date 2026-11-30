@@ -3710,6 +3710,14 @@ a dialog. Annotate has now a toolbar with the nine colours and three widths:
 a click changes the annotations chosen, or, with none chosen, the tool in
 use, for its next ones.
 
+The third, from SumatraPDF and Xournal++: full screen meant the
+presentation, one page at a time, without scrolling, selecting or
+annotating. View > Full screen for reading (Ctrl+F11, beside F11, the
+presentation, which stays) hides the menus, the toolbars and the status bar,
+and leaves the pages with every tool; Alt alone shows the menus, and Escape,
+when nothing is chosen nor being written, or Ctrl+F11 again, brings back
+what was shown.
+
 Testing
 -------
 

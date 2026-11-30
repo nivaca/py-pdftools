@@ -13,6 +13,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   del principio.
 - Anotar tiene una barra Color y grosor: los colores de la paleta y tres
   grosores, que cambian las anotaciones elegidas, o la herramienta en uso.
+- Ver > Pantalla completa para leer (Ctrl+F11): ocultos los menús, las
+  barras y la barra de estado, las páginas y todas las herramientas como
+  están; Alt muestra los menús, Escape o Ctrl+F11 devuelve todo. F11 sigue
+  siendo la presentación.
 
 ## 1.34.0 — 2026-11-30
 

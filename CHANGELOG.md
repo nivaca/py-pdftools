@@ -12,6 +12,9 @@ Debian package, the RPM, the wheel and the source, are on
   choices and their size; Defaults puts back those of the start.
 - Annotate has a toolbar Colour and width: the palette's colours and three
   widths, which change the annotations chosen, or the tool in use.
+- View > Full screen for reading (Ctrl+F11): the menus, toolbars and status
+  bar hidden, the pages and every tool as they are; Alt shows the menus,
+  Escape or Ctrl+F11 brings everything back. F11 stays the presentation.
 
 ## 1.34.0 — 2026-11-30
 

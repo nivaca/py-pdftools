@@ -1067,6 +1067,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                       "F11",
                                       tip=tr("The pages one at a time, full screen, from the page in view: arrows or "
                                              "a click turn them, Escape ends it"))
+        # A pantalla completa para leer y anotar, no para presentar (como F11 de SumatraPDF frente a F5): sin menús,
+        # barras ni barra de estado, las páginas como siempre; Alt muestra los menús, Escape o Ctrl+F11 lo dejan
+        self.a_reading_full = self._action(m, tr("Full screen for reading"), lambda: self.reading_full_screen(),
+                                           "Ctrl+F11", tip=tr("The pages alone, full screen, with every tool: Alt "
+                                                              "shows the menus; Escape or Ctrl+F11 leaves"))
+        self.a_reading_full.setCheckable(True)
         self.a_present_start = self._action(m, tr("Present from the first page"), lambda: self.present(0),
                                             "Shift+F11",
                                             tip=tr("Full screen, as a presentation, from the first page"))
@@ -1400,6 +1406,69 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             except (RuntimeError, ValueError):
                 place = ""
         return open_in_tab(f"{path}{place}", near=self)
+
+    def reading_full_screen(self, on: bool | None = None) -> bool:
+        """View > Full screen for reading (ON: on or off; None: the other way): the menus, the toolbars and the
+        status bar hidden, the window (or its window of tabs) full screen; what was shown comes back. Whether on."""
+        top = self.window()
+        state = self.__dict__.get("_reading_full")
+        on = state is None if on is None else on
+        if on and state is None:
+            bars = [b for b in self.toolbars() if b.isVisible()]
+            self._reading_full = {"bars": bars, "status": self.statusBar().isVisible(),
+                                  "menu": self.menuBar().isVisible(), "full": top.isFullScreen()}
+            for b in bars:
+                b.hide()
+            self.statusBar().hide()
+            self.menuBar().hide()
+            top.showFullScreen()
+            from PySide6.QtWidgets import QApplication
+
+            QApplication.instance().installEventFilter(self._reading_keys())
+            self.status(tr("Full screen for reading: Alt shows the menus; Escape or Ctrl+F11 leaves"))
+        elif not on and state is not None:
+            for b in state["bars"]:
+                b.show()
+            self.statusBar().setVisible(state["status"])
+            self.menuBar().setVisible(state["menu"])
+            if not state["full"]:
+                top.showNormal()
+            from PySide6.QtWidgets import QApplication
+
+            QApplication.instance().removeEventFilter(self._reading_keys())
+            self._reading_full = None
+        self.a_reading_full.setChecked(self.__dict__.get("_reading_full") is not None)
+        return self.a_reading_full.isChecked()
+
+    def _reading_keys(self):
+        """The keys of the full screen for reading: Alt alone shows or hides the menus; Escape, with nothing
+        chosen nor being written, leaves."""
+        found = self.__dict__.get("_reading_filter")
+        if found is not None:
+            return found
+        from PySide6.QtCore import QObject
+
+        window = self
+
+        class Keys(QObject):
+            alone = False
+
+            def eventFilter(self, obj, event):
+                kind = event.type()
+                if kind == QEvent.Type.KeyPress:
+                    self.alone = event.key() == Qt.Key.Key_Alt
+                    if event.key() == Qt.Key.Key_Escape and not window.selected and not window.canvas.text_sel \
+                            and window.canvas._editor is None and window.isActiveWindow():
+                        window.reading_full_screen(False)
+                        return True
+                elif kind == QEvent.Type.KeyRelease and event.key() == Qt.Key.Key_Alt and self.alone:
+                    self.alone = False
+                    if window.isActiveWindow():
+                        window.menuBar().setVisible(not window.menuBar().isVisible())
+                return False
+
+        self._reading_filter = Keys(self)
+        return self._reading_filter
 
     def check_for_updates(self):
         """Help > Check for a new version (see updating.py)."""

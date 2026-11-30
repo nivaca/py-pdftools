@@ -18360,4 +18360,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>{width} pt</en>
     <tr>{width} pt</tr>
   </text>
+  <text>
+    <en>Full screen for reading</en>
+    <tr>Pantalla completa para leer</tr>
+  </text>
+  <text>
+    <en>Full screen for reading: Alt shows the menus; Escape or Ctrl+F11 leaves</en>
+    <tr>Pantalla completa para leer: Alt muestra los menús; Escape o Ctrl+F11 la dejan</tr>
+  </text>
+  <text>
+    <en>The pages alone, full screen, with every tool: Alt shows the menus; Escape or Ctrl+F11 leaves</en>
+    <tr>Las páginas solas, a pantalla completa, con todas las herramientas: Alt muestra los menús; Escape o Ctrl+F11 la dejan</tr>
+  </text>
 </interface>

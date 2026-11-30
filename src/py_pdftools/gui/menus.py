@@ -107,4 +107,4 @@ def regroup(window):
         (tr("Page layout"), ["a_continuous", "a_spread", "a_spread3", "a_spread4", "a_spread6", "a_cover", "a_rtl", "a_one_width", "a_no_pictures", "a_gaps", "a_trim", SEP, "a_turn_right",
                              "a_turn_left", SEP, "a_box_links", "a_box_images", "a_box_fields", "a_box_pages"]),
         "m_reading", (tr("Reading bar"), ["a_reading_bar", "a_bar_dim"]), "m_theme", "m_icons", SEP,
-        "a_split", "a_detach", "a_present", "a_present_start"], skip=moved)
+        "a_split", "a_detach", "a_reading_full", "a_present", "a_present_start"], skip=moved)
