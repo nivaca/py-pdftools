@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.36.0 — 2026-11-30
 
 - Full screen (F11) zooms: Ctrl with the wheel, Ctrl++, Ctrl+-, Ctrl+0;
   zoomed in, the wheel and a drag move about the page, and a click still
