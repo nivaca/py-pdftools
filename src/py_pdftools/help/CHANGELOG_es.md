@@ -5,7 +5,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.35.0 — 2026-11-30
 
 - Los diálogos de copias y exportaciones (más pequeña, páginas como
   imágenes, exportar, recortar, combinar, superponer, para imprimir, PDF de
@@ -19,6 +19,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   siendo la presentación.
 - Corregido: pellizcar para el zoom en el panel táctil de un Mac no dejaba
   bajo los dedos lo que estaba bajo ellos.
+- La 1.34.0 salió sin sus instaladores de Windows y macOS (GitHub nunca dio
+  una máquina al de macOS); esta versión tiene los dos.
 
 ## 1.34.0 — 2026-11-30
 

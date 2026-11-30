@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.35.0 — 2026-11-30
 
 - The dialogs of copies and exports (smaller, pages as pictures, export,
   crop, combine, overlay, for printing, PDF from images) remember their
@@ -17,6 +17,8 @@ Debian package, the RPM, the wheel and the source, are on
   Escape or Ctrl+F11 brings everything back. F11 stays the presentation.
 - Fixed: pinching to zoom on a Mac touchpad didn't keep the place under the
   fingers.
+- 1.34.0 came out without its Windows and macOS installers (GitHub never
+  gave a machine to the macOS one); this version has both.
 
 ## 1.34.0 — 2026-11-30
 
