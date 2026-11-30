@@ -2749,6 +2749,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.start.refresh()
         self.start.setVisible(wanted)
         self.canvas.setVisible(not wanted)
+        # En una pestaña, el foco se queda dentro de ella (no en la ventana de pestañas, adonde no llegan sus teclas)
+        if self.host is not None:
+            side = self.host.side_of(self)
+            if side is not None and side.currentWidget() is self:
+                from .tabs import focus_inside
+
+                focus_inside(self)
 
     def clear_recent(self):
         self._set_recent([])

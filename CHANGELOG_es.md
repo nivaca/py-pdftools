@@ -17,6 +17,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   sigue en segundo plano: sigue esperando en la bandeja, cuyo Salir lo
   termina. Una opción nueva en Configuración > General hace que Archivo >
   Salir lo termine todo, como antes.
+- Corregido: en una ventana de pestañas sin documento abierto, Ctrl+Q (y
+  las demás teclas de la ventana) no hacía nada: el foco se quedaba en la
+  ventana de pestañas, fuera de la pestaña.
 
 ## 1.35.0 — 2026-11-30
 

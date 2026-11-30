@@ -3732,6 +3732,12 @@ the windows only, and the program goes on waiting in the tray; the tray's
 own Quit ends it. A setting in Settings > General, 'File > Quit also ends
 the program in the background', gives the old behaviour back.
 
+Then I found that Ctrl+Q did nothing in a window of tabs with no document
+open. The keys of a tab act only where the focus is, inside it; an empty tab
+hides its page and shows the start screen, so the page couldn't take the
+focus, and it stayed on the window of tabs. Now the focus goes to the start
+screen's list, or to the tab's own window when the list is hidden.
+
 Testing
 -------
 

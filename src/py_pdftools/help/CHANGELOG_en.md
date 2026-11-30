@@ -17,6 +17,9 @@ Debian package, the RPM, the wheel and the source, are on
   running in the background: it goes on waiting in the tray, whose Quit
   ends it. A new setting in Settings > General makes File > Quit end it all,
   as before.
+- Fixed: in a window of tabs with no document open, Ctrl+Q (and the other
+  keys of the window) did nothing: the focus stayed on the window of tabs,
+  outside the tab.
 
 ## 1.35.0 — 2026-11-30
 

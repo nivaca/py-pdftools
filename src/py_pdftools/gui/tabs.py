@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QCheckBox, QMainWindow, QMenu, QMessageBox, QSplitter, QTabWidget
+from PySide6.QtWidgets import QCheckBox, QMainWindow, QMenu, QMessageBox, QSplitter, QTabWidget, QWidget
 
 from ..core import config
 from ..core.interface import ntr, tr
@@ -82,6 +82,8 @@ class TabHost(QMainWindow):
         tabs.setMovable(True)
         tabs.tabCloseRequested.connect(lambda i, t=tabs: t.widget(i).close())
         tabs.currentChanged.connect(lambda _i: self._title())
+        # (the tab put in front takes the focus: its shortcuts act only inside it)
+        tabs.currentChanged.connect(lambda _i, t=tabs: t.currentWidget() is not None and focus_inside(t.currentWidget()))
         tabs.tabBar().setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tabs.tabBar().customContextMenuRequested.connect(lambda pos, t=tabs: self._menu(t, pos))
         tabs.tabBar().setElideMode(Qt.TextElideMode.ElideRight)  # (long names shortened at the end)
@@ -147,7 +149,7 @@ class TabHost(QMainWindow):
         self.show()
         self.raise_()
         self.activateWindow()
-        win.canvas.setFocus()
+        focus_inside(win)
         self._title()
 
     def take(self, win):
@@ -372,6 +374,26 @@ def apply_tab_bars():
     """The setting of the tabbars, in every window of tabs (when it changes)."""
     for host in list(_HOSTS):
         host.tab_bars()
+
+
+def focus_inside(win):
+    """The focus given to WIN's page (or to WIN itself, empty: its page is hidden then), never left on the window
+    of tabs, where the shortcuts of the tab (Ctrl+Q among them) don't reach."""
+    if win.canvas.isVisibleTo(win):
+        # (shown, or to be shown with the tab: Qt gives it the focus then)
+        win.canvas.setFocus()
+        return
+    # Sin documento la vista está oculta: el foco va a la pantalla de inicio (su lista), como en una ventana sola
+    start = win.__dict__.get("start")
+    if start is not None and start.isVisibleTo(win):
+        target = next((w for w in start.findChildren(QWidget)
+                       if w.focusPolicy() & Qt.FocusPolicy.TabFocus and w.isVisibleTo(win)), None)
+        if target is not None:
+            target.setFocus()
+            return
+    # (nothing there takes it: the window of the tab itself, so that its shortcuts still act)
+    win.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+    win.setFocus()
 
 
 def keep_shortcuts_inside(win, part=None):

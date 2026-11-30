@@ -113,3 +113,25 @@ def test_it_asks_before_the_empty_one_comes(pdfs, in_tab):
     assert asked == [[]]
     left = open_ones()
     assert len(left) == 1 and left[0] is not win and left[0].path is None
+
+
+def test_ctrl_q_in_an_empty_tab(pdfs, monkeypatch):
+    """An empty window as a tab (no document: the page hidden, the start screen in its place) keeps the focus
+    inside the tab, so that Ctrl+Q reaches Quit; it was left on the window of tabs, where the key did nothing."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from py_pdftools.gui.tabs import open_in_tab
+
+    win = open_in_tab(None)
+    host = win.host
+    host.activateWindow()
+    QApplication.processEvents()
+    focused = QApplication.focusWidget()
+    assert focused is not None and win.isAncestorOf(focused) or focused is win
+    asked = []
+    monkeypatch.setattr(win, "quit_program", lambda: asked.append(1) or True)
+    win.a_quit.triggered.disconnect()
+    win.a_quit.triggered.connect(lambda _=False: win.quit_program())
+    QTest.keyClick(focused, Qt.Key.Key_Q, Qt.KeyboardModifier.ControlModifier)
+    assert asked == [1]
