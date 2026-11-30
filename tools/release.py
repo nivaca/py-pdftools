@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Publica una versión de py-pdftools en GitHub (con gh) y en Codeberg (con
-tea): la etiqueta vVERSION (la versión de pyproject.toml), firmada, con la rueda, el
+"""Publica una versión de py-pdftools en GitHub (con gh) y en Codeberg (por su
+API, con tools/codeberg.py): la etiqueta vVERSION (la versión de pyproject.toml), firmada, con la rueda, el
 paquete fuente, un ZIP del código fuente, la AppImage, el paquete de Debian y el RPM firmado adjuntos (el RPM
 también va a Copr), cada uno con su firma (FILE.asc), con SHA256SUMS y su firma, y con la clave
 pública que los comprueba todos; y (--pypi) la rueda y el paquete fuente en PyPI.
@@ -22,7 +22,7 @@ En orden, y cada paso solo si hace falta:
 
 1. comprueba que el repositorio está en main, sin nada pendiente de commit,
    que las versiones coinciden (pyproject.toml, __init__.py y, salvo con
-   --no-rpm, el spec), que las herramientas están instaladas (gh, tea, gpg;
+   --no-rpm, el spec), que las herramientas están instaladas (gh, gpg;
    salvo con --no-rpm, rpmbuild y copr-cli) y que la clave de firma está en gpg;
 2. corre las pruebas (salvo con --no-tests);
 3. hace la rueda y el paquete fuente (uv build), el ZIP del código
@@ -73,7 +73,6 @@ con --zenodo-draft queda como borrador, para publicarlo a mano.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
 import shlex
@@ -205,7 +204,7 @@ class Release:
     # -------------------------------------------------------------- checks
 
     def check(self):
-        tools = ["git", "uv"] + [t for t, f in (("gh", "github"), ("tea", "codeberg")) if f in self.forges]
+        tools = ["git", "uv"] + (["gh"] if "github" in self.forges else [])  # (Codeberg: its API, tools/codeberg.py)
         tools += ["gpg"]
         if self.args.rpm:
             tools += ["rpmbuild", "rpmsign"] + ([] if self.args.no_copr else ["copr-cli"])
@@ -321,29 +320,24 @@ class Release:
                       "--verify-tag", *self.notes(True), "--repo", repo)
 
     def codeberg(self, repo: str):
-        where = ["--repo", repo, "--login", self.args.tea_login]
-        releases = self.tea_json("releases", "ls", "--limit", "50", *where)
-        if any(TAG in (r.get("tagname"), r.get("tag")) for r in releases):
-            names = {a.get("name") for a in self.tea_json("releases", "assets", "ls", TAG, *where)}
-            old = [Path(f).name for f in self.files if Path(f).name in names]
-            if old:
-                self.plan("Codeberg: remove the files of the same name (tea cannot replace them)", "tea",
-                          "releases", "assets", "delete", TAG, *old, "--confirm", *where)
-            self.plan("Codeberg: attach the files to the release", "tea", "releases", "assets", "create", TAG,
-                      *self.files, *where)
-        else:
-            assets = [a for f in self.files for a in ("--asset", f)]
-            self.plan("Codeberg: make the release", "tea", "releases", "create", "--tag", TAG, "--title", TITLE,
-                      *self.notes(False), *assets, *where)
+        """The release on Codeberg, through its API (tools/codeberg.py), not tea: tea timed out on the TLS
+        handshake, broke its JSON and couldn't replace a file. Files of the same name already there are
+        replaced."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        import codeberg
 
-    def tea_json(self, *command) -> list[dict]:
-        """The rows tea gives in JSON, with its keys made plain ("tag-_name" is tagname)."""
-        out = self.read("tea", *command, "--output", "json")
         try:
-            rows = json.loads(out or "[]")
-        except ValueError:
-            sys.exit(f"release.py: tea {' '.join(command)}: not JSON: {out[:200]}")
-        return [{re.sub("[^a-z]", "", k.lower()): v for k, v in r.items()} for r in rows]
+            exists = codeberg.release(repo, TAG) is not None
+        except codeberg.CodebergError as e:
+            sys.exit(f"release.py: Codeberg: {e}")
+        tool = [sys.executable, "tools/codeberg.py", "--repo", repo]
+        if exists:
+            self.plan("Codeberg: attach the files to the release (replacing those of the same name)", *tool,
+                      "upload", TAG, *self.files)
+        else:
+            notes = (["--notes-file", self.args.notes_file] if self.args.notes_file
+                     else ["--notes", self.args.notes] if self.args.notes else [])
+            self.plan("Codeberg: make the release", *tool, "create", TAG, "--title", TITLE, *notes, *self.files)
 
     def copr(self):
         if self.args.no_build and not (ROOT / srpm()).is_file():
@@ -358,7 +352,7 @@ class Release:
         """--installers: those of Windows and macOS, from the release on GitHub (made by installers.yml) to
         the one on Codeberg, each signed here, with the signatures attached to both."""
         self.forges = ["github", "codeberg"]
-        for tool in ("gh", "tea", "gpg"):
+        for tool in ("gh", "gpg"):
             if not shutil.which(tool):
                 sys.exit(f"release.py: {tool} is not installed")
         key = signing_key()
@@ -478,7 +472,6 @@ def main(argv=None):
     parser.add_argument("--installers", action="store_true",
                         help="only sign the installers for Windows and macOS (made on GitHub by installers.yml) "
                              "and copy them, with their signatures, to the release on Codeberg")
-    parser.add_argument("--tea-login", default="codeberg", help="the login of tea for Codeberg (default: codeberg)")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload build/zenodo/ to Zenodo (by default it is uploaded and "
                              "published, with the token in $ZENODO_TOKEN or the keyring)")

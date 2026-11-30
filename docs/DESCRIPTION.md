@@ -3677,6 +3677,19 @@ says the names the parts will get, worked out as they are chosen with the
 same functions that write them, but for the split by size, whose parts are
 measured only as they are written.
 
+129. Codeberg through its API
+-----------------------------
+
+Releasing 1.33.0, the tool for Codeberg, tea, timed out again and again on
+the handshake of TLS, gave JSON whose keys were broken ("tag-_name"), and
+couldn't replace a file, so that a file had to be deleted first. The release
+script reaches Codeberg now through its API, with a small script of its own
+(tools/codeberg.py, the standard library only): it says whether a release is
+there, makes one with its notes and files, and attaches files, replacing
+those of the same name; each request is tried again for a while if the
+network fails. The token is that of tea's configuration, or CODEBERG_TOKEN.
+Tests check what it would ask, with the network replaced.
+
 Testing
 -------
 
