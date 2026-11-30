@@ -58,6 +58,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   división, páginas exportadas, la copia de un formulario...) dice adónde
   fue en un aviso con Abrir en una pestaña y Mostrar en la carpeta, en
   lugar de una sola línea de la barra de estado.
+- Con Configuración > Aspecto > Mostrar un consejo, las tres primeras
+  veces que se elige una herramienta una línea sobre las páginas dice qué
+  hacen con ella el ratón y las teclas (Mayús, Ctrl, Alt, Espacio...).
 
 ## 1.33.0 — 2026-11-30
 

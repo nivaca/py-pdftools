@@ -53,6 +53,9 @@ Debian package, the RPM, the wheel and the source, are on
 - A copy made (smaller, for printing, the parts of a split, pages exported,
   a form's copy...) says where it went in a notice with Open in a tab and
   Show in the folder, instead of a line of the status bar alone.
+- With Settings > Appearance > Show a hint, the first three times a tool is
+  chosen a line over the pages says what the mouse and the keys do with it
+  (Shift, Ctrl, Alt, Space...).
 
 ## 1.33.0 — 2026-11-30
 

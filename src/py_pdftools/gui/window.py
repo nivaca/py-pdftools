@@ -1584,7 +1584,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.selected = [i for i in self.selected if mode.owns(self.annotations[i])]
         # Se vuelve a Seleccionar: la herramienta anterior podía ser de otro modo, cuyas acciones quedan desactivadas.
         self.set_tool("select")
-        mode.entered()
+        # (la herramienta que el modo elige no dice su consejo: lo dice el modo)
+        self._quiet_tool_hint = True
+        try:
+            mode.entered()
+        finally:
+            self._quiet_tool_hint = False
         self.settings.setValue("mode", key)
         self.refresh()
         from .access import name_widgets
@@ -3011,6 +3016,40 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         if tool in ("polygon", "polyline"):
             self.status(tr("Click each point; double-click, press Enter or click the first point to end; Escape "
                            "gives it up"))
+        self._tool_hint(tool)
+
+    # Lo que hace cada herramienta con el ratón y las teclas que no se ven (como los mensajes de Okular)
+    TOOL_HINTS = {
+        "zoomarea": N_("Drag a frame around what to see closer; a click zooms in there."),
+        "snapshot": N_("Drag a frame around the part of the page to copy as a picture."),
+        "magnifier": N_("Hold the button down on a page: a lens shows that part closer."),
+        "selecttext": N_("Drag over the text to select it; Alt and a drag take a column; a double click takes a "
+                         "word, a triple click a line."),
+        "hand": N_("Drag the pages to move them; with any tool, Space held gives the Hand for a moment."),
+        "note": N_("Click where the note goes; drag a box to set the size of its window."),
+        "redact": N_("Drag over text to mark it for redaction; elsewhere, or with Ctrl, a box is drawn."),
+        "rect": N_("Drag to draw; Shift makes it square, Ctrl draws it from its centre."),
+        "ellipse": N_("Drag to draw; Shift makes it round, Ctrl draws it from its centre."),
+        "line": N_("Drag to draw; Shift keeps it at steps of 15°."),
+        "arrow": N_("Drag to draw; Shift keeps it at steps of 15°."),
+        "eraser": N_("Drag over annotations to erase them; on a drawing, only what it touches."),
+    }
+    TOOL_HINT_TIMES = 3  # (each tool's hint, only its first times)
+
+    def _tool_hint(self, tool: str) -> None:
+        """The hint of TOOL over the pages, its first few times, if the hints are on (Settings > Appearance)."""
+        text = self.TOOL_HINTS.get(tool)
+        if not text or not appearance.value("hints") or getattr(self, "_quiet_tool_hint", False):
+            return
+        try:
+            shown = json.loads(str(self.settings.value("tool_hints", "{}")))
+        except ValueError:
+            shown = {}
+        if shown.get(tool, 0) >= self.TOOL_HINT_TIMES:
+            return
+        shown[tool] = shown.get(tool, 0) + 1
+        self.settings.setValue("tool_hints", json.dumps(shown))
+        self.hint.show_text(tr(text))
 
     def replace(self, index: int, annotation: Annotation):
         """ANNOTATION in the place of the one at INDEX (moved, resized...)."""

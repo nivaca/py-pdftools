@@ -3568,6 +3568,12 @@ method that says it in the same notice, with Open in a tab, for a PDF not
 open already, and Show in the folder. Saving the document itself kept its
 plain line: a notice at each Ctrl+S would be a nuisance.
 
+The fourteenth, from Okular: the tools hide gestures no one finds alone (Alt
+and a drag for a column, Space for the Hand, a box dragged with a note,
+Shift and Ctrl while drawing). The first three times a tool is chosen, a
+line over the pages now says them. The tips of the modes are off at first,
+as I chose long ago, and these go with them: the same setting turns both on.
+
 Testing
 -------
 

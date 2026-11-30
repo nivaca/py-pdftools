@@ -18076,4 +18076,48 @@ Should the saved PDF also contain the annotations?</en>
     <en>Show in the folder</en>
     <tr>Mostrar en la carpeta</tr>
   </text>
+  <text>
+    <en>Click where the note goes; drag a box to set the size of its window.</en>
+    <tr>Haga clic donde va la nota; arrastre un recuadro para fijar el tamaño de su ventana.</tr>
+  </text>
+  <text>
+    <en>Drag a frame around the part of the page to copy as a picture.</en>
+    <tr>Arrastre un marco alrededor de la parte de la página que se copiará como imagen.</tr>
+  </text>
+  <text>
+    <en>Drag a frame around what to see closer; a click zooms in there.</en>
+    <tr>Arrastre un marco alrededor de lo que quiere ver más de cerca; un clic acerca allí.</tr>
+  </text>
+  <text>
+    <en>Drag over annotations to erase them; on a drawing, only what it touches.</en>
+    <tr>Arrastre sobre las anotaciones para borrarlas; en un dibujo, solo lo que toca.</tr>
+  </text>
+  <text>
+    <en>Drag over text to mark it for redaction; elsewhere, or with Ctrl, a box is drawn.</en>
+    <tr>Arrastre sobre el texto para marcarlo para censurar; en otro lugar, o con Ctrl, se dibuja un recuadro.</tr>
+  </text>
+  <text>
+    <en>Drag over the text to select it; Alt and a drag take a column; a double click takes a word, a triple click a line.</en>
+    <tr>Arrastre sobre el texto para seleccionarlo; Alt y un arrastre toman una columna; un doble clic toma una palabra, un triple clic una línea.</tr>
+  </text>
+  <text>
+    <en>Drag the pages to move them; with any tool, Space held gives the Hand for a moment.</en>
+    <tr>Arrastre las páginas para moverlas; con cualquier herramienta, mantener Espacio da la Mano por un momento.</tr>
+  </text>
+  <text>
+    <en>Drag to draw; Shift keeps it at steps of 15°.</en>
+    <tr>Arrastre para dibujar; Mayús la mantiene en pasos de 15°.</tr>
+  </text>
+  <text>
+    <en>Drag to draw; Shift makes it round, Ctrl draws it from its centre.</en>
+    <tr>Arrastre para dibujar; Mayús la hace redonda, Ctrl la dibuja desde su centro.</tr>
+  </text>
+  <text>
+    <en>Drag to draw; Shift makes it square, Ctrl draws it from its centre.</en>
+    <tr>Arrastre para dibujar; Mayús lo hace cuadrado, Ctrl lo dibuja desde su centro.</tr>
+  </text>
+  <text>
+    <en>Hold the button down on a page: a lens shows that part closer.</en>
+    <tr>Mantenga pulsado el botón sobre una página: una lupa muestra esa parte más de cerca.</tr>
+  </text>
 </interface>
