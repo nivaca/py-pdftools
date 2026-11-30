@@ -3490,6 +3490,12 @@ it uses, less when it repeats them, and an eye in the field shows what was
 typed in both fields of that password. The eye needed two icons of the
 program's own, for themes that lack them.
 
+The fifth, from Sioyek and SumatraPDF: most mice have two buttons on their
+side, Back and Forward, which did nothing here. One filter of events, for
+the whole application, now takes them over any part of a window (the pages,
+a panel, the thumbnails) and gives them to the history of jumps, as Alt+Left
+and Alt+Right.
+
 Testing
 -------
 

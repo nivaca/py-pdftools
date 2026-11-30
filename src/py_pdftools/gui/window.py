@@ -348,6 +348,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._build_form()
         self._build_menus()
         self._build_modes()
+        from . import sidebuttons
+
+        sidebuttons.install()  # (los botones Atrás y Adelante del ratón: el historial de saltos)
         commandkeys.apply(self)  # (las teclas de las órdenes cambiadas en Configuración > Atajos)
         self._init_toolbars()  # (antes de _restore: las barras añadidas por el usuario también se colocan)
         self._restore()

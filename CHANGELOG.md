@@ -20,6 +20,8 @@ Debian package, the RPM, the wheel and the source, are on
   program is started again.
 - Protect with passwords: a bar under each password says how strong it is
   as it is typed, and an eye in its field shows what was typed.
+- The mouse's side buttons (Back and Forward) go back and forth through the
+  places jumped to, as Alt+Left and Alt+Right, anywhere in the window.
 
 ## 1.33.0 — 2026-11-30
 

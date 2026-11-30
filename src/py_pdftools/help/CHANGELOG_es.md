@@ -21,6 +21,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   diálogo, también al volver a abrir el programa.
 - Proteger con contraseñas: una barra bajo cada contraseña dice qué tan
   sólida es mientras se escribe, y un ojo en su campo muestra lo escrito.
+- Los botones laterales del ratón (Atrás y Adelante) recorren los lugares
+  a los que se saltó, como Alt+Izquierda y Alt+Derecha, en cualquier parte
+  de la ventana.
 
 ## 1.33.0 — 2026-11-30
 
