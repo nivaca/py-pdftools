@@ -238,8 +238,9 @@ def any_window_shown() -> bool:
     return any(w.isVisible() for w in (*_WINDOWS, *_HOSTS))
 
 
-def quit_all() -> bool:
-    """Close every window (each asks about what is not saved), then end the program. False if one stayed."""
+def quit_all(windows_only: bool = False) -> bool:
+    """Close every window (each asks about what is not saved), then end the program; with WINDOWS_ONLY, and the
+    program in the background, it goes on running there (its tray icon stays). False if one stayed."""
     from PySide6.QtWidgets import QApplication
 
     from .tabs import may_close_many
@@ -259,6 +260,9 @@ def quit_all() -> bool:
                 return False
     finally:
         _QUITTING = False
+    # (en segundo plano y solo las ventanas: el programa sigue, con su icono en la bandeja)
+    if windows_only and _INSTANCE is not None and _INSTANCE.server is not None:
+        return True
     if _INSTANCE is not None:
         _INSTANCE.stop()
     QApplication.instance().quit()

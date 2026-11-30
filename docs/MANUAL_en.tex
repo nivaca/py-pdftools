@@ -398,8 +398,10 @@ an icon in the tray of the desktop (where the desktop has one), and a
 window ready for the next document, hidden. Running
 \texttt{py-pdftools-gui} again, or opening a PDF from the file manager,
 then shows that window in a few hundredths of a second. The icon of the
-tray opens a window or ends the program; \menu{File\then Quit}
-(\key{Ctrl+Q}) ends it too. \texttt{py-pdftools-gui --no-tray} starts a
+tray opens a window or ends the program. \menu{File\then Quit}
+(\key{Ctrl+Q}) closes the windows only, and the program goes on waiting in
+the tray; with \menu{Settings\then General\then File > Quit also ends the
+program in the background} ticked, it ends it too. \texttt{py-pdftools-gui --no-tray} starts a
 program of its own that time, whatever the setting says: it doesn't go
 into the background, doesn't hand its files to the program running, and
 ends with its last window; the setting stays as it is. It serves to try a

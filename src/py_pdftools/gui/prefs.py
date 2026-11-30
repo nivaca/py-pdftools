@@ -112,8 +112,19 @@ class SettingsDialog(QDialog):
         self.background.setChecked(instance.enabled())
         self.background.setToolTip(tr("When the last window is closed, py-pdftools goes on running (with an "
                                       "icon in the tray, where there is one), and opens the next document at "
-                                      "once. File > Quit ends it."))
+                                      "once. The tray's Quit ends it."))
         form.addRow("", self.background)
+        # Qué hace Archivo > Salir con el programa en segundo plano: cerrar las ventanas, o terminarlo todo
+        self.quit_all = QCheckBox(tr("File > Quit also ends the program in the background (and its tray icon)"))
+        try:
+            self.quit_all.setChecked(bool(config.get("quit_ends_all")))
+        except config.ConfigError:
+            pass
+        self.quit_all.setToolTip(tr("Unchecked, File > Quit (Ctrl+Q) closes the windows only, and py-pdftools "
+                                    "goes on waiting in the tray; the tray's Quit ends it"))
+        self.quit_all.setEnabled(self.background.isChecked())
+        self.background.toggled.connect(self.quit_all.setEnabled)
+        form.addRow("", self.quit_all)
         from . import autostart
 
         self.login = QCheckBox(tr("Start at login, in the system tray: the first document opens at once too"))
@@ -1279,6 +1290,12 @@ class SettingsDialog(QDialog):
             QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
         # (running in the background: kept in the configuration file, and in effect at once)
         from . import background, instance
+
+        try:
+            if self.quit_all.isChecked() != bool(config.get("quit_ends_all")):
+                config.set("quit_ends_all", self.quit_all.isChecked())
+        except (OSError, config.ConfigError) as e:
+            QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
 
         on = self.background.isChecked()
         if on != instance.enabled():

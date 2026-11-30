@@ -3726,6 +3726,12 @@ part at hand. Zoomed in, the wheel and a drag move about the page, a click
 still turns it (on letting go, so that a drag isn't taken for one), and the
 next page keeps the zoom, from its top.
 
+File > Quit ended the program running in the background too, with its tray
+icon, so the next document had to wait for a full start again. Now it closes
+the windows only, and the program goes on waiting in the tray; the tray's
+own Quit ends it. A setting in Settings > General, 'File > Quit also ends
+the program in the background', gives the old behaviour back.
+
 Testing
 -------
 

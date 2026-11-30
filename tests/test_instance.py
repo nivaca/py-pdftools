@@ -123,7 +123,21 @@ def test_quit_and_the_setting(app, tmp_path, monkeypatch):
     assert config.get("background") is True and gui._INSTANCE.server is not None
     quits = []
     monkeypatch.setattr(app, "quit", lambda: quits.append(1))
+    # File > Quit: the windows only; the program goes on in the background (its tray icon too)
+    assert dialog.quit_all.isEnabled() and not dialog.quit_all.isChecked()
+    assert win.quit_program() and quits == [] and not win.isVisible() and gui._INSTANCE.server is not None
+    # Con la casilla de Configuración, Salir lo termina todo
+    win = gui.open_window(pdf(tmp_path / "other.pdf"))
+    dialog = SettingsDialog(win.prefs, win)
+    dialog.quit_all.setChecked(True)
+    dialog.accept()
+    assert config.get("quit_ends_all") is True
     assert win.quit_program() and quits == [1] and not win.isVisible() and gui._INSTANCE.server is None
+    # (the tray's Quit always ends it all)
+    config.set("quit_ends_all", False)
+    gui.background(True)
+    gui._INSTANCE.quit_all()
+    assert quits == [1, 1] and gui._INSTANCE.server is None
 
 
 def test_the_name_of_the_socket(monkeypatch, tmp_path):

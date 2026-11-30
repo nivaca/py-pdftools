@@ -9909,8 +9909,16 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Salir de py-pdftools</tr>
   </text>
   <text>
-    <en>When the last window is closed, py-pdftools goes on running (with an icon in the tray, where there is one), and opens the next document at once. File &gt; Quit ends it.</en>
-    <tr>Al cerrar la última ventana, py-pdftools sigue funcionando (con un icono en la bandeja, donde la hay) y abre el siguiente documento al instante. Archivo &gt; Salir lo termina.</tr>
+    <en>File &gt; Quit also ends the program in the background (and its tray icon)</en>
+    <tr>Archivo &gt; Salir termina también el programa en segundo plano (y su icono de la bandeja)</tr>
+  </text>
+  <text>
+    <en>Unchecked, File &gt; Quit (Ctrl+Q) closes the windows only, and py-pdftools goes on waiting in the tray; the tray's Quit ends it</en>
+    <tr>Sin marcar, Archivo &gt; Salir (Ctrl+Q) cierra solo las ventanas, y py-pdftools sigue esperando en la bandeja; lo termina Salir, en el menú de la bandeja</tr>
+  </text>
+  <text>
+    <en>When the last window is closed, py-pdftools goes on running (with an icon in the tray, where there is one), and opens the next document at once. The tray's Quit ends it.</en>
+    <tr>Al cerrar la última ventana, py-pdftools sigue funcionando (con un icono en la bandeja, donde la hay) y abre el siguiente documento al instante. Lo termina Salir, en el menú de la bandeja.</tr>
   </text>
   <text>
     <en>py-pdftools (in the background)</en>

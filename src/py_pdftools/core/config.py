@@ -28,6 +28,8 @@ from pathlib import Path
 ENV = "PY_PDFTOOLS_CONFIG"
 SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name: default (show_document: Impose)
             "background": False,  # (background: keep running after the last window, see gui/instance.py)
+            # (quit_ends_all: File > Quit ends the program running in the background too, not only the windows)
+            "quit_ends_all": False,
             # (Settings > Performance: see gui/performance.py)
             "memory": "normal", "transparency": True, "text_antialias": True, "graphics_antialias": True,
             "smooth": True,  # (smooth: zooming and the wheel animated, see gui/scrolling.py)

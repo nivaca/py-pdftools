@@ -815,7 +815,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             # (sin menú: las pestañas las toman con keep_shortcuts_inside, como las demás teclas)
             self.addAction(act)
             self.tab_actions.append(act)
-        # Quit ends the program, also when it keeps running in the background (see instance.py).
+        # Quit closes the windows; the program in the background goes on, unless the settings say otherwise.
         # (Alt+F4 also ends it all, not only this window; Ctrl+Q stays)
         self.a_quit = self._action(m, tr("Quit"), self.quit_program,
                                    _keys(QKeySequence.StandardKey.Quit, "Ctrl+Q", "Alt+F4"))
@@ -1864,9 +1864,16 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         appearance.apply_icons()
 
     def quit_program(self) -> bool:
+        """File > Quit: every window closed; the program in the background goes on, in the tray, unless Settings >
+        General says Quit ends it too (the tray's own Quit always ends it)."""
+        from ..core import config
         from . import quit_all
 
-        return quit_all()
+        try:
+            ends_all = bool(config.get("quit_ends_all"))
+        except config.ConfigError:
+            ends_all = False
+        return quit_all(windows_only=not ends_all)
 
     def keep_arrangement(self):
         """Keep the arrangement of the window in the mode on (its toolbars and panels, where they are and which

@@ -4,7 +4,8 @@ desktop has one) to open a window again or quit; and py-pdftools-gui, started ag
 asked to open to the program running (through a local socket), which opens them at once, instead of
 starting another one.
 
-File > Quit (and the tray's Quit) ends it, after each window has asked about what is not saved.
+The tray's Quit ends it, after each window has asked about what is not saved; File > Quit closes the windows
+only, unless Settings > General says it ends the program too (the setting 'quit_ends_all').
 """
 
 from __future__ import annotations

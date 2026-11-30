@@ -409,8 +409,11 @@ memoria, con un icono en la bandeja del escritorio (donde el escritorio
 tenga una) y una ventana preparada, oculta, para el próximo documento.
 Volver a ejecutar \texttt{py-pdftools-gui}, o abrir un PDF desde el gestor
 de archivos, muestra entonces esa ventana en unas centésimas de segundo. El
-icono de la bandeja abre una ventana o termina el programa; también lo
-termina \menu{Archivo\then Salir} (\key{Ctrl+Q}). \texttt{py-pdftools-gui
+icono de la bandeja abre una ventana o termina el programa.
+\menu{Archivo\then Salir} (\key{Ctrl+Q}) cierra solo las ventanas, y el
+programa sigue esperando en la bandeja; si está marcada
+\menu{Configuración\then General\then Archivo > Salir termina también el
+programa en segundo plano}, lo termina también. \texttt{py-pdftools-gui
 --no-tray} arranca esa vez un programa propio, diga lo que diga la opción: no
 pasa a segundo plano, no entrega sus archivos al programa que ya corre y
 termina con su última ventana; la opción queda como está. Sirve para probar
