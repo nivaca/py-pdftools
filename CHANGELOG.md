@@ -65,6 +65,9 @@ Debian package, the RPM, the wheel and the source, are on
 - A document opened says what it holds that a hidden panel would show
   (attached files, bookmarks, layers, digital signatures), in a notice
   with a button for each; once a session.
+- A file opened from a temporary folder (a mail attachment, /tmp, an
+  attachment opened from a PDF) is warned of, with Save as…: the folder
+  may be emptied.
 
 ## 1.33.0 — 2026-11-30
 

@@ -3597,6 +3597,11 @@ names what it holds that a hidden panel would show, with a button to open
 each, and Validate… for the signatures, whose checking takes a moment and so
 is left to be asked for; it is shown once a session for each file.
 
+The eighteenth, from SumatraPDF: a PDF opened from a mail attachment, from
+the browser's downloads in /tmp, or an attachment opened from another PDF
+lives in a folder the system may empty, and the annotations saved in it go
+with it. The notice of the opening now warns of it first, with Save as…
+
 Testing
 -------
 

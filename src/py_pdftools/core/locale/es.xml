@@ -18176,4 +18176,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} layers</en>
     <tr>{count} capas</tr>
   </text>
+  <text>
+    <en>This file is in a temporary folder, which may be emptied: save it elsewhere to keep it and what you do with it.</en>
+    <tr>Este archivo está en una carpeta temporal, que puede vaciarse: guárdelo en otro lugar para conservarlo, y lo que haga con él.</tr>
+  </text>
 </interface>

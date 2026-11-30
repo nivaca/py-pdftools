@@ -276,6 +276,25 @@ class EscapeToDocument(QObject):
             return True
         return False
 
+
+def in_temporary_folder(path: Path) -> bool:
+    """Whether PATH is in a folder that the system may empty: the temporary folder (/tmp, /var/tmp, that of Windows
+    and macOS), or that of an attachment opened from a PDF (inside the temporary folder too)."""
+    import tempfile
+
+    try:
+        here = path.resolve()
+    except OSError:
+        return False
+    folders = {Path(tempfile.gettempdir()), Path("/tmp"), Path("/var/tmp")}
+    for folder in folders:
+        try:
+            if here.is_relative_to(folder.resolve()):
+                return True
+        except OSError:
+            continue
+    return False
+
 class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
@@ -3209,6 +3228,13 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             return False
         seen.add(key)
         parts, actions = [], []
+        # Un archivo en una carpeta temporal (un adjunto de correo, lo que el navegador deja en /tmp, un adjunto
+        # abierto de otro PDF) puede borrarse, y lo hecho con él: Guardar como… lo pone a salvo (como SumatraPDF)
+        warning = ""
+        if in_temporary_folder(Path(path)):
+            warning = tr("This file is in a temporary folder, which may be emptied: save it elsewhere to keep it "
+                         "and what you do with it.")
+            actions.append((tr("Save as…"), lambda: self.save_as_dialog()))
         attached = len(self.attached_files())
         if attached and not self.attach_dock.isVisible():
             parts.append(ntr("{count} attached file", "{count} attached files", attached))
@@ -3227,9 +3253,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         if signed:
             parts.append(ntr("{count} digital signature", "{count} digital signatures", signed))
             actions.append((tr("Validate…"), lambda: self.signatures_dialog()))
-        if not parts:
+        if not parts and not warning:
             return False
-        self.notify(tr("This document has {things}.", things=", ".join(parts)), actions)
+        text = tr("This document has {things}.", things=", ".join(parts)) if parts else ""
+        self.notify((warning + " " + text).strip(), actions)
         return True
 
     def notify(self, text: str, actions=(), error: bool = False) -> None:

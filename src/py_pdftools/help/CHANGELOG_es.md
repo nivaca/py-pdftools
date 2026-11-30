@@ -71,6 +71,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Un documento abierto dice lo que tiene que mostraría un panel oculto
   (archivos adjuntos, marcadores, capas, firmas digitales), en un aviso
   con un botón para cada cosa; una vez por sesión.
+- De un archivo abierto desde una carpeta temporal (un adjunto de correo,
+  /tmp, un adjunto abierto de un PDF) se avisa, con Guardar como…: la
+  carpeta puede vaciarse.
 
 ## 1.33.0 — 2026-11-30
 

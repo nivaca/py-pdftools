@@ -36,3 +36,26 @@ def test_what_the_document_holds(tmp_path, monkeypatch):
         assert w.open_path(path) and not w.notice.isVisible()  # (once a session)
     finally:
         w.close()
+
+
+def test_a_file_in_a_temporary_folder(tmp_path, monkeypatch):
+    """A file opened from a temporary folder (a mail attachment, /tmp) is warned of, with Save as…"""
+    from pathlib import Path
+
+    from py_pdftools.gui.window import MainWindow, in_temporary_folder
+
+    assert in_temporary_folder(tmp_path / "x.pdf")  # (pytest's folders are in the temporary one)
+    assert not in_temporary_folder(Path("/home/someone/Documents/x.pdf"))
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    path = tmp_path / "mail.pdf"
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(path)
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    try:
+        assert w.open_path(path)
+        assert "temporary folder" in w.notice.text.text() and "Save as…" in [b.text() for b in w.notice.buttons]
+    finally:
+        w.close()
