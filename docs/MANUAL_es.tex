@@ -1693,8 +1693,7 @@ bloques de texto, sus imágenes, sus dibujos y grupos de dibujos. El objeto
 bajo el puntero se enmarca en naranja; un clic lo elige (\key{Ctrl} o
 \key{Mayús}+clic añade o quita uno más), y un marco arrastrado alrededor de
 varios los elige todos. Arrastrar los elegidos los mueve; las esquinas de
-una sola imagen, grupo o dibujo le cambian el tamaño, sin cambiar sus
-proporciones. \key{Supr} los borra, las flechas los mueven un punto
+uno solo le cambian el tamaño, sin cambiar sus proporciones. \key{Supr} los borra, las flechas los mueven un punto
 (\key{Mayús}: diez), \key{Escape} los deja, y \key{Ctrl+A} elige todos los
 objetos de la página.
 
@@ -1702,17 +1701,24 @@ El clic derecho ofrece lo demás: copiar la imagen, el texto, o todo como
 imagen; guardar la imagen tal como está guardada en el archivo, o
 reemplazarla por otra; borrar; mover una distancia en milímetros, o cambiar
 el tamaño en porcentaje; el color de relleno, el color y el grosor de la
-línea de los dibujos, y el color del texto; traer una imagen al frente o
-enviarla al fondo; marcar para censurar, tener a la vista como
+línea de los dibujos, y el color del texto; girar o voltear uno; traer al
+frente o enviar al fondo; marcar para censurar, tener a la vista como
 instantánea, leer de nuevo con el OCR, recortar las páginas a ella; elegir
 todos los de la página, o todos los de la misma clase; y las propiedades
 del objeto (su lugar y tamaño, sus fuentes, sus píxeles y su resolución, su
 compresión). Cada cambio es un paso del historial.
 
 Solo cambia lo que dibuja el contenido de la página, en su sitio: nada más
-de la página se toca. El texto puede moverse y cambiar de color, no
-editarse ni escalarse; un dibujo que también recorta lo que sigue no puede
-moverse; y lo que hay dentro de un grupo de dibujos se mueve con el grupo.
+de la página se toca. Un objeto se mueve con lo que es solo suyo: una
+imagen cortada a su marco conserva su marco. Algunas páginas cortan además
+zonas enteras, una columna o el espacio dentro de los márgenes; un objeto
+sacado de una de ellas quedaría oculto, así que se dibuja de nuevo al
+frente, libre de ella, y la barra de estado lo dice. Traído al frente o
+enviado al fondo, un objeto conserva su transparencia y lo que lo cortaba.
+Aquí el texto puede moverse, cambiar de tamaño, girarse y cambiar de color
+(sus palabras se cambian con \menu{Editar texto}, en el modo Editar PDF);
+un dibujo que también recorta lo que sigue no puede moverse; y lo que hay
+dentro de un grupo de dibujos se mueve con el grupo.
 
 \subsection{Buscar y resaltar}
 \label{sec:findmark}
@@ -2519,8 +2525,8 @@ página.
 \menu{Seleccionar objetos}, también en la barra del modo, elige una imagen
 (o un dibujo, un bloque de texto) para moverla, cambiarle el tamaño,
 borrarla o traerla al frente; su clic derecho sustituye una imagen por
-otra, y \menu{Girar o voltear} la gira un cuarto a la derecha o a la
-izquierda o la voltea. \menu{Enlace} dibuja y cambia los enlaces, y
+otra, y \menu{Girar o voltear} gira un objeto un cuarto a la derecha o a
+la izquierda o lo voltea. \menu{Enlace} dibuja y cambia los enlaces, y
 \menu{Propiedades del documento} su título, su autor y lo demás. Los
 formularios tienen su propio panel (sección~\ref{sec:forms}).
 

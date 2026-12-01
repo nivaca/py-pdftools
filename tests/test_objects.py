@@ -68,15 +68,19 @@ def test_moved_deleted_scaled(tmp_path, rotation):
     _, _, ops2, after = found(data)
     for a, b in zip(objs, after):
         assert near(b.rect, (a.rect[0] + 10, a.rect[1] + 20, a.rect[2] + 10, a.rect[3] + 20))
-    # Escalada al doble la imagen, desde su esquina; el texto no se escala
+    # Escalada al doble la imagen, desde su esquina; el texto también se escala
     pdf2 = pikepdf.open(io.BytesIO(data))
     img = after[2]
     x0, y0, x1, y1 = img.rect
     shown = (2, 0, 0, 2, x0 - 2 * x0, y0 - 2 * y0)
     data2 = edited(pdf2, ops2, lambda ed: ed.transform(img, po.user_change(pymupdf.open("pdf", data)[0], shown)))
     assert near(found(data2)[3][2].rect, (x0, y0, x0 + 2 * (x1 - x0), y0 + 2 * (y1 - y0)))
-    with pytest.raises(po.ObjectError):
-        po.Editor(ops2).transform(after[0], po.user_change(doc[0], (2, 0, 0, 2, 0, 0)))
+    t0 = after[0].rect
+    twice = (2, 0, 0, 2, t0[0] - 2 * t0[0], t0[1] - 2 * t0[1])
+    data_t = edited(pikepdf.open(io.BytesIO(data)), ops2,
+                    lambda ed: ed.transform(after[0], po.user_change(pymupdf.open("pdf", data)[0], twice)))
+    big = found(data_t)[3][0]
+    assert big.text == "Hello" and big.rect[2] - big.rect[0] > 1.8 * (t0[2] - t0[0])
     # Borrados: el primer texto y la imagen; lo demás sigue
     data3 = edited(pikepdf.open(io.BytesIO(data)), ops2, lambda ed: (ed.delete(after[0]), ed.delete(after[2])))
     left = found(data3)[3]
@@ -100,10 +104,103 @@ def test_colours_and_stacking(tmp_path):
     assert colours == {"Hello": (1.0, 0.0, 0.0), "World": (0.0, 0.0, 0.0)}  # (the next text as it was)
     kinds = [o.kind for o in found(data)[3]]
     assert kinds[0] == "image" and near(found(data)[3][0].rect, objs[2].rect)  # (drawn first, in its place)
-    with pytest.raises(po.ObjectError):
-        po.Editor(ops).to_front(objs[0])
+    # (el texto también va al frente, con su fuente y su color)
+    data_f = edited(pikepdf.open(sample(tmp_path / "f.pdf")), ops, lambda ed: ed.to_front(objs[0]))
+    last = found(data_f)[3][-1]
+    assert last.text == "Hello" and near(last.rect, objs[0].rect)
+    assert "Hello" in pymupdf.open("pdf", data_f)[0].get_text()
     rows = dict(po.describe(objs[2]))
     assert rows["Pixels"] == "10 × 10" and "dpi" in rows["Resolution"]
+
+
+def written(content: bytes, rect=(0, 0, 400, 300), image=True, gs=False) -> bytes:
+    """A page whose content stream is CONTENT, with an image /Im (red, 10 × 10) and a font /F1 (Helvetica)."""
+    pdf = pikepdf.new()
+    page = pdf.add_blank_page(page_size=rect[2:])
+    res = pikepdf.Dictionary(Font=pikepdf.Dictionary(F1=pikepdf.Dictionary(
+        Type=pikepdf.Name.Font, Subtype=pikepdf.Name.Type1, BaseFont=pikepdf.Name.Helvetica)))
+    if image:
+        res.XObject = pikepdf.Dictionary(Im=pdf.make_stream(b"\xff\x00\x00" * 100, Type=pikepdf.Name.XObject,
+                                                            Subtype=pikepdf.Name.Image, Width=10, Height=10,
+                                                            ColorSpace=pikepdf.Name.DeviceRGB, BitsPerComponent=8))
+    if gs:
+        res.ExtGState = pikepdf.Dictionary(G1=pikepdf.Dictionary(Type=pikepdf.Name.ExtGState, ca=0.5))
+    page.obj.Resources = res
+    page.obj.Contents = pdf.make_stream(content)
+    out = io.BytesIO()
+    pdf.save(out)
+    return out.getvalue()
+
+
+def ink(data: bytes, rect) -> int:
+    """How many dark or coloured pixels the page of DATA has in RECT (at 72 dpi)."""
+    pix = pymupdf.open("pdf", data)[0].get_pixmap(clip=pymupdf.Rect(rect), alpha=False)
+    s = pix.samples
+    return sum(1 for i in range(0, len(s), 3) if s[i] + s[i + 1] + s[i + 2] < 600)
+
+
+def moved(data: bytes, index: int, dx: float, dy: float) -> bytes:
+    """Object INDEX of DATA moved as the window moves it (free of the clips it shares, if it leaves them)."""
+    pdf, doc, ops, objs = found(data)
+    o = objs[index]
+    user = po.user_change(doc[0], po.translation(dx, dy))
+    target = (o.rect[0] + dx, o.rect[1] + dy, o.rect[2] + dx, o.rect[3] + dy)
+    return edited(pdf, ops, lambda ed: ed.to_front(o, True, user) if po.outside(o, target)
+                  else ed.transform(o, user))
+
+
+def test_a_picture_moves_with_its_own_clip():
+    """A picture clipped to its frame (as Google Docs, Chrome and macOS write them) takes its clip with it: it
+    used to stay behind, and the picture vanished."""
+    data = written(b"q 100 100 50 50 re W n q 50 0 0 50 100 100 cm /Im Do Q Q")
+    objs = found(data)[3]
+    assert objs[0].kind == "image" and objs[0].scope is not None and objs[0].clip_box is None
+    after = moved(data, 0, 120, 40)
+    assert ink(after, (222, 192, 268, 238)) > 1500 and ink(after, (100, 150, 150, 200)) == 0
+    # (moverla otra vez cambia el mismo cm: no anida más q … Q)
+    again = moved(after, 0, 10, 0)
+    assert len(found(again)[2]) == len(found(after)[2])
+    assert ink(again, (232, 192, 278, 238)) > 1500
+
+
+def test_out_of_a_shared_clip():
+    """A clip shared with other things (a column, the margins) stays; an object taken out of it is drawn again at
+    the front, free of it, and so still seen."""
+    data = written(b"q 50 50 200 200 re W n /F1 20 Tf BT 60 200 Td (Inside) Tj ET 0 0 1 rg 60 60 40 40 re f Q")
+    objs = found(data)[3]
+    square = objs[1]
+    assert square.kind == "path" and square.clip_box is not None
+    assert not po.outside(square, square.rect) and po.outside(square, (300, 60, 340, 100))
+    after = moved(data, 1, 250, 0)  # (a la derecha, fuera del recorte)
+    assert ink(after, (312, 202, 348, 238)) > 1200  # (fully seen at its new place, out of the clip)
+    assert ink(after, (60, 200, 100, 240)) == 0
+    assert [o.kind for o in found(after)[3]] == ["text", "path"]
+
+
+def test_the_state_a_text_block_leaves():
+    """Text moved inside q … Q: what its block set (the font, the colour) is set again after it, for the text that
+    follows and relies on it."""
+    data = written(b"BT /F1 20 Tf 1 0 0 rg 50 200 Td (First) Tj ET BT 50 100 Td (Second) Tj ET", image=False)
+    after = moved(data, 0, 30, 0)
+    spans = {"".join(chr(c[0]) for c in s["chars"]): s for s in pymupdf.open("pdf", after)[0].get_texttrace()}
+    assert spans["Second"]["size"] == 20 and spans["Second"]["color"] == (1.0, 0.0, 0.0)
+    first = found(after)[3][0]
+    assert first.text == "First" and near(first.rect[:1], (found(data)[3][0].rect[0] + 30,))
+
+
+def test_to_the_front_with_its_clip_and_transparency():
+    """Brought to the front, a picture keeps its clip and its transparency (it was drawn again without them)."""
+    data = written(b"q /G1 gs q 100 100 20 50 re W n q 50 0 0 50 100 100 cm /Im Do Q Q Q 0 g 0 0 400 300 re f",
+                   gs=True)
+    pdf, _, ops, objs = found(data)
+    picture = objs[0]
+    after = edited(pdf, ops, lambda ed: ed.to_front(picture))
+    pix = pymupdf.open("pdf", after)[0].get_pixmap(clip=pymupdf.Rect(105, 160, 115, 170), alpha=False)
+    r, g, b = pix.pixel(5, 5)
+    assert 100 < r < 160 and g < 30  # (red at half over black: its transparency)
+    assert ink(after, (125, 150, 150, 200)) > 300  # (and beside it, the black page: its clip kept)
+    pix2 = pymupdf.open("pdf", after)[0].get_pixmap(clip=pymupdf.Rect(130, 160, 140, 170), alpha=False)
+    assert pix2.pixel(5, 5) == (0, 0, 0)
 
 
 @pytest.fixture

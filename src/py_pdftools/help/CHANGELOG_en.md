@@ -15,6 +15,13 @@ Debian package, the RPM, the wheel and the source, are on
   nothing to show. It comes back with a document, and F7 keeps its setting.
 - Clear the list, on the start screen, asks before forgetting the recent
   documents.
+- Objects of the page moved with Select objects no longer vanish. A
+  picture or a line cut to its own frame, as Google Docs, Chrome and macOS
+  write them, kept its frame behind and disappeared; now it takes it along.
+  An object taken out of an area the page cuts (a column, the margins) is
+  drawn again at the front, free of it. Text can be resized and turned too,
+  and anything brought to the front or sent to the back keeps its
+  transparency and its clip.
 
 ## 1.39.1 — 2026-12-01
 

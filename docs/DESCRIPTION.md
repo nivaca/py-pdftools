@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and thirty-four stages.
+I explain how it was made, in a hundred and thirty-five stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4128,6 +4128,43 @@ as a place on the screen. Where the fingers are at each step is in the
 gesture's hot spot, on the screen, and that is what the program reads now
 on macOS. Touch screens elsewhere keep the centre point, which there is on
 the screen.
+
+135. Objects that kept their place in the drawing
+--------------------------------------------------
+
+A picture moved with Select objects could vanish. In a page made by Google
+Docs the picture sits inside `q … re W* n … Do Q`: a clip cut to its own
+frame, set just before it. The move added a `cm` before the `Do` and left
+the clip where it was, so the picture went out of its own frame and nothing
+of it was seen. Chrome and macOS write their pictures, lines and text the
+same way. To measure it I moved every object of four pages, one from each
+of those programs and one from Firefox, all others taken out, and compared
+the object before and after: the picture of Google Docs, two of Chrome's,
+and most lines of the macOS page failed.
+
+PDFCraft has the answer, and I read how it does it. It never moves an
+object alone. It finds the object's own scope, the outermost `q … Q` that
+draws nothing else, and transforms that whole scope, clips included: a `cm`
+just after its `q`, or the `cm` already there changed, so that a second move
+doesn't nest another `q … Q`. That is now how every object moves, scales and
+turns. Text with no scope of its own is put inside `q cm … Q`, which can't
+go within `BT … ET`; what the block sets inside and the text after it
+relies on (its font, its colours, the leading a `TD` sets) is written again
+after the `Q`. Before, text was moved by a `Td` and by shifting its `Tm`,
+and couldn't be scaled; now it can, and it can be turned.
+
+A clip shared with other things stays, as in PDFCraft: a column of text, or
+the space within the margins (the macOS page cut everything to them, and
+Chrome's page to a border of 29 points). An object dragged out of such an
+area would still be hidden. There PDFCraft does nothing; here the object is
+drawn again at the front of the page, free of that clip, with everything
+else of its state rebuilt, and the status bar says so. Bringing to the
+front and sending to the back use the same rebuilding: before, a picture
+drawn again lost its clip and its transparency (`gs`); now the clips, each
+with its own matrix, the `gs`, the colours, the line and the text state are
+set again, and any object, not only pictures, can be moved in the order.
+After the change the same measure passed on every object of the four pages
+and of a page made by pdfTeX, and no move changed anything else on them.
 
 Testing
 -------

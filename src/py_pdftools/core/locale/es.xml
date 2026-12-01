@@ -17141,10 +17141,6 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Objeto redimensionado</tr>
   </text>
   <text>
-    <en>Only pictures and groups of drawings can be brought to the front or sent to the back</en>
-    <tr>Solo las imágenes y los grupos de dibujos pueden traerse al frente o enviarse al fondo</tr>
-  </text>
-  <text>
     <en>Painted</en>
     <tr>Pintado</tr>
   </text>
@@ -17231,10 +17227,6 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Stroked</en>
     <tr>Trazado</tr>
-  </text>
-  <text>
-    <en>Text can be moved, not scaled</en>
-    <tr>El texto puede moverse, no escalarse</tr>
   </text>
   <text>
     <en>Text colour</en>
@@ -19159,5 +19151,9 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Forget all the recent documents? The files stay where they are.</en>
     <tr>¿Olvidar todos los documentos recientes? Los archivos siguen donde están.</tr>
+  </text>
+  <text>
+    <en>Brought to the front: where it went, the clipping of the page would have hidden it</en>
+    <tr>Traído al frente: donde quedó, la máscara de recorte de la página lo habría ocultado</tr>
   </text>
 </interface>

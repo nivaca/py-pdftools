@@ -89,12 +89,31 @@ class ObjectsMixin:
 
     # ----------------------------------------------------------------- what objecttool.py asks
 
+    def _placed(self, page: int, objects: list[po.PageObject], user: po.Matrix, rects: list[po.Rect],
+                message: str) -> bool:
+        """OBJECTS changed by USER (in the PDF's user space), to end at RECTS. One that would leave the clips it
+        shares with other things (a column, the margins), and so be hidden, is drawn again at the front, free of
+        them (as PDFCraft keeps a clip with what it belongs to)."""
+        freed = {id(o) for o, r in zip(objects, rects) if po.outside(o, r)}
+
+        def change(ed, o, ops):
+            if id(o) in freed:
+                ed.to_front(o, True, user)
+            else:
+                ed.transform(o, user)
+
+        done = self._edit_objects(page, objects, change, message, rects)
+        if done and freed:
+            # (se avisa: el objeto cambió también de lugar en el orden del dibujo)
+            self.status(tr("Brought to the front: where it went, the clipping of the page would have hidden it"))
+        return done
+
     def objects_moved(self, page: int, objects: list[po.PageObject], dx: float, dy: float) -> bool:
         """OBJECTS moved DX, DY points (as the page is shown)."""
         user = po.user_change(self.doc[page], po.translation(dx, dy))
         expected = [(o.rect[0] + dx, o.rect[1] + dy, o.rect[2] + dx, o.rect[3] + dy) for o in objects]
-        return self._edit_objects(page, objects, lambda ed, o, ops: ed.transform(o, user),
-                          ntr("{count} object moved", "{count} objects moved", len(objects)), expected)
+        return self._placed(page, objects, user, expected,
+                            ntr("{count} object moved", "{count} objects moved", len(objects)))
 
     def object_scaled(self, page: int, obj: po.PageObject, old: po.Rect, new: po.Rect) -> bool:
         """OBJ made to fill NEW instead of OLD (as the page is shown)."""
@@ -102,13 +121,13 @@ class ObjectsMixin:
         sy = (new[3] - new[1]) / max(old[3] - old[1], 1e-6)
         shown = (sx, 0.0, 0.0, sy, new[0] - sx * old[0], new[1] - sy * old[1])
         user = po.user_change(self.doc[page], shown)
-        return self._edit_objects(page, [obj], lambda ed, o, ops: ed.transform(o, user), tr("Object resized"), [new])
+        return self._placed(page, [obj], user, [new], tr("Object resized"))
 
     TURNS = {"right": N_("Turn right"), "left": N_("Turn left"), "across": N_("Flip across"),
              "upside": N_("Flip upside down")}
 
     def object_turned(self, page: int, obj: po.PageObject, how: str) -> bool:
-        """OBJ (a picture, a form) turned a quarter right or left about its centre, or flipped (HOW: see TURNS)."""
+        """OBJ turned a quarter right or left about its centre, or flipped (HOW: see TURNS)."""
         x0, y0, x1, y1 = obj.rect
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         # (as the page is shown, y down: x' = a x + c y + e, y' = b x + d y + f)
@@ -119,8 +138,7 @@ class ObjectsMixin:
             half_w, half_h = half_h, half_w
         expected = [(cx - half_w, cy - half_h, cx + half_w, cy + half_h)]
         user = po.user_change(self.doc[page], shown)
-        return self._edit_objects(page, [obj], lambda ed, o, ops: ed.transform(o, user), tr(self.TURNS[how]),
-                                  expected)
+        return self._placed(page, [obj], user, expected, tr(self.TURNS[how]))
 
     def objects_deleted(self, page: int, objects: list[po.PageObject]) -> bool:
         return self._edit_objects(page, objects, lambda ed, o, ops: ed.delete(o),
@@ -145,11 +163,13 @@ class ObjectsMixin:
             menu.addAction(tr("Save as a picture…"), lambda: self.save_area(page, rect))
             if one is not None and one.kind == "image" and one.xref:
                 menu.addAction(tr("Save the picture as it is kept…"), lambda: self.save_picture(one.xref))
+                act = menu.addAction(tr("Replace the picture…"), lambda: self.replace_picture(page, one))
+                act.setEnabled(editable)
+            # (girar o voltear: cualquier objeto que se mueva, también el texto y los dibujos)
+            if one is not None and one.movable:
                 turn = menu.addMenu(tr("Turn or flip"))
                 for how, name in self.TURNS.items():
                     turn.addAction(tr(name), lambda h=how: self.object_turned(page, one, h)).setEnabled(editable)
-                act = menu.addAction(tr("Replace the picture…"), lambda: self.replace_picture(page, one))
-                act.setEnabled(editable)
             menu.addSeparator()
             delete = menu.addAction(tr("Delete"), lambda: self.objects_deleted(page, objects))
             delete.setShortcut("Del")
@@ -169,7 +189,7 @@ class ObjectsMixin:
             text_objs = [o for o in objects if o.kind == "text"]
             if text_objs:
                 menu.addAction(tr("Text colour…"), lambda: self.colour_text(page, text_objs)).setEnabled(editable)
-            stackable = [o for o in objects if o.kind in ("image", "form")]
+            stackable = [o for o in objects if o.movable]
             if stackable:
                 menu.addAction(tr("Bring to front"), lambda: self.restack(page, stackable, True)).setEnabled(editable)
                 menu.addAction(tr("Send to back"), lambda: self.restack(page, stackable, False)).setEnabled(editable)

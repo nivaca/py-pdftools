@@ -1602,7 +1602,7 @@ pictures, its drawings and groups of drawings. The object under the pointer
 is framed in orange; a click chooses it (\key{Ctrl} or \key{Shift}+click
 adds or takes away one more), and a frame dragged round several chooses
 them all. Dragging the objects chosen moves them; the corners of a single
-picture, group or drawing resize it, keeping its proportions. \key{Del}
+one resize it, keeping its proportions. \key{Del}
 deletes them, the arrows move them a point (\key{Shift}: ten), \key{Escape}
 leaves them, and \key{Ctrl+A} chooses every object of the page.
 
@@ -1610,16 +1610,22 @@ The right click offers the rest: copy the picture, the text, or all as a
 picture; save the picture as it is kept in the file, or replace it with
 another; delete; move by a distance in millimetres, or resize in per cent;
 the fill colour, line colour and line width of drawings, and the colour of
-text; bring a picture to the front or send it to the back; mark for
+text; turn or flip one; bring to the front or send to the back; mark for
 redaction, keep in sight as a snapshot, read again by OCR, crop the pages
 to it; choose all on the page, or all of the same kind; and the properties
 of the object (its place and size, its fonts, its pixels and resolution,
 its compression). Each change is one step of the history.
 
 Only what the page's content draws is changed, in place: nothing else of the
-page is touched. Text can be moved and coloured, not edited or scaled; a
-drawing that also clips what follows can't be moved; and what lies inside a
-group of drawings moves with the group.
+page is touched. An object moves with what belongs to it alone: a picture
+cut to its frame keeps its frame. Some pages also cut whole areas, a column
+or the space within the margins; an object taken out of such an area would
+be hidden, so it is drawn again at the front, free of it, and the status bar
+says so. Brought to the front or sent to the back, an object keeps its
+transparency and what cut it. Text can be moved, resized, turned and
+coloured here (its words are changed with \menu{Edit text}, in the mode Edit
+PDF); a drawing that also cuts what follows can't be moved; and what lies
+inside a group of drawings moves with the group.
 
 \subsection{Find and highlight}
 \label{sec:findmark}
@@ -2386,7 +2392,7 @@ others usual), at most half the page wide.
 \menu{Select objects}, on the toolbar of the mode too, chooses a picture
 (or a drawing, a block of text) to move, resize, delete or bring to the
 front; its right click replaces a picture with another, and \menu{Turn or
-flip} turns it a quarter right or left or flips it. \menu{Link} draws and
+flip} turns an object a quarter right or left or flips it. \menu{Link} draws and
 changes the links, and \menu{Document properties} its title, author and
 the rest. Forms have their own panel (section~\ref{sec:forms}).
 

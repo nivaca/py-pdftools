@@ -16,6 +16,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
   tenía nada que mostrar. Vuelve con un documento, y F7 conserva su ajuste.
 - Vaciar la lista, en la pantalla de inicio, pregunta antes de olvidar los
   documentos recientes.
+- Los objetos de la página movidos con Seleccionar objetos ya no
+  desaparecen. Una imagen o una línea cortada a su propio marco, como las
+  escriben Google Docs, Chrome y macOS, dejaba atrás su marco y se
+  ocultaba; ahora lo lleva consigo. Un objeto sacado de una zona que la
+  página corta (una columna, los márgenes) se dibuja de nuevo al frente,
+  libre de ella. El texto también puede cambiar de tamaño y girarse, y lo
+  que se trae al frente o se envía al fondo conserva su transparencia y su
+  recorte.
 
 ## 1.39.1 — 2026-12-01
 

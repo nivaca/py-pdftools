@@ -8,6 +8,14 @@ un trazado, por sus puntos; la de un bloque de texto (BT … ET), por MuPDF, en 
 cada bloque se pone una marca (un trazo pequeño) y se quitan los demás dibujos: los trozos de texto que MuPDF
 encuentra entre una marca y la siguiente (por su número de orden) son de ese bloque.
 
+Mover, escalar o girar un objeto cambia su propio ámbito, como lo hace PDFCraft: el q … Q más externo que lo
+contiene a él solo, con los recortes (W n) puestos dentro, que así se mueven con él; un cm puesto justo después de
+ese q, o el cm que ya estaba allí, cambiado. Sin ámbito propio, el objeto se envuelve en q cm … Q, y el estado que un
+bloque de texto cambiaba por dentro (fuente, colores) se pone otra vez después. Un recorte compartido con otras
+cosas se queda donde está: si el objeto sale de él, deja de verse (la ventana lo avisa). Traer al frente o enviar
+al fondo saca el objeto (o su ámbito) y lo dibuja de nuevo con todo el estado que tenía: recortes, transparencia
+(gs), colores, línea y texto.
+
 Todas las cajas y los desplazamientos van en las coordenadas de la página tal como se muestra (girada si tiene
 /Rotate), como en el lienzo."""
 
@@ -31,6 +39,11 @@ CONSTRUCT = {"m", "l", "c", "v", "y", "re", "h"}
 PAINT = {"S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n"}
 SHOW = {"Tj", "TJ", "'", '"'}
 FILL_COLOUR = {"g", "rg", "k", "cs", "sc", "scn"}
+STROKE_COLOUR = {"G", "RG", "K", "CS", "SC", "SCN"}
+TEXT_STATE = {"Tf", "Tc", "Tw", "Tz", "TL", "Ts", "Tr"}
+LINE_STATE = {"w", "J", "j", "M", "d", "ri", "i"}
+# (lo que un bloque de texto puede cambiar por dentro y sigue valiendo después de él)
+LEAKS = TEXT_STATE | LINE_STATE | FILL_COLOUR | STROKE_COLOUR | {"gs"}
 MARK_WIDTH = 0.0  # (the marks of the text blocks: hairlines)
 
 
@@ -52,14 +65,22 @@ class PageObject:
     clip: bool = False  # a path that also clips (it can't be moved or wrapped)
     text: str = ""  # the text of a text block
     info: dict = dataclasses.field(default_factory=dict)  # for the properties
+    scope: tuple[int, int] | None = None  # its own q … Q: the operators of both (see the module)
+    outer: Matrix = IDENTITY  # the CTM just before that q
+    clip_box: Rect | None = None  # the clips it shares with what else is drawn (a box, as the page is shown)
 
     @property
     def movable(self) -> bool:
-        return not self.clip
+        return not self.clip or self.scope is not None
 
     @property
     def scalable(self) -> bool:
-        return self.kind in ("image", "form", "path", "inline") and not self.clip
+        return self.movable
+
+    @property
+    def unit(self) -> tuple[int, int]:
+        """The operators to take out or draw again: its own scope, or itself."""
+        return self.scope or (self.start, self.end)
 
 
 # ----------------------------------------------------------------- matrices (as PDF writes them: row vectors)
@@ -116,31 +137,49 @@ def _xobjects(pdf_page: pikepdf.Page) -> dict:
 
 
 def scan(pdf_page: pikepdf.Page, ops: list) -> list[PageObject]:
-    """The objects of the operators OPS of PDF_PAGE, their boxes in the PDF's user space (text: none yet)."""
+    """The objects of the operators OPS of PDF_PAGE, their boxes in the PDF's user space (text: none yet), each with
+    its own scope and the clips it shares (see the module)."""
     xobjects = _xobjects(pdf_page)
     out: list[PageObject] = []
-    stack: list[Matrix] = []
+    stack: list[tuple[int, Matrix, int]] = []  # the open q: (its operator, the CTM before it, clips before it)
+    clips: list[Rect] = []  # the clips in force (boxes in user space)
     ctm = IDENTITY
     path_start, points, clip = None, [], False
     text_start = None
+    paints: list[int] = []  # where something is drawn (an object, a shading)
+    pairs: dict[int, int] = {}  # q -> its Q
+    opened: dict[int, list] = {}  # id of an object -> the q open around it, and the clips in force
+
+    def found(obj: PageObject):
+        out.append(obj)
+        paints.append(obj.start)
+        opened[id(obj)] = [list(stack), list(clips)]
+
     for i, op in enumerate(ops):
         if isinstance(op, pikepdf.ContentStreamInlineImage):
-            out.append(PageObject("inline", i, i, box_of(ctm, ((0, 0), (1, 0), (0, 1), (1, 1))), ctm))
+            found(PageObject("inline", i, i, box_of(ctm, ((0, 0), (1, 0), (0, 1), (1, 1))), ctm))
             continue
         name, args = str(op.operator), op.operands
         if name == "q":
-            stack.append(ctm)
+            stack.append((i, ctm, len(clips)))
         elif name == "Q":
-            ctm = stack.pop() if stack else IDENTITY
+            if stack:
+                qi, ctm, kept = stack.pop()
+                pairs[qi] = i
+                del clips[kept:]
+            else:
+                ctm = IDENTITY
         elif name == "cm" and len(args) == 6:
             ctm = mul(tuple(_nums(args)), ctm)
         elif name == "BT":
             text_start = i
         elif name == "ET" and text_start is not None:
-            out.append(PageObject("text", text_start, i, (0, 0, 0, 0), ctm))
+            found(PageObject("text", text_start, i, (0, 0, 0, 0), ctm))
             text_start = None
         elif text_start is not None:
             continue  # (dentro de un bloque de texto no hay trazados ni imágenes)
+        elif name == "sh":
+            paints.append(i)
         elif name in CONSTRUCT:
             if path_start is None:
                 path_start, points, clip = i, [], False
@@ -153,10 +192,12 @@ def scan(pdf_page: pikepdf.Page, ops: list) -> list[PageObject]:
         elif name in ("W", "W*"):
             clip = True
         elif name in PAINT and path_start is not None:
+            if clip and points:
+                clips.append(box_of(ctm, points))
             if name != "n" and points:
                 obj = PageObject("path", path_start, i, box_of(ctm, points), ctm, clip=clip)
                 obj.info["paint"] = name
-                out.append(obj)
+                found(obj)
             path_start = None
         elif name == "Do" and args:
             key = str(args[0])
@@ -169,14 +210,41 @@ def scan(pdf_page: pikepdf.Page, ops: list) -> list[PageObject]:
                                 bits=int(target.get("/BitsPerComponent", 0) or 0),
                                 space=str(target.get("/ColorSpace", "")) [:40],
                                 filter=str(target.get("/Filter", "")))
-                out.append(obj)
+                found(obj)
             elif kind == "/Form":
                 bbox = _nums(target.get("/BBox", [0, 0, 0, 0]))
                 matrix = tuple(_nums(target.get("/Matrix", IDENTITY)))
                 m = mul(matrix, ctm)
                 corners = ((bbox[0], bbox[1]), (bbox[2], bbox[1]), (bbox[0], bbox[3]), (bbox[2], bbox[3]))
-                out.append(PageObject("form", i, i, box_of(m, corners), ctm, key, xref))
+                found(PageObject("form", i, i, box_of(m, corners), ctm, key, xref))
+            else:
+                paints.append(i)  # (something else drawn: it belongs to no object)
+    _scopes(out, paints, pairs, opened)
     return out
+
+
+def _scopes(objects: list[PageObject], paints: list[int], pairs: dict[int, int], opened: dict[int, list]) -> None:
+    """For each of OBJECTS, its own scope: the outermost q … Q around it that draws nothing else; and the box of
+    the clips in force that were set outside it (shared with other things)."""
+    import bisect
+
+    paints.sort()
+    for obj in objects:
+        around, in_force = opened[id(obj)]
+        shared = in_force
+        for qi, before, kept in around:  # (de afuera hacia adentro)
+            end = pairs.get(qi)
+            if end is None or end <= obj.end:
+                continue
+            drawn = bisect.bisect_left(paints, end) - bisect.bisect_right(paints, qi)
+            if drawn == 1:
+                obj.scope, obj.outer = (qi, end), before
+                shared = in_force[:kept]
+                break
+        if shared:
+            x0, y0 = max(b[0] for b in shared), max(b[1] for b in shared)
+            x1, y1 = min(b[2] for b in shared), min(b[3] for b in shared)
+            obj.clip_box = (x0, y0, max(x0, x1), max(y0, y1))
 
 
 def _name(value) -> str:
@@ -262,8 +330,19 @@ def page_objects(pdf: pikepdf.Pdf, index: int, mpage: pymupdf.Page) -> tuple[lis
         if r.is_empty and obj.kind != "path":
             continue
         obj.rect = (r.x0, r.y0, r.x1, r.y1)
+        if obj.clip_box is not None:
+            x0, y0, x1, y1 = obj.clip_box
+            obj.clip_box = box_of(shown, ((x0, y0), (x1, y1), (x0, y1), (x1, y0)))
         out.append(obj)
     return ops, out
+
+
+def outside(obj: PageObject, rect: Rect, by: float = 1.0) -> bool:
+    """Whether RECT (where OBJ is now) goes out of the clips OBJ shares, so that part of it is hidden."""
+    if obj.clip_box is None:
+        return False
+    x0, y0, x1, y1 = obj.clip_box
+    return rect[0] < x0 - by or rect[1] < y0 - by or rect[2] > x1 + by or rect[3] > y1 + by
 
 
 def at(objects: list[PageObject], x: float, y: float, near: float = 2.0) -> PageObject | None:
@@ -302,16 +381,20 @@ def user_change(mpage: pymupdf.Page, shown: Matrix) -> Matrix:
     return mul(mul(p, shown), inverse(p))
 
 
+def _is(op, *names) -> bool:
+    return not isinstance(op, pikepdf.ContentStreamInlineImage) and str(op.operator) in names
+
+
 class Editor:
-    """The changes to the operators OPS of one page, made from the last object to the first (so that each keeps
-    its place), then written with write()."""
+    """The changes to the operators OPS of one page, kept apart and written at once with write() (so that every
+    index keeps pointing at its operator)."""
 
     def __init__(self, ops: list):
         self.ops = list(ops)
         self.before: dict[int, list] = {}  # operators to put before index i
         self.after: dict[int, list] = {}
         self.replace: dict[int, list] = {}  # index -> its operators instead (an empty list: taken out)
-        self.back: list = []  # (pictures drawn before everything)
+        self.back: list = []  # (drawn before everything)
         self.front: list = []  # (and after everything: the page's own content then inside q … Q)
 
     def wrap(self, obj: PageObject, inner: list):
@@ -320,6 +403,23 @@ class Editor:
             raise ObjectError(tr("This drawing also clips what follows: it can't be changed"))
         self.before.setdefault(obj.start, []).extend([_op("q"), *inner])
         self.after.setdefault(obj.end, []).insert(0, _op("Q"))
+
+    def leaks(self, obj: PageObject) -> list:
+        """What the text block OBJ changes inside it that still holds after it (its font, colours…), to put again
+        after a Q that closes it."""
+        out = []
+        for i in range(obj.start + 1, obj.end):
+            op = self.ops[i]
+            if isinstance(op, pikepdf.ContentStreamInlineImage):
+                continue
+            name = str(op.operator)
+            if name in LEAKS:
+                out.append(op)
+            elif name == "TD" and len(op.operands) == 2:  # (TD also sets the leading)
+                out.append(_op("TL", -float(op.operands[1])))
+            elif name == '"' and len(op.operands) == 3:  # (and " the spacing of words and letters)
+                out += [_op("Tw", op.operands[0]), _op("Tc", op.operands[1])]
+        return out
 
     def delete(self, obj: PageObject):
         if obj.kind in ("image", "form", "inline"):
@@ -330,6 +430,8 @@ class Editor:
             # Solo se quita lo que muestra letras: lo demás del estado del texto sigue, para el texto que viene
             for i in range(obj.start, obj.end + 1):
                 op = self.ops[i]
+                if isinstance(op, pikepdf.ContentStreamInlineImage):
+                    continue
                 name = str(op.operator)
                 if name in ("Tj", "TJ"):
                     self.replace[i] = []
@@ -340,19 +442,22 @@ class Editor:
                     self.replace[i] = [_op("Tw", aw), _op("Tc", ac), _op("T*")]
 
     def transform(self, obj: PageObject, user: Matrix):
-        """OBJ moved or scaled by USER (in the PDF's user space)."""
+        """OBJ moved, scaled or turned by USER (in the PDF's user space), with the clips of its own scope."""
+        if obj.scope is not None:
+            qi, _ = obj.scope
+            m = mul(mul(obj.outer, user), inverse(obj.outer))
+            first = self.ops[qi + 1] if qi + 1 < len(self.ops) else None
+            if first is not None and _is(first, "cm") and len(first.operands) == 6 and qi + 1 not in self.replace:
+                # (el cm que ya abría el ámbito, cambiado: mover otra vez no anida más q … Q)
+                self.replace[qi + 1] = [_matrix_ops(mul(tuple(_nums(first.operands)), m))]
+            else:
+                self.after.setdefault(qi, []).append(_matrix_ops(m))
+            return
         m = local(obj, user)
         if obj.kind == "text":
-            if abs(m[0] - 1) > 1e-6 or abs(m[3] - 1) > 1e-6 or abs(m[1]) > 1e-6 or abs(m[2]) > 1e-6:
-                raise ObjectError(tr("Text can be moved, not scaled"))
-            dx, dy = m[4], m[5]
-            # (un desplazamiento del texto: Td al empezar, y cada Tm absoluto corrido lo mismo)
-            self.after.setdefault(obj.start, []).append(_op("Td", round(dx, 4), round(dy, 4)))
-            for i in range(obj.start, obj.end + 1):
-                op = self.ops[i]
-                if str(op.operator) == "Tm" and len(op.operands) == 6:
-                    a, b, c, d, e, f = _nums(op.operands)
-                    self.replace[i] = [_op("Tm", a, b, c, d, round(e + dx, 4), round(f + dy, 4))]
+            # (q y Q no pueden ir dentro de BT … ET: van afuera, y lo que el bloque cambiaba se pone otra vez)
+            self.before.setdefault(obj.start, []).extend([_op("q"), _matrix_ops(m)])
+            self.after.setdefault(obj.end, [])[:0] = [_op("Q"), *self.leaks(obj)]
             return
         self.wrap(obj, [_matrix_ops(m)])
 
@@ -367,7 +472,8 @@ class Editor:
         if width is not None:
             inner.append(_op("w", round(width, 3)))
         # (justo antes del operador que pinta: algunos programas, MuPDF también, ponen allí los colores del trazado)
-        self.wrap(obj, [])
+        if obj.scope is None:
+            self.wrap(obj, [])
         self.before.setdefault(obj.end, []).extend(inner)
 
     def text_colour(self, obj: PageObject, colour: tuple, restore: list):
@@ -376,17 +482,25 @@ class Editor:
         rgb = [round(v, 4) for v in colour]
         self.after.setdefault(obj.start, []).append(_op("rg", *rgb))
         for i in range(obj.start + 1, obj.end):
-            if str(self.ops[i].operator) in FILL_COLOUR:
+            if _is(self.ops[i], *FILL_COLOUR):
                 self.replace[i] = [_op("rg", *rgb)]
         self.after.setdefault(obj.end, []).extend(restore)
 
-    def to_front(self, obj: PageObject, front: bool = True):
-        """The picture or group OBJ drawn last (FRONT) or first: taken out, and drawn again with its whole CTM."""
-        if obj.kind not in ("image", "form"):
-            raise ObjectError(tr("Only pictures and groups of drawings can be brought to the front or sent to "
-                                 "the back"))
-        self.replace[obj.start] = []
-        drawn = [_op("q"), _matrix_ops(obj.ctm), _op("Do", pikepdf.Name(obj.name)), _op("Q")]
+    def to_front(self, obj: PageObject, front: bool = True, user: Matrix | None = None):
+        """OBJ drawn last (FRONT) or first: taken out (its own scope with it), and drawn again with the whole state
+        it had (clips, transparency, colours, line, text, its CTM). With USER (a change in the PDF's user space), it
+        is also moved by it, and free of the clips it shared: so it can go where they would hide it."""
+        if obj.clip and obj.scope is None:
+            raise ObjectError(tr("This drawing also clips what follows: it can't be changed"))
+        first, last = obj.unit
+        state, ctm = state_at(self.ops, first, clips=user is None)
+        if user is not None:
+            ctm = mul(ctm, user)
+        drawn = [_op("q"), *state, _matrix_ops(ctm), *self.ops[first:last + 1], _op("Q")]
+        for i in range(first, last + 1):
+            self.replace[i] = []
+        if obj.scope is None and obj.kind == "text":
+            self.after.setdefault(last, []).extend(self.leaks(obj))
         (self.front if front else self.back).extend(drawn)
 
     def write(self) -> bytes:
@@ -399,6 +513,70 @@ class Editor:
             # (el contenido de la página, entre q y Q: lo que va al frente se dibuja con el estado de al principio)
             body = [_op("q"), *body, _op("Q"), *self.front]
         return pikepdf.unparse_content_stream(self.back + body)
+
+
+def state_at(ops: list, end: int, clips: bool = True) -> tuple[list, Matrix]:
+    """The graphics state in force just before OPS[END], as operators to draw something with it from the start of
+    the page: the clips (each with its own CTM), the transparency (gs), the colours, the line and the text; and the
+    CTM there. Without CLIPS, the clips are left out."""
+
+    @dataclasses.dataclass
+    class State:
+        ctm: Matrix = IDENTITY
+        clips: list = dataclasses.field(default_factory=list)  # (CTM, path operators, W or W*)
+        gs: list = dataclasses.field(default_factory=list)
+        fill: list = dataclasses.field(default_factory=list)
+        stroke: list = dataclasses.field(default_factory=list)
+        line: dict = dataclasses.field(default_factory=dict)
+        text: dict = dataclasses.field(default_factory=dict)
+
+        def copy(self):
+            return State(self.ctm, list(self.clips), list(self.gs), list(self.fill), list(self.stroke),
+                         dict(self.line), dict(self.text))
+
+    now, stack, path, clipping = State(), [], [], None
+    for op in ops[:end]:
+        if isinstance(op, pikepdf.ContentStreamInlineImage):
+            continue
+        name, args = str(op.operator), op.operands
+        if name == "q":
+            stack.append(now.copy())
+        elif name == "Q":
+            now = stack.pop() if stack else State()
+        elif name == "cm" and len(args) == 6:
+            now.ctm = mul(tuple(_nums(args)), now.ctm)
+        elif name in CONSTRUCT:
+            path.append(op)
+        elif name in ("W", "W*"):
+            clipping = op
+        elif name in PAINT:
+            if clipping is not None and path:
+                now.clips.append((now.ctm, path, clipping))
+            path, clipping = [], None
+        elif name == "gs":
+            now.gs.append(op)
+        elif name in ("cs", "g", "rg", "k"):
+            now.fill = [op]
+        elif name in ("sc", "scn"):
+            now.fill = now.fill[:1] + [op] if now.fill and str(now.fill[0].operator) == "cs" else [op]
+        elif name in ("CS", "G", "RG", "K"):
+            now.stroke = [op]
+        elif name in ("SC", "SCN"):
+            now.stroke = now.stroke[:1] + [op] if now.stroke and str(now.stroke[0].operator) == "CS" else [op]
+        elif name in LINE_STATE:
+            now.line[name] = op
+        elif name in TEXT_STATE:
+            now.text[name] = op
+        elif name == "TD" and len(args) == 2:
+            now.text["TL"] = _op("TL", -float(args[1]))
+        elif name == '"' and len(args) == 3:
+            now.text["Tw"], now.text["Tc"] = _op("Tw", args[0]), _op("Tc", args[1])
+    out = []
+    for ctm, ops_of_path, how in now.clips if clips else ():
+        # (cada recorte con su propia matriz, y de vuelta: los siguientes, con la de la página)
+        out += [_matrix_ops(ctm), *ops_of_path, how, _op("n"), _matrix_ops(inverse(ctm))]
+    out += now.gs + now.fill + now.stroke + list(now.line.values()) + list(now.text.values())
+    return out, now.ctm
 
 
 def fill_colours(ops: list) -> dict[int, list]:
