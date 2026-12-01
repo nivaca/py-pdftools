@@ -5,6 +5,12 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+- The thumbnails take drags: the chosen pages move where they are dropped
+  (with Ctrl, they are copied), a line between two thumbnails shows where;
+  PDFs dropped between two insert their pages there. A wide panel shows the
+  thumbnails in several columns.
+
 ## 1.37.1 — 2026-11-30
 
 - Smoother zoom: each step of the wheel (or of Ctrl++ and Ctrl+-) is spread

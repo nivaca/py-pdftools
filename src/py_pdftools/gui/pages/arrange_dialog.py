@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget, QMessageBox, QPushButton, QSpinBox, QVBoxLayout,
@@ -31,7 +32,9 @@ class PageList(QListWidget):
         # changes the document and fills the list again.
         self.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.setDefaultDropAction(Qt.DropAction.MoveAction)
-        self.setDropIndicatorShown(True)
+        # (la marca de Qt rodea una miniatura; la propia, una raya entre dos, dice mejor dónde caen)
+        self.setDropIndicatorShown(False)
+        self.marker: int | None = None  # (before which page what is dragged would go, while a drag is over it)
 
     def before_of(self, pos) -> int:
         """The page (1-based) before which something dropped at POS goes (count + 1: at the end)."""
@@ -44,12 +47,16 @@ class PageList(QListWidget):
             return self.count() + 1
         row = self.row(item)
         rect = self.visualItemRect(item)
-        # In a grid the halves are left and right; in a plain list, top and bottom.
-        if self.viewMode() == QListView.ViewMode.IconMode:
+        # Pages side by side: the halves are left and right; one below the other: top and bottom.
+        if self._side_by_side():
             after = pos.x() > rect.center().x()
         else:
             after = pos.y() > rect.center().y()
         return row + 2 if after else row + 1
+
+    def _side_by_side(self) -> bool:
+        """Whether the pages follow each other across (a grid of several columns), not down."""
+        return self.viewMode() == QListView.ViewMode.IconMode and self.flow() == QListView.Flow.LeftToRight
 
     def _nearest(self, pos):
         """In icon mode: the thumbnail beside POS, when POS is in the room between thumbnails (or
@@ -70,25 +77,62 @@ class PageList(QListWidget):
                 return item
         return None
 
-    def _ours(self, mime) -> bool:
-        """Whether MIME is files, or pages dragged in this list (whose drags never carry files)."""
+    def _ours(self, event) -> bool:
+        """Whether what is dragged is files, or pages of this list (whose drags never carry files)."""
         # Drags from other applications (text, images) are refused, so that the cursor shows they cannot be dropped.
-        return mime.hasUrls() or any(mime.hasFormat(f) for f in self.mimeTypes())
+        mime = event.mimeData()
+        return mime.hasUrls() or (event.source() is self and any(mime.hasFormat(f) for f in self.mimeTypes()))
 
     def dragEnterEvent(self, event):
-        if self._ours(event.mimeData()):
+        if self._ours(event):
             event.acceptProposedAction()
         else:
             event.ignore()
 
     def dragMoveEvent(self, event):
-        if self._ours(event.mimeData()):
+        if self._ours(event):
             event.acceptProposedAction()
             super().dragMoveEvent(event)
+            self._mark(self.before_of(event.position().toPoint()))
         else:
             event.ignore()
+            self._mark(None)
+
+    def dragLeaveEvent(self, event):
+        super().dragLeaveEvent(event)
+        self._mark(None)
+
+    def _mark(self, before: int | None):
+        if before != self.marker:
+            self.marker = before
+            self.viewport().update()
+
+    def marker_line(self) -> tuple[QPoint, QPoint] | None:
+        """The ends of the line drawn where what is dragged would go (None if nothing is dragged over)."""
+        if self.marker is None or not self.count():
+            return None
+        last = self.marker > self.count()
+        rect = self.visualItemRect(self.item(self.count() - 1 if last else self.marker - 1))
+        if self._side_by_side():
+            x = rect.right() + 1 if last else rect.left()
+            return QPoint(x, rect.top() + 4), QPoint(x, rect.bottom() - 4)
+        y = rect.bottom() + 1 if last else rect.top()
+        return QPoint(rect.left() + 6, y), QPoint(rect.right() - 6, y)
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        line = self.marker_line()
+        if line is None:
+            return
+        # Una raya gruesa del color de la selección, entre las dos páginas donde caerá lo arrastrado
+        painter = QPainter(self.viewport())
+        painter.setPen(QPen(self.palette().color(QPalette.ColorRole.Highlight), 3, Qt.PenStyle.SolidLine,
+                            Qt.PenCapStyle.RoundCap))
+        painter.drawLine(*line)
+        painter.end()
 
     def dropEvent(self, event):
+        self._mark(None)
         before = self.before_of(event.position().toPoint())
         # Solo se aceptan archivos .pdf; los demás se descartan sin aviso.
         if event.mimeData().hasUrls():

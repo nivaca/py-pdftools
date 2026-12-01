@@ -386,7 +386,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
     # ----------------------------------------------------------------- construction
 
     def _build(self):
-        self.pages = QListWidget()
+        from .pages.arrange_dialog import PageList
+
+        # Las miniaturas toman arrastres: las páginas se mueven (con Ctrl, se copian) y los PDF soltados se insertan
+        self.pages = PageList()
         self.pages.setAccessibleName(tr("Page thumbnails"))
         from .navigation import PageTips
 
@@ -403,12 +406,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.pages.setFlow(QListView.Flow.TopToBottom)
         self.pages.setWrapping(False)
         self.pages.setMovement(QListView.Movement.Static)
+        # (Static apaga el arrastre: se enciende otra vez; Qt no mueve nada por su cuenta, lo hace move_pages)
+        self.pages.setDragDropMode(QAbstractItemView.DragDropMode.DragDrop)
         self.pages.setUniformItemSizes(True)
         self.pages.setToolTip(tr("The pages, with their labels when they are not their numbers; the number after ● "
                                  "is how many annotations a page has. Ctrl+click or Shift+click chooses several, "
-                                 "Ctrl+A all; right-click for what can be done with them"))
+                                 "Ctrl+A all; drag them to move them (with Ctrl, to copy them), or drop PDFs "
+                                 "between them; right-click for what can be done with them"))
         # Varias a la vez: Ctrl y Mayúsculas eligen páginas sin moverse a ellas; un clic solo va a la página.
         self.pages.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.pages.moved.connect(self.move_pages)
+        self.pages.files_dropped.connect(self.files_dropped)
         # La fila -1 llega cuando se vacía la lista (se abre otro documento): no hay nada que mostrar.
         self.pages.currentRowChanged.connect(self._thumb_row_changed)
         self.pages.itemSelectionChanged.connect(self._thumbs_selection_changed)
@@ -3960,9 +3968,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
     def _size_thumbnails(self):
         self.pages.setIconSize(self.thumb)
-        # Cells as wide as the panel (at least as the thumbnail and its margin): each thumbnail in the middle
-        width = max(self.thumb.width() + 28, self.pages.viewport().width())
+        # Columnas: tantas como quepan en el panel (una si es estrecho); las celdas se reparten su ancho, cada
+        # miniatura en medio de la suya
+        cell = self.thumb.width() + 28
+        room = self.pages.viewport().width()
+        columns = max(1, room // cell)
+        width = max(cell, room // columns)
         size = QSize(width, self.thumb.height() + 30)
+        flow = QListView.Flow.LeftToRight if columns > 1 else QListView.Flow.TopToBottom
+        if self.pages.flow() != flow:
+            self.pages.setFlow(flow)
+            self.pages.setWrapping(columns > 1)  # (por filas, de izquierda a derecha)
         if self.pages.gridSize() != size:
             self.pages.setGridSize(size)
         self.pages.setMinimumWidth(min(self.thumb.width() + 50, 140))

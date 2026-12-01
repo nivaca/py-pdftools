@@ -3746,6 +3746,28 @@ now lasts 220 ms with an OutSine curve: some fifteen frames, none above an
 eighth of the step, slowing evenly to the end. A test checks the shape of
 the curve, not the timing, which a busy machine spoils.
 
+131. A fourth survey: the medium ideas
+--------------------------------------
+
+Then came the medium ideas of the survey of the interface, one at a time.
+
+The first was dragging pages in the thumbnails. The list of pages of the mode
+Foliate and the page sorter already took drags, through a list of their own
+(PageList), and the window had the methods that move pages and insert dropped
+files; the thumbnails were a plain list, laid out fixed. Now they are that
+same list. Its own drop marker, a line between two thumbnails, replaced Qt's
+frame around one, which didn't say on which side the pages would land; with
+several columns the line stands upright, and the half of a thumbnail that
+counts is the left or the right. Two things came up. Qt's static movement,
+which keeps Qt from moving items by itself, also switches dragging off, so it
+is switched on again after it. And the pages moved were chosen again in
+Foliate's list, which is empty outside that mode, so a drop in the thumbnails
+failed; they are now chosen in the thumbnails, which pass the choice on. A
+drag from somewhere else, another list or another program, is refused unless
+it brings files. When the panel is wide, the thumbnails are laid out in
+several columns, by rows; this idea came from PDF Arranger, whose drag of
+pages works the same way.
+
 Testing
 -------
 

@@ -301,3 +301,65 @@ def test_split_keeps_the_protection_and_conforms(book, tmp_path, monkeypatch, ca
                  "--conform", "a-2b"]) == 0
     assert [m[0] for m in made] == ["book-1.pdf", "book-2.pdf"] and all(m[1] == "a-2b" for m in made)
     assert "PDF/A-2b (checked)" in capsys.readouterr().out
+
+
+def test_dragging_in_the_thumbnails(book, tmp_path, monkeypatch):
+    """The thumbnails take drags as the list of pages does: chosen pages dropped between two move there (with
+    Ctrl, copied), a line marks where they would go, and a drag from somewhere else (another list, another
+    program) is refused; PDFs dropped there insert their pages."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+    from PySide6.QtGui import QDragMoveEvent, QDropEvent
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.window import MainWindow
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    w.maybe_discard = lambda *a, **k: True  # (closed at the end with the pages moved: not asked)
+    try:
+        w.set_labels_rule(arrange.POSITION)
+        assert w.open_path(book)
+        w.resize(1000, 800)
+        w.show_thumbnails(True)
+        w.show()
+        app.processEvents()
+        pl = w.pages
+        assert pl.dragDropMode() == pl.DragDropMode.DragDrop
+        text = [w.doc[i].get_text().strip() for i in range(3)]
+        pl.clearSelection()
+        pl.item(0).setSelected(True)
+        rect = pl.visualItemRect(pl.item(2))
+        point = QPointF(rect.center().x(), rect.bottom() - 2)  # (the lower half of page 3: after it)
+        mime = QMimeData()
+        mime.setData(pl.mimeTypes()[0], b"")
+
+        class Moving(QDragMoveEvent):  # (a drag of this list: Qt gives its source only to real drags)
+            def source(self):
+                return pl
+
+        pl.dragMoveEvent(Moving(point.toPoint(), Qt.DropAction.MoveAction, mime, Qt.MouseButton.LeftButton,
+                                Qt.KeyboardModifier.NoModifier))
+        assert pl.marker == 4 and pl.marker_line() is not None
+        other = QDragMoveEvent(point.toPoint(), Qt.DropAction.MoveAction, mime, Qt.MouseButton.LeftButton,
+                               Qt.KeyboardModifier.NoModifier)
+        pl.dragMoveEvent(other)  # (from elsewhere, without files: refused, no line)
+        assert not other.isAccepted() and pl.marker is None
+        pl.dropEvent(QDropEvent(point, Qt.DropAction.MoveAction, mime, Qt.MouseButton.LeftButton,
+                                Qt.KeyboardModifier.NoModifier))
+        app.processEvents()
+        assert [w.doc[i].get_text().strip() for i in range(3)] == [text[1], text[2], text[0]] and w.count == 100
+        assert pl.marker is None and [i.row() for i in pl.selectedIndexes()] == [2]  # (chosen where it went)
+        # A PDF dropped before page 1: its pages go there
+        files_ = QMimeData()
+        files_.setUrls([QUrl.fromLocalFile(str(book))])
+        first = pl.visualItemRect(pl.item(0))
+        pl.dropEvent(QDropEvent(QPointF(first.center().x(), first.top() + 2), Qt.DropAction.CopyAction, files_,
+                                Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+        app.processEvents()
+        assert w.count == 200
+    finally:
+        w.annotations = w.saved = []
+        w.close()
+        app.processEvents()

@@ -5,6 +5,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+- Las miniaturas admiten arrastres: las páginas elegidas se mueven adonde
+  se sueltan (con Ctrl, se copian), y una raya entre dos miniaturas muestra
+  dónde; los PDF soltados entre dos insertan allí sus páginas. Un panel
+  ancho muestra las miniaturas en varias columnas.
+
 ## 1.37.1 — 2026-11-30
 
 - Zoom más suave: cada paso de la rueda (o de Ctrl++ y Ctrl+-) se reparte

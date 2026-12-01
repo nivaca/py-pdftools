@@ -1002,10 +1002,12 @@ class PagesMixin:
         # Tras mover, se vuelven a seleccionar las páginas en sus nuevos lugares. En una copia, las originales
         # siguen en su sitio y solo se seleccionan las copias (i + 1 != item).
         moved = set(pages)
-        self.page_list.clearSelection()
+        # En las miniaturas (que lo pasan a la lista de Foliate, vacía fuera de ese modo), si las hay
+        chosen = self.pages if self.pages.count() == len(items) else self.page_list
+        chosen.clearSelection()
         for i, item in enumerate(items):
-            if isinstance(item, int) and item in moved and (not copied or i + 1 != item):
-                self.page_list.item(i).setSelected(True)
+            if isinstance(item, int) and item in moved and (not copied or i + 1 != item) and chosen.item(i):
+                chosen.item(i).setSelected(True)
         first = next(i for i, item in enumerate(items) if item == pages[0] and (not copied or i + 1 != pages[0]))
         self.show_page(first)
         return True

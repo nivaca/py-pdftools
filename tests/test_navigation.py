@@ -904,9 +904,21 @@ def test_the_thumbnails_are_in_the_middle_of_their_panel(window):
     window.splitter.setSizes([400, 700]) if hasattr(window, "splitter") else None
     window.thumbs_box.grab()  # (shown: the list gets its width, and lays its cells out again)
     QApplication.processEvents()
+    from PySide6.QtWidgets import QListView
+
+    view = window.pages.viewport().width()
+    columns = view // (window.thumb.width() + 28)
+    assert columns > 1  # (wide: several columns, by rows)
+    assert window.pages.flow() == QListView.Flow.LeftToRight and window.pages.isWrapping()
+    first, second = (window.pages.visualItemRect(window.pages.item(k)) for k in (0, 1))
+    assert first.width() == view // columns and second.left() == first.right() + 1 and second.top() == first.top()
+    # Narrow: one column, each cell as wide as the panel, the thumbnail in its middle
+    window.pages.setFixedWidth(window.thumb.width() + 60)
+    window.thumbs_box.grab()
+    QApplication.processEvents()
     view = window.pages.viewport().width()
     cell = window.pages.visualItemRect(window.pages.item(1))
-    assert view > window.thumb.width() + 28  # (wider than a thumbnail: there is something to center)
+    assert window.pages.flow() == QListView.Flow.TopToBottom
     assert cell.width() == view and abs(cell.center().x() - view / 2) <= 1
 
 
