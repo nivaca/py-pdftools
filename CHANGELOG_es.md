@@ -15,6 +15,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   hueco mayor encima.
 - Un panel táctil desplaza exactamente lo que se mueven los dedos, de
   manera uniforme: iba tres veces más lejos, a saltos desiguales.
+- Configuración > Atajos > Teclas como las de: las teclas de Okular, Skim,
+  Evince y Papers, o SumatraPDF, para las órdenes que aquí hacen lo mismo,
+  tomadas de sus propias fuentes; las habituales vuelven con py-pdftools.
 
 ## 1.40.0 — 2026-12-01
 

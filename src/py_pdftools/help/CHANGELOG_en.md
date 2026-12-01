@@ -14,6 +14,9 @@ Debian package, the RPM, the wheel and the source, are on
   that a landscape or narrow page no longer leaves a wider gap above it.
 - A touchpad scrolls exactly as far as the fingers move, evenly: it went
   three times as far, in uneven jumps.
+- Settings > Shortcuts > Keys like those of: the keys of Okular, Skim,
+  Evince and Papers, or SumatraPDF, for the commands that do the same here,
+  taken from their own sources; the usual keys come back with py-pdftools.
 
 ## 1.40.0 — 2026-12-01
 

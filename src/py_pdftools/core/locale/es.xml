@@ -19240,4 +19240,32 @@ Should the saved PDF also contain the annotations?</en>
     <en>{count} bookmarks moved</en>
     <tr>{count} marcadores movidos</tr>
   </text>
+  <text>
+    <en>Evince and Papers</en>
+    <tr>Evince y Papers</tr>
+  </text>
+  <text>
+    <en>Keys like those of:</en>
+    <tr>Teclas como las de:</tr>
+  </text>
+  <text>
+    <en>Okular</en>
+    <tr>Okular</tr>
+  </text>
+  <text>
+    <en>Skim</en>
+    <tr>Skim</tr>
+  </text>
+  <text>
+    <en>SumatraPDF</en>
+    <tr>SumatraPDF</tr>
+  </text>
+  <text>
+    <en>The keys of another PDF reader, for the commands that do the same here; the others keep theirs. Any key can then be changed in the table.</en>
+    <tr>Las teclas de otro lector de PDF, para las órdenes que aquí hacen lo mismo; las demás conservan las suyas. Luego cualquier tecla puede cambiarse en la tabla.</tr>
+  </text>
+  <text>
+    <en>py-pdftools</en>
+    <tr>py-pdftools</tr>
+  </text>
 </interface>

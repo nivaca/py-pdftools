@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-three stages.
+I explain how it was made, in a hundred and forty-four stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4319,6 +4319,27 @@ rounding made the steps uneven. The canvas now scrolls a touchpad by its
 pixels, exactly, up and down and across, and stops a turn of the wheel that
 is still gliding when the fingers take over. It is slower than before, as
 it should be: the page stays under the fingers.
+
+144. The keys of other readers
+------------------------------
+
+Whoever comes from another reader brings its keys in the fingers: Ctrl+G
+to go to a page in Okular, F9 for the side panel in Evince, F12 for the
+bookmarks in SumatraPDF. Every command's key could be changed already, one
+at a time; Settings > Shortcuts now has Keys like those of, which fills
+the list with the keys of Okular, Skim, Evince and Papers, or SumatraPDF.
+They were read from those programs' own sources (Okular's part and shell,
+Skim's main menu, Evince's and Papers' accelerators, SumatraPDF's table of
+accelerators), not from memory, and given only to the commands that do
+the same here. Skim's keys are its Cmd keys with Ctrl; those it makes with
+Ctrl and Cmd together have no counterpart and are left out. A key a
+profile gives to one of its commands is taken from the command here that
+had it, so that no key does two things; the others keep theirs. The keys
+of the modes, Ctrl+1 to Ctrl+6 and Ctrl+E, are never touched: so Okular's
+mouse tools and SumatraPDF's zooms on Ctrl+1 to Ctrl+3 are not offered.
+Zathura was left out: like vi, its keys change their meaning with its
+mode, which a single set of window keys can't follow. The profile chosen
+is kept and shown the next time; any key can still be changed after it.
 
 Testing
 -------

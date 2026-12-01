@@ -257,6 +257,20 @@ class SettingsDialog(QDialog):
 
         self.window_ = parent if parent is not None and hasattr(parent, "tool_actions") else None
         commands = commandkeys.commands(self.window_) if self.window_ is not None else []
+        # Un juego de teclas de otro lector (Okular, Skim...): llena la tabla, que luego puede cambiarse tecla a tecla
+        from . import keyprofiles
+
+        self.key_profile = QComboBox()
+        for code, (name, _keys) in keyprofiles.PROFILES.items():
+            self.key_profile.addItem(tr(name), code)
+        self.key_profile.setCurrentIndex(max(0, self.key_profile.findData(config.get("key_profile") or "usual")))
+        self.key_profile.setToolTip(tr("The keys of another PDF reader, for the commands that do the same here; "
+                                       "the others keep theirs. Any key can then be changed in the table."))
+        self.key_profile.activated.connect(self._profile_chosen)
+        row = QHBoxLayout()
+        row.addWidget(QLabel(tr("Keys like those of:")))
+        row.addWidget(self.key_profile, 1)
+        lay.addLayout(row)
         self.find_key = QLineEdit()
         self.find_key.setPlaceholderText(tr("Find a command or a key"))
         self.find_key.setClearButtonEnabled(True)
@@ -1179,10 +1193,19 @@ class SettingsDialog(QDialog):
         return None if names == settings.Settings().category_list() else tuple(names)
 
     def _usual_keys(self):
-        for action, key in settings.SHORTCUTS.items():
-            self.key_edits[action].setKeySequence(QKeySequence(key))
-        for name, key in self.command_usual.items():
-            self.command_edits[name].setKeySequence(QKeySequence(key))
+        self.key_profile.setCurrentIndex(max(0, self.key_profile.findData("usual")))
+        self._profile_chosen()
+
+    def _profile_chosen(self, *_):
+        """The table filled with the keys of the profile chosen (gui/keyprofiles.py)."""
+        from . import keyprofiles
+
+        usual = dict(settings.SHORTCUTS) | dict(self.command_usual)
+        keys = keyprofiles.keys(self.key_profile.currentData() or "usual", usual)
+        for action, edit in self.key_edits.items():
+            edit.setKeySequence(QKeySequence(keys.get(action, "")))
+        for name, edit in self.command_edits.items():
+            edit.setKeySequence(QKeySequence(keys.get(name, "")))
 
     def _key_rows(self) -> list[tuple[str, str, str, str]]:
         """(id, name shown, key, usual key) of every row of the page Shortcuts."""
@@ -1291,6 +1314,11 @@ class SettingsDialog(QDialog):
                                                           "{second}. Give another to one of them.", key=key,
                                                           first=names[a], second=names[b]))
             return False
+        # (el juego de teclas del que se partió, para mostrarlo la próxima vez)
+        try:
+            config.set("key_profile", self.key_profile.currentData() or "usual")
+        except OSError:
+            pass
         # (los programas de fuera: guardados, y buscados de nuevo)
         from ..core import programs
 
