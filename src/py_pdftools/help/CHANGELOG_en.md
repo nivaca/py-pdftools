@@ -28,6 +28,9 @@ Debian package, the RPM, the wheel and the source, are on
 - File > Save a copy > In reading colours: a copy whose text and paper are
   in the colours chosen (white on black, yellow on black...), in the file
   itself; the text stays text, and the pictures can keep their colours.
+- File > Save a copy > With every font embedded: the fonts the document only
+  names, embedded by Ghostscript; the copy is compared with the original
+  (pages, text, annotations) and keeps its bookmarks, labels and details.
 
 ## 1.38.1 — 2026-11-30
 

@@ -675,6 +675,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                            tip=tr("A copy whose text and paper are in the colours chosen (white "
                                                   "on black, yellow on black...), in the file itself: for "
                                                   "readers without them"))
+        self.a_embed_fonts = self._action(sub, tr("With every font embedded…"),
+                                          lambda: self.save_embedded_fonts_dialog(),
+                                          tip=tr("The fonts the document only names (Document properties lists "
+                                                 "them) embedded by Ghostscript, as publishers and repositories ask"))
         self.a_recolor = self._action(sub, tr("In grey or CMYK…"), lambda: self.save_recolored_dialog(),
                                       tip=tr("Every colour of the pages, of their pictures and of the "
                                              "annotations made grey (to print in black and white), CMYK or "

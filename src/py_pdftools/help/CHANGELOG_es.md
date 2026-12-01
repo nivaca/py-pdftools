@@ -29,6 +29,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   papel van en los colores elegidos (blanco sobre negro, amarillo sobre
   negro...), en el archivo mismo; el texto sigue siendo texto, y las
   imágenes pueden conservar sus colores.
+- Archivo > Guardar una copia > Con todas las fuentes incrustadas: las
+  fuentes que el documento solo nombra, incrustadas por Ghostscript; la
+  copia se compara con el original (páginas, texto, anotaciones) y conserva
+  sus marcadores, etiquetas y datos.
 
 ## 1.38.1 — 2026-11-30
 

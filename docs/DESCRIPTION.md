@@ -3961,6 +3961,19 @@ copied; the annotations, drawn over the content, keep their colours; and the
 scheme that keeps the hues can't be made this way, so the copy doesn't offer
 it.
 
+A copy with every font embedded followed, as cpdf's -embed-missing-fonts
+makes it, through Ghostscript. Ghostscript's pdfwrite was already driven for
+PDF/A, with all its fonts embedded; asked only to embed them, it left the
+fourteen standard fonts as they were, because it never embeds the names in
+its list NeverEmbed unless that list is emptied. Since Ghostscript writes
+the whole PDF again, the copy is compared with the original before it is
+kept: the same number of pages, the same text on each (spaces aside, as
+Ghostscript may cut the blocks otherwise), the same number of annotations;
+if any differs, nothing is saved. What it may lose is given back: the page
+labels, the details and the XMP copied over as they are, and the bookmarks
+by their titles and pages, since bookmarks point at pages and copying them
+across files would have dragged the old pages along.
+
 Testing
 -------
 

@@ -4,6 +4,70 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>With every font embedded…</en>
+    <tr>Con todas las fuentes incrustadas…</tr>
+  </text>
+  <text>
+    <en>The fonts the document only names (Document properties lists them) embedded by Ghostscript, as publishers and repositories ask</en>
+    <tr>Las fuentes que el documento solo nombra (las lista Propiedades del documento), incrustadas por Ghostscript, como piden editoriales y repositorios</tr>
+  </text>
+  <text>
+    <en>The copy compared with the original</en>
+    <tr>Se compara la copia con el original</tr>
+  </text>
+  <text>
+    <en>The bookmarks and the page labels given back</en>
+    <tr>Se devuelven los marcadores y las etiquetas de las páginas</tr>
+  </text>
+  <text>
+    <en>Saved {path}, {count} fonts embedded</en>
+    <tr>Se guardó {path}, con {count} fuentes incrustadas</tr>
+  </text>
+  <text>
+    <en>Saved {path}, {count} font embedded</en>
+    <tr>Se guardó {path}, con {count} fuente incrustada</tr>
+  </text>
+  <text>
+    <en>Save a copy with every font embedded</en>
+    <tr>Guardar una copia con todas las fuentes incrustadas</tr>
+  </text>
+  <text>
+    <en>Ghostscript failed: {error}</en>
+    <tr>Ghostscript falló: {error}</tr>
+  </text>
+  <text>
+    <en>Ghostscript embeds the fonts</en>
+    <tr>Ghostscript incrusta las fuentes</tr>
+  </text>
+  <text>
+    <en>Ghostscript could not be run: {error}</en>
+    <tr>No se pudo ejecutar Ghostscript: {error}</tr>
+  </text>
+  <text>
+    <en>Ghostscript changed the text of the pages; nothing was saved</en>
+    <tr>Ghostscript cambió el texto de las páginas; no se guardó nada</tr>
+  </text>
+  <text>
+    <en>Ghostscript changed the number of pages; nothing was saved</en>
+    <tr>Ghostscript cambió el número de páginas; no se guardó nada</tr>
+  </text>
+  <text>
+    <en>Ghostscript changed the annotations; nothing was saved</en>
+    <tr>Ghostscript cambió las anotaciones; no se guardó nada</tr>
+  </text>
+  <text>
+    <en>Every font of {name} is embedded already</en>
+    <tr>Todas las fuentes de {name} ya están incrustadas</tr>
+  </text>
+  <text>
+    <en>Embedding the fonts…</en>
+    <tr>Incrustando las fuentes…</tr>
+  </text>
+  <text>
+    <en>(not found: {names})</en>
+    <tr>(no se hallaron: {names})</tr>
+  </text>
+  <text>
     <en>The text stays text. The annotations keep their colours.</en>
     <tr>El texto sigue siendo texto. Las anotaciones conservan sus colores.</tr>
   </text>

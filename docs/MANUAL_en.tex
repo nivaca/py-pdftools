@@ -2581,6 +2581,17 @@ print shop, or for a font whose licence doesn't allow it to be embedded.
 Its text can then no longer be found, copied or extracted; the
 annotations stay as they are.
 
+\index{fonts!embedded}%
+\menu{File\then Save a copy\then With every font embedded} embeds the
+fonts the document only names (\menu{Document properties} lists them):
+often the fourteen standard fonts, or a font of the computer that made it,
+which publishers and repositories ask to be embedded. Ghostscript does it,
+writing the PDF again; so the copy is compared with the original before it
+is kept (the same pages, the same text on each, the same annotations), and
+its bookmarks, page labels and details are given back if Ghostscript lost
+them. A protected document keeps its password. The fonts Ghostscript could
+not find are named.
+
 \index{damaged files}\index{repairing a PDF}%
 A damaged file (its table of references broken, or cut short) often opens
 anyway: MuPDF repairs it as it reads it, without a word, and what is then

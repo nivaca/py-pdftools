@@ -367,6 +367,37 @@ class FilesMixin:
         self.status_made(target, tr("Saved {path}, in reading colours", path=target))
         return True
 
+    def save_embedded_fonts_dialog(self) -> bool:
+        """File > Save a copy > With every font embedded: the document as last saved, the fonts it only names
+        embedded by Ghostscript (pages/embedfonts.py)."""
+        from ..pages import embedfonts
+        from .redact import background
+
+        if self.path is None or self.doc is None:
+            return False
+        named = embedfonts.missing(self.doc)
+        if not named:
+            self.status(tr("Every font of {name} is embedded already", name=self.path.name))
+            return False
+        target = self.ask_new_pdf(tr("Save a copy with every font embedded"), f"{self.path.stem}-fonts.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            done, still = background.run(self, tr("Embedding the fonts…"), embedfonts.embed, self.file, target,
+                                         self.password, cancel=True, made=target)
+        except embedfonts.EmbedError as e:
+            self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
+            return False
+        text = ntr("Saved {path}, {count} font embedded", "Saved {path}, {count} fonts embedded", len(done),
+                   path=target)
+        if still:  # (las que Ghostscript no halló, dichas)
+            text += " " + tr("(not found: {names})", names=", ".join(still))
+        self.status_made(target, text)
+        return True
+
     def ask_repair(self, report) -> bool:
         """Whether to save a repaired copy of the document, damaged as REPORT says."""
         box = QMessageBox(QMessageBox.Icon.Warning, tr("Check the file"),

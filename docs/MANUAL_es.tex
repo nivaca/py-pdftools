@@ -2727,6 +2727,18 @@ necesita ninguna de sus fuentes: para una imprenta, o para una fuente cuya
 licencia no permite incrustarla. Su texto ya no se puede buscar, copiar ni
 extraer; las anotaciones quedan como están.
 
+\index{fuentes!incrustadas}%
+\menu{Archivo\then Guardar una copia\then Con todas las fuentes
+incrustadas} incrusta las fuentes que el documento solo nombra (las lista
+\menu{Propiedades del documento}): a menudo las catorce de siempre, o una
+del ordenador que lo hizo, que editoriales y repositorios piden
+incrustadas. Lo hace Ghostscript, que escribe de nuevo el PDF; por eso la
+copia se compara con el original antes de guardarla (las mismas páginas,
+el mismo texto en cada una, las mismas anotaciones), y se le devuelven los
+marcadores, las etiquetas de las páginas y los datos si Ghostscript los
+perdió. Un documento protegido conserva su contraseña. Se nombran las
+fuentes que Ghostscript no halló.
+
 \index{archivos dañados}\index{reparar un PDF}%
 Un archivo dañado (con su tabla de referencias rota, o cortado) a menudo se
 abre de todos modos: MuPDF lo repara al leerlo, sin decir nada, y lo que se
