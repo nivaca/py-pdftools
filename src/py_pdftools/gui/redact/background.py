@@ -181,6 +181,8 @@ def _wait(parent, text: str, done, receive, stop, news=lambda: None):
                 dialog.setMaximum(total)
                 dialog.setValue(min(count, total))
                 dialog.setLabelText(counted(text, count, total, what))
+    # (los avisos que llegaron con el final: el trabajo pudo terminar entre dos miradas)
+    news()
     timer.stop()
     shower.stop()
     # Se desconecta antes de cerrar: cerrar el diálogo también emite canceled.

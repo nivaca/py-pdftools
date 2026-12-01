@@ -11,10 +11,12 @@ from PySide6.QtWidgets import QApplication
 
 from py_pdftools.core import progress
 from py_pdftools.gui.redact import background
+from progress_work import counting  # (a module of its own: the new process imports it by its name)
 
 
 @pytest.fixture(autouse=True)
-def app(monkeypatch):
+def app(monkeypatch, pages_here):
+    # (after conftest's pages_here, which turns the processes off: named, so that it always comes first)
     QApplication.instance() or QApplication([])
     monkeypatch.setattr(background, "ENABLED", True)
     yield
@@ -30,14 +32,6 @@ def test_reports_reach_whoever_listens_not_too_often():
     progress.report(3, 3, "c.pdf")  # (the last one always goes)
     assert heard == [(1, 3, "a.pdf"), (3, 3, "c.pdf")]
     assert background.counted("Combining…", 3, 40, "b.pdf") == "Combining…\n3 of 40\nb.pdf"
-
-
-def counting(n):
-    """(in a process of its own: it reports each step)"""
-    for i in range(n):
-        progress.report(i + 1, n, f"part {i + 1}")
-        time.sleep(0.06)
-    return n
 
 
 def test_a_work_in_its_process_reports_to_the_dialog(monkeypatch):
