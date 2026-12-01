@@ -19196,4 +19196,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>Write the title of the bookmark; Enter keeps it</en>
     <tr>Escriba el título del marcador; Intro lo conserva</tr>
   </text>
+  <text>
+    <en>({count} bookmark)</en>
+    <tr>({count} marcador)</tr>
+  </text>
+  <text>
+    <en>({count} bookmarks)</en>
+    <tr>({count} marcadores)</tr>
+  </text>
+  <text>
+    <en>Several PDFs from this one: every so many pages, before the pages chosen, at its bookmarks, or by size</en>
+    <tr>Varios PDF de este: cada tantas páginas, antes de las páginas elegidas, en sus marcadores o por tamaño</tr>
+  </text>
+  <text>
+    <en>Split the document before these pages…</en>
+    <tr>Dividir el documento antes de estas páginas…</tr>
+  </text>
+  <text>
+    <en>Split the document before this page…</en>
+    <tr>Dividir el documento antes de esta página…</tr>
+  </text>
+  <text>
+    <en>Split the document…</en>
+    <tr>Dividir el documento…</tr>
+  </text>
 </interface>

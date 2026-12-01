@@ -646,6 +646,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.a_combine = self._action(m, tr("Combine files…"), lambda: self.combine_dialog(),
                                       tip=tr("Make one PDF of several, or of some of their pages, one file after "
                                              "another"))
+        self.a_split_doc = self._action(m, tr("Split the document…"), lambda: self.split_dialog(),
+                                        tip=tr("Several PDFs from this one: every so many pages, before the pages "
+                                               "chosen, at its bookmarks, or by size"))
         self.a_save = self._action(m, tr("Save"), self.save, QKeySequence.StandardKey.Save,
                                    tr("Write the annotations in the document (its signatures stay valid for what "
                                       "they signed)"))
@@ -4908,6 +4911,11 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         menu.addAction(ntr("Copy the page", "Copy the {count} pages", len(pages)), lambda: self.copy_pages(pages))
         paste = menu.addAction(tr("Paste the pages copied after these"), self.paste_pages)
         paste.setEnabled(self.pages_on_clipboard() is not None)
+        # Partir el documento antes de estas páginas (cada una empieza un archivo), como en PDFCraft
+        cuts = [p for p in pages if p > 1]
+        split = menu.addAction(tr("Split the document before these pages…") if len(pages) > 1
+                               else tr("Split the document before this page…"), lambda: self.split_dialog(pages))
+        split.setEnabled(bool(cuts))
         menu.addAction(self.a_sorter)  # (las páginas en grande, para ordenarlas de una vez)
         every = menu.addAction(tr("Select all the pages"), self.select_all_pages)
         every.setShortcut(QKeySequence.StandardKey.SelectAll)  # (que se vea: la tecla la toma la lista)

@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and thirty-eight stages.
+I explain how it was made, in a hundred and thirty-nine stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4249,6 +4249,22 @@ written into the document when the title is closed, whether by Enter or by
 Escape, which keeps the title proposed, so that adding and naming is one
 step of the history. The page's label is read from the page shown, not from
 the field of the page number, which may not have caught up yet.
+
+139. Splitting from anywhere
+----------------------------
+
+Splitting a document came with py-foliation: every so many pages, at given
+pages, at the bookmarks of a level, or by size, each part with a name of
+its own. But it was under Pages ▸ Arrange, in one mode, and easy to miss.
+PDFCraft's Split showed what was lacking besides. It splits before the
+pages chosen, which is how one marks the parts of a scanned bundle while
+looking at its thumbnails, and it says how many top-level bookmarks there
+are. So File ▸ New ▸ Split the document opens the same dialog from any mode,
+set to split before the pages chosen in the thumbnails when there are some
+(the page shown, marked alone, is not taken for a choice); the thumbnails'
+right click splits before the pages chosen there; and the field of the
+bookmarks' level says how many bookmarks that level has, the way being off
+in a document without any.
 
 Testing
 -------

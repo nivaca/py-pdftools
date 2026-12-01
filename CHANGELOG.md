@@ -37,6 +37,11 @@ Debian package, the RPM, the wheel and the source, are on
 - A new bookmark (Ctrl+B) is named in the panel Bookmarks, not in a
   dialog: the panel opens with it, its title ready to be written; Enter
   keeps it, Escape keeps the page's.
+- File > New > Split the document… opens the splitting dialog from any mode,
+  and the thumbnails' right click has Split the document before these
+  pages. With pages chosen, the dialog is set to split before them; the
+  way by bookmarks says how many there are of the level chosen, and is off
+  in a document without any.
 
 ## 1.39.1 — 2026-12-01
 

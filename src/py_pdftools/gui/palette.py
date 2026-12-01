@@ -34,6 +34,7 @@ def _label(act: QAction) -> str:
 # busca «merge», «compress» o «unlock» halla Combinar, Tamaño reducido o Proteger
 SYNONYMS = {
     "a_combine": "merge join concatenate append unir juntar fusionar concatenar",
+    "a_split_doc": "split burst separate chapters dividir partir separar capítulos",
     "a_smaller": "compress shrink reduce optimize size comprimir reducir optimizar tamaño",
     "a_protect": "password encrypt decrypt lock unlock security contraseña cifrar descifrar bloquear desbloquear",
     "a_crop": "trim margins cut recortar márgenes",

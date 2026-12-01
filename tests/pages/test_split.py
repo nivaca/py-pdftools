@@ -113,3 +113,52 @@ def test_in_the_window(book, tmp_path, monkeypatch):
         assert (tmp_path / "pages" / "book-01-i.pdf").is_file()
     finally:
         w.close()
+
+
+def test_before_the_pages_chosen_and_the_bookmarks_counted(book, tmp_path, monkeypatch):
+    """As in PDFCraft: with pages chosen in the thumbnails, the dialog splits before them (each starts a file);
+    the bookmarks of the level chosen are counted (none: the way is off); File > Split the document and the
+    thumbnails' menu open it."""
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.pages.arrange_dialog import ArrangeDialog
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    try:
+        assert w.open_path(book)
+        d = ArrangeDialog(w, "split", w.count, [1, 5, 9], folder=tmp_path)
+        assert d.how.checkedButton().property("how") == "at" and d.at.text() == "5, 9"
+        assert d.names_shown.text().startswith("3 files")
+        assert d.at_level.suffix() == " (3 bookmarks)"  # (level 1: Prologue, Chapter, End)
+        d.at_level.setValue(2)
+        assert d.at_level.suffix() == " (1 bookmark)"
+        d.deleteLater()
+        # Sin páginas elegidas, la primera manera, como siempre
+        d = ArrangeDialog(w, "split", w.count, [], folder=tmp_path)
+        assert d.how.checkedButton().property("how") == "every"
+        d.deleteLater()
+        opened = []
+        monkeypatch.setattr(w, "arrange_dialog", lambda mode, pages=None: opened.append((mode, pages)) or True)
+        w.a_split_doc.trigger()
+        assert opened[-1] == ("split", [])  # (nothing chosen in the thumbnails: not the page shown)
+        assert w.split_dialog([4, 7]) and opened[-1] == ("split", [4, 7])
+    finally:
+        w.close()
+    # Un documento sin marcadores: la manera de los marcadores, apagada
+    plain = pymupdf.open()
+    for _ in range(3):
+        plain.new_page()
+    plain.save(tmp_path / "plain.pdf")
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    try:
+        assert w.open_path(tmp_path / "plain.pdf")
+        d = ArrangeDialog(w, "split", w.count, folder=tmp_path)
+        assert not next(b for b in d.how.buttons() if b.property("how") == "bookmarks").isEnabled()
+        d.deleteLater()
+    finally:
+        w.close()

@@ -40,6 +40,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Un marcador nuevo (Ctrl+B) se nombra en el panel Marcadores, no en un
   diálogo: el panel se abre con él, su título listo para escribirse; Intro
   lo conserva, Escape conserva el de la página.
+- Archivo > Nuevo > Dividir el documento… abre el diálogo de dividir desde
+  cualquier modo, y el clic derecho de las miniaturas tiene Dividir el
+  documento antes de estas páginas. Con páginas elegidas, el diálogo queda
+  listo para dividir antes de ellas; la manera por marcadores dice cuántos
+  hay del nivel elegido, y queda apagada en un documento sin ninguno.
 
 ## 1.39.1 — 2026-12-01
 

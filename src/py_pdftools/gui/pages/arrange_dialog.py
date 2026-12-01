@@ -338,6 +338,11 @@ class ArrangeDialog(QDialog):
         lay.addWidget(buttons)
         self.result_value = None
         if mode == "split":
+            # Con páginas elegidas (después de la primera): partir antes de ellas, ya marcado
+            cuts = sorted(p for p in (pages or []) if p > 1)
+            if cuts:
+                self.at.setText(", ".join(str(p) for p in cuts))
+                next(b for b in self.how.buttons() if b.property("how") == "at").setChecked(True)
             self._split_changed()  # (the fields of the way chosen, and the names they would give)
 
     # ----------------------------------------------------------------- the split (as PDFsam's split panel)
@@ -362,6 +367,18 @@ class ArrangeDialog(QDialog):
             form.addRow(radio, self.split_fields[key])
         self.how.buttonToggled.connect(lambda *_: self._split_changed())
         self.how.buttons()[0].setChecked(True)
+        # Cuántos marcadores hay del nivel elegido (sin ninguno, la opción apagada), como en PDFCraft
+        doc = getattr(self.parent(), "doc", None)
+        try:
+            self._levels = [entry[0] for entry in doc.get_toc()] if doc is not None else []
+        except (RuntimeError, ValueError):
+            self._levels = []
+        self.at_level.valueChanged.connect(self._count_bookmarks)
+        self._count_bookmarks()
+        if not self._levels:
+            radio = next(b for b in self.how.buttons() if b.property("how") == "bookmarks")
+            radio.setEnabled(False)
+            radio.setToolTip(tr("The document has no bookmarks"))
         # La carpeta, con Elegir…
         choose = QPushButton(tr("Choose…"))
         choose.clicked.connect(self._choose_folder)
@@ -392,6 +409,11 @@ class ArrangeDialog(QDialog):
             w.valueChanged.connect(lambda *_: self._split_changed())
         for w in (self.at, self.pattern):
             w.textChanged.connect(lambda *_: self._split_changed())
+
+    def _count_bookmarks(self, *_):
+        level = self.at_level.value()
+        n = sum(1 for lvl in self._levels if lvl == level)
+        self.at_level.setSuffix(" " + ntr("({count} bookmark)", "({count} bookmarks)", n) if level else "")
 
     def _choose_folder(self):
         name = QFileDialog.getExistingDirectory(self, tr("In the folder"), self.target_folder.text() or str(self.folder))

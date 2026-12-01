@@ -1156,6 +1156,21 @@ class PagesMixin:
             return False
         return self.files_dropped([part], before)
 
+    def chosen_in_thumbnails(self) -> list[int]:
+        """The pages chosen in the thumbnails (or Foliate's list), 1-based; none if none is (not the page shown)."""
+        rows = sorted({i.row() for i in self.pages.selectedIndexes()}) \
+            or sorted(self.page_list.row(item) for item in self.page_list.selectedItems())
+        chosen = [r + 1 for r in rows]
+        # (la página que se ve, marcada sola en las miniaturas, no es una elección)
+        return [] if chosen == [self.current_page()] else chosen
+
+    def split_dialog(self, before: list[int] | None = None) -> bool:
+        """File > Split the document: the dialog, set to split before the pages chosen (BEFORE, or those of the
+        thumbnails) when there are some after the first, as PDFCraft does."""
+        if self.path is None:
+            return False
+        return self.arrange_dialog("split", self.chosen_in_thumbnails() if before is None else before)
+
     def arrange_dialog(self, mode: str, pages: list[int] | None = None) -> bool:
         """The dialog of an operation on the pages (see pages/arrange_dialog.MODES), and the operation."""
         if self.path is None:
@@ -1278,6 +1293,9 @@ class PagesMixin:
             if mode is None:
                 menu.addSeparator()
             else:
+                if mode == "split":  # (antes de las páginas elegidas en las miniaturas, no de la que se ve)
+                    menu.addAction(tr(text), self.split_dialog).setEnabled(self.path is not None)
+                    continue
                 menu.addAction(tr(text), lambda *_, md=mode: self.arrange_dialog(md, pages)).setEnabled(
                     self.path is not None)
 
