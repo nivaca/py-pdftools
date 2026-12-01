@@ -1,4 +1,4 @@
-# py-pdftools 1.40.0: descripción
+# py-pdftools 1.41.0: descripción
 
 ## Análisis
 
@@ -18,17 +18,17 @@ El código de los cuatro programas se copió en un paquete nuevo, que no depende
 
 Se conservaron las dos bibliotecas. PyMuPDF dibuja las páginas, lee y escribe las anotaciones y censura; pikepdf cambia las etiquetas, los encabezados y pies (como capas que pueden quitarse), el orden de las páginas y la imposición.
 
-La ventana es la de py-annotate, con las páginas una debajo de otra y una barra de modos: Leer, OCR, Censurar, Anotar, Foliar, Imponer y Editar PDF, que cambia el texto y las imágenes mismos de las páginas. Cada modo guarda su disposición de la ventana, aun para la sesión siguiente, y trae sus barras, sus paneles y sus menús, y dice qué anotaciones son suyas: las de los otros modos se ven, pero el ratón las atraviesa. En el modo Imponer, el espacio de trabajo de py-imposition ocupa el lugar de las páginas.
+La ventana es la de py-annotate, con las páginas una debajo de otra y una barra de modos: Leer, OCR, Censurar, Anotar, Foliar, Imponer y Editar PDF, que cambia el texto y las imágenes mismos de las páginas. Un documento se abre en Leer. Cada modo guarda su disposición de la ventana, aun para la sesión siguiente, y trae sus barras, sus paneles y sus menús, y dice qué anotaciones son suyas: las de los otros modos se ven, pero el ratón las atraviesa. En el modo Imponer, el espacio de trabajo de py-imposition ocupa el lugar de las páginas.
 
 Los recuadros de censura son anotaciones de redacción del propio PDF (`/Redact`), que marcan lo que debe quitarse sin quitarlo: se dibujan, se mueven y se deshacen como cualquier anotación, se guardan en el documento sin aplicar, y solo la copia censurada elimina lo que hay debajo. Los cambios del documento mismo (etiquetas, orden de las páginas, capas, el resultado de una imposición) se hacen en el acto sobre una copia de trabajo, y Guardar la escribe como el documento.
 
 ### La ventana al trabajar
 
-Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú de páginas de Foliar, que está también en Editar > Páginas; la casilla de la página muestra su etiqueta y acepta una etiqueta o un número. El OCR tiene un gestor de idiomas que descarga o quita los modelos mejores de tesseract. Una herramienta selecciona texto como un editor, un panel (F8) da todos los lugares de un texto y otro (F9) los adjuntos. Archivo, Editar y Ver van en submenús, una paleta (Ctrl+Mayús+P) busca cualquier orden, también por sinónimos, y las barras se configuran como en KDE. Avisos sobre las páginas dicen lo borrado (con Deshacer), adónde fue una copia y qué trae un documento al abrirse.
+Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú de páginas de Foliar, que está también en Editar > Páginas; la casilla de la página muestra su etiqueta y acepta una etiqueta o un número. El OCR tiene un gestor de idiomas que descarga o quita los modelos mejores de tesseract. Una sola flecha elige anotaciones, objetos o texto (este, como un editor), un panel (F8) da todos los lugares de un texto y otro (F9) los adjuntos. Archivo, Editar y Ver van en submenús, una paleta (Ctrl+Mayús+P) busca cualquier orden, también por sinónimos, y las barras se configuran como en KDE. Avisos sobre las páginas dicen lo borrado, adónde fue una copia y qué trae un documento al abrirse.
 
 ### Moverse por el documento
 
-Los marcadores son un panel común a todos los modos, y allí se editan; Ctrl+B añade uno, que se nombra allí, y Ver > Ir a lleva al siguiente o al anterior. Se siguen los enlaces y las direcciones escritas en el texto; cada salto queda en un historial (Alt+Izquierda, Alt+Derecha). La vista admite dos páginas lado a lado, más zooms, una lupa, el giro sin tocar el archivo, colores de lectura, márgenes recortados y pantalla completa. Un archivo que otro programa cambia se vuelve a abrir. Las teclas son las de Okular donde hacen lo mismo. Una pestaña con cambios sin guardar lleva un asterisco, y cualquier orden de los menús puede recibir otra tecla en Configuración > Atajos.
+Los marcadores son un panel común a todos los modos, y allí se editan, varios a la vez; Ctrl+B añade uno, que se nombra allí, y Ver > Ir a lleva al siguiente o al anterior. Se siguen los enlaces y las direcciones escritas en el texto; cada salto queda en un historial (Alt+Izquierda, Alt+Derecha). La vista admite dos páginas lado a lado, más zooms, una lupa, el giro sin tocar el archivo, colores de lectura, márgenes recortados y pantalla completa. Una pestaña con cambios sin guardar lleva un asterisco, y cualquier orden puede recibir otra tecla en Configuración > Atajos, que ofrece también las de Okular, Skim, Evince y SumatraPDF.
 
 ### Seguridad, formularios y archivos nuevos
 
@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 280 archivos de Python, unas 76 000 líneas (un 15 %, comentarios y explicaciones de funciones), y 4761 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 281 archivos de Python, unas 76 300 líneas (un 15 %, comentarios y explicaciones de funciones), y 4782 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
