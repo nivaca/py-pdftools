@@ -13,9 +13,12 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMenu, QPushButton, QVBoxLayout, QWidget,
 )
 
-from ..core.interface import tr
+from ..core.interface import N_, tr
 
 PICTURE = 160  # pixels: the longer side of each first page
+# Lo que se puede hacer sin documento, como en la pantalla de inicio de PDFCraft: (acción de la ventana, nombre corto)
+TASKS = (("a_open", N_("Open")), ("a_combine", N_("Combine files")), ("a_images", N_("PDF from pictures")),
+         ("a_scan", N_("Scan")), ("a_from_document", N_("From a document")), ("a_steps", N_("Run steps")))
 _SEEN: dict[tuple[str, float], tuple[QImage | None, str, str]] = {}  # ((path, mtime): picture, title, author)
 _COUNTS: dict[tuple[str, float], int] = {}  # ((path, mtime): how many pages)
 
@@ -123,6 +126,10 @@ class StartScreen(QWidget):
         head.addWidget(self.clear)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(24, 18, 24, 12)
+        # (las tareas, en una fila arriba; se hacen al primer refresh, cuando las acciones de la ventana existen)
+        self.tasks = QHBoxLayout()
+        self.task_buttons: dict[str, QPushButton] = {}
+        lay.addLayout(self.tasks)
         lay.addLayout(head)
         lay.addWidget(self.grid, 1)
         lay.addWidget(self.empty, 1)
@@ -130,8 +137,31 @@ class StartScreen(QWidget):
         self.timer = QTimer(self, singleShot=True, interval=0)
         self.timer.timeout.connect(self._draw_next)
 
+    def _make_tasks(self):
+        """The buttons of the tasks, each running its command of the menus (and greyed when it can't be used)."""
+        for name, text in TASKS:
+            act = getattr(self.window_, name, None)
+            if act is None or name in self.task_buttons:
+                continue
+            b = QPushButton(act.icon(), tr(text))
+            b.setToolTip(act.toolTip() or act.text().replace("&", ""))
+            b.clicked.connect(act.trigger)
+            b.setEnabled(act.isEnabled())
+            act.changed.connect(self._tasks_changed)  # (un método: véase qt-lambda)
+            self.task_buttons[name] = b
+            self.tasks.addWidget(b)
+        self.tasks.addStretch(1)
+
+    def _tasks_changed(self):
+        for name, b in self.task_buttons.items():
+            act = getattr(self.window_, name, None)
+            if act is not None:
+                b.setEnabled(act.isEnabled())
+
     def refresh(self):
         """The list again, from the recent files (those still there); the pictures come one by one."""
+        if not self.task_buttons:
+            self._make_tasks()
         self.grid.clear()
         self._waiting = []
         # Los fijados primero (en el orden de los recientes), como en la página de inicio de SumatraPDF

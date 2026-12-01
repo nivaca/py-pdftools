@@ -34,6 +34,8 @@ Debian package, the RPM, the wheel and the source, are on
   found.
 - The places found by Find are marked on the scroll bar, where they are in
   the document, the one shown more strongly.
+- The start screen offers what can be done without a document: Open,
+  Combine files, PDF from pictures, Scan, From a document and Run steps.
 
 ## 1.37.1 — 2026-11-30
 

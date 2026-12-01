@@ -103,3 +103,21 @@ def test_progress_and_pins(window, tmp_path):
     assert start.grid.item(0).data(Qt.ItemDataRole.UserRole) == str(long)
     start.pin(long, False)
     assert start.grid.item(0).data(Qt.ItemDataRole.UserRole) == str(short)
+
+
+def test_the_tasks_offered(window, monkeypatch):
+    """Without a document, the start screen offers what can be done without one: each button runs its command of
+    the menus, and is greyed when that command can't be used."""
+    w = window
+    w.show_start()
+    start = w.start
+    names = [b.text() for b in start.task_buttons.values()]
+    assert names == ["Open", "Combine files", "PDF from pictures", "Scan", "From a document", "Run steps"]
+    asked = []
+    monkeypatch.setattr(w, "combine_dialog", lambda *a: asked.append("combine"))
+    start.task_buttons["a_combine"].click()
+    assert asked == ["combine"]
+    w.a_scan.setEnabled(False)
+    assert not start.task_buttons["a_scan"].isEnabled()
+    w.a_scan.setEnabled(True)
+    assert start.task_buttons["a_scan"].isEnabled()

@@ -35,6 +35,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   lista los ajustes, y cada uno abre Configuración con él hallado.
 - Los lugares hallados por Buscar se marcan en la barra de desplazamiento,
   donde están en el documento, y el que se muestra con más fuerza.
+- La pantalla de inicio ofrece lo que se puede hacer sin documento: Abrir,
+  Combinar archivos, PDF de imágenes, Escanear, Desde un documento y
+  Ejecutar pasos.
 
 ## 1.37.1 — 2026-11-30
 

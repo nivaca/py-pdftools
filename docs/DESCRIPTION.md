@@ -3848,6 +3848,14 @@ once for each search and layout, and follow the button All of the find bar,
 as the highlights on the pages do. SumatraPDF marks its scroll bar in the
 same way.
 
+The start screen, which showed only the recent documents, now offers what
+can be done without one, in a row of buttons above them: open, combine
+files, a PDF from pictures, scan, a PDF from a document and the steps run on
+several files. Each button runs the command of the menu File, and is greyed
+when that command is; the row is made the first time the screen is filled,
+since the screen is built before the menus. PDFCraft's start screen has such
+a grid of tasks.
+
 Testing
 -------
 
