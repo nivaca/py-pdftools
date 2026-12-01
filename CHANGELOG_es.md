@@ -5,7 +5,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.42.0 — 2026-12-01
 
 - Un documento abierto en lugar de otro ya no oculta y muestra un instante
   las miniaturas: la vista cambiaba dos veces de ancho, y en Windows un

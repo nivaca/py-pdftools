@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.41.0
+Version:        1.42.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -115,6 +115,11 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.42.0-1
+- Nine more themes (Breeze, Adwaita, Gruvbox, Catppuccin, Dracula); the first
+  page sooner; the recent documents of the start screen off at first; fixed: a
+  start without a document with that setting off
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.41.0-1
 - Key profiles (Okular, Skim, Evince and Papers, SumatraPDF); documents open in
   Read; one arrow for selecting; scroll speeds; several bookmarks at once;

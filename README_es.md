@@ -31,7 +31,7 @@ páginas escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sol
   índice.
 
 La ventana y la línea de órdenes están en español y en inglés. Funciona en
-Linux, Windows y macOS. Esta es la versión 1.41.0.
+Linux, Windows y macOS. Esta es la versión 1.42.0.
 
 El manual de usuario, con imágenes de la ventana y de sus diálogos, lo
 explica todo por extenso: [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en

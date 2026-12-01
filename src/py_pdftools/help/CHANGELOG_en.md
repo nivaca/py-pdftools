@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.42.0 — 2026-12-01
 
 - A document opened in place of another no longer hides and shows the
   thumbnails for a moment: the view changed width twice, and on Windows a
