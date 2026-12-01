@@ -38,6 +38,9 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Zoom > Read by columns (Ctrl+Alt+C): each column of a page, and each
   part across it, as wide as the window in turn; Page Down goes down it,
   then to the next part, then to the next page.
+- Pages > Split the photographs on this page: photographs, cards or
+  clippings scanned together, each found, straightened and put on a page
+  of its own, in a new PDF.
 
 ## 1.38.1 — 2026-11-30
 

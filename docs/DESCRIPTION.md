@@ -4000,6 +4000,17 @@ each part is made as wide as the window in turn; Page Down goes down it a
 screen at a time, then to the top of the next part, then to the next page,
 and Page Up the other way.
 
+Then photographs scanned together, split, as Stirling-PDF does it. Each is
+found as a patch darker than the light glass of the scanner, on a grid of
+the page about three hundred cells long, where a search by hand in Python is
+quick enough (there is no numpy among the program's libraries); the dark is
+first spread a little, so that the light parts of a photograph stay in it.
+Around each patch the rectangle of least area is found by rotating calipers
+over its convex hull, so a photograph lying askew is framed as it lies, and
+the spreading is taken back off it; then the straightening of
+pages/perspective.py turns it upright. The first sizes were twenty-five
+pixels too large on each photograph, the spreading not yet taken back.
+
 Testing
 -------
 

@@ -40,6 +40,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Zoom > Leer por columnas (Ctrl+Alt+C): cada columna de una página, y
   cada parte a lo ancho, tan ancha como la ventana por turno; Av Pág baja
   por ella, luego a la parte siguiente, y después a la página siguiente.
+- Páginas > Separar las fotografías de esta página: fotografías, tarjetas o
+  recortes escaneados juntos, cada uno hallado, enderezado y puesto en una
+  página propia, en un PDF nuevo.
 
 ## 1.38.1 — 2026-11-30
 

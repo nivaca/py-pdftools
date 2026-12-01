@@ -32,6 +32,21 @@ from ..pages.labels import LabelError, Range
 from ..pages.view import View
 from .modes import Mode
 
+def _split_photos(path: str, password: str, n: int, target) -> int:
+    """(In the process of the work: see background.run) the photographs of page N of PATH, saved as TARGET."""
+    import pymupdf
+
+    from ..pages import photosplit
+
+    with pymupdf.open(path) as doc:
+        if doc.needs_pass:
+            doc.authenticate(password)
+        out = photosplit.split_to_pdf(doc[n])
+    with out:
+        out.save(target, garbage=3, deflate=True)
+        return out.page_count
+
+
 PAGES_MIME = "application/x-py-pdftools-pages"  # (the path of the PDF of the pages copied)
 
 
@@ -189,6 +204,11 @@ class PagesMixin:
         self.a_clean_scans = self._action(m, tr("Clean scanned pages…"), lambda: self.clean_scans_dialog(),
                                           tip=tr("Straighten scanned pages, crop them to the text, split two-page "
                                                  "spreads, make their background even"))
+        # Las fotos escaneadas juntas en esta página, cada una aparte y enderezada (pages/photosplit.py)
+        self.a_split_photos = self._action(m, tr("Split the photographs on this page…"),
+                                           lambda: self.split_photos(),
+                                           tip=tr("Photographs, cards or clippings scanned together, each found, "
+                                                  "straightened and put on a page of its own, in a new PDF"))
         self.a_crop = self._action(m, tr("Crop the pages…"), lambda: self.crop_dialog(),
                                    tip=tr("Their margins cropped in the file: each page to its content, all to one "
                                           "box, by margins, or to an area framed"))
@@ -881,6 +901,32 @@ class PagesMixin:
 
         dialog = ScansDialog(chosen, self)
         return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
+
+    def split_photos(self, page: int | None = None) -> bool:
+        """Pages > Split the photographs on this page: each photograph found on PAGE (the one in view), straightened,
+        on a page of its own in a new PDF, opened beside this one."""
+        from ..pages import photosplit
+        from .redact import background
+
+        if self.doc is None:
+            return False
+        n = self.page if page is None else page
+        target = self.ask_new_pdf(tr("Save the photographs as"), f"{self.path.stem}-photos-{n + 1}.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            count = background.run(self, tr("Finding the photographs…"), _split_photos, self.file, self.password,
+                                   n, target, cancel=True, made=target)
+        except photosplit.SplitError as e:
+            self.status(str(e), error=True)
+            return False
+        except background.Cancelled:
+            self.status(tr("Stopped: nothing was saved"))
+            return False
+        self.open_made(target)
+        self.status(ntr("{count} photograph found and straightened", "{count} photographs found and straightened",
+                        count))
+        return True
 
     def clean_scans_dialog(self, given=None) -> bool:
         """Pages > Clean scanned pages: see pages/scans.py. The turning, cropping and splitting are one step of the

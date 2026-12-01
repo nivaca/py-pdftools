@@ -4,6 +4,34 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>{count} photographs found and straightened</en>
+    <tr>{count} fotografías halladas y enderezadas</tr>
+  </text>
+  <text>
+    <en>{count} photograph found and straightened</en>
+    <tr>{count} fotografía hallada y enderezada</tr>
+  </text>
+  <text>
+    <en>Split the photographs on this page…</en>
+    <tr>Separar las fotografías de esta página…</tr>
+  </text>
+  <text>
+    <en>Save the photographs as</en>
+    <tr>Guardar las fotografías como</tr>
+  </text>
+  <text>
+    <en>Photographs, cards or clippings scanned together, each found, straightened and put on a page of its own, in a new PDF</en>
+    <tr>Fotografías, tarjetas o recortes escaneados juntos, cada uno hallado, enderezado y puesto en una página propia, en un PDF nuevo</tr>
+  </text>
+  <text>
+    <en>No photographs were found on the page (on a light background)</en>
+    <tr>No se hallaron fotografías en la página (sobre un fondo claro)</tr>
+  </text>
+  <text>
+    <en>Finding the photographs…</en>
+    <tr>Buscando las fotografías…</tr>
+  </text>
+  <text>
     <en>Each column of the page as wide as the window: Page Down goes down it, then to the top of the next, then to the next page</en>
     <tr>Cada columna de la página tan ancha como la ventana: Av Pág baja por ella, luego va al principio de la siguiente, y después a la página siguiente</tr>
   </text>
