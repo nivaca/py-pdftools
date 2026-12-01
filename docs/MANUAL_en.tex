@@ -448,7 +448,8 @@ dragged, and the view goes with it.
 
 \index{modes}\index{annotations!grouping and aligning}\index{keys}%
 The bar of the modes chooses what the window does, and how it is arranged.
-\key{Ctrl+1} to \key{Ctrl+6} choose the modes in the order of the bar.
+\key{Ctrl+1} to \key{Ctrl+6} choose the modes in the order of the bar, and
+\key{Ctrl+E} the last, Edit PDF.
 
 \index{tesseract@Tesseract}\index{modes!read@Read}\index{modes!ocr@OCR}\index{modes!redact@Redact}\index{modes!annotate@Annotate}\index{modes!foliate@Foliate}\index{modes!impose@Impose}\index{toolbars}\index{thumbnails}\index{zoom}\index{annotations}\index{annotations!stamp}\index{annotations!grouping and aligning}\index{redaction}\index{redaction!redacted copy}\index{ocr@OCR}\index{page labels}\index{headers and footers}\index{watermarks}\index{opening view}\index{imposition}\index{imposition!booklet}%
 \begin{description}
@@ -465,6 +466,8 @@ The bar of the modes chooses what the window does, and how it is arranged.
   (section~\ref{sec:foliate}).
 \item[Impose] the pages arranged on sheets for printing: booklets, n-up,
   step and repeat (section~\ref{sec:impose}).
+\item[Edit PDF] the document itself: its text, its pictures, its links and
+  properties (section~\ref{sec:editpdf}).
 \end{description}
 
 \index{modes}\index{toolbars}\index{thumbnails}\index{annotations!grouping and aligning}\index{page labels!ranges}%
@@ -2342,6 +2345,43 @@ script, and \menu{Command-line help for this command} explains all its
 options. \menu{Log} shows what the commands did, and \menu{Show the
 original document} shows it beside the result.
 
+\section{Editing the PDF itself}
+\label{sec:editpdf}
+
+\index{modes!edit PDF@Edit PDF}\index{editing the PDF}%
+The other modes put annotations over the pages, or change their order and
+labels; the mode Edit PDF (\key{Ctrl+E}) changes what the pages are made
+of: their text and their pictures. Each change is a step that
+\menu{Undo} takes back, and none reaches the file until it is saved.
+
+\index{editing the PDF!text}%
+With \menu{Edit text}, the block of text under the pointer is framed, and
+a click opens it: its words, which can be changed, its size, colour, font,
+alignment, bold and italic. On \menu{OK} the old text is taken out of the
+page (only the text: the pictures and drawings under it stay) and the new
+one written in its place, in the same box; a paragraph wraps again to its
+width, and it is made a little smaller only if it would not fit before
+what follows it. Its own font is kept when the file holds it and it has
+every letter written; otherwise a font like it is used (with serifs, or
+without, or of fixed width), and the status bar says so. An empty text
+takes the block away. The text written is real text, which can be found
+and copied. A block takes a single look: the words of another font or
+colour within it (a word in italics, say) come out like the rest.
+
+\menu{Add text} takes a box dragged on the page and the text to write
+there, with its size, colour, font and alignment; it becomes part of the
+page, not an annotation. \menu{Add a picture} takes a click where the
+picture's top left corner goes, then the picture (PNG, JPEG, and the
+others usual), at most half the page wide.
+
+\index{editing the PDF!pictures}%
+\menu{Select objects}, on the toolbar of the mode too, chooses a picture
+(or a drawing, a block of text) to move, resize, delete or bring to the
+front; its right click replaces a picture with another, and \menu{Turn or
+flip} turns it a quarter right or left or flips it. \menu{Link} draws and
+changes the links, and \menu{Document properties} its title, author and
+the rest. Forms have their own panel (section~\ref{sec:forms}).
+
 \section{Working on whole files}
 \label{sec:files}
 
@@ -3200,7 +3240,7 @@ Keybindings} (the tab \menu{Shortcuts} of the settings).
 Key & Action\\
 \midrule
 \endhead
-\key{Ctrl+1} \ldots\ \key{Ctrl+6} & the modes, in the order of their bar\\
+\key{Ctrl+1} \ldots\ \key{Ctrl+6}, \key{Ctrl+E} & the modes, in the order of their bar\\
 \key{Ctrl+O}, \key{Ctrl+T} & open; open in a new tab\\
 \key{Ctrl+Shift+T} & reopen the last tab closed\\
 \key{Alt+Shift+1}\ldots\key{Alt+Shift+9} & go to a tab (9: the last)\\

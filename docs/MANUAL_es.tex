@@ -463,7 +463,8 @@ se puede arrastrar, y la vista va con él.
 
 \index{modos}\index{barras de herramientas}\index{teclas}%
 La barra de los modos elige qué hace la ventana y cómo se organiza.
-\key{Ctrl+1} a \key{Ctrl+6} eligen los modos en el orden de la barra.
+\key{Ctrl+1} a \key{Ctrl+6} eligen los modos en el orden de la barra, y
+\key{Ctrl+E} el último, Editar PDF.
 
 \index{tesseract@Tesseract}\index{modos!leer@Leer}\index{modos!ocr@OCR}\index{modos!censurar@Censurar}\index{modos!anotar@Anotar}\index{modos!foliar@Foliar}\index{modos!imponer@Imponer}\index{barras de herramientas}\index{miniaturas}\index{zoom}\index{anotaciones}\index{anotaciones!sello}\index{censura}\index{censura!copia censurada}\index{ocr@OCR}\index{etiquetas de pagina@etiquetas de página}\index{encabezados y pies de pagina@encabezados y pies de página}\index{marcas de agua}\index{vista al abrir}\index{imposicion@imposición}\index{imposicion@imposición!folleto}%
 \begin{description}
@@ -480,6 +481,8 @@ La barra de los modos elige qué hace la ventana y cómo se organiza.
   (sección~\ref{sec:foliate}).
 \item[Imponer] las páginas dispuestas en pliegos para la imprenta:
   folletos, varias por hoja, repeticiones (sección~\ref{sec:impose}).
+\item[Editar PDF] el documento mismo: su texto, sus imágenes, sus enlaces y
+  sus propiedades (sección~\ref{sec:editpdf}).
 \end{description}
 
 \index{modos}\index{barras de herramientas}\index{miniaturas}\index{anotaciones!agrupar y alinear}%
@@ -2473,6 +2476,46 @@ para esta orden} explica todas sus opciones. \menu{Mensajes} muestra lo que
 hicieron las órdenes, y \menu{Mostrar el documento original} lo muestra
 junto al resultado.
 
+\section{Editar el PDF mismo}
+\label{sec:editpdf}
+
+\index{modos!editar PDF@Editar PDF}\index{editar el PDF}%
+Los demás modos ponen anotaciones sobre las páginas, o cambian su orden y
+sus etiquetas; el modo Editar PDF (\key{Ctrl+E}) cambia aquello de lo que
+están hechas: su texto y sus imágenes. Cada cambio es un paso que
+\menu{Deshacer} devuelve, y ninguno llega al archivo hasta que se guarda.
+
+\index{editar el PDF!texto}%
+Con \menu{Editar texto}, el bloque de texto bajo el puntero se enmarca, y
+un clic lo abre: sus palabras, que pueden cambiarse, su tamaño, su color,
+su fuente, su alineación, la negrita y la cursiva. Con \menu{Aceptar} el
+texto viejo se quita de la página (solo el texto: las imágenes y los
+dibujos de debajo se quedan) y el nuevo se escribe en su lugar, en la misma
+caja; un párrafo vuelve a ajustarse a su ancho, y se hace algo más pequeño
+solo si no cupiera antes de lo que le sigue. Su propia fuente se conserva
+cuando el archivo la tiene y tiene todas las letras escritas; si no, se usa
+una parecida (con serifa, sin ella, o de ancho fijo), y la barra de estado
+lo dice. Un texto vacío quita el bloque. El texto escrito es texto de
+verdad, que se busca y se copia. Un bloque toma un solo aspecto: las
+palabras de otra fuente o de otro color dentro de él (una palabra en
+cursiva, por ejemplo) quedan como las demás.
+
+\menu{Añadir texto} toma un recuadro arrastrado sobre la página y el texto
+que va en él, con su tamaño, su color, su fuente y su alineación; pasa a
+ser parte de la página, no una anotación. \menu{Añadir una imagen} toma un
+clic donde va la esquina superior izquierda de la imagen, y luego la imagen
+(PNG, JPEG y las otras habituales), de como mucho la mitad del ancho de la
+página.
+
+\index{editar el PDF!imágenes}%
+\menu{Seleccionar objetos}, también en la barra del modo, elige una imagen
+(o un dibujo, un bloque de texto) para moverla, cambiarle el tamaño,
+borrarla o traerla al frente; su clic derecho sustituye una imagen por
+otra, y \menu{Girar o voltear} la gira un cuarto a la derecha o a la
+izquierda o la voltea. \menu{Enlace} dibuja y cambia los enlaces, y
+\menu{Propiedades del documento} su título, su autor y lo demás. Los
+formularios tienen su propio panel (sección~\ref{sec:forms}).
+
 \section{Trabajar con archivos enteros}
 \label{sec:files}
 
@@ -3382,7 +3425,7 @@ configuración).
 Tecla & Acción\\
 \midrule
 \endhead
-\key{Ctrl+1} \ldots\ \key{Ctrl+6} & los modos, en el orden de su barra\\
+\key{Ctrl+1} \ldots\ \key{Ctrl+6}, \key{Ctrl+E} & los modos, en el orden de su barra\\
 \key{Ctrl+O}, \key{Ctrl+T} & abrir; abrir en una pestaña nueva\\
 \key{Ctrl+Shift+T} & reabrir la última pestaña cerrada\\
 \key{Alt+Shift+1}\ldots\key{Alt+Shift+9} & ir a una pestaña (9: la última)\\

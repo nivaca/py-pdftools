@@ -5,8 +5,8 @@ py-pdftools
 
 py-pdftools edits PDF documents. It annotates them, redacts them, changes
 their page labels, headers, footers, watermarks and the order of their
-pages, imposes them for printing, and reads the text of their scanned
-pages. It brings together, in one window and one command line, what six
+pages, imposes them for printing, reads the text of their scanned pages,
+and changes their text and pictures themselves. It brings together, in one window and one command line, what six
 earlier programs of mine did apart:
 
 * [py-annotate](https://github.com/nivaca/py-annotate): highlights, notes,

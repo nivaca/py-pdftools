@@ -4064,6 +4064,36 @@ field's parent, not the one that checks what is typed; that one is written
 beside it. A box on a turned page is turned back to the page's own
 coordinates first.
 
+133. A mode to edit the PDF itself
+----------------------------------
+
+Then I wanted the pages themselves to be edited: their text, their pictures,
+as a PDF editor does, in a mode of its own. PDFCraft, written in Rust, was
+read for the way: it rewrites only the content of the line edited, keeps the
+line's own font where it has every letter, and falls back otherwise. The way
+taken here is simpler and leans on MuPDF. The block clicked is read from the
+page (its text, size, colour, font, alignment, whether it is a paragraph and
+the distance between its lines); its text is taken out of the page by a
+redaction that touches only text, so that pictures and drawings under it
+stay; and the new text is set in its place by MuPDF's layout, in the same
+box, down to what follows it, with the block's own font carried in from the
+file.
+
+The first tries showed what a reused font hides. The words came out joined:
+a font of LaTeX has no space with any width, and MuPDF's layout ignores
+word-spacing, so each space is written in the fallback font, the words still
+in their own. Then «offer» came out «oer»: the layout forms the font's
+ligature of ff, and in a subset that glyph is there but empty; the second
+letter of each such pair, put in a run of its own, keeps the letters apart
+and the text clean (a zero-width non-joiner did the same on the screen, but
+stayed in the text, so that a search for the word missed it). Text in a font
+that lacks a letter, or isn't in the file, takes a font like it, and the
+status bar says so. New text and pictures are written into the pages; Select
+objects, which already moved, resized, replaced and deleted pictures, joined
+the mode, with turning and flipping added; and links and the document's
+properties are in its menu. Each change is a step of the history. The mode
+has Ctrl+E: Ctrl+7, the next number, was the fit of the visible content.
+
 Testing
 -------
 

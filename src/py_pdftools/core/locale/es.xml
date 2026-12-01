@@ -4,6 +4,162 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Turn right</en>
+    <tr>Girar a la derecha</tr>
+  </text>
+  <text>
+    <en>Turn or flip</en>
+    <tr>Girar o voltear</tr>
+  </text>
+  <text>
+    <en>Turn left</en>
+    <tr>Girar a la izquierda</tr>
+  </text>
+  <text>
+    <en>There is no text to write</en>
+    <tr>No hay texto que escribir</tr>
+  </text>
+  <text>
+    <en>There is no text there: Add text writes new text</en>
+    <tr>Ahí no hay texto: Añadir texto escribe texto nuevo</tr>
+  </text>
+  <text>
+    <en>The text was taken away</en>
+    <tr>Se quitó el texto</tr>
+  </text>
+  <text>
+    <en>The text was changed, in a font like its own (its own lacks some of the letters, or isn't in the file)</en>
+    <tr>Se cambió el texto, con una fuente parecida a la suya (a la suya le faltan algunas letras, o no está en el archivo)</tr>
+  </text>
+  <text>
+    <en>The text was changed</en>
+    <tr>Se cambió el texto</tr>
+  </text>
+  <text>
+    <en>The text was added</en>
+    <tr>Se añadió el texto</tr>
+  </text>
+  <text>
+    <en>The picture was added: Select objects moves and resizes it</en>
+    <tr>Se añadió la imagen: Seleccionar objetos la mueve y le cambia el tamaño</tr>
+  </text>
+  <text>
+    <en>The picture to add</en>
+    <tr>La imagen que se añade</tr>
+  </text>
+  <text>
+    <en>The picture cannot be read: {error}</en>
+    <tr>No se puede leer la imagen: {error}</tr>
+  </text>
+  <text>
+    <en>Text changed</en>
+    <tr>Texto cambiado</tr>
+  </text>
+  <text>
+    <en>Text added</en>
+    <tr>Texto añadido</tr>
+  </text>
+  <text>
+    <en>Serif</en>
+    <tr>Con serifa</tr>
+  </text>
+  <text>
+    <en>Sans serif</en>
+    <tr>Sin serifa</tr>
+  </text>
+  <text>
+    <en>Pictures (*.png *.jpg *.jpeg *.gif *.bmp *.tif *.tiff *.webp)</en>
+    <tr>Imágenes (*.png *.jpg *.jpeg *.gif *.bmp *.tif *.tiff *.webp)</tr>
+  </text>
+  <text>
+    <en>Picture added</en>
+    <tr>Imagen añadida</tr>
+  </text>
+  <text>
+    <en>Monospaced</en>
+    <tr>De ancho fijo</tr>
+  </text>
+  <text>
+    <en>Justified</en>
+    <tr>Justificado</tr>
+  </text>
+  <text>
+    <en>Its own font is kept where it has every letter written; else a font like it</en>
+    <tr>Su propia fuente se conserva si tiene todas las letras escritas; si no, una fuente parecida</tr>
+  </text>
+  <text>
+    <en>Its own font</en>
+    <tr>Su propia fuente</tr>
+  </text>
+  <text>
+    <en>Flip upside down</en>
+    <tr>Voltear cabeza abajo</tr>
+  </text>
+  <text>
+    <en>Flip across</en>
+    <tr>Voltear de lado</tr>
+  </text>
+  <text>
+    <en>Edit text</en>
+    <tr>Editar texto</tr>
+  </text>
+  <text>
+    <en>Edit PDF</en>
+    <tr>Editar PDF</tr>
+  </text>
+  <text>
+    <en>Edit &amp;PDF</en>
+    <tr>Editar &amp;PDF</tr>
+  </text>
+  <text>
+    <en>Drag a box where the new text goes.</en>
+    <tr>Arrastre un recuadro donde va el texto nuevo.</tr>
+  </text>
+  <text>
+    <en>Drag a box where new text goes, then write it</en>
+    <tr>Arrastre un recuadro donde va el texto nuevo, y luego escríbalo</tr>
+  </text>
+  <text>
+    <en>Click where the picture's top left corner goes.</en>
+    <tr>Haga clic donde va la esquina superior izquierda de la imagen.</tr>
+  </text>
+  <text>
+    <en>Click where a picture goes, then choose it</en>
+    <tr>Haga clic donde va una imagen, y luego elíjala</tr>
+  </text>
+  <text>
+    <en>Click a block of text to change it; the block under the pointer is framed.</en>
+    <tr>Haga clic en un bloque de texto para cambiarlo; el bloque bajo el puntero se enmarca.</tr>
+  </text>
+  <text>
+    <en>Click a block of text to change it: its words, size, colour, font and alignment</en>
+    <tr>Haga clic en un bloque de texto para cambiarlo: sus palabras, su tamaño, su color, su fuente y su alineación</tr>
+  </text>
+  <text>
+    <en>Click a block of text to change it, drag a box to add text, click where a picture goes; Select objects moves, resizes, turns, replaces or deletes the pictures. These change the document itself, not annotations over it; Undo takes each back.</en>
+    <tr>Haga clic en un bloque de texto para cambiarlo, arrastre un recuadro para añadir texto, haga clic donde va una imagen; Seleccionar objetos mueve, cambia de tamaño, gira, sustituye o borra las imágenes. Esto cambia el documento mismo, no anotaciones encima; Deshacer devuelve cada cambio.</tr>
+  </text>
+  <text>
+    <en>Change the document itself: its text, its pictures, its links and properties</en>
+    <tr>Cambiar el documento mismo: su texto, sus imágenes, sus enlaces y sus propiedades</tr>
+  </text>
+  <text>
+    <en>Centred</en>
+    <tr>Centrado</tr>
+  </text>
+  <text>
+    <en>An empty text takes the block away.</en>
+    <tr>Un texto vacío quita el bloque.</tr>
+  </text>
+  <text>
+    <en>Add text</en>
+    <tr>Añadir texto</tr>
+  </text>
+  <text>
+    <en>Add a picture</en>
+    <tr>Añadir una imagen</tr>
+  </text>
+  <text>
     <en>Value:</en>
     <tr>Valor:</tr>
   </text>

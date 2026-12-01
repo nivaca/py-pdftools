@@ -15,6 +15,7 @@ Edit menu work on. The others are shown on the pages, but can't be touched.
 * Foliate (its key: 'pages'): labels, the view on opening, headers, footers, watermarks and the
   order of the pages (py-foliation)
 * Impose: booklets, n-up and the rest of py-imposition
+* Edit PDF (its key: 'editpdf'): the content itself, its text and pictures (gui/editing.py)
 """
 
 from __future__ import annotations
@@ -28,13 +29,14 @@ from ...core.interface import N_
 # Títulos y descripciones se marcan con N_ y se traducen al construir la barra de los modos (tr).
 # ('pages' is the mode Foliate: its key, kept from before it took that name, is in the settings of users)
 TITLES = {"read": N_("Read"), "ocr": N_("OCR"), "annotate": N_("Annotate"), "redact": N_("Redact"), "pages": N_("Foliate"),
-          "impose": N_("Impose")}
+          "impose": N_("Impose"), "editpdf": N_("Edit PDF")}
 TIPS = {"read": N_("Only the pages, to read them: no tools, no panels"),
         "ocr": N_("Read the text of scanned pages, so that it can be found, copied and marked"),
         "annotate": N_("Highlights, notes, text boxes, shapes and drawings"),
         "redact": N_("Mark what is to be removed, and write a redacted copy"),
         "pages": N_("Page labels, headers and footers, watermarks, and the order of the pages"),
-        "impose": N_("Booklets, n-up, step and repeat and the rest of imposition, for printing")}
+        "impose": N_("Booklets, n-up, step and repeat and the rest of imposition, for printing"),
+        "editpdf": N_("Change the document itself: its text, its pictures, its links and properties")}
 
 
 # The window builds one Mode per key (see MainWindow._build_modes); the dictionaries above use the same

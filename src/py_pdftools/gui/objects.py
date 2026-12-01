@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..core import pageobjects as po
-from ..core.interface import ntr, tr
+from ..core.interface import N_, ntr, tr
 from . import colors
 
 MM = 72 / 25.4
@@ -104,6 +104,24 @@ class ObjectsMixin:
         user = po.user_change(self.doc[page], shown)
         return self._edit_objects(page, [obj], lambda ed, o, ops: ed.transform(o, user), tr("Object resized"), [new])
 
+    TURNS = {"right": N_("Turn right"), "left": N_("Turn left"), "across": N_("Flip across"),
+             "upside": N_("Flip upside down")}
+
+    def object_turned(self, page: int, obj: po.PageObject, how: str) -> bool:
+        """OBJ (a picture, a form) turned a quarter right or left about its centre, or flipped (HOW: see TURNS)."""
+        x0, y0, x1, y1 = obj.rect
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        # (as the page is shown, y down: x' = a x + c y + e, y' = b x + d y + f)
+        shown = {"right": (0.0, 1.0, -1.0, 0.0, cx + cy, cy - cx), "left": (0.0, -1.0, 1.0, 0.0, cx - cy, cy + cx),
+                 "across": (-1.0, 0.0, 0.0, 1.0, 2 * cx, 0.0), "upside": (1.0, 0.0, 0.0, -1.0, 0.0, 2 * cy)}[how]
+        half_w, half_h = (x1 - x0) / 2, (y1 - y0) / 2
+        if how in ("right", "left"):  # (a quarter turn: its width and height change places)
+            half_w, half_h = half_h, half_w
+        expected = [(cx - half_w, cy - half_h, cx + half_w, cy + half_h)]
+        user = po.user_change(self.doc[page], shown)
+        return self._edit_objects(page, [obj], lambda ed, o, ops: ed.transform(o, user), tr(self.TURNS[how]),
+                                  expected)
+
     def objects_deleted(self, page: int, objects: list[po.PageObject]) -> bool:
         return self._edit_objects(page, objects, lambda ed, o, ops: ed.delete(o),
                           ntr("{count} object deleted", "{count} objects deleted", len(objects)))
@@ -127,6 +145,9 @@ class ObjectsMixin:
             menu.addAction(tr("Save as a picture…"), lambda: self.save_area(page, rect))
             if one is not None and one.kind == "image" and one.xref:
                 menu.addAction(tr("Save the picture as it is kept…"), lambda: self.save_picture(one.xref))
+                turn = menu.addMenu(tr("Turn or flip"))
+                for how, name in self.TURNS.items():
+                    turn.addAction(tr(name), lambda h=how: self.object_turned(page, one, h)).setEnabled(editable)
                 act = menu.addAction(tr("Replace the picture…"), lambda: self.replace_picture(page, one))
                 act.setEnabled(editable)
             menu.addSeparator()

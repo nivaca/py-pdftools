@@ -57,6 +57,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Campos de formulario nuevos, dibujados sobre la página (Campos del
   formulario > Añadir un campo): de texto, casillas, botones de opción,
   listas, listas desplegables, fechas y campos de firma vacíos.
+- Un modo nuevo, Editar PDF (Ctrl+E), cambia el documento mismo: un clic en
+  un bloque de texto lo abre para cambiar sus palabras, su tamaño, su color,
+  su fuente y su alineación (con su propia fuente donde se puede); texto e
+  imágenes nuevos se escriben en las páginas; las imágenes se mueven,
+  cambian de tamaño, giran, se voltean, se sustituyen o se borran con
+  Seleccionar objetos; también los enlaces y las propiedades. Cada cambio es
+  un paso de Deshacer.
 
 ## 1.38.1 — 2026-11-30
 

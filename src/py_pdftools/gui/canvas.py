@@ -766,6 +766,11 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
     field_clicked = Signal(str, str)  # the name of a form field clicked, and the state of its button (see forming.py)
     sign_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a visible signature (see signing.py)
     field_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new form field (see forming.py)
+    # El modo Editar PDF (editing.py): un clic en un bloque de texto, el recuadro de un texto nuevo, el lugar de
+    # una imagen nueva
+    text_clicked = Signal(int, float, float)  # page, x, y
+    text_box_drawn = Signal(int, object)  # page, (x0, y0, x1, y1)
+    picture_spot = Signal(int, float, float)  # page, x, y
     link_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new link, drawn with the tool Link
     # page, (x0, y0, x1, y1), the place on the screen: an area framed with the tool Picture of an area (pictures.py)
     area_framed = Signal(int, object, object)
@@ -1012,6 +1017,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self._found_items, self._found_drawn = [], set()  # (scene.clear() acaba de borrarlos)
         self._kept_area = None  # (its frame went with the scene too)
         self._snap_mark, self._picture_boxes = None, {}  # (y la del ajuste; las imágenes, de otro documento quizá)
+        self._block_frame, self._blocks = None, {}  # (los bloques de texto, quizá cambiados: se leen otra vez)
         self.shown_sizes = {}
         self._row_tops, self._row_pages = [], []
         if self.doc is None:
@@ -1279,6 +1285,51 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.items_ = items
 
     _kept_area = None  # (the area last framed with Picture of an area, kept on its page: {page, rect, item})
+    _block_frame = None  # (Editar PDF: el marco del bloque de texto bajo el puntero)
+    _blocks: dict = {}  # (page: its blocks of text, read once while the document stays as it is)
+
+    def text_blocks(self, number: int) -> list:
+        """The blocks of text of page NUMBER (pages/contentedit.py), kept until the pages are laid out again."""
+        if number not in self._blocks:
+            from ..pages import contentedit
+
+            try:
+                found = contentedit.blocks(self.doc[number])
+            except (RuntimeError, ValueError):
+                found = []
+            self._blocks = {**self._blocks, number: found}
+        return self._blocks[number]
+
+    def frame_block(self, page, point) -> None:
+        """A dashed frame around the block of text under POINT of PAGE (none elsewhere), as the tool Edit text
+        shows what a click would open."""
+        found = None
+        if page is not None:
+            found = next((b for b in self.text_blocks(page.number)
+                          if b.rect[0] - 2 <= point.x() <= b.rect[2] + 2 and b.rect[1] - 2 <= point.y() <= b.rect[3] + 2),
+                         None)
+        frame = self._block_frame
+        try:
+            if found is None:
+                if frame is not None and frame.scene() is not None:
+                    frame.scene().removeItem(frame)
+                self._block_frame = None
+                self.viewport().setCursor(QCursor(Qt.CursorShape.ArrowCursor))
+                return
+            if frame is None or frame.parentItem() is not page:
+                if frame is not None and frame.scene() is not None:
+                    frame.scene().removeItem(frame)
+                frame = QGraphicsRectItem(page)
+                pen = QPen(SELECTED, 1, Qt.PenStyle.DashLine)
+                pen.setCosmetic(True)
+                frame.setPen(pen)
+                frame.setZValue(5)
+                self._block_frame = frame
+            x0, y0, x1, y1 = found.rect
+            frame.setRect(QRectF(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2))
+            self.viewport().setCursor(QCursor(Qt.CursorShape.IBeamCursor))
+        except RuntimeError:  # (laid out again meanwhile)
+            self._block_frame = None
 
     def forget_kept_area(self):
         """The frame of the area last framed, taken off its page."""
@@ -2048,6 +2099,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self.clear_text_selection()
         if mode != "snapshot":  # (el marco de la zona de la última imagen, con su herramienta)
             self.forget_kept_area()
+        if mode != "edittext":  # (y el del bloque de texto bajo el puntero, con la suya)
+            self.frame_block(None, None)
         if mode != "objects" and "objects_tool" in self.__dict__:
             self.objects_tool.clear()
         self.mode = mode
@@ -2553,7 +2606,16 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 super().mousePressEvent(event)
                 return
             self.commit_text()
-        if self.mode in ("link", "signarea", "fieldarea") and self.doc is not None and \
+        if self.mode in ("edittext", "addpicture") and self.doc is not None and \
+                event.button() == Qt.MouseButton.LeftButton:
+            # Editar PDF: un clic sobre un bloque de texto lo abre para cambiarlo; o dice dónde va una imagen
+            page, point = self.locate(event.position().toPoint())
+            if page is not None:
+                (self.text_clicked if self.mode == "edittext" else self.picture_spot).emit(
+                    page.number, point.x(), point.y())
+            event.accept()
+            return
+        if self.mode in ("link", "signarea", "fieldarea", "addtext") and self.doc is not None and \
                 event.button() == Qt.MouseButton.LeftButton:
             # La herramienta Enlace: un clic sobre un enlace lo cambia; un arrastre dibuja el área de uno nuevo.
             # (El área de una firma visible se dibuja igual.)
@@ -2834,6 +2896,11 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self.preview().leave()
             if self.mode == "hand":
                 self.viewport().setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+        if drag is None and self.mode == "edittext" and self.doc is not None:
+            page, point = self.locate(pos)
+            self.frame_block(page, point)
+            super().mouseMoveEvent(event)
+            return
         if drag is None and self.mode == TEXT_SELECT and self.doc is not None:
             page, point = self.locate(pos)
             over = page is not None and self.near_text(page.number, point)
@@ -2871,7 +2938,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self._show_text(self._text_selection(n, drag["start"], point))
         elif kind == "erase":
             self._erase_at(point)
-        elif kind in ("band", "zoomarea", "snapshot", "linkarea", "signarea", "fieldarea"):
+        elif kind in ("band", "zoomarea", "snapshot", "linkarea", "signarea", "fieldarea", "addtext"):
             drag["item"].setRect(QRectF(drag["start"], self._clamp(page, point)).normalized())
         elif kind == "click" and drag.get("fixed"):  # (the frame of a note's icon stays where it was pressed)
             end = self._clamp(page, point)
@@ -3073,12 +3140,12 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         if kind == "select-text":
             self.text_select_release(drag, moved)
             return
-        if kind in ("linkarea", "signarea", "fieldarea"):
+        if kind in ("linkarea", "signarea", "fieldarea", "addtext"):
             r = drag["item"].rect()
             self.scene().removeItem(drag["item"])
             if moved and r.width() > 2 and r.height() > 2:
-                {"linkarea": self.link_drawn, "signarea": self.sign_drawn, "fieldarea": self.field_drawn}[kind].emit(
-                    n, (r.left(), r.top(), r.right(), r.bottom()))
+                {"linkarea": self.link_drawn, "signarea": self.sign_drawn, "fieldarea": self.field_drawn,
+                 "addtext": self.text_box_drawn}[kind].emit(n, (r.left(), r.top(), r.right(), r.bottom()))
             return
         if kind == "snapshot":
             r = drag["item"].rect()

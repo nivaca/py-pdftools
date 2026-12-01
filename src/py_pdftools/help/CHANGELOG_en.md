@@ -54,6 +54,12 @@ Debian package, the RPM, the wheel and the source, are on
 - New form fields, drawn on the page (Form fields > Add a field): text
   fields, check boxes, radio buttons, lists, drop-down lists, dates and
   empty signature fields.
+- A new mode, Edit PDF (Ctrl+E), changes the document itself: a click on a
+  block of text opens it to change its words, size, colour, font and
+  alignment (its own font kept where it can be); new text and pictures are
+  written into the pages; pictures are moved, resized, turned, flipped,
+  replaced or deleted with Select objects; links and properties too. Each
+  change is a step of Undo.
 
 ## 1.38.1 — 2026-11-30
 

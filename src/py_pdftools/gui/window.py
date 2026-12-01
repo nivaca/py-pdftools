@@ -38,6 +38,7 @@ from .files import FilesMixin, ask_save
 from .hint import HintOverlay
 from . import reading
 from .textselect import TEXT_SELECT
+from .editing import EditPdfMixin
 from .ocring import OcrMixin
 from .navigation import NavigationMixin, SelectAllPages
 from .forming import FormMixin
@@ -212,7 +213,8 @@ def icon(name: str) -> QIcon:
 
 # los iconos de los modos (icons/actions; 'pages' es Foliar), con nombres que ningún tema tiene
 MODE_ICONS = {"read": "pdftools-mode-read", "ocr": "pdftools-mode-ocr", "annotate": "pdftools-mode-annotate",
-              "redact": "pdftools-mode-redact", "pages": "pdftools-mode-foliate", "impose": "pdftools-mode-impose"}
+              "redact": "pdftools-mode-redact", "pages": "pdftools-mode-foliate", "impose": "pdftools-mode-impose",
+              "editpdf": "pdftools-mode-edit"}
 
 
 def fit_on_screen(window: QWidget) -> None:
@@ -318,7 +320,7 @@ def in_temporary_folder(path: Path) -> bool:
             continue
     return False
 
-class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
+class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
@@ -1667,8 +1669,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         annotate = Mode("annotate", lambda a: a.kind != "redact", bars=list(self.tool_bars), docks=[self.panel],
                         menus=[self.m_tools.menuAction(), self.m_layers.menuAction()],
                         # Seleccionar y Mano valen en todos los modos; las otras herramientas, solo en Anotar.
+                        # (Seleccionar objetos y Enlace cambian el documento mismo: valen también en Editar PDF)
                         actions=[act for tool, act in self.tool_actions.items()
-                                 if tool not in ("select", "hand", "selecttext", "zoomarea", "magnifier", "snapshot")])
+                                 if tool not in ("select", "hand", "selecttext", "zoomarea", "magnifier", "snapshot",
+                                                 "objects", "link")])
         # Leer: solo las páginas y sus miniaturas; nada es suyo, y el ratón mueve las páginas (la mano).
         read = Mode("read", lambda a: False, without=("edit",), entered=lambda: self.set_tool("hand"))
         self.hints["read"] = tr("Scroll through the pages, or drag them with the mouse; Ctrl and the mouse wheel "
@@ -1676,10 +1680,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                 "document.")
         redact, pages, impose = self._build_redact(), self._build_pages(), self._build_impose()
         ocr_mode = self._build_ocr()
+        edit_mode = self._build_editpdf()  # (the last: Ctrl+E, after those there were)
         # (in this order on the bar, and for Ctrl+1 ... Ctrl+6; 'pages' is the mode Foliate; OCR comes before
         # the modes that mark text, since it gives scanned pages their text)
         self.modes: dict[str, Mode] = {"read": read, "ocr": ocr_mode, "redact": redact, "annotate": annotate,
-                                       "pages": pages, "impose": impose}
+                                       "pages": pages, "impose": impose, "editpdf": edit_mode}
         bar = QToolBar(tr("Modes"))
         self.modes_bar = bar
         bar.setObjectName("modes")
@@ -1688,13 +1693,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         bar.setIconSize(QSize(20, 20))
         group = QActionGroup(self)
         self.mode_actions: dict[str, QAction] = {}
-        # Ctrl+1 a Ctrl+6 siguen el orden del diccionario: leer, OCR, censurar, anotar, foliar, imponer.
+        # Ctrl+1 a Ctrl+6 siguen el orden del diccionario: leer, OCR, censurar, anotar, foliar, imponer; editar PDF, Ctrl+E.
         for n, key in enumerate(self.modes, 1):
             act = QAction(icon(MODE_ICONS[key]), tr(TITLES[key]), self, checkable=True)
             act.setToolTip(tr(TIPS[key]))
             # (en la barra, la pista del botón dice el nombre del modo, su tecla y esto: ver _toolbar_tips)
             act.setStatusTip(tr(TIPS[key]))
-            act.setShortcut(QKeySequence(f"Ctrl+{n}"))
+            # (Editar PDF, el séptimo, con Ctrl+E: Ctrl+7 es Ajustar al contenido visible desde antes)
+            act.setShortcut(QKeySequence("Ctrl+E" if key == "editpdf" else f"Ctrl+{n}"))
             act.triggered.connect(lambda _=False, k=key: self.set_mode(k))
             group.addAction(act)
             bar.addAction(act)
@@ -3317,6 +3323,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         "line": N_("Drag to draw; Shift keeps it at steps of 15°."),
         "arrow": N_("Drag to draw; Shift keeps it at steps of 15°."),
         "eraser": N_("Drag over annotations to erase them; on a drawing, only what it touches."),
+        "edittext": N_("Click a block of text to change it; the block under the pointer is framed."),
+        "addtext": N_("Drag a box where the new text goes."),
+        "addpicture": N_("Click where the picture's top left corner goes."),
     }
     TOOL_HINT_TIMES = 3  # (each tool's hint, only its first times)
 
