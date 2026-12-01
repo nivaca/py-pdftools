@@ -126,3 +126,31 @@ def test_to_unicode_and_ligatures():
     assert f.text_of(0x10) == "fi" and f.encode("CAB") == b"\x00\x26\x00\x24\x00\x25"
     assert f.encode("fi") == b"\x00\x10"  # (no f nor i alone: the ligature writes them)
     assert f.encode("D") is None and abs(f.width(0x24) - 0.6) < 1e-9
+
+
+def test_the_room_of_a_block():
+    """A paragraph keeps its own width; a line on its own may grow up to the next column, or the right edge of
+    the page's text; and down to the lowest text of the page."""
+    blocks = [(72, 90, 200, 105), (300, 88, 500, 104), (72, 200, 540, 320), (72, 700, 300, 712)]
+    assert te.text_room(blocks, blocks[0], True) == (296, 712)  # (the column beside it stops it)
+    assert te.text_room(blocks, blocks[3], True) == (540, 712)  # (nothing beside: the edge of the text)
+    assert te.text_room(blocks, blocks[2], False) == (540, 712)
+
+
+def test_text_never_spills_past_its_room(sample):
+    """A longer text wraps inside the room it may take, a word too long for it is broken, and a text that would
+    run below the lowest text of the page is refused (nothing changes)."""
+    doc, b = block(sample, "Hello")
+    room = (b.rect[2] + 60, 330.0)  # (60 points more to the right; down to the paragraph's foot)
+    pdf = pikepdf.open(sample)
+    ops = list(pikepdf.parse_content_stream(pdf.pages[0]))
+    para = te.paragraph(pdf.pages[0], ops, po.shown_matrix(doc[0]), b.rect, b.flowing, b.align, room)
+    done = te.rewrite(ops, pdf.pages[0], para, "Hello old world " * 3 + "Hellohellohellohellohellohello")
+    po.set_contents(pdf, 0, done.data)
+    out = io.BytesIO()
+    pdf.save(out)
+    page = pymupdf.open("pdf", out.getvalue())[0]
+    shown = [s for s in page.get_texttrace() if s["bbox"][1] < 190]
+    assert done.more_lines >= 2 and all(s["bbox"][2] <= room[0] + 1 for s in shown)
+    with pytest.raises(te.TextEditError):
+        te.rewrite(ops, pikepdf.open(sample).pages[0], para, "Hello old world " * 60)

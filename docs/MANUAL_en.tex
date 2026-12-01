@@ -2370,9 +2370,19 @@ of: their text and their pictures. Each change is a step that
 
 \index{editing the PDF!text}%
 With \menu{Edit text}, the block of text under the pointer is framed, and
-a click opens it: its words, which can be changed, its size, colour, font,
-alignment, bold and italic. On \menu{OK} the new words are written in the
-page's own text, in the same font, size and colour, on the same lines:
+a click opens it in place: the page is shown without its text there, and
+its words are written over it, in a field of its size, colour and kind of
+letters, which wraps its lines as the page will. A dotted frame shows the
+room the text may take: a paragraph keeps its own width, a line on its own
+may grow up to the next column or the right edge of the page's text, and
+no text goes below the lowest text of the page. \key{Ctrl+Enter},
+\key{Escape} or a click elsewhere keeps what was written; \key{Enter}
+starts a new line. A text that doesn't fit its room isn't written: the
+field stays open, and the status bar says so. The right click of the field
+offers \menu{Size, colour and font\ldots}, the dialog with the size,
+colour, font, alignment, bold and italic, and \menu{Leave it as it was}.
+The words are written in the page's own text, in the same font, size and
+colour, on the same lines:
 each letter left as it was keeps its look (a word in italics or in bold
 stays so), and a letter typed takes the look of those it replaces. Only the
 lines that changed are written again; the others stay exactly as they were,

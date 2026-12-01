@@ -132,8 +132,8 @@
     <tr>Haga clic en un bloque de texto para cambiarlo; el bloque bajo el puntero se enmarca.</tr>
   </text>
   <text>
-    <en>Click a block of text to change it: its words, size, colour, font and alignment</en>
-    <tr>Haga clic en un bloque de texto para cambiarlo: sus palabras, su tamaño, su color, su fuente y su alineación</tr>
+    <en>Click a block of text to change its words in place; its menu changes the size, colour and font</en>
+    <tr>Haga clic en un bloque de texto para cambiar sus palabras en su sitio; su menú cambia el tamaño, el color y la fuente</tr>
   </text>
   <text>
     <en>Click a block of text to change it, drag a box to add text, click where a picture goes; Select objects moves, resizes, turns, replaces or deletes the pictures. These change the document itself, not annotations over it; Undo takes each back.</en>
@@ -19191,5 +19191,29 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Vertical text can't be edited yet</en>
     <tr>El texto vertical todavía no se puede editar</tr>
+  </text>
+  <text>
+    <en>Keep the text</en>
+    <tr>Conservar el texto</tr>
+  </text>
+  <text>
+    <en>Leave it as it was</en>
+    <tr>Dejarlo como estaba</tr>
+  </text>
+  <text>
+    <en>Size, colour and font…</en>
+    <tr>Tamaño, color y fuente…</tr>
+  </text>
+  <text>
+    <en>The text doesn't fit above the lowest text of the page: shorten it, or make it smaller</en>
+    <tr>El texto no cabe por encima del texto más bajo de la página: acórtelo o hágalo más pequeño</tr>
+  </text>
+  <text>
+    <en>The text was left as it was</en>
+    <tr>El texto quedó como estaba</tr>
+  </text>
+  <text>
+    <en>Write in place; Ctrl+Enter, Escape or a click elsewhere keeps it. The dotted frame is the room it may take</en>
+    <tr>Escriba en su sitio; Ctrl+Intro, Escape o un clic fuera lo conservan. El marco punteado es el espacio que puede ocupar</tr>
   </text>
 </interface>

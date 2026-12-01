@@ -244,6 +244,7 @@ class PdfFont:
         self.scale = 0.001
         self.standard = ""  # (MuPDF's short name, for a standard font with no /Widths)
         self.unicode: dict[int, str] = {}
+        self.names: dict[int, str] = {}  # (a simple font's glyph names, from its /Differences)
         self.usable = True  # (its codes can be told and written back)
         self._program = None  # (the embedded font, read when a glyph must be checked in it)
         self._program_stream: pikepdf.Stream | None = None
@@ -291,6 +292,7 @@ class PdfFont:
             descriptor = font.get("/FontDescriptor")
             if isinstance(descriptor, pikepdf.Dictionary):
                 self.default = float(descriptor.get("/MissingWidth", 0))
+            self._program_stream = self._font_file(descriptor)
             if self.subtype == "/Type3":
                 matrix = font.get("/FontMatrix", [0.001, 0, 0, 0.001, 0, 0])
                 self.scale = float(matrix[0])
@@ -324,8 +326,9 @@ class PdfFont:
         return None
 
     def outlined(self, cid: int) -> bool:
-        """Whether the embedded program draws something for CID (a subset leaves the glyphs it drops empty, though
-        its widths and ToUnicode may still list them). True when the program can't be read."""
+        """Whether the embedded program draws something for CID (a code, in a simple font: its glyph found by its
+        name, or by its letter). A subset leaves out the glyphs it drops, though its widths and ToUnicode may still
+        list them (pdfTeX gives every code its width). True when the program can't be read."""
         if cid in self._outlined:
             return self._outlined[cid]
         found = True
@@ -337,12 +340,18 @@ class PdfFont:
                     self._program = pymupdf.Font(fontbuffer=data)
                     self._cff = cff_cids(data) if str(stream.get("/Subtype", "")) == "/CIDFontType0C" else None
                 gid = cid
-                if self._cff is not None:  # (a CFF keyed by CID: its charset says which glyph)
+                m = pymupdf.mupdf
+                if not self.composite:
+                    # (una fuente simple: el glifo por su nombre, o por su letra)
+                    name, text = self.names.get(cid, ""), self.unicode.get(cid, "")
+                    gid = m.fz_encode_character_by_glyph_name(self._program.this, name) if name else 0
+                    if not gid and len(text) == 1:
+                        gid = m.fz_encode_character(self._program.this, ord(text))
+                elif self._cff is not None:  # (a CFF keyed by CID: its charset says which glyph)
                     gid = self._cff.get(cid, 0)
                 elif self._gid_map is not None:
                     gid = int.from_bytes(self._gid_map[2 * cid:2 * cid + 2], "big") if 2 * cid + 2 <= len(
                         self._gid_map) else 0
-                m = pymupdf.mupdf
                 # (su contorno: un subconjunto deja vacíos los glifos que quita)
                 path = m.fz_outline_glyph(self._program.this, gid, m.FzMatrix()) if gid else None
                 found = False
@@ -375,6 +384,7 @@ class PdfFont:
             for item in enc.Differences:
                 if isinstance(item, pikepdf.Name):
                     out[code] = _glyph_text(str(item)[1:])
+                    self.names[code] = str(item)[1:]
                     code += 1
                 else:
                     code = int(item)
@@ -437,8 +447,11 @@ class PdfFont:
             return listed and (self.unicode.get(code, "").isspace() or not self.subset or self.outlined(cid))
         if 0 <= code - self.first < len(self.widths):
             w = self.widths[code - self.first]
-            # (pdfTeX writes 0 for the codes it never uses: no glyph; a full font keeps its space anyway)
-            return w > 0 or (code == 32 and not self.subset)
+            if code == 32 and not self.subset:  # (a full font keeps its space anyway)
+                return True
+            # (pdfTeX writes 0 for the codes it never uses, or a width for a glyph its subset left out)
+            text = self.unicode.get(code, "")
+            return w > 0 and (text.isspace() or not self.subset or self.outlined(code))
         return not self.widths and not self.subset
 
     # ----------------------------------------------------------------- writing

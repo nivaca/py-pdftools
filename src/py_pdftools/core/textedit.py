@@ -236,7 +236,8 @@ class Paragraph:
     align: str
     lead: float  # (from one baseline to the next, in user space)
     shown: Matrix  # (from the user space to the page as shown)
-    limit: float = math.inf  # (how far along a line on its own may grow: to the page's margin)
+    limit: float = math.inf  # (how far along no line may go: the margin, or the next column)
+    floor: float = -math.inf  # (and how far across, downwards: the lowest text of the page)
 
     def frame(self) -> float:
         """How long one unit of the anchor's text space up is, in user space."""
@@ -248,10 +249,11 @@ def _style(s: Show, frame: float) -> Style:
     return Style(s.font, round(s.size * k, 3), s.fill, round(s.th * 100, 3), round(s.tc * k, 4), s.render)
 
 
-def paragraph(page: pikepdf.Page, ops: list, shown: Matrix, rect, flowing: bool = False, align: str = "left"
-              ) -> Paragraph | None:
+def paragraph(page: pikepdf.Page, ops: list, shown: Matrix, rect, flowing: bool = False, align: str = "left",
+              room: tuple[float, float] | None = None) -> Paragraph | None:
     """The paragraph of the page whose text falls in RECT (as the page is shown); None if the page's own
-    operators show none there (text inside a form, say)."""
+    operators show none there (text inside a form, say). ROOM: how far right and down (as the page is shown)
+    its text may go (see text_room); else to the page's margins."""
     fonts = fonts_of(page)
     x0, y0, x1, y1 = rect
     chosen = []
@@ -342,11 +344,31 @@ def paragraph(page: pikepdf.Page, ops: list, shown: Matrix, rect, flowing: bool 
                 align = "center"
             elif max(ends) - min(ends) < 1.5:
                 align = "right"
-    # (una línea sola puede crecer hasta el margen de la página)
-    box = [float(v) for v in page.obj.get("/MediaBox", [0, 0, 612, 792])]
-    reach = [along((x, y)) for x in (box[0], box[2]) for y in (box[1], box[3])]
-    limit = max(reach) - min(36.0, 0.06 * (max(reach) - min(reach)))
-    return Paragraph(chosen, lines, text, styles, starts, anchor, u, flowing, align, lead, shown, limit)
+    # Hasta dónde puede llegar el texto: lo que diga ROOM, o el margen de la página
+    back = inverse(shown)
+    if room is not None:
+        right, bottom = room
+        limit = along(apply(back, right, (y0 + y1) / 2))
+        floor = across(apply(back, (x0 + x1) / 2, bottom))
+    else:
+        box = [float(v) for v in page.obj.get("/MediaBox", [0, 0, 612, 792])]
+        reach = [along((x, y)) for x in (box[0], box[2]) for y in (box[1], box[3])]
+        limit, floor = max(reach) - min(36.0, 0.06 * (max(reach) - min(reach))), -math.inf
+    limit = max(limit, max(ln.end for ln in lines))  # (never narrower than the text was)
+    return Paragraph(chosen, lines, text, styles, starts, anchor, u, flowing, align, lead, shown, limit, floor)
+
+
+def text_room(blocks: list[tuple[float, float, float, float]], rect, single_line: bool) -> tuple[float, float]:
+    """How far right and down (as the page is shown) the text of the block at RECT may go, among the BLOCKS of
+    text of its page: a paragraph, its own width; a line on its own, up to the next text on its right (another
+    column) or the right edge of the page's text; and down to the lowest text of the page."""
+    x0, y0, x1, y1 = rect
+    area_right = max([b[2] for b in blocks] + [x1])
+    bottom = max([b[3] for b in blocks] + [y1])
+    if not single_line:
+        return x1, bottom
+    beside = [b[0] for b in blocks if b[1] < y1 and b[3] > y0 and b[0] >= x1 - 1 and tuple(b) != tuple(rect)]
+    return (min(beside) - 4 if beside else area_right), bottom
 
 
 # ----------------------------------------------------------------- the new text
@@ -468,8 +490,9 @@ def _lines_of(para: Paragraph, new: str, styles: list[Style], setter: Setter) ->
 
     def avail(k: int) -> float:
         start = lines[k].along if k < len(lines) else (lines[1].along if len(lines) > 1 else room_left)
-        edge = para.limit if len(lines) == 1 else right
-        return max(edge, right) - start + 0.5
+        # (una línea sola, hasta el límite; las de un bloque de varias, hasta su borde; nunca más allá del límite)
+        edge = para.limit if len(lines) == 1 else min(right, para.limit)
+        return edge - start + 0.5
 
     def width(text: str, st: list[Style]) -> float:
         total = 0.0
@@ -486,6 +509,15 @@ def _lines_of(para: Paragraph, new: str, styles: list[Style], setter: Setter) ->
             trial = row + word
             if word != " " and row.strip() and width(trial, row_st + ws) > avail(k):
                 rest_at = idx
+                break
+            if word != " " and not row.strip() and width(word, ws) > avail(k):
+                # Una palabra más larga que la línea: se parte donde llega al borde
+                cut = 1
+                while cut < len(word) and width(word[:cut + 1], ws[:cut + 1]) <= avail(k):
+                    cut += 1
+                row, row_st = word[:cut], ws[:cut]
+                words = words[:idx + 1] + [(word[cut:], ws[cut:])] + words[idx + 1:]
+                rest_at = idx + 1
                 break
             row, row_st = trial, row_st + ws
         n = len(row.rstrip(" "))
@@ -614,6 +646,12 @@ def rewrite(ops: list, page: pikepdf.Page, para: Paragraph, new: str, overrides:
             return start, base, room
         return start, base, 0.0
 
+    # Ninguna línea nueva por debajo del texto más bajo de la página
+    if len(rows) > len(lines) and main is not None:
+        last = lines[-1].across - para.lead * (len(rows) - len(lines))
+        if last - 0.3 * main.size * frame < para.floor - 0.5:
+            raise TextEditError(tr("The text doesn't fit above the lowest text of the page: shorten it, or make it "
+                                   "smaller"))
     # Las líneas que quedan como estaban conservan sus operadores
     kept = {k for k, (row, st) in enumerate(rows)
             if not restyle and k < len(lines) and row == lines[k].text and st == lines[k].styles}
