@@ -44,6 +44,9 @@ class Options:
     timestamp_url: str = ""  # un servidor de sellos de tiempo (RFC 3161); '' si ninguno
     picture: bytes = b""  # a PNG of the handwritten signature, shown in a visible signature (b'': only text)
     picture_size: int = PICTURE_SIZE  # el porcentaje del alto de la firma que ocupa la imagen (el texto, debajo)
+    # (una tarjeta o llave por PKCS #11, en vez de un archivo: su módulo y su etiqueta; PASSWORD es entonces el PIN)
+    token_module: str = ""
+    token_label: str = ""
 
 
 def empty_fields(doc: pymupdf.Document) -> list[str]:
@@ -129,18 +132,55 @@ def _field_height(path: Path, password: str, name: str) -> float:
 def sign(source: Path, target: Path, options: Options, password: str = "") -> str:
     """SOURCE (opened with PASSWORD, if it has one) signed with OPTIONS, saved as TARGET (which may be SOURCE).
     Returns the name of the signature field."""
+    from pyhanko.sign import signers
+
+    session = None
+    if options.token_module:
+        # La clave en una tarjeta o llave (PKCS #11): no sale de ella, y el PIN abre la sesión (token.py)
+        from . import token
+
+        try:
+            session, signer = token.signer(options.token_module, options.token_label, options.password)
+        except token.TokenError as e:
+            raise SignError(str(e)) from None
+    else:
+        try:
+            read_id(options.id_path, options.password)  # (un mensaje claro si la contraseña no es la correcta)
+        except IdError as e:
+            raise SignError(str(e)) from None
+        signer = signers.SimpleSigner.load_pkcs12(pfx_file=str(options.id_path),
+                                                  passphrase=options.password.encode())
+        if signer is None:
+            raise SignError(tr("The password of {file} is not right, or it is not a digital ID",
+                               file=options.id_path.name))
+    try:
+        return _sign_with(source, target, options, password, signer)
+    finally:
+        if session is not None:  # (la sesión de la tarjeta, cerrada siempre)
+            try:
+                session.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _resolve_executor() -> None:
+    """A card signs in a thread (pyHanko's run_in_executor), through concurrent.futures.ThreadPoolExecutor; in
+    Fedora's Python 3.15, that name, imported lazily, was found still unresolved in some runs (''lazy_import''
+    object is not callable, and isinstance failed on it). It is set to the class itself, from its own module:
+    the very object it would have resolved to."""
+    import concurrent.futures as futures
+    from concurrent.futures.thread import ThreadPoolExecutor
+
+    if not isinstance(futures.__dict__.get("ThreadPoolExecutor"), type):
+        futures.ThreadPoolExecutor = ThreadPoolExecutor
+
+
+def _sign_with(source: Path, target: Path, options: Options, password: str, signer) -> str:
+    """(The signing itself, with SIGNER, of a file or of a card: see sign.)"""
     from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
     from pyhanko.sign import fields, signers, timestamps
     from pyhanko.sign.fields import FieldMDPAction, FieldMDPSpec, MDPPerm, SigFieldSpec
 
-    try:
-        read_id(options.id_path, options.password)  # (un mensaje claro si la contraseña no es la correcta)
-    except IdError as e:
-        raise SignError(str(e)) from None
-    signer = signers.SimpleSigner.load_pkcs12(pfx_file=str(options.id_path), passphrase=options.password.encode())
-    if signer is None:
-        raise SignError(tr("The password of {file} is not right, or it is not a digital ID",
-                           file=options.id_path.name))
     name = options.field or _new_name(source, password)
     lock = FieldMDPSpec(action=FieldMDPAction.ALL) if options.lock else None
     perms = {"none": MDPPerm.NO_CHANGES, "forms": MDPPerm.FILL_FORMS,
@@ -175,6 +215,7 @@ def sign(source: Path, target: Path, options: Options, password: str = "") -> st
                     spec = SigFieldSpec(sig_field_name=name, field_mdp_spec=lock)
                 fields.append_signature_field(writer, spec)
             pdf_signer = signers.PdfSigner(meta, signer=signer, timestamper=timestamper, stamp_style=style)
+            _resolve_executor()
             with open(tmp, "wb") as out:
                 pdf_signer.sign_pdf(writer, output=out)
         os.replace(tmp, target)

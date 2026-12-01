@@ -43,6 +43,11 @@ py-pdftools-gui = "py_pdftools.gui:main"
 signatures = [
     "pyhanko>=0.29",
 ]
+# (signing with a smart card or a USB token, PKCS #11: signatures/token.py; python-pkcs11 is compiled where it has
+# no wheel, so the installers leave it out)
+cards = [
+    "pyhanko[pkcs11]>=0.29",
+]
 # (PDFium, one of the engines that can draw the pages: Settings > Performance; the RPM uses Fedora's Qt PDF)
 pdfium = [
     "pypdfium2>=4.30",

@@ -2871,7 +2871,14 @@ digital}: si no hay uno, dice qué es y ofrece \menu{Crear mi ID digital}
 (el diálogo de arriba, que luego vuelve aquí) o \menu{Usar un ID digital que
 tengo}; si lo hay, dice de quién es y hasta cuándo vale, y su contraseña se
 comprueba a medida que se escribe, con una marca de verificación cuando es la
-correcta. Segundo, \menu{Dónde se ve la firma}: en una página (luego se
+correcta. \index{tarjeta inteligente}\index{pkcs11@PKCS \#11}Una clave en una tarjeta inteligente, una llave USB o un
+documento de identidad se usa en su lugar con \menu{Con una tarjeta
+inteligente o una llave USB (PKCS \#11)}: se eligen el módulo de la
+tarjeta (el de OpenSC, que se halla solo, sirve para la mayoría) y la
+tarjeta, y se escribe su PIN; solo se comprueba al firmar, porque una
+tarjeta cuenta los intentos fallidos. Hace falta la biblioteca
+\texttt{python-pkcs11} (\texttt{pip install 'py-pdftools[cards]'}).
+Segundo, \menu{Dónde se ve la firma}: en una página (luego se
 arrastra un recuadro donde va), en un campo de firma vacío del formulario,
 o en ninguna parte, una firma invisible, que igual está en el archivo. Una
 firma visible puede mostrar la imagen de su firma a mano (\menu{Mostrar en

@@ -129,7 +129,8 @@ class SignDialog(QDialog):
         self.password.setPlaceholderText(tr("The password you gave it when it was made"))
         self.password_said = QLabel()
         pw_row = QHBoxLayout()
-        pw_row.addWidget(QLabel(tr("Its password:")))
+        self.password_label = QLabel(tr("Its password:"))
+        pw_row.addWidget(self.password_label)
         pw_row.addWidget(self.password, 1)
         pw_row.addWidget(self.password_said)
         self.pw_box = QWidget()
@@ -138,6 +139,34 @@ class SignDialog(QDialog):
         box1 = QVBoxLayout(step1)
         box1.addWidget(self.who)
         box1.addLayout(ids_row)
+        # O una tarjeta inteligente o llave USB (PKCS #11): la clave no sale de ella; el PIN, abajo
+        from ..signatures import token
+
+        self.use_token = QCheckBox(tr("With a smart card or a USB token (PKCS #11)"))
+        self.use_token.setToolTip(tr("A key that stays on a card, a USB token or an identity card; its PIN is "
+                                     "asked below"))
+        self.token_module = QComboBox()
+        self.token_module.setEditable(True)
+        self.token_module.addItems(token.modules())
+        self.token_module.setToolTip(tr("The PKCS #11 module of the card (OpenSC's serves most cards)"))
+        self.token_label = QComboBox()
+        b_look = QPushButton(tr("Look again"))
+        b_look.setToolTip(tr("Read the cards and tokens present again"))
+        b_look.clicked.connect(self._read_tokens)
+        self.token_box = QWidget()
+        tform = QFormLayout(self.token_box)
+        tform.setContentsMargins(0, 0, 0, 0)
+        tform.addRow(tr("Module:"), self.token_module)
+        trow = QHBoxLayout()
+        trow.addWidget(self.token_label, 1)
+        trow.addWidget(b_look)
+        tform.addRow(tr("Card:"), trow)
+        self.token_box.hide()
+        self.use_token.setVisible(token.available())  # (sin python-pkcs11, no se ofrece)
+        self.use_token.toggled.connect(self._token_mode)
+        self.token_label.currentIndexChanged.connect(lambda _i: self._check())
+        box1.addWidget(self.use_token)
+        box1.addWidget(self.token_box)
         box1.addWidget(self.pw_box)
 
         # 2. Dónde se ve la firma
@@ -318,8 +347,39 @@ class SignDialog(QDialog):
             self.id_path.setText(name)
             self.password.clear()
 
+    def _token_mode(self, on: bool):
+        """A card instead of a file: the buttons of the file hidden, the card's fields shown, a PIN asked."""
+        for w in (self.who, self.b_create, self.b_choose):
+            w.setVisible(not on)
+        self.token_box.setVisible(on)
+        self.password_label.setText(tr("Its PIN:") if on else tr("Its password:"))
+        self.password.setPlaceholderText(tr("The PIN of the card") if on
+                                         else tr("The password you gave it when it was made"))
+        self.password.clear()
+        if on and not self.token_label.count():
+            self._read_tokens()
+        self._check()
+
+    def _read_tokens(self):
+        from ..signatures import token
+
+        self.token_label.clear()
+        try:
+            found = token.tokens(self.token_module.currentText().strip())
+        except token.TokenError as e:
+            self.password_said.setText(str(e)[:80])
+            self.password_said.setStyleSheet("color: #c0392b;")
+            found = []
+        self.token_label.addItems(found)
+        if not found:
+            self.token_label.setPlaceholderText(tr("No card found"))
+        self._check()
+
     def password_right(self) -> bool:
-        """Whether the password typed opens the digital ID (checked here, not only when signing)."""
+        """Whether the password typed opens the digital ID (checked here, not only when signing); with a card,
+        whether a card and a PIN are given (the PIN is checked when signing: a card counts the wrong tries)."""
+        if self.use_token.isChecked():
+            return bool(self.token_label.currentText() and self.password.text())
         if not self.has_id() or not self.password.text():
             return False
         try:
@@ -330,7 +390,9 @@ class SignDialog(QDialog):
 
     def _check(self):
         right = self.password_right()
-        if not self.password.text():
+        if self.use_token.isChecked():  # (el PIN no se prueba antes: la tarjeta cuenta los intentos fallidos)
+            self.password_said.setText("")
+        elif not self.password.text():
             self.password_said.setText("")
         else:
             self.password_said.setText("✓" if right else tr("wrong password"))
@@ -420,7 +482,9 @@ class SignDialog(QDialog):
                        field=where[6:] if where.startswith("field:") else "",
                        certify=self.certify.currentData(), lock=self.lock.isChecked(),
                        timestamp_url=self.timestamp.text().strip(), picture=picture,
-                       picture_size=self.picture_size.value()), where
+                       picture_size=self.picture_size.value(),
+                       token_module=self.token_module.currentText().strip() if self.use_token.isChecked() else "",
+                       token_label=self.token_label.currentText() if self.use_token.isChecked() else ""), where
 
 
 class SignaturesDialog(QDialog):

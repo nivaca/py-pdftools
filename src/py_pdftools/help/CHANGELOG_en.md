@@ -41,6 +41,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Pages > Split the photographs on this page: photographs, cards or
   clippings scanned together, each found, straightened and put on a page
   of its own, in a new PDF.
+- Sign digitally with a smart card, a USB token or an identity card (PKCS
+  #11): the key stays on the card, and its PIN is asked when signing (needs
+  python-pkcs11: pip install 'py-pdftools[cards]').
 
 ## 1.38.1 — 2026-11-30
 

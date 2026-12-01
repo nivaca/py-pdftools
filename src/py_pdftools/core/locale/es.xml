@@ -4,6 +4,66 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>{module} cannot be loaded as a PKCS #11 module: {error}</en>
+    <tr>{module} no se puede cargar como módulo PKCS #11: {error}</tr>
+  </text>
+  <text>
+    <en>With a smart card or a USB token (PKCS #11)</en>
+    <tr>Con una tarjeta inteligente o una llave USB (PKCS #11)</tr>
+  </text>
+  <text>
+    <en>There is no key on the card {label}</en>
+    <tr>La tarjeta {label} no tiene ninguna clave</tr>
+  </text>
+  <text>
+    <en>The key of the card {label} cannot be used: {error}</en>
+    <tr>No se puede usar la clave de la tarjeta {label}: {error}</tr>
+  </text>
+  <text>
+    <en>The cards cannot be read: {error}</en>
+    <tr>No se pueden leer las tarjetas: {error}</tr>
+  </text>
+  <text>
+    <en>The card {label} cannot be opened: {error}</en>
+    <tr>No se puede abrir la tarjeta {label}: {error}</tr>
+  </text>
+  <text>
+    <en>The PKCS #11 module of the card (OpenSC's serves most cards)</en>
+    <tr>El módulo PKCS #11 de la tarjeta (el de OpenSC sirve para la mayoría)</tr>
+  </text>
+  <text>
+    <en>The PIN of the card</en>
+    <tr>El PIN de la tarjeta</tr>
+  </text>
+  <text>
+    <en>Read the cards and tokens present again</en>
+    <tr>Leer otra vez las tarjetas y llaves presentes</tr>
+  </text>
+  <text>
+    <en>No card found</en>
+    <tr>No se halló ninguna tarjeta</tr>
+  </text>
+  <text>
+    <en>Module:</en>
+    <tr>Módulo:</tr>
+  </text>
+  <text>
+    <en>Look again</en>
+    <tr>Buscar de nuevo</tr>
+  </text>
+  <text>
+    <en>Its PIN:</en>
+    <tr>Su PIN:</tr>
+  </text>
+  <text>
+    <en>Card:</en>
+    <tr>Tarjeta:</tr>
+  </text>
+  <text>
+    <en>A key that stays on a card, a USB token or an identity card; its PIN is asked below</en>
+    <tr>Una clave que se queda en una tarjeta, una llave USB o un documento de identidad; su PIN se pide abajo</tr>
+  </text>
+  <text>
     <en>{count} photographs found and straightened</en>
     <tr>{count} fotografías halladas y enderezadas</tr>
   </text>

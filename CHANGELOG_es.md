@@ -43,6 +43,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Páginas > Separar las fotografías de esta página: fotografías, tarjetas o
   recortes escaneados juntos, cada uno hallado, enderezado y puesto en una
   página propia, en un PDF nuevo.
+- Firmar digitalmente con una tarjeta inteligente, una llave USB o un
+  documento de identidad (PKCS #11): la clave se queda en la tarjeta, y su
+  PIN se pide al firmar (hace falta python-pkcs11: pip install
+  'py-pdftools[cards]').
 
 ## 1.38.1 — 2026-11-30
 

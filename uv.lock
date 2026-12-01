@@ -999,6 +999,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+cards = [
+    { name = "pyhanko", extra = ["pkcs11"] },
+]
 keyring = [
     { name = "keyring" },
 ]
@@ -1023,12 +1026,13 @@ requires-dist = [
     { name = "pikepdf", specifier = ">=10.8" },
     { name = "pyenchant", marker = "extra == 'spelling'", specifier = ">=3.2" },
     { name = "pyhanko", marker = "extra == 'signatures'", specifier = ">=0.29" },
+    { name = "pyhanko", extras = ["pkcs11"], marker = "extra == 'cards'", specifier = ">=0.29" },
     { name = "pymupdf", specifier = ">=1.26" },
     { name = "pypdfium2", marker = "extra == 'pdfium'", specifier = ">=4.30" },
     { name = "pyside6-essentials", specifier = ">=6.10" },
     { name = "reportlab", specifier = ">=4.4" },
 ]
-provides-extras = ["signatures", "pdfium", "spelling", "keyring"]
+provides-extras = ["signatures", "cards", "pdfium", "spelling", "keyring"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.2.0" }]
@@ -1077,6 +1081,11 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/0a/a0/3e3f62eee1e90d5b245a2b21bd5099c53c2d95bb7821db30c6bf415b3a6d/pyhanko-0.38.2.tar.gz", hash = "sha256:2c18ab33367ee8df2df81637a2a321951d769ed7194d9c5aa04a5b5041c33d82", size = 8018822, upload-time = "2026-11-19T21:59:31.173Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7b/7f/01b57148a40097e5845bf71d46297295391fe19c7a4a5b1382eaa5eeba1f/pyhanko-0.38.2-py3-none-any.whl", hash = "sha256:041051105ddf3ace6571605ddccae0f3e444a6e99f0bd54ec88281684282ad41", size = 486594, upload-time = "2026-11-19T21:59:29.503Z" },
+]
+
+[package.optional-dependencies]
+pkcs11 = [
+    { name = "python-pkcs11" },
 ]
 
 [[package]]
@@ -1201,6 +1210,23 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz", hash = "sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b", size = 1797555, upload-time = "2026-10-27T21:30:20.728Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl", hash = "sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588", size = 411776, upload-time = "2026-10-27T21:30:19.131Z" },
+]
+
+[[package]]
+name = "python-pkcs11"
+version = "0.9.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asn1crypto" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d6/eb/b1e920ef8ee0a10d3fe1104908b44b6685a3f6624425e5462211f231c990/python_pkcs11-0.9.5.tar.gz", hash = "sha256:6b65ec741ea45f47438c495e3d71d97ae671d03afaee6358022babda634508bd", size = 194453, upload-time = "2026-07-10T12:26:58.886Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0b/bb/9d0ebef579bac81f1254c48a6e401056804948584ffc4c58f932b3425722/python_pkcs11-0.9.5-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:a473359af8318e7dfa5be24575dc60b5b3f1ca505b47dae275584bac4d8352cb", size = 528895, upload-time = "2026-07-10T12:26:46.941Z" },
+    { url = "https://files.pythonhosted.org/packages/18/e0/bd5d61be0be41ec7d41b0bf386984ec0f4a0a11a71350bcee946040a7c7a/python_pkcs11-0.9.5-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b2fa15298c37d7f312e538e6be069e052e603b55aac9afba7a1e8386589941a1", size = 1853674, upload-time = "2026-07-10T12:26:48.853Z" },
+    { url = "https://files.pythonhosted.org/packages/06/b2/0b467d27190fd4cf104c8945135ae22d594993e2f76b6bd49134ad30317b/python_pkcs11-0.9.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0809a786da0a96ec6e1b4b77100ee88db8bc08c8cdffdec28f9fd31c7b4191d0", size = 1877519, upload-time = "2026-07-10T12:26:51.737Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/62/ff69a6d4845f2ef0cae512e43ac9b864d4b26653a1f7839d8e661782249c/python_pkcs11-0.9.5-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:5b73d527c6c6e8555b4680dbcf9bd75702fc0c9fd16b90995d55e7e09e8e20ea", size = 1794864, upload-time = "2026-07-10T12:26:53.877Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/1e/a2e36a8b00ad5b2515528fd1254c18f1be011177cd20ccd1c932455a5cf5/python_pkcs11-0.9.5-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:5fe7005e5aee9a1da4b8c910f2a0277e7119858129e00b31610865cb8495f859", size = 1843372, upload-time = "2026-07-10T12:26:55.8Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/57/1d2f18ae93620f8fd87d720f500ae91e0d3421b059a5dc9a954a569b4d97/python_pkcs11-0.9.5-cp314-cp314-win_amd64.whl", hash = "sha256:68093261a8fc3a36a2d232ab2e552a081f51725f28d5d61b26b51d744037ba9e", size = 280370, upload-time = "2026-07-10T12:26:57.421Z" },
 ]
 
 [[package]]

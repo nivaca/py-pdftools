@@ -4011,6 +4011,23 @@ the spreading is taken back off it; then the straightening of
 pages/perspective.py turns it upright. The first sizes were twenty-five
 pixels too large on each photograph, the spreading not yet taken back.
 
+Signing with a smart card, a USB token or an identity card came next,
+through PKCS #11, as Stirling-PDF offers it: the key never leaves the card.
+pyHanko signs with it, through python-pkcs11, which is optional and has an
+extra of its own, since it is compiled where it has no wheel and the
+installers take only wheels; Fedora doesn't package it, so the RPM can't
+recommend it. To test it, SoftHSM, a card made of software, was put in a
+container of Fedora 45, never on this computer: a key and its certificate
+written onto it with OpenSC's pkcs11-tool, a document signed, the signature
+checked. The test found two things. pyHanko 0.38 chooses the token by a
+TokenCriteria, not by its label. And Fedora's Python 3.15 left
+concurrent.futures.ThreadPoolExecutor, which it imports lazily, unresolved
+in some runs, so that the thread a card signs in could not be made
+('lazy_import' object is not callable); before signing, that name is set to
+the class from its own module, the very object it would have become. The PIN
+is not tried before signing, as the password of an ID file is, since a card
+counts the wrong tries and locks itself.
+
 Testing
 -------
 
