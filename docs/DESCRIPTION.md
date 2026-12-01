@@ -4417,9 +4417,13 @@ didn't was only confusing. Whoever needs one builds it on that system from
 the source, with `tools/bundle-installer.py` (on Windows with Inno Setup,
 on a Mac with the tools macOS has), and it carries no signature of mine.
 The READMEs, the manuals, `CODE_SIGNING_POLICY.md` and `RELEASING.md` say
-so now, and the signing by SignPath, set up for the Windows installer, is
-left unused. The workflow still makes both when it is started by hand,
-but only to see that they build: they stay as artifacts of the run.
+so now. Then the code followed: `tools/release.py` lost `--installers`
+(starting the workflow on the tag, waiting for it, signing what it made,
+copying it to Codeberg), and the workflow lost the job that added the
+installers to the release and the steps that sent the one for Windows to
+SignPath, with its configuration. It still makes both when it is started
+by hand, but only to see that they build; they stay as artifacts of the
+run, and the workflow may only read the repository now.
 
 Testing
 -------

@@ -30,20 +30,13 @@
    `build/rpm/` and its copy in `dist/`.
 
 3. The installers for Windows and macOS are not published: no release
-   carries them since December 2026. Whoever needs one builds it on that
-   system, from the source (see below and the README). To check that they
-   still build, `.github/workflows/installers.yml` can be run by hand
-   ("Run workflow") on a branch: it makes them, installs each one, tries
-   it and removes it, and keeps them only as artifacts of the run. Do not
-   run it on a tag, nor `tools/release.py --installers`, which would still
-   add them to the release.
-
-## Signing the Windows installer with SignPath
-
-No longer used: with no installer for Windows published, nothing goes to
-SignPath. `packaging/signpath/` and the SignPath steps of `installers.yml`
-are left as they were; they run only on a tag, and only once the
-repository has the `SIGNPATH_*` variables, which it doesn't have.
+   carries them since December 2026, and `tools/release.py` has no
+   `--installers` any more. Whoever needs one builds it on that system,
+   from the source (see below and the README). To check that they still
+   build, `.github/workflows/installers.yml` can be run by hand ("Run
+   workflow") on a branch: it makes them, installs each one, tries it and
+   removes it, and keeps them only as artifacts of the run. Nothing signs
+   them, neither GPG nor SignPath, whose setup was taken out.
 
 ## The installers for Windows and macOS
 

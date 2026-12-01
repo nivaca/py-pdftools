@@ -11,13 +11,9 @@ comprueba, con la clave pública que se publica, antes de publicar nada.
     uv run python tools/release.py [--notes TEXT | --notes-file FILE] [--no-rpm | --no-copr] [--pypi]
                                    [--no-build] [--no-appimage] [--no-tests] [--redo]
                                    [--only github|codeberg] [--dry-run] [--yes]
-    uv run python tools/release.py --installers [--dry-run] [--yes]
 
-Los instaladores de Windows y macOS ya no se hacen solos con cada versión: solo cuando se piden. Los hace
-GitHub, en sus propias máquinas (.github/workflows/installers.yml, que ya no arranca con la etiqueta), y los
-añade a la versión; --installers arranca ese workflow sobre la etiqueta si la versión aún no los tiene, espera
-a que termine, los descarga, los firma aquí (FILE.asc, SHA256SUMS-installers y su firma) y adjunta las firmas a
-la versión de GitHub, y los instaladores con sus firmas a la de Codeberg.
+Los instaladores de Windows y macOS no se publican: quien necesite uno lo hace en su sistema con
+tools/bundle-installer.py.
 
 En orden, y cada paso solo si hace falta:
 
@@ -58,7 +54,7 @@ Hecha la publicación, aquí solo quedan, en dist/, el RPM (que packaging/build-
 también en build/rpm/), el paquete fuente (.tar.gz) y el ZIP del código, cada uno en lugar de los de
 versiones anteriores; lo demás (la rueda, la AppImage, SHA256SUMS y todas las firmas) ya lo tienen las forjas
 y Zenodo. Al final se borran build/release/ y build/zenodo/, pues las forjas y Zenodo ya tienen lo que había en
-ellas; --installers borra igualmente build/installers/ una vez firmados y adjuntos los instaladores.
+ellas.
 
 Antes de hacer nada, muestra las órdenes que va a correr y pregunta; con --yes
 no pregunta, con --dry-run solo las muestra. Las notas de una versión nueva son
@@ -100,23 +96,6 @@ APPIMAGE = f"{OUT}/py-pdftools-{VERSION}-x86_64.AppImage"
 DEB = f"{OUT}/py-pdftools_{VERSION}-1_amd64.deb"  # (hecho de la AppImage, va con ella)
 # La herramienta del repositorio APT de estos programas: el proyecto apt, junto a este (github.com/nivaca/apt)
 APT_TOOL = Path(__file__).resolve().parent.parent.parent / "apt" / "tools" / "apt_repo.py"
-# Windows y macOS los hace GitHub (.github/workflows/installers.yml, a mano), y --installers los baja aquí (de macOS,
-# solo Apple Silicon: pikepdf y PyMuPDF ya no publican nada para los Mac con Intel)
-CI_INSTALLERS = [f"build/installers/{name}" for name in (
-    f"py-pdftools-{VERSION}-windows-x64-setup.exe",
-    f"py-pdftools-{VERSION}-macos-arm64.dmg",
-)]
-CI_SUMS = "build/installers/SHA256SUMS-installers"
-# Wait for the run of installers.yml started by hand on the tag ($1) of the repository $2, and say how each job
-# ended (a job of tests may fail while the installers are made: the download that follows is what counts)
-WAIT_INSTALLERS = r"""
-sleep 20
-id=$(gh run list --repo "$2" --workflow installers.yml --branch "$1" --event workflow_dispatch --limit 1 \
-     --json databaseId --jq '.[0].databaseId')
-[ -n "$id" ] || { echo "no run of installers.yml for $1"; exit 1; }
-gh run watch "$id" --repo "$2" --interval 60 > /dev/null
-gh run view "$id" --repo "$2" --json jobs --jq '.jobs[] | "  \(.name): \(.conclusion)"'
-"""
 SPEC = "packaging/py-pdftools.spec"
 PUBLIC_KEY = "packaging/RPM-GPG-KEY-py-pdftools"  # (the public key published with every release)
 SUMS = f"{OUT}/SHA256SUMS"
@@ -359,44 +338,6 @@ class Release:
         self.plan("PyPI: upload the wheel and the source package", "uv", "publish",
                   "--check-url", "https://pypi.org/simple/", WHEEL, SDIST)
 
-    def installers(self):
-        """--installers: those of Windows and macOS, from the release on GitHub (made by installers.yml) to
-        the one on Codeberg, each signed here, with the signatures attached to both."""
-        self.forges = ["github", "codeberg"]
-        for tool in ("gh", "gpg"):
-            if not shutil.which(tool):
-                sys.exit(f"release.py: {tool} is not installed")
-        key = signing_key()
-        if not key or subprocess.run(["gpg", "--batch", "--list-secret-keys", key],
-                                     capture_output=True).returncode != 0:
-            sys.exit(f"release.py: the signing key {key or '(none pinned)'} is not in this machine's gpg keyring")
-        repos = self.repos()
-        names = [Path(f).name for f in CI_INSTALLERS]
-        on_github = self.read("gh", "release", "view", TAG, "--repo", repos["github"], "--json", "assets",
-                              "--jq", ".assets[].name", check=False).split("\n")
-        missing = [n for n in names if n not in on_github]
-        if missing:
-            # (installers.yml ya no arranca con la etiqueta: se arranca aquí, sobre ella, y se espera; si algo
-            # faltara después, la descarga de abajo falla y lo dice)
-            self.plan(f"Start installers.yml on GitHub for {TAG} (the release lacks {', '.join(missing)})",
-                      "gh", "workflow", "run", "installers.yml", "--ref", TAG, "--repo", repos["github"])
-            self.plan("Wait for it to finish (half an hour or so; it attaches the installers to the release)",
-                      "bash", "-c", WAIT_INSTALLERS, "wait", TAG, repos["github"])
-        patterns = [a for n in names for a in ("--pattern", n)]
-        self.plan("Download the installers from GitHub", "gh", "release", "download", TAG, *patterns, "--dir",
-                  "build/installers", "--clobber", "--repo", repos["github"])
-        # Se firman aquí, como los demás archivos de la versión, con sus propias sumas; las firmas van a las dos
-        self.plan("Sign the installers, and check each signature with the published key", sys.executable,
-                  "tools/sign_release.py", "--key", key, "--public", PUBLIC_KEY, "--sums", CI_SUMS, *CI_INSTALLERS)
-        signatures = [f"{f}.asc" for f in CI_INSTALLERS] + [CI_SUMS, f"{CI_SUMS}.asc"]
-        self.plan("GitHub: attach their signatures to the release", "gh", "release", "upload", TAG, *signatures,
-                  "--clobber", "--repo", repos["github"])
-        self.files = CI_INSTALLERS + signatures
-        self.codeberg(repos["codeberg"])
-        # (they are on both forges now, signed: no copy kept here)
-        self.plan("Delete the installers from build/ (the forges have them)", "rm", "-rf", "build/installers")
-        self.run_plan()
-
     def apt(self):
         """The Debian package added to the APT repository of these programs (github.com/nivaca/apt), by its own
         tool, which keeps only the newest version, signs the index and checks it before uploading."""
@@ -426,8 +367,6 @@ class Release:
 
     def __call__(self):
         a = self.args
-        if a.installers:
-            return self.installers()
         self.forges = [a.only] if a.only else ["github", "codeberg"]
         a.rpm = not a.no_rpm  # (the signed RPM, always, unless --no-rpm)
         self.files = [WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE, DEB])
@@ -484,10 +423,6 @@ def main(argv=None):
                         help=f"move {TAG} to HEAD if it is on another commit (here and on the remotes), and "
                              "replace the files of the releases")
     parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")
-    parser.add_argument("--installers", action="store_true",
-                        help="only the installers for Windows and macOS: made on GitHub by installers.yml (started "
-                             "here on the tag if the release lacks them), signed here, "
-                             "and copy them, with their signatures, to the release on Codeberg")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload build/zenodo/ to Zenodo (by default it is uploaded and "
                              "published, with the token in $ZENODO_TOKEN or the keyring)")

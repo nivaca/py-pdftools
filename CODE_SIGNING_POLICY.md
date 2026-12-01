@@ -4,7 +4,7 @@ Code signing policy
 py-pdftools no longer publishes an installer for Windows, so nothing of it
 is signed with Authenticode. The signing by
 [SignPath Foundation](https://signpath.org), which was set up for that
-installer, is not used.
+installer, was taken out of the workflow.
 
 What is signed
 --------------

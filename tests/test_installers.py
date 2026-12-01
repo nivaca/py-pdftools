@@ -53,16 +53,20 @@ def test_installer_tool():
     assert "slowdown" not in (ROOT / "tools" / "bundle-installer.py").read_text().lower()
 
 
-def test_workflow_and_release_agree():
-    """The names the workflow makes are those release.py --installers looks for."""
+def test_workflow_only_by_hand():
+    """The installers are made only when the workflow is started by hand, kept as artifacts of the run: nothing
+    adds them to a release, signs them or starts them from release.py."""
     release = (ROOT / "tools" / "release.py").read_text()
     workflow = (ROOT / ".github" / "workflows" / "installers.yml").read_text()
-    for suffix in ("windows-x64-setup.exe", "macos-arm64.dmg"):
-        assert suffix in release
-    assert "macos-x86_64" not in release
     assert "--system windows" in workflow and "--system macos --arch arm64" in workflow
-    # (only for tags and by hand: not on every push to main)
-    assert workflow.count("if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')") == 2
+    # (los dos trabajos de los instaladores, solo a mano; ninguno con una etiqueta)
+    assert workflow.count("if: github.event_name == 'workflow_dispatch'  #") == 2
+    assert "refs/tags/" not in workflow and "tags:" not in workflow
+    # (ni subida a una versión, ni SignPath, ni permiso de escribir)
+    for gone in ("gh release upload", "contents: write", "signpath", "SIGNPATH"):
+        assert gone not in workflow
+    assert "permissions:\n  contents: read\n" in workflow
+    assert "--installers" not in release and "installers.yml" not in release
     # (y las pruebas en Windows y macOS solo a mano: un push o el lunes, solo Linux)
     assert "  windows:\n    # (Windows solo a mano, como macOS)\n    if: github.event_name == 'workflow_dispatch'\n" in workflow
     assert "          - ${{ github.event_name == 'workflow_dispatch' }}" in workflow
