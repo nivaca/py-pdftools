@@ -4,6 +4,42 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>The light parts lighter and the dark ones darker</en>
+    <tr>Lo claro más claro y lo oscuro más oscuro</tr>
+  </text>
+  <text>
+    <en>More than 1 darkens the greys: faded letters come out</en>
+    <tr>Más de 1 oscurece los grises: las letras desvaídas resaltan</tr>
+  </text>
+  <text>
+    <en>Lighter, darker, or the faded letters of a scan darker: only the view</en>
+    <tr>Más claro, más oscuro, o las letras desvaídas de un escaneo más oscuras: solo la vista</tr>
+  </text>
+  <text>
+    <en>Lighter or darker</en>
+    <tr>Más claro o más oscuro</tr>
+  </text>
+  <text>
+    <en>Gamma:</en>
+    <tr>Gamma:</tr>
+  </text>
+  <text>
+    <en>Contrast:</en>
+    <tr>Contraste:</tr>
+  </text>
+  <text>
+    <en>Brightness:</en>
+    <tr>Brillo:</tr>
+  </text>
+  <text>
+    <en>Brightness and contrast…</en>
+    <tr>Brillo y contraste…</tr>
+  </text>
+  <text>
+    <en>Brightness and contrast</en>
+    <tr>Brillo y contraste</tr>
+  </text>
+  <text>
     <en>The eraser, while it is held</en>
     <tr>La goma, mientras se mantiene apretado</tr>
   </text>

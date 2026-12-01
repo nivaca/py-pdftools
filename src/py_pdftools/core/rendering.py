@@ -204,10 +204,40 @@ def _lightness_turned(width: int, height: int, plain: bytes) -> bytes:
     return Image.merge("HSV", (h, s, v)).convert("RGB").tobytes()
 
 
+def levelled(width: int, height: int, stride: int, data: bytes, levels: tuple) -> bytes:
+    """DATA (RGB) with LEVELS (brightness and contrast from -100 to 100, gamma from 0.4 to 2.5): the gamma first
+    (more than 1 darkens the greys, as of faded letters), then the contrast about the middle grey, then the
+    brightness; one table of 256 values, through Pillow."""
+    brightness, contrast, gamma = levels
+    table = []
+    for v in range(256):
+        x = (v / 255) ** gamma
+        x = (x - 0.5) * (1 + contrast / 100) + 0.5 + brightness / 200
+        table.append(min(255, max(0, round(x * 255))))
+    try:
+        from PIL import Image
+    except ImportError:  # (sin Pillow: como estaba)
+        return data if stride == width * 3 else b"".join(data[r * stride: r * stride + width * 3]
+                                                         for r in range(height))
+    img = Image.frombuffer("RGB", (width, height), data, "raw", "RGB", stride, 1)
+    return img.point(table * 3).tobytes()
+
+
 def colour(pix: pymupdf.Pixmap, tint: tuple | None, page: pymupdf.Page, scale: float, clip: tuple | None,
            sharpness: tuple = AS_DRAWN) -> tuple[int, bytes] | None:
     """PIX made SHARPNESS sharper and in the colours TINT (with a third element true, its pictures kept as they
-    are): (stride, pixels); None if nothing is to be done (PIX as it is)."""
+    are): (stride, pixels); None if nothing is to be done (PIX as it is). SHARPNESS may carry three more values,
+    the levels of brightness, contrast and gamma (see gui/reading.view_sharpness), applied last."""
+    levels, sharpness = tuple(sharpness[3:]), tuple(sharpness[:3])
+    done = _coloured(pix, tint, page, scale, clip, sharpness)
+    if not levels:
+        return done
+    stride, data = done if done is not None else (pix.stride, bytes(pix.samples))
+    return pix.width * 3, levelled(pix.width, pix.height, stride, data, levels)
+
+
+def _coloured(pix: pymupdf.Pixmap, tint: tuple | None, page: pymupdf.Page, scale: float, clip: tuple | None,
+              sharpness: tuple = AS_DRAWN) -> tuple[int, bytes] | None:
     boxes = picture_boxes(page, scale, clip) if tint is not None and len(tint) > 2 and tint[2] else ()
     if sharpness == AS_DRAWN:
         if tint is None:

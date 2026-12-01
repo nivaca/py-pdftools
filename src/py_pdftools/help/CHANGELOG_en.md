@@ -22,6 +22,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Toolbar buttons are moved on the toolbars themselves: Shift and a drag
   move a button, in its toolbar or to another; dropped off every toolbar,
   it leaves its toolbar.
+- View > Reading colours > Brightness and contrast: brightness, contrast and
+  gamma of the pages in view, for faded scans (the gamma darkens the greys
+  of pale letters, the paper staying white).
 
 ## 1.38.1 — 2026-11-30
 

@@ -1138,6 +1138,16 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         reading.SPARE = self.a_spare_pictures.isChecked()
         self.a_spare_pictures.toggled.connect(self.set_spare_pictures)
         colours.addAction(self.a_spare_pictures)
+        # Brillo, contraste y gamma de la vista, para escaneos pálidos (levels_dialog.py)
+        self.a_levels = colours.addAction(tr("Brightness and contrast…"), self.levels_dialog)
+        self.a_levels.setToolTip(tr("Lighter, darker, or the faded letters of a scan darker: only the view"))
+        try:
+            kept = tuple(float(v) for v in str(self.settings.value("levels", "")).split(",")) \
+                if self.settings.value("levels", "") else reading.NORMAL_LEVELS
+            if len(kept) == 3:
+                reading.LEVELS = (int(kept[0]), int(kept[1]), float(kept[2]))
+        except ValueError:
+            pass
         # La barra de lectura, como la de Skim: las flechas la mueven por las líneas (readingbar.py)
         self.a_reading_bar = QAction(tr("Reading bar"), self, checkable=True)
         self.a_reading_bar.setShortcut(QKeySequence("Ctrl+Shift+B"))
@@ -3940,6 +3950,24 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
             self.show_page(page)
         return True
+
+    def levels_dialog(self) -> bool:
+        """View > Reading colours > Brightness and contrast: the sliders, in effect as they move."""
+        from .levels_dialog import LevelsDialog
+
+        return LevelsDialog(self.set_levels, self).exec() == QDialog.DialogCode.Accepted
+
+    def set_levels(self, levels: tuple):
+        """The brightness, contrast and gamma of the view (see reading.LEVELS): kept, and every window's pages
+        drawn again with them."""
+        levels = (int(levels[0]), int(levels[1]), float(levels[2]))
+        if levels == tuple(reading.LEVELS):
+            return
+        reading.LEVELS = levels
+        self.settings.setValue("levels", ",".join(str(v) for v in levels))
+        for win in _WINDOWS:
+            if win.doc is not None:
+                win.redraw_pages()
 
     def set_spare_pictures(self, on: bool):
         """The pictures left in their own colours (ON), or tinted with the pages; kept, and the pages drawn

@@ -22,6 +22,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los botones de las barras se mueven sobre las barras mismas: Mayús y un
   arrastre mueven un botón, en su barra o a otra; soltado fuera de toda
   barra, deja la suya.
+- Ver > Colores de lectura > Brillo y contraste: brillo, contraste y gamma de
+  las páginas a la vista, para escaneos pálidos (la gamma oscurece los
+  grises de las letras desvaídas, y el papel sigue blanco).
 
 ## 1.38.1 — 2026-11-30
 

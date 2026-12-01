@@ -121,7 +121,7 @@ class Renderer(QObject):
         # (reading colours: only for the pages in view, not the thumbnails)
         tint = reading.TINT if lane == "view" else None
         # (the sharpness of the text: also only in view)
-        sharpness = reading.SHARPEN if lane == "view" else reading.SHARPNESS["drawn"]
+        sharpness = reading.view_sharpness() if lane == "view" else reading.SHARPNESS["drawn"]
         layers = source[4] if len(source) > 4 else ()
         key = (source[0], source[2], number, scale, source[3], clip, performance.ANTIALIAS, tint, sharpness, words,
                backend, layers, prints, pictures)

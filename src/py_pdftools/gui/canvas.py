@@ -118,7 +118,7 @@ def page_image(page: pymupdf.Page, scale: float, clip: tuple | None = None, tint
         rendering.hide_pictures(one[0])
         page = one[0]
     pix = backends.draw(page, scale, clip, backend)
-    sharpness = reading.SHARPEN if sharpness is None else sharpness
+    sharpness = reading.view_sharpness() if sharpness is None else sharpness
     # (afilado y teñido como en los procesos que dibujan: core/rendering.colour)
     done = rendering.colour(pix, tint, page, scale, clip, sharpness)
     if done is None:

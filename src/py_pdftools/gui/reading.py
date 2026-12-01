@@ -28,6 +28,18 @@ TINT: tuple[int, int] | None = None  # (colour of the text, colour of the page) 
 # them as MuPDF draws them. Pictures get a little darker and sharper too.
 SHARPNESS = {"drawn": (1.0, 0.0, 0), "sharper": (1.4, 0.5, 70), "sharpest": (1.4, 0.6, 120)}
 SHARPEN = SHARPNESS["drawn"]
+# Brillo, contraste y gamma de las páginas a la vista (Ver > Colores de lectura > Brillo y contraste), para escaneos
+# pálidos, como en SumatraPDF y KOReader: brillo y contraste de -100 a 100, gamma de 0,4 a 2,5 (más de 1 oscurece
+# el gris de las letras desvaídas). Van tras el afilado, en la misma tupla (ver view_sharpness)
+NORMAL_LEVELS = (0, 0, 1.0)
+LEVELS = NORMAL_LEVELS
+
+
+def view_sharpness() -> tuple:
+    """What the pages in view are drawn with after MuPDF: the sharpness of the text, and the levels if they
+    aren't the normal ones (see core/rendering.colour). It is in the key of the cache: other levels, other
+    pictures."""
+    return SHARPEN if tuple(LEVELS) == NORMAL_LEVELS else (*SHARPEN, *LEVELS)
 
 
 def tint_of(name: str, custom: tuple[int, int] | None = None, spare: bool | None = None) -> tuple | None:

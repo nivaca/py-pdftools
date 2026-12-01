@@ -3935,6 +3935,18 @@ undoes it. A flag that told whether the drag ended on a toolbar was left set
 by one drag for the next, which then thought it had landed; the test of
 removing a button found it.
 
+Then the first of the second survey's ideas: brightness, contrast and gamma
+of the view, for faded scans, as SumatraPDF and KOReader have them. The
+sharpness of the text already went from the window to the processes that
+draw, and was part of the key of the cache; the three levels ride along with
+it, after its own three values, only when they aren't the normal ones, so
+neither the processes nor the cache needed anything new, and other levels
+simply mean other pictures. They are applied last, after the reading
+colours, as one table of 256 values through Pillow: the gamma first (above 1
+it darkens the greys of faded letters, while the paper stays nearly white),
+then the contrast about the middle grey, then the brightness. A small dialog
+with three sliders changes them as they move, in every window.
+
 Testing
 -------
 
