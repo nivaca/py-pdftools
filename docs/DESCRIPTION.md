@@ -4094,6 +4094,13 @@ the mode, with turning and flipping added; and links and the document's
 properties are in its menu. Each change is a step of the history. The mode
 has Ctrl+E: Ctrl+7, the next number, was the fit of the visible content.
 
+The test of pinching, which had failed on every run on macOS since it was
+written, always by 49 pixels upwards, the zoom itself right, may have been
+the test's own fault: its event gave as its place in the window the place in
+the view, and the view sits under the toolbars, 49 pixels down; macOS,
+unlike Linux, places the event by the first. The test now gives each place
+as Qt means it. Only a run on GitHub's Macs can say whether that was all.
+
 Testing
 -------
 
