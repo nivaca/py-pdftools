@@ -8,6 +8,7 @@ que antes hay que leer su texto (OCR)."""
 from __future__ import annotations
 
 import html
+import io
 import os
 import statistics
 import subprocess
@@ -17,6 +18,7 @@ from pathlib import Path
 import pymupdf
 
 from ..core import progress as steps
+from ..core import replacing
 from ..core.interface import N_, tr
 from ..core.readingorder import xy_cut
 
@@ -132,13 +134,13 @@ def reflow(source: Path, target: Path, size: str = "reader", font_size: float = 
            f"h2 {{font-size: {font_size * 1.3}pt; font-weight: bold; margin: {font_size}pt 0 {font_size * 0.5}pt 0;"
            f" text-align: left;}} p.pic {{text-align: center;}} img {{width: 100%;}}")
     story = pymupdf.Story(html=f"<body>{body}</body>", user_css=css, archive=archive)
-    fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
-    os.close(fd)
     page_box = pymupdf.Rect(0, 0, w, h)
     where = page_box + (MARGIN, MARGIN, -MARGIN, -MARGIN)
     count = 0
+    # En memoria: en Windows, el archivo de DocumentWriter seguía abierto tras close() y no se podía mover
+    buffer = io.BytesIO()
     try:
-        writer = pymupdf.DocumentWriter(tmp)
+        writer = pymupdf.DocumentWriter(buffer)
         more = True
         while more:
             device = writer.begin_page(page_box)
@@ -148,9 +150,16 @@ def reflow(source: Path, target: Path, size: str = "reader", font_size: float = 
             count += 1
         writer.close()
     except (RuntimeError, ValueError, OSError) as e:
+        raise ReflowError(tr("{path} cannot be written: {error}", path=target, error=e)) from None
+    # Then a temporary file beside TARGET, put in its place at once
+    fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
+    try:
+        with os.fdopen(fd, "wb") as out:
+            out.write(buffer.getvalue())
+        replacing.replace(tmp, target)
+    except OSError as e:
         Path(tmp).unlink(missing_ok=True)
         raise ReflowError(tr("{path} cannot be written: {error}", path=target, error=e)) from None
-    os.replace(tmp, target)
     return count
 
 

@@ -5,6 +5,11 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- On Windows, File > Save a copy > For a small screen saves again: the
+  file just written was still held open, and putting it in place failed.
+
 ## 1.39.1 — 2026-12-01
 
 - The help of the settings is up to date: the tray's Quit ends the program

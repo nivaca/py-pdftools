@@ -5,6 +5,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- En Windows, Archivo > Guardar una copia > Para una pantalla pequeña vuelve
+  a guardar: el archivo recién escrito seguía abierto y no se podía poner en
+  su sitio.
+
 ## 1.39.1 — 2026-12-01
 
 - La ayuda de la configuración está al día: Salir, en la bandeja, termina el
