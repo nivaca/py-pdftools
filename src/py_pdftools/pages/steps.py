@@ -31,7 +31,21 @@ KINDS = {
     "watermark": (N_("Watermark"), {"text": "DRAFT", "opacity": 30}),
     "reduce": (N_("Reduced file size"), {"level": "medium"}),
     "pdfa": (N_("PDF/A or PDF/X"), {"standard": "a-2b"}),
+    # Los que no son órdenes de la línea de órdenes: funciones de la biblioteca, llamadas aquí (DIRECT)
+    "crop": (N_("Crop to the content"), {"margin": 3, "combined": True}),
+    "colours": (N_("Grey, CMYK or RGB"), {"colours": "grey"}),
+    "reading": (N_("Reading colours"), {"scheme": "white", "spare": False}),
+    "fonts": (N_("Embed every font"), {}),
+    "outlines": (N_("Text as outlines"), {}),
+    "sanitize": (N_("Sanitize"), {}),
+    "linearize": (N_("Linearize (fast web view)"), {}),
+    "details": (N_("Title, author, subject"), {"title": "", "author": "", "subject": "", "keywords": ""}),
 }
+DIRECT = ("crop", "colours", "reading", "fonts", "outlines", "sanitize", "linearize", "details")
+COLOURS = {"grey": 1, "rgb": 3, "cmyk": 4}
+# (los colores de lectura que una copia puede tener: los de Ver > Colores de lectura, sin el que guarda los tonos)
+READING = {"white": (0xFFFFFF, 0x000000), "yellow": (0xFFFF00, 0x000000), "green": (0x33FF66, 0x000000),
+           "dim": (0xDDDDDD, 0x2B2B2B)}
 LEVELS = ("high", "medium", "small", "lossless")  # (those of py-pdftools reduce)
 STANDARDS = ("a-1b", "a-2b", "a-3b", "x-4")
 RECIPES = "recipes.json"
@@ -84,8 +98,77 @@ class Step:
             return ["pdf2iso", src, "-o", out, "-t", self.value("standard")]
         raise StepsError(tr("Unknown step: {step}", step=self.kind))
 
+    def call(self, source: Path, target: Path, name: str = "") -> None:
+        """A step of DIRECT: SOURCE to TARGET, through the library (raises with the reason if it fails). NAME: the
+        name of the original file (SOURCE is a temporary one), for $name."""
+        k = self.kind
+        if k == "crop":
+            import pikepdf
+            import pymupdf
+
+            from . import crop
+
+            with pymupdf.open(source) as doc:
+                found = crop.content_boxes(doc, list(range(doc.page_count)), float(self.value("margin")) * crop.MM,
+                                           combined=bool(self.value("combined")))
+                boxes = {n: crop.pdf_box(doc[n], b) for n, b in found.items() if b is not None}
+            with pikepdf.open(source) as pdf:
+                crop.set_crops(pdf, boxes)
+                pdf.save(target)
+        elif k == "colours":
+            from . import recolor
+
+            if self.value("colours") not in COLOURS:
+                raise StepsError(tr("Unknown colours: {components}", components=self.value("colours")))
+            recolor.recolor(source, target, COLOURS[self.value("colours")])
+        elif k == "reading":
+            from . import reading_copy
+
+            if self.value("scheme") not in READING:
+                raise StepsError(tr("Unknown colours: {components}", components=self.value("scheme")))
+            text, paper = READING[self.value("scheme")]
+            reading_copy.write(source, target, text, paper, bool(self.value("spare")))
+        elif k == "fonts":
+            import pymupdf
+
+            from . import embedfonts
+
+            with pymupdf.open(source) as doc:
+                nothing = not embedfonts.missing(doc)
+            if nothing:  # (todas ya incrustadas: el archivo sigue tal cual)
+                shutil.copy2(source, target)
+            else:
+                embedfonts.embed(source, target)
+        elif k == "outlines":
+            from . import outlines
+
+            outlines.outline_text(source, target)
+        elif k == "sanitize":
+            from ..redact.redact import sanitize
+
+            sanitize(source, target)
+        elif k == "linearize":
+            from . import version
+
+            version.linearize(source, target)
+        elif k == "details":
+            import pikepdf
+
+            with pikepdf.open(source) as pdf:
+                for key in ("title", "author", "subject", "keywords"):
+                    text = str(self.value(key)).strip()
+                    if text:  # (vacío: el que tenía se queda)
+                        pdf.docinfo["/" + key.capitalize()] = text.replace("$name", name or source.stem)
+                pdf.save(target)
+        else:
+            raise StepsError(tr("Unknown step: {step}", step=k))
+
     def needs(self) -> str:
         """What this step needs and isn't installed ('' if nothing)."""
+        if self.kind == "fonts":
+            from ..core import conform
+
+            return "" if conform.available() else tr("Embedding fonts needs Ghostscript, which is not installed")
         if self.kind == "ocr":
             from ..core import ocr
 
@@ -170,8 +253,12 @@ def run(files: list[Path], steps: list[Step], folder: Path, suffix: str,
                 progress(done, total, f"{source.name}: {step.title()}")
                 following = Path(tmp) / f"{n}.pdf"
                 try:
-                    code, said = run_command(step.argv(current, following))
-                except StepsError as e:
+                    if step.kind in DIRECT:  # (una función de la biblioteca, no una orden)
+                        step.call(current, following, source.stem)
+                        code, said = 0, ""
+                    else:
+                        code, said = run_command(step.argv(current, following))
+                except Exception as e:  # noqa: BLE001 (any error of a step: said, and the next file goes on)
                     code, said = 1, str(e)
                 done += 1
                 if code != 0 or not following.is_file():
@@ -188,6 +275,45 @@ def run(files: list[Path], steps: list[Step], folder: Path, suffix: str,
         outcomes.append(outcome)
     progress(total, total, "")
     return outcomes
+
+
+# ----------------------------------------------------------------- a watched folder
+
+def watch_pass(folder: Path, steps: list[Step], out: Path, suffix: str, sizes: dict[Path, int]) -> list[Outcome]:
+    """One look at FOLDER, as OCRmyPDF's watcher and the hot folders of imposition do: each PDF whose size didn't
+    change since the last look (it was done being copied) goes through STEPS, the result to OUT; then the PDF
+    itself goes to FOLDER/done, or to FOLDER/errors with a .log saying why. SIZES: those seen last time (kept
+    by the caller from one look to the next). What became of each file taken."""
+    done, errors = folder / "done", folder / "errors"
+    for d in (out, done, errors):
+        d.mkdir(parents=True, exist_ok=True)
+    taken = []
+    for f in sorted(folder.iterdir()):
+        if not f.is_file() or f.suffix.lower() != ".pdf":
+            continue
+        try:
+            size = f.stat().st_size
+        except OSError:
+            continue
+        if sizes.get(f) != size:  # (still growing, or new: the next look)
+            sizes[f] = size
+            continue
+        sizes.pop(f, None)
+        outcome = run([f], steps, out, suffix)[0]
+        place = done if outcome.target is not None else errors
+        try:
+            moved = place / f.name
+            n = 2
+            while moved.exists():  # (otro del mismo nombre, de antes: no se pisa)
+                moved = place / f"{f.stem} ({n}){f.suffix}"
+                n += 1
+            shutil.move(str(f), str(moved))  # (move, not rename: done/ may be on another disk)
+            if outcome.target is None:
+                moved.with_name(moved.name + ".log").write_text(outcome.error + "\n", encoding="utf-8")
+        except OSError:
+            pass
+        taken.append(outcome)
+    return taken
 
 
 # ----------------------------------------------------------------- recipes: series of steps kept by name

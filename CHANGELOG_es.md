@@ -33,6 +33,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   fuentes que el documento solo nombra, incrustadas por Ghostscript; la
   copia se compara con el original (páginas, texto, anotaciones) y conserva
   sus marcadores, etiquetas y datos.
+- Aplicar pasos a varios archivos: más pasos (recortar a lo impreso, gris o
+  CMYK, colores de lectura, incrustar las fuentes, texto como contornos,
+  sanear, linealizar, título y autor), y Vigilar una carpeta: cada PDF que
+  llega allí pasa por los pasos.
 
 ## 1.38.1 — 2026-11-30
 

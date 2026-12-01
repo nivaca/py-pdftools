@@ -2483,7 +2483,16 @@ ajustes del paso elegido aparecen a su lado:
 \item[Marca de agua] su texto y su opacidad;
 \item[Tamaño reducido] cuánto más pequeño (como en la
   sección~\ref{sec:files});
-\item[PDF/A o PDF/X] la norma (necesita Ghostscript).
+\item[PDF/A o PDF/X] la norma (necesita Ghostscript);
+\item[Recortar a lo impreso] el margen alrededor, y si una caja para todas
+  las páginas;
+\item[Gris, CMYK o RGB] y \textup{\textit{Colores de lectura}}, como sus
+  copias en \menu{Archivo\then Guardar una copia};
+\item[Incrustar todas las fuentes] (necesita Ghostscript),
+  \textup{\textit{Texto como contornos}}, \textup{\textit{Sanear}} y
+  \textup{\textit{Linealizar}}, sin nada que ajustar;
+\item[Título, autor, asunto] y las palabras clave, escritos en el archivo
+  (vacío: quedan como están; \texttt{\$name}, el nombre del archivo).
 \end{description}
 
 \noindent \menu{Ejecutar} los hace, archivo tras archivo, mientras la barra
@@ -2495,6 +2504,14 @@ que falla en un paso no detiene los demás; al final, la lista bajo la barra
 dice qué fue de cada uno. Los pasos elegidos, con sus ajustes, se guardan
 con un nombre con \menu{Guardar como}, y se eligen de nuevo en
 \menu{Receta} otra vez.
+
+\index{carpeta vigilada}%
+\menu{Vigilar una carpeta} toma una carpeta y, mientras la ventana sigue
+abierta, pasa cada PDF que llega allí por los pasos marcados, en cuanto
+termina de copiarse (los escaneos de una fotocopiadora, por ejemplo): el
+resultado va a la carpeta de \menu{Guardar en}, y el PDF mismo a
+\texttt{done} de esa carpeta, o a su \texttt{errors}, con un
+\texttt{.log} que dice por qué.
 
 \shot{steps_es}{0.8}{Dos archivos, con una marca de agua y un tamaño
   reducido.}

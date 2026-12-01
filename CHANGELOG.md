@@ -31,6 +31,10 @@ Debian package, the RPM, the wheel and the source, are on
 - File > Save a copy > With every font embedded: the fonts the document only
   names, embedded by Ghostscript; the copy is compared with the original
   (pages, text, annotations) and keeps its bookmarks, labels and details.
+- Run steps on several files: more steps (crop to the content, grey or CMYK,
+  reading colours, embed every font, text as outlines, sanitize, linearize,
+  title and author), and Watch a folder: each PDF that arrives there goes
+  through the steps.
 
 ## 1.38.1 — 2026-11-30
 

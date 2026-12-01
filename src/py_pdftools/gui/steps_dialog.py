@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPlainTextEdit, QProgressBar,
@@ -27,6 +27,7 @@ class _Signals(QObject):
     """The thread's news, carried to the window's thread."""
     progress = Signal(int, int, str)
     finished = Signal(object)
+    watched = Signal(object)  # (what a look at the watched folder took, or an error)
 
 
 class StepsDialog(QDialog):
@@ -39,6 +40,7 @@ class StepsDialog(QDialog):
         self.signals = _Signals()
         self.signals.progress.connect(self._progress)
         self.signals.finished.connect(self._finished)
+        self.signals.watched.connect(self._watched)
 
         # La serie guardada, por nombre
         self.recipe = QComboBox()
@@ -124,8 +126,21 @@ class StepsDialog(QDialog):
         self.b_stop.clicked.connect(self.stop.set)
         b_close = QPushButton(tr("Close"))
         b_close.clicked.connect(self.reject)
+        # Una carpeta vigilada: cada PDF que llega pasa por los pasos marcados (OCRmyPDF, Stirling-PDF)
+        self.b_watch = QPushButton(tr("Watch a folder…"))
+        self.b_watch.setCheckable(True)
+        self.b_watch.setToolTip(tr("Each PDF put in a folder goes through the steps ticked, while this window is "
+                                   "open: the result to Save in, the PDF itself to the folder's done (or "
+                                   "errors)"))
+        self.b_watch.toggled.connect(self.watch)
+        self.watched: Path | None = None
+        self._sizes: dict = {}
+        self._looking = False
+        self.watch_timer = QTimer(self, interval=2000)
+        self.watch_timer.timeout.connect(self._look)
         buttons = QHBoxLayout()
         buttons.addWidget(self.bar, 1)
+        buttons.addWidget(self.b_watch)
         buttons.addWidget(self.b_run)
         buttons.addWidget(self.b_stop)
         buttons.addWidget(b_close)
@@ -195,6 +210,37 @@ class StepsDialog(QDialog):
             for standard in steps.STANDARDS:
                 fields["standard"].addItem(conform.label(standard), standard)
             form.addRow(tr("Standard:"), fields["standard"])
+        elif kind == "crop":
+            fields["margin"] = QSpinBox()
+            fields["margin"].setRange(0, 50)
+            fields["margin"].setSuffix(" mm")
+            form.addRow(tr("Margin around the content:"), fields["margin"])
+            fields["combined"] = QCheckBox(tr("One box for all the pages (the text stays in place)"))
+            form.addRow("", fields["combined"])
+        elif kind == "colours":
+            fields["colours"] = QComboBox()
+            for key, name in (("grey", tr("Grey")), ("cmyk", tr("CMYK")), ("rgb", tr("RGB"))):
+                fields["colours"].addItem(name, key)
+            form.addRow(tr("Colours:"), fields["colours"])
+        elif kind == "reading":
+            from . import reading
+
+            fields["scheme"] = QComboBox()
+            for key, title, _text, _paper in reading.SCHEMES:
+                if key in steps.READING:
+                    fields["scheme"].addItem(tr(title), key)
+            form.addRow(tr("Colours:"), fields["scheme"])
+            fields["spare"] = QCheckBox(tr("Leave the pictures in their colours"))
+            form.addRow("", fields["spare"])
+        elif kind == "details":
+            for name, label in (("title", tr("Title:")), ("author", tr("Author:")), ("subject", tr("Subject:")),
+                                ("keywords", tr("Keywords:"))):
+                fields[name] = QLineEdit()
+                fields[name].setPlaceholderText(tr("As it is"))
+                fields[name].setToolTip(tr("Empty: left as it is; $name: the name of the file"))
+                form.addRow(label, fields[name])
+        elif kind in steps.DIRECT:  # (sin ajustes)
+            form.addRow(QLabel(tr("Nothing to set")))
         for name, widget in fields.items():
             if isinstance(widget, QLineEdit):
                 widget.textEdited.connect(lambda text, n=name: self._set(n, text))
@@ -372,7 +418,66 @@ class StepsDialog(QDialog):
                   for o in result]
         self.report.setPlainText("\n".join(lines))
 
+    # ----------------------------------------------------------------- a watched folder
+
+    def watch(self, on: bool) -> bool:
+        """Watch a folder (asked for) while the window is open, or stop."""
+        if not on:
+            self.watch_timer.stop()
+            self.watched = None
+            self.b_watch.setText(tr("Watch a folder…"))
+            self.report.appendPlainText(tr("No longer watching"))
+            return False
+        chosen = self.chosen_steps()
+        missing = [m for m in (s.needs() for s in chosen) if m]
+        if not chosen or missing:
+            self.report.setPlainText("\n".join(missing) if missing else tr("Choose a step at least"))
+            self.b_watch.setChecked(False)
+            return False
+        folder = self.ask_watched()
+        if folder is None:
+            self.b_watch.setChecked(False)
+            return False
+        self.watched, self._sizes = folder, {}
+        self._plan = [steps.Step(s.kind, dict(s.settings)) for s in chosen]
+        self.b_watch.setText(tr("Stop watching"))
+        self.report.setPlainText(tr("Watching {folder}: each PDF put there goes through the steps", folder=folder))
+        self.watch_timer.start()
+        return True
+
+    def ask_watched(self) -> Path | None:
+        chosen = QFileDialog.getExistingDirectory(self, tr("The folder to watch"), self.window.last_dir())
+        return Path(chosen) if chosen else None
+
+    def _look(self):
+        """One look at the folder watched, in a thread (a step may take long); none while one runs."""
+        if self.watched is None or self._looking:
+            return
+        self._looking = True
+        folder, plan, sizes = self.watched, self._plan, self._sizes
+        out = Path(self.folder.text().strip() or self.window.last_dir()).expanduser()
+        suffix = self.suffix.text()
+
+        def work():
+            try:
+                taken = steps.watch_pass(folder, plan, out, suffix, sizes)
+            except (OSError, steps.StepsError) as e:
+                taken = e
+            self.signals.watched.emit(taken)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _watched(self, taken):
+        self._looking = False
+        if isinstance(taken, Exception):
+            self.report.appendPlainText(str(taken))
+            return
+        for o in taken:
+            self.report.appendPlainText(f"✓ {o.source.name} → {o.target}" if o.target
+                                        else f"✗ {o.source.name}: {o.error}")
+
     def reject(self):
+        self.watch_timer.stop()  # (stops watching)
         # (al cerrar con un trabajo en marcha, se detiene tras el paso que esté haciendo)
         self.stop.set()
         if self.thread is not None:

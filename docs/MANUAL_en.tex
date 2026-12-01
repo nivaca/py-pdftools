@@ -2352,7 +2352,16 @@ settings of the step selected show beside it:
 \item[Watermark] its text and its opacity;
 \item[Reduced file size] how much smaller (as in
   section~\ref{sec:files});
-\item[PDF/A or PDF/X] the standard (it needs Ghostscript).
+\item[PDF/A or PDF/X] the standard (it needs Ghostscript);
+\item[Crop to the content] the margin around it, and whether one box for
+  all the pages;
+\item[Grey, CMYK or RGB] and \textup{\textit{Reading colours}}, as their
+  copies in \menu{File\then Save a copy};
+\item[Embed every font] (it needs Ghostscript), \textup{\textit{Text as
+  outlines}}, \textup{\textit{Sanitize}} and \textup{\textit{Linearize}},
+  with nothing to set;
+\item[Title, author, subject] and the keywords, written into the file
+  (empty: left as they are; \texttt{\$name}, the name of the file).
 \end{description}
 
 \noindent \menu{Run} does them, file after file, while the bar below says
@@ -2363,6 +2372,13 @@ any file that is already there. A file that fails in a step doesn't stop
 the others; at the end, the list under the bar says what became of each.
 The steps chosen, with their settings, can be kept under a name with
 \menu{Save as}, and chosen again from \menu{Recipe} another time.
+
+\index{watched folder}%
+\menu{Watch a folder} takes a folder and, while the window stays open,
+puts each PDF that arrives there through the steps ticked, as soon as it is
+done being copied (a copier's scans, say): the result goes to the folder of
+\menu{Save in}, and the PDF itself to the folder's \texttt{done}, or to
+its \texttt{errors}, with a \texttt{.log} saying why.
 
 \shot{steps_en}{0.8}{Two files, with a watermark and a smaller size.}
 

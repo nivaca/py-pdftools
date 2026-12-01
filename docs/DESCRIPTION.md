@@ -3974,6 +3974,20 @@ labels, the details and the XMP copied over as they are, and the bookmarks
 by their titles and pages, since bookmarks point at pages and copying them
 across files would have dragged the old pages along.
 
+Run steps on several files got more steps and a watched folder, as Stirling-
+PDF's pipeline and OCRmyPDF's watcher have them. Its steps were commands of
+the program run in its own process; the copies made since have no command of
+their own, so a step can now also be a function of the library, called
+directly: crop to the content, grey or CMYK, reading colours, embed every
+font, text as outlines, sanitize, linearize, and the document's title,
+author, subject and keywords. A password step was left out, since the recipe
+file would keep the password as plain text. The watched folder looks every
+two seconds while the dialog is open; a PDF is taken once its size has held
+still between two looks, its result goes to the output folder and the PDF to
+done or to errors, with the reason, as the hot folders of imposition already
+did. The first test of $name gave 0, the name of the temporary file a step
+works on; the step is now told the original's.
+
 Testing
 -------
 

@@ -149,3 +149,95 @@ def test_pages_as_pictures(tmp_path):
 
     with pytest.raises(steps.StepsError):
         steps.Step("rasterize", {"format": "gif"}).argv(source, tmp_path / "x.pdf")
+
+
+def _sample(path):
+    import pymupdf
+
+    d = pymupdf.open()
+    p = d.new_page(width=300, height=300)
+    p.insert_text((100, 150), "Some text in the middle", fontname="helv")
+    d.save(path)
+    return path
+
+
+@pytest.mark.parametrize("kind,settings", [
+    ("crop", {"margin": 2}), ("colours", {"colours": "grey"}), ("reading", {"scheme": "yellow"}),
+    ("outlines", {}), ("sanitize", {}), ("linearize", {}),
+    ("details", {"title": "Paper of $name", "author": "Someone"}),
+])
+def test_the_steps_of_the_library(tmp_path, kind, settings):
+    """Each step that is a function of the library, not a command, run as the others are."""
+    import pymupdf
+
+    from py_pdftools.pages import steps as S
+
+    src = _sample(tmp_path / "s.pdf")
+    out = S.run([src], [S.Step(kind, settings)], tmp_path / "out", "-done")
+    assert out[0].target is not None and out[0].target.is_file(), out[0].error
+    doc = pymupdf.open(out[0].target)
+    if kind == "crop":
+        assert doc[0].rect.width < 200  # (cropped to the line of text)
+    if kind == "details":
+        assert doc.metadata["title"] == "Paper of s" and doc.metadata["author"] == "Someone"
+    if kind == "outlines":
+        assert doc[0].get_text().strip() == ""  # (no text left: drawn paths)
+
+
+def test_a_step_that_fails_says_why(tmp_path):
+    from py_pdftools.pages import steps as S
+
+    src = _sample(tmp_path / "s.pdf")
+    out = S.run([src], [S.Step("colours", {"colours": "purple"})], tmp_path / "out", "-x")
+    assert out[0].target is None and "purple" in out[0].error
+
+
+def test_a_watched_folder(tmp_path):
+    """A PDF that has stopped growing goes through the steps; the original then goes to done/, or to errors/
+    with the reason."""
+    from py_pdftools.pages import steps as S
+
+    folder, out = tmp_path / "in", tmp_path / "out"
+    folder.mkdir()
+    _sample(folder / "a.pdf")
+    (folder / "b.pdf").write_bytes(b"not a pdf at all")
+    plan = [S.Step("details", {"title": "Seen"})]
+    sizes: dict = {}
+    assert S.watch_pass(folder, plan, out, "-w", sizes) == []  # (first look: their sizes noted)
+    taken = S.watch_pass(folder, plan, out, "-w", sizes)
+    assert sorted(o.source.name for o in taken) == ["a.pdf", "b.pdf"]
+    assert (out / "a-w.pdf").is_file() and (folder / "done" / "a.pdf").is_file()
+    assert (folder / "errors" / "b.pdf").is_file() and (folder / "errors" / "b.pdf.log").read_text().strip()
+    assert S.watch_pass(folder, plan, out, "-w", sizes) == []  # (nothing new)
+
+
+def test_watching_from_the_dialog(tmp_path, monkeypatch):
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.steps_dialog import StepsDialog
+    from py_pdftools.gui.window import MainWindow
+    from py_pdftools.pages import steps as S
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    w = MainWindow()
+    try:
+        d = StepsDialog(w)
+        assert set(S.DIRECT) <= set(d.editors)  # (each kind has its settings)
+        folder = tmp_path / "in"
+        folder.mkdir()
+        monkeypatch.setattr(d, "ask_watched", lambda: folder)
+        d.b_watch.setChecked(True)  # (no step ticked: refused)
+        assert not d.b_watch.isChecked() and d.watched is None
+        d.load_steps([S.Step("details", {"title": "Seen"})])
+        d.b_watch.setChecked(True)
+        assert d.watched == folder and d.watch_timer.isActive()
+        d.b_watch.setChecked(False)
+        assert d.watched is None and not d.watch_timer.isActive()
+        d.reject()
+    finally:
+        w.close()

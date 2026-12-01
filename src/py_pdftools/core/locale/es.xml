@@ -4,6 +4,86 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Watching {folder}: each PDF put there goes through the steps</en>
+    <tr>Se vigila {folder}: cada PDF puesto allí pasa por los pasos</tr>
+  </text>
+  <text>
+    <en>Watch a folder…</en>
+    <tr>Vigilar una carpeta…</tr>
+  </text>
+  <text>
+    <en>Title:</en>
+    <tr>Título:</tr>
+  </text>
+  <text>
+    <en>Title, author, subject</en>
+    <tr>Título, autor, asunto</tr>
+  </text>
+  <text>
+    <en>The folder to watch</en>
+    <tr>La carpeta que se vigila</tr>
+  </text>
+  <text>
+    <en>Text as outlines</en>
+    <tr>Texto como contornos</tr>
+  </text>
+  <text>
+    <en>Subject:</en>
+    <tr>Asunto:</tr>
+  </text>
+  <text>
+    <en>Sanitize</en>
+    <tr>Sanear</tr>
+  </text>
+  <text>
+    <en>One box for all the pages (the text stays in place)</en>
+    <tr>Una caja para todas las páginas (el texto queda en su sitio)</tr>
+  </text>
+  <text>
+    <en>Nothing to set</en>
+    <tr>Nada que ajustar</tr>
+  </text>
+  <text>
+    <en>No longer watching</en>
+    <tr>Ya no se vigila</tr>
+  </text>
+  <text>
+    <en>Linearize (fast web view)</en>
+    <tr>Linealizar (vista rápida en la web)</tr>
+  </text>
+  <text>
+    <en>Keywords:</en>
+    <tr>Palabras clave:</tr>
+  </text>
+  <text>
+    <en>Grey, CMYK or RGB</en>
+    <tr>Gris, CMYK o RGB</tr>
+  </text>
+  <text>
+    <en>Empty: left as it is; $name: the name of the file</en>
+    <tr>Vacío: queda como está; $name: el nombre del archivo</tr>
+  </text>
+  <text>
+    <en>Embedding fonts needs Ghostscript, which is not installed</en>
+    <tr>Incrustar las fuentes necesita Ghostscript, que no está instalado</tr>
+  </text>
+  <text>
+    <en>Embed every font</en>
+    <tr>Incrustar todas las fuentes</tr>
+  </text>
+  <text>
+    <en>Each PDF put in a folder goes through the steps ticked, while this window is open: the result to Save in, the PDF itself to the folder's done (or errors)</en>
+    <tr>Cada PDF puesto en una carpeta pasa por los pasos marcados, mientras esta ventana está abierta: el resultado a Guardar en, y el PDF mismo a done (o errors) de esa carpeta</tr>
+  </text>
+  <text>
+    <en>Crop to the content</en>
+    <tr>Recortar a lo impreso</tr>
+  </text>
+  <text>
+    <en>As it is</en>
+    <tr>Como está</tr>
+  </text>
+  <text>
     <en>With every font embedded…</en>
     <tr>Con todas las fuentes incrustadas…</tr>
   </text>
