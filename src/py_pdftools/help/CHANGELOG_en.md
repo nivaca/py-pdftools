@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.38.1 — 2026-11-30
 
 - Fixed: with Fedora's PySide6, the program crashed as it ended after pages
   had been copied (Ctrl+C in the thumbnails); the clipboard now lets go of
