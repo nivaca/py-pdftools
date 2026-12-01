@@ -12,6 +12,11 @@ Debian package, the RPM, the wheel and the source, are on
   fit could be redone after a zoom set by hand.
 - Help > What's new… is written with its ellipsis, as the entries that open a
   window are.
+- Nine more themes, in View > Theme and Settings > Appearance: Breeze and
+  Breeze dark (KDE's colours), Adwaita and Adwaita dark (GNOME's), Gruvbox
+  light and dark, Catppuccin Latte and Mocha, and Dracula; whatever the
+  desktop's own theme, and with the dark variant of the icons on the dark
+  ones.
 
 ## 1.41.0 — 2026-12-01
 

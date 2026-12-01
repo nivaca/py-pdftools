@@ -19304,4 +19304,40 @@ Should the saved PDF also contain the annotations?</en>
     <en>Speed of the wheel:</en>
     <tr>Velocidad de la rueda:</tr>
   </text>
+  <text>
+    <en>Adwaita</en>
+    <tr>Adwaita</tr>
+  </text>
+  <text>
+    <en>Adwaita dark</en>
+    <tr>Adwaita oscuro</tr>
+  </text>
+  <text>
+    <en>Breeze</en>
+    <tr>Breeze</tr>
+  </text>
+  <text>
+    <en>Breeze dark</en>
+    <tr>Breeze oscuro</tr>
+  </text>
+  <text>
+    <en>Catppuccin Latte</en>
+    <tr>Catppuccin Latte</tr>
+  </text>
+  <text>
+    <en>Catppuccin Mocha</en>
+    <tr>Catppuccin Mocha</tr>
+  </text>
+  <text>
+    <en>Dracula</en>
+    <tr>Drácula</tr>
+  </text>
+  <text>
+    <en>Gruvbox dark</en>
+    <tr>Gruvbox oscuro</tr>
+  </text>
+  <text>
+    <en>Gruvbox light</en>
+    <tr>Gruvbox claro</tr>
+  </text>
 </interface>

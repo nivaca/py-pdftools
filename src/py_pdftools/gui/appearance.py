@@ -11,12 +11,18 @@ import pathlib
 from ..core import config
 from ..core.interface import N_
 
-THEMES = ("system", "light", "dark", "contrast", "nord", "solarized-light", "solarized-dark", "sepia")
+THEMES = ("system", "light", "dark", "contrast", "breeze", "breeze-dark", "adwaita", "adwaita-dark", "nord",
+          "solarized-light", "solarized-dark", "gruvbox-light", "gruvbox-dark", "catppuccin-latte",
+          "catppuccin-mocha", "dracula", "sepia")
 # (their names, in the View menu and in Settings, in this order)
 THEME_NAMES = {"system": N_("As the system"), "light": N_("Light"), "dark": N_("Dark"), "contrast": N_("High contrast"),
                "nord": N_("Nord"), "solarized-light": N_("Solarized light"), "solarized-dark": N_("Solarized dark"),
-               "sepia": N_("Sepia")}
-DARK_THEMES = {"dark", "contrast", "nord", "solarized-dark"}  # (with the dark variant of the icons)
+               "sepia": N_("Sepia"), "breeze": N_("Breeze"), "breeze-dark": N_("Breeze dark"),
+               "adwaita": N_("Adwaita"), "adwaita-dark": N_("Adwaita dark"), "gruvbox-light": N_("Gruvbox light"),
+               "gruvbox-dark": N_("Gruvbox dark"), "catppuccin-latte": N_("Catppuccin Latte"),
+               "catppuccin-mocha": N_("Catppuccin Mocha"), "dracula": N_("Dracula")}
+DARK_THEMES = {"dark", "contrast", "nord", "solarized-dark", "breeze-dark", "adwaita-dark", "gruvbox-dark",
+               "catppuccin-mocha", "dracula"}  # (with the dark variant of the icons)
 SCALES = (90, 100, 110, 125, 150)
 OPENINGS = ("document", "page", "width", "actual")  # (how a document opens, without a place remembered)
 _BASE_POINTS: float | None = None  # (the size of the letters before any scale: that of the system)
@@ -75,9 +81,69 @@ PALETTES = {
               "Highlight": "#9c6b30", "HighlightedText": "#ffffff", "ToolTipBase": "#fbf4e4",
               "ToolTipText": "#3b2f20", "Link": "#8a4b0f", "LinkVisited": "#6b3e75", "PlaceholderText": "#8c7b62",
               "Light": "#fffaf0", "Midlight": "#f4ead4", "Mid": "#c4b496", "Dark": "#a39274", "Shadow": "#6f604a"},
+    # Breeze, los colores de KDE Plasma (BreezeLight.colors y BreezeDark.colors); su azul de selección, más
+    # oscuro, para que el texto blanco encima se lea bien
+    "breeze": {"Window": "#eff0f1", "WindowText": "#232629", "Base": "#ffffff", "AlternateBase": "#f7f7f7",
+               "Text": "#232629", "Button": "#fcfcfc", "ButtonText": "#232629", "BrightText": "#ffffff",
+               "Highlight": "#147bb1", "HighlightedText": "#ffffff", "ToolTipBase": "#f7f7f7",
+               "ToolTipText": "#232629", "Link": "#2980b9", "LinkVisited": "#9b59b6", "PlaceholderText": "#707d8a",
+               "Light": "#ffffff", "Midlight": "#f7f7f7", "Mid": "#bcbebf", "Dark": "#a0a2a3", "Shadow": "#6d6f70"},
+    "breeze-dark": {"Window": "#202326", "WindowText": "#fcfcfc", "Base": "#141618", "AlternateBase": "#1d1f22",
+                    "Text": "#fcfcfc", "Button": "#292c30", "ButtonText": "#fcfcfc", "BrightText": "#ffffff",
+                    "Highlight": "#147aaf", "HighlightedText": "#fcfcfc", "ToolTipBase": "#292c30",
+                    "ToolTipText": "#fcfcfc", "Link": "#1d99f3", "LinkVisited": "#9b59b6",
+                    "PlaceholderText": "#a1a9b1", "Light": "#3a3e43", "Midlight": "#31353a", "Mid": "#292c30",
+                    "Dark": "#141618", "Shadow": "#000000"},
+    # Adwaita, the colours of GNOME (libadwaita): its blue a little darker under white text
+    "adwaita": {"Window": "#fafafa", "WindowText": "#2e3436", "Base": "#ffffff", "AlternateBase": "#f6f5f4",
+                "Text": "#2e3436", "Button": "#ebebeb", "ButtonText": "#2e3436", "BrightText": "#ffffff",
+                "Highlight": "#1d73db", "HighlightedText": "#ffffff", "ToolTipBase": "#ffffff",
+                "ToolTipText": "#2e3436", "Link": "#1c71d8", "LinkVisited": "#813d9c", "PlaceholderText": "#77767b",
+                "Light": "#ffffff", "Midlight": "#f6f5f4", "Mid": "#c0bfbc", "Dark": "#9a9996", "Shadow": "#5e5c64"},
+    "adwaita-dark": {"Window": "#242424", "WindowText": "#ffffff", "Base": "#1e1e1e", "AlternateBase": "#2a2a2a",
+                     "Text": "#ffffff", "Button": "#353535", "ButtonText": "#ffffff", "BrightText": "#ffffff",
+                     "Highlight": "#1d73db", "HighlightedText": "#ffffff", "ToolTipBase": "#383838",
+                     "ToolTipText": "#ffffff", "Link": "#78aeed", "LinkVisited": "#dc8add",
+                     "PlaceholderText": "#9a9996", "Light": "#4a4a4a", "Midlight": "#3a3a3a", "Mid": "#303030",
+                     "Dark": "#141414", "Shadow": "#000000"},
+    # Gruvbox (github.com/morhetz/gruvbox): crema y pardos, o sus contrarios
+    "gruvbox-light": {"Window": "#ebdbb2", "WindowText": "#3c3836", "Base": "#fbf1c7", "AlternateBase": "#f2e5bc",
+                      "Text": "#3c3836", "Button": "#d5c4a1", "ButtonText": "#3c3836", "BrightText": "#fbf1c7",
+                      "Highlight": "#076678", "HighlightedText": "#fbf1c7", "ToolTipBase": "#fbf1c7",
+                      "ToolTipText": "#3c3836", "Link": "#076678", "LinkVisited": "#8f3f71",
+                      "PlaceholderText": "#7c6f64", "Light": "#fbf1c7", "Midlight": "#f2e5bc", "Mid": "#bdae93",
+                      "Dark": "#a89984", "Shadow": "#665c54"},
+    "gruvbox-dark": {"Window": "#282828", "WindowText": "#ebdbb2", "Base": "#1d2021", "AlternateBase": "#32302f",
+                     "Text": "#ebdbb2", "Button": "#3c3836", "ButtonText": "#ebdbb2", "BrightText": "#fb4934",
+                     "Highlight": "#3c7477", "HighlightedText": "#fbf1c7", "ToolTipBase": "#3c3836",
+                     "ToolTipText": "#ebdbb2", "Link": "#83a598", "LinkVisited": "#d3869b",
+                     "PlaceholderText": "#a89984", "Light": "#504945", "Midlight": "#45403d", "Mid": "#3c3836",
+                     "Dark": "#141617", "Shadow": "#000000"},
+    # Catppuccin (catppuccin.com): Latte, the light one, and Mocha, the darkest
+    "catppuccin-latte": {"Window": "#e6e9ef", "WindowText": "#4c4f69", "Base": "#eff1f5", "AlternateBase": "#e6e9ef",
+                         "Text": "#4c4f69", "Button": "#dce0e8", "ButtonText": "#4c4f69", "BrightText": "#eff1f5",
+                         "Highlight": "#145ff5", "HighlightedText": "#eff1f5", "ToolTipBase": "#eff1f5",
+                         "ToolTipText": "#4c4f69", "Link": "#1e66f5", "LinkVisited": "#8839ef",
+                         "PlaceholderText": "#6c6f85", "Light": "#eff1f5", "Midlight": "#e6e9ef", "Mid": "#bcc0cc",
+                         "Dark": "#9ca0b0", "Shadow": "#7c7f93"},
+    "catppuccin-mocha": {"Window": "#181825", "WindowText": "#cdd6f4", "Base": "#1e1e2e", "AlternateBase": "#181825",
+                         "Text": "#cdd6f4", "Button": "#313244", "ButtonText": "#cdd6f4", "BrightText": "#f38ba8",
+                         "Highlight": "#89b4fa", "HighlightedText": "#1e1e2e", "ToolTipBase": "#313244",
+                         "ToolTipText": "#cdd6f4", "Link": "#89b4fa", "LinkVisited": "#cba6f7",
+                         "PlaceholderText": "#9399b2", "Light": "#45475a", "Midlight": "#313244", "Mid": "#313244",
+                         "Dark": "#11111b", "Shadow": "#000000"},
+    # Drácula (draculatheme.com): violeta grisáceo, con su azul de los comentarios para lo elegido
+    "dracula": {"Window": "#282a36", "WindowText": "#f8f8f2", "Base": "#21222c", "AlternateBase": "#2c2e3a",
+                "Text": "#f8f8f2", "Button": "#44475a", "ButtonText": "#f8f8f2", "BrightText": "#ff5555",
+                "Highlight": "#5f6fa2", "HighlightedText": "#f8f8f2", "ToolTipBase": "#44475a",
+                "ToolTipText": "#f8f8f2", "Link": "#8be9fd", "LinkVisited": "#ff79c6", "PlaceholderText": "#a4abcc",
+                "Light": "#565a70", "Midlight": "#4b4e63", "Mid": "#44475a", "Dark": "#191a21", "Shadow": "#000000"},
 }
 DISABLED = {"light": "#a0a0a0", "dark": "#7a7d80", "contrast": "#9a9a9a",  # (the text of what can't be used)
-            "nord": "#6c7790", "solarized-light": "#a8a89c", "solarized-dark": "#4f6a72", "sepia": "#ab9c80"}
+            "nord": "#6c7790", "solarized-light": "#a8a89c", "solarized-dark": "#4f6a72", "sepia": "#ab9c80",
+            "breeze": "#a0a5aa", "breeze-dark": "#6e757c", "adwaita": "#a3a3a3", "adwaita-dark": "#6e6e6e",
+            "gruvbox-light": "#a89984", "gruvbox-dark": "#7c6f64", "catppuccin-latte": "#9ca0b0",
+            "catppuccin-mocha": "#6c7086", "dracula": "#6272a4"}
 # Con alto contraste, cada casilla, lista y desplegable lleva un borde blanco, y el que tiene el foco uno amarillo
 # más grueso: la paleta sola no basta, porque algunos estilos dibujan esos bordes con colores casi del fondo.
 CONTRAST_STYLE = (
@@ -89,7 +155,7 @@ CONTRAST_STYLE = (
 
 
 def palette(name: str):
-    """The palette of the theme NAME ('light', 'dark' or 'contrast'), with every role set."""
+    """The palette of the theme NAME (one of PALETTES), with every role set."""
     from PySide6.QtGui import QColor, QPalette
 
     out = QPalette()

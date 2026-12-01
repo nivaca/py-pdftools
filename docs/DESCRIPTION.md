@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-eight stages.
+I explain how it was made, in a hundred and forty-nine stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4424,6 +4424,26 @@ installers to the release and the steps that sent the one for Windows to
 SignPath, with its configuration. It still makes both when it is started
 by hand, but only to see that they build; they stay as artifacts of the
 run, and the workflow may only read the repository now.
+
+149. More themes
+----------------
+
+The program had its own light and dark themes, high contrast, Nord,
+Solarized and Sepia; on a KDE desktop, Breeze dark is what most people
+already see, and I wanted the program to be able to look the same
+without following the desktop. So I added nine more: Breeze and
+Breeze dark, with the colours of KDE's own schemes, Adwaita and Adwaita
+dark, with those of GNOME, Gruvbox light and dark, Catppuccin Latte and
+Mocha, and Dracula. Each is a whole palette, every role of Qt set, as the
+others are, so that the desktop's style has nothing to fill in with its
+own colours. Only the colours were taken; their projects are now in the
+list of third-party software, and Nord and Solarized with them, which had
+been left out. The test of the themes checks that the text of each is
+legible on its background and on what is selected, by the ratio of WCAG
+(4.5 to 1); the blue of Breeze's selection, and that of Adwaita, failed it
+under white text, so they are a little darker here, in the same hue, and
+three others needed the same. The dark ones take the dark variant of the
+icons, as before.
 
 Testing
 -------

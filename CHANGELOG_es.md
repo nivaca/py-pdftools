@@ -12,6 +12,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   ajuste podía rehacerse después de un zoom elegido a mano.
 - Ayuda > Novedades… lleva sus puntos suspensivos, como las órdenes que abren
   una ventana.
+- Nueve temas más, en Ver > Tema y Configuración > Aspecto: Breeze y Breeze
+  oscuro (los colores de KDE), Adwaita y Adwaita oscuro (los de GNOME),
+  Gruvbox claro y oscuro, Catppuccin Latte y Mocha, y Drácula; sea cual sea el
+  tema del escritorio, y con la variante oscura de los iconos en los oscuros.
 
 ## 1.41.0 — 2026-12-01
 
