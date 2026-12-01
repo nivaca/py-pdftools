@@ -3837,6 +3837,17 @@ its key in the configuration, to switch it from the palette, would have
 meant a table kept by hand. SumatraPDF's advanced settings and the search of
 Stirling-PDF's settings gave the idea.
 
+The places found got marks on the scroll bar. They are drawn on a
+transparent layer laid over the bar, which lets the mouse through, rather
+than on a scroll bar of the program's own: the bar has signals connected to
+it (the scroll of the wheel stops when its slider is pressed), and replacing
+it would cut them. Each place is a fraction of the height of the whole
+layout, so zooming doesn't move the marks; places at the same height make
+one mark, and the one shown is drawn last, stronger. They are worked out
+once for each search and layout, and follow the button All of the find bar,
+as the highlights on the pages do. SumatraPDF marks its scroll bar in the
+same way.
+
 Testing
 -------
 

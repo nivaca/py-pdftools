@@ -214,3 +214,29 @@ def test_f3_and_the_toolbar(window):
     find = next(b for b in w.toolbars() if b.objectName() == "find")
     assert w.a_find in find.actions() and w.a_find_bar in find.actions()
     assert not hasattr(w, "a_quick_find") and not hasattr(w, "quick_find_key")
+
+
+def test_marks_on_the_scroll_bar(window):
+    """Each place found, a mark on the scroll bar where it is in the document (top to bottom), and the one
+    shown, more strongly; none once the search is emptied."""
+    w = window
+    bar = w.find_bar
+    w.a_find_bar.trigger()
+    QApplication.processEvents()
+    type_in(bar, "scribe")
+    marks = w.canvas.scroll_marks
+    found = marks.fractions()
+    plain = sorted(f for f, current in found if not current)
+    assert len(plain) == 9 and all(0 <= f <= 1 for f in plain)  # (the 9 places, in the order of the pages)
+    assert plain[0] < 0.2 and plain[-1] > 0.8
+    current = [f for f, c in found if c]
+    assert len(current) == 1 and abs(current[0] - plain[0]) < 0.01  # (the first place, shown)
+    bar.step(1)
+    bar.step(1)
+    later = [f for f, c in marks.fractions() if c]
+    assert later[0] > current[0]
+    vbar = w.canvas.verticalScrollBar()
+    assert marks.geometry() == vbar.rect() and marks.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+    marks.grab()  # (drawn without error)
+    type_in(bar, "")
+    assert marks.fractions() == []

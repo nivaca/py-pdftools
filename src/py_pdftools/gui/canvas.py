@@ -842,6 +842,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self._init_caret()
         self._init_boxes()
         self._init_scrolling()
+        from .scrollmarks import ScrollMarks
+
+        # (where the search found something, as marks on the scroll bar)
+        self.scroll_marks = ScrollMarks(self)
         self._drag: dict | None = None
         self._poly: dict | None = None  # (a polygon being made: its page, its points, and its picture)
         self._editor: dict | None = None  # (a text being written: its item, frame, index and annotation)
@@ -3144,11 +3148,13 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         the pages in view, and near it, are highlighted; the others as they come into view."""
         self._found_of, self._found_pages, self._found_current = rects_of, frozenset(pages or ()), current
         self._place_found()
+        self.scroll_marks.update()
 
     def add_found(self, pages):
         """PAGES have places found too (counted after the others): highlighted, if they are in view."""
         self._found_pages = self._found_pages | frozenset(pages)
         self._more_found()
+        self.scroll_marks.update()
 
     def _place_found(self):
         for item in self._found_items:

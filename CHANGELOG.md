@@ -32,6 +32,8 @@ Debian package, the RPM, the wheel and the source, are on
   the tabs with none greyed, and the tab of the first found is shown; the
   command palette lists the settings too, each opening Settings with it
   found.
+- The places found by Find are marked on the scroll bar, where they are in
+  the document, the one shown more strongly.
 
 ## 1.37.1 — 2026-11-30
 
