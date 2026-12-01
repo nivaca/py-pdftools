@@ -4,6 +4,42 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>{name} is protected</en>
+    <tr>{name} está protegido</tr>
+  </text>
+  <text>
+    <en>The password of {name} is kept in the system's keyring</en>
+    <tr>La contraseña de {name} queda en el depósito de claves del sistema</tr>
+  </text>
+  <text>
+    <en>The next time, the document opens without asking (the password is kept by the system, as other programs keep theirs)</en>
+    <tr>La próxima vez el documento se abre sin preguntar (la contraseña la guarda el sistema, como guarda las de otros programas)</tr>
+  </text>
+  <text>
+    <en>That password is not right. Try again.</en>
+    <tr>Esa contraseña no es la correcta. Pruebe otra vez.</tr>
+  </text>
+  <text>
+    <en>Show what is typed</en>
+    <tr>Mostrar lo escrito</tr>
+  </text>
+  <text>
+    <en>Show</en>
+    <tr>Mostrar</tr>
+  </text>
+  <text>
+    <en>Remember it in the system's keyring</en>
+    <tr>Recordarla en el depósito de claves del sistema</tr>
+  </text>
+  <text>
+    <en>Its password opens it.</en>
+    <tr>Su contraseña lo abre.</tr>
+  </text>
+  <text>
+    <en>Hide</en>
+    <tr>Ocultar</tr>
+  </text>
+  <text>
     <en>Run steps</en>
     <tr>Ejecutar pasos</tr>
   </text>
@@ -494,10 +530,6 @@
   <text>
     <en>Text:</en>
     <tr>Texto:</tr>
-  </text>
-  <text>
-    <en>That password is not right. The password of {name}:</en>
-    <tr>Esa contraseña no es correcta. La contraseña de {name}:</tr>
   </text>
   <text>
     <en>The annotations have changed since the document was last saved. Save them before going on?</en>

@@ -38,6 +38,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - La pantalla de inicio ofrece lo que se puede hacer sin documento: Abrir,
   Combinar archivos, PDF de imágenes, Escanear, Desde un documento y
   Ejecutar pasos.
+- La contraseña de un documento protegido se pide en una página sobre el
+  área del documento, que dice allí mismo si no era, y puede guardarse en
+  el depósito de claves del sistema (KWallet, el anillo de GNOME, el Llavero
+  de macOS, el Administrador de credenciales de Windows): el documento se
+  abre luego sin preguntar. Hace falta la biblioteca keyring
+  (python3-keyring, que recomienda el paquete de Fedora; pip install
+  'py-pdftools[keyring]').
 
 ## 1.37.1 — 2026-11-30
 

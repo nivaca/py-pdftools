@@ -3856,6 +3856,21 @@ when that command is; the row is made the first time the screen is filled,
 since the screen is built before the menus. PDFCraft's start screen has such
 a grid of tasks.
 
+The last of these ideas was the password of a protected document. It was
+asked in a bare box; now a page over the document area asks for it, with the
+file's name, a button to see what is typed, and the error written on the
+page itself on the second try. While it asks, the rest of the window is
+switched off, as the box, being modal, kept it, and the page waits in an
+event loop of its own, so the code that opens the document stays as it was;
+quitting the program, or closing the window, ends the wait. The page can
+keep the password in the system's keyring, through the library keyring,
+which is optional: the Fedora package recommends it, pip installs it with
+the extra keyring, and without it the box to remember doesn't show. The
+keyring is asked only once a file turns out to be protected, so opening
+other files never touches it; a password kept that no longer opens the file
+is forgotten, and the page asks as the first time. GNOME Papers asks for
+passwords in such a page.
+
 Testing
 -------
 

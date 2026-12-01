@@ -708,7 +708,14 @@ del medio sobre una pestaña la cierra, y su menú del botón derecho puede
 cerrar también las otras pestañas, o las de su derecha.
 
 \index{contrasenas@contraseñas}\index{zoom}%
-Un documento protegido con contraseña la pide al abrirse. Un documento que
+Un documento protegido con contraseña la pide al abrirse, en una página
+sobre el área del documento (lo demás de la ventana espera), que dice allí
+mismo si la contraseña no era. \menu{Recordarla en el depósito de claves del
+sistema} la guarda allí (KWallet, el anillo de GNOME, el Llavero de macOS,
+el Administrador de credenciales de Windows), y el documento se abre sin
+preguntar la vez siguiente; una contraseña guardada que ya no lo abre se
+olvida. La casilla solo aparece donde está instalada la biblioteca keyring
+(el paquete de Fedora recomienda \texttt{python3-keyring}). Un documento que
 otro programa cambia mientras está abierto se vuelve a abrir solo (puede
 desactivarse en \menu{Configuración\then General}), y cada documento se
 abre donde se dejó, en la misma página y con el mismo zoom, y con sus

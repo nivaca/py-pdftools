@@ -44,6 +44,8 @@ Recommends:     tesseract
 Recommends:     tesseract-langpack-eng
 # (for the spelling of what is written in annotations: enchant, with the hunspell dictionaries)
 Recommends:     python3-enchant
+# (the passwords of protected documents kept in the system's keyring, if asked)
+Recommends:     python3-keyring
 # (for documents exported as Word, ODT, EPUB, LaTeX, and made PDFs: Pandoc, and LuaLaTeX for the PDFs)
 Suggests:       pandoc
 # (Poppler's pdftoppm, one of the engines that can draw the pages; PDFium comes with Fedora's Qt PDF)

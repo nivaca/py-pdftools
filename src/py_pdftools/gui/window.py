@@ -2224,7 +2224,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             recovery.discard(self.path)
         # Se pide la contraseña hasta que el archivo abra o el usuario cancele; open_pdf solo prueba, y se cierra
         # enseguida.
+        from ..core import keyring_store
+
         tried = bool(password)
+        looked = False  # (whether the keyring was asked: once, and only for a protected file)
+        remembered = False  # (whether the password being tried came from the keyring)
+        self._keep_password = False
         while True:
             try:
                 probe = annots.open_pdf(path, password)
@@ -2233,6 +2238,15 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                 probe.close()
                 break
             except PasswordError:
+                if remembered:  # (la guardada ya no lo abre: se olvida, y se pregunta)
+                    keyring_store.forget(path)
+                    remembered = False
+                elif not looked and not tried:
+                    looked = True
+                    kept = keyring_store.recall(path)
+                    if kept:
+                        password, remembered = kept, True
+                        continue
                 password = self.ask_password(path, again=tried)
                 tried = True
                 if password is None:
@@ -2241,6 +2255,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             except AnnotateError as e:
                 self.status(str(e), error=True)
                 return False
+        # (la contraseña que abrió, guardada en el depósito de claves si se pidió en la página)
+        if self._keep_password and password and not remembered:
+            if keyring_store.keep(path, password):
+                self.status(tr("The password of {name} is kept in the system's keyring", name=path.name))
         # El motor que dibuja las páginas (Configuración > Rendimiento), o el que se elija ahora: cancelar la
         # pregunta deja el documento de antes como estaba.
         backend = self.ask_backend(path)
@@ -2298,10 +2316,17 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                "were saved). Bring them back?", when=when)) == QMessageBox.StandardButton.Yes
 
     def ask_password(self, path: Path, again: bool = False) -> str | None:
-        text = tr("That password is not right. The password of {name}:", name=path.name) if again \
-            else tr("{name} is protected. Its password:", name=path.name)
-        password, ok = QInputDialog.getText(self, tr("Password"), text, QLineEdit.EchoMode.Password)
-        return password if ok and password else None
+        """The password of PATH, asked in a page over the document area (AGAIN: the one tried was wrong); None if
+        cancelled. Whether to keep it in the system's keyring goes in self._keep_password."""
+        from ..core import keyring_store
+        from .passwordpage import PasswordPage
+
+        page = PasswordPage(self, path, again, keyring_store.available())
+        answer = page.ask()
+        if answer is None:
+            return None
+        password, self._keep_password = answer
+        return password
 
     def _load(self, path: Path, password: str, page: int = 0,
               known: list[Annotation] | None = None, carry: bool = False) -> list[Annotation] | None:

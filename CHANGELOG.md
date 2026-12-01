@@ -36,6 +36,12 @@ Debian package, the RPM, the wheel and the source, are on
   the document, the one shown more strongly.
 - The start screen offers what can be done without a document: Open,
   Combine files, PDF from pictures, Scan, From a document and Run steps.
+- The password of a protected document is asked in a page over the document
+  area, which says there if it was wrong, and can be kept in the system's
+  keyring (KWallet, GNOME's keyring, the macOS Keychain, the Windows
+  Credential Manager): the document then opens without asking. This needs
+  the keyring library (python3-keyring, recommended by the Fedora package;
+  pip install 'py-pdftools[keyring]').
 
 ## 1.37.1 — 2026-11-30
 

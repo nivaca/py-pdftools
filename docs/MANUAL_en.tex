@@ -682,7 +682,14 @@ it, and its right-click menu can also close the other tabs, or those to
 its right.
 
 \index{passwords}\index{zoom}%
-A document protected with a password asks for it when it is opened. A
+A document protected with a password asks for it when it is opened, in a
+page over the document area (the rest of the window waits), which says
+there if the password was wrong. \menu{Remember it in the system's keyring}
+keeps it there (KWallet, GNOME's keyring, the macOS Keychain, the Windows
+Credential Manager), and the document opens without asking the next time;
+a password kept that no longer opens it is forgotten. The box shows only
+where the keyring library is installed (the Fedora package recommends
+\texttt{python3-keyring}). A
 document changed by another program while it is open is opened again by
 itself (this can be turned off in \menu{Settings\then General}), and each
 document opens where it was left, at the same page and zoom, and with its

@@ -51,6 +51,10 @@ pdfium = [
 spelling = [
     "pyenchant>=3.2",
 ]
+# (the passwords of protected documents kept in the system's keyring, if asked: core/keyring_store.py)
+keyring = [
+    "keyring>=25",
+]
 
 [build-system]
 requires = ["uv_build>=0.10,<0.14"]
