@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and thirty-nine stages.
+I explain how it was made, in a hundred and forty stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4265,6 +4265,19 @@ set to split before the pages chosen in the thumbnails when there are some
 right click splits before the pages chosen there; and the field of the
 bookmarks' level says how many bookmarks that level has, the way being off
 in a document without any.
+
+140. The pages in the Edit menu
+-------------------------------
+
+Turning a page, or splitting before it, seemed missing although both were
+there: in the thumbnails' right click, and in the menu of the mode
+Pages, which only shows in that mode. A command one has to know where to
+right-click for is as good as hidden. So Edit has a submenu Pages, in every
+mode, filled as it opens with what the thumbnails' right click offers, in
+the same order and for the same pages (those chosen in the thumbnails, or
+the page shown): both are made by one function now. The one difference is
+Ctrl+A: in the thumbnails it selects all the pages, but in Edit it is
+Select all, so Select all the pages has no key there.
 
 Testing
 -------

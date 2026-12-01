@@ -44,6 +44,10 @@ Debian package, the RPM, the wheel and the source, are on
   in a document without any.
 - In the dialog of Split, the first value of each field shows itself (1
   bookmark level, 1 page, 0.1 MB), not "no".
+- Edit > Pages, in any mode: all that the thumbnails' right click does
+  (rotate, duplicate, delete, move, insert, copy or move to a new PDF,
+  split before them, choose pages, OCR...), in the same order, for the
+  pages chosen or the page shown.
 
 ## 1.39.1 — 2026-12-01
 

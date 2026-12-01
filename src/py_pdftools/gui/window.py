@@ -916,6 +916,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.a_select_kind = self._action(m, tr("Select same kind on this page"), self.select_kind)
         # Escape: one step back each time (as in PDFCraft): the selection first, then the tool (see escape_step).
         self.a_select_none = self._action(m, tr("Deselect all"), self.escape_step, "Escape")
+        # Editar > Páginas: lo que hace el menú de las miniaturas, en cualquier modo (se llena al abrirse)
+        self.m_page_ops = m.addMenu(tr("Pages"))
+        self.m_page_ops.setToolTipsVisible(True)
+        self.m_page_ops.aboutToShow.connect(self._fill_page_ops)
         self.m_align = m.addMenu(tr("Align"))
         # Un par vacío marca un separador del menú.
         for key, name in (("left", N_("Align left")), ("hcenter", N_("Centre horizontally")),
@@ -4902,9 +4906,16 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             item.setSelected(True)
             self.pages.blockSignals(False)
             self._thumbs_selection_changed()
+        menu = self.page_menu()
+        if menu is not None:
+            self.show_menu(menu, self.pages.viewport().mapToGlobal(pos))
+
+    def page_menu(self, keys: bool = True) -> QMenu | None:
+        """What can be done with the pages chosen (in the thumbnails; else the page shown): the menu of the
+        thumbnails, and of Edit > Pages. KEYS: with the keys shown (not in Edit, where Ctrl+A is Select all)."""
         menu = self.build_pages_menu()
         if menu is None:
-            return
+            return None
         pages = self.selected_pages()
         menu.addSeparator()
         # Copiar y pegar páginas entre documentos (también Ctrl+C y Ctrl+V en las miniaturas)
@@ -4918,7 +4929,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         split.setEnabled(bool(cuts))
         menu.addAction(self.a_sorter)  # (las páginas en grande, para ordenarlas de una vez)
         every = menu.addAction(tr("Select all the pages"), self.select_all_pages)
-        every.setShortcut(QKeySequence.StandardKey.SelectAll)  # (que se vea: la tecla la toma la lista)
+        if keys:
+            every.setShortcut(QKeySequence.StandardKey.SelectAll)  # (que se vea: la tecla la toma la lista)
         every.setEnabled(len(pages) < self.count)
         # Elegir por lo que tienen (core/pagepick.py): luego se borran con Supr, se extraen...
         pick = menu.addMenu(tr("Choose the pages"))
@@ -4938,7 +4950,19 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         from ..annotate import ocr
 
         a.setEnabled(self.path is not None and ocr.available())
-        self.show_menu(menu, self.pages.viewport().mapToGlobal(pos))
+        return menu
+
+    def _fill_page_ops(self):
+        """Edit > Pages, filled as it opens: the thumbnails' menu, for the pages chosen (or the page shown)."""
+        m = self.m_page_ops
+        m.clear()
+        source = self.page_menu(keys=False)
+        self._page_ops_source = source  # (its actions belong to it: kept alive while they are shown here)
+        if source is None:
+            m.addAction(tr("No document")).setEnabled(False)
+            return
+        for act in source.actions():
+            m.addAction(act)
 
     def choose_pages(self, kind: str, word: str | None = None) -> list[int]:
         """The pages of KIND chosen in the thumbnails (see core/pagepick.py); for 'word', WORD (else asked for)."""

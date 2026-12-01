@@ -47,6 +47,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   hay del nivel elegido, y queda apagada en un documento sin ninguno.
 - En el diálogo de Dividir, el primer valor de cada campo se muestra (nivel
   1 de marcadores, 1 página, 0,1 MB), no «no».
+- Editar > Páginas, en cualquier modo: todo lo que hace el clic derecho de
+  las miniaturas (girar, duplicar, borrar, mover, insertar, copiar o mover
+  a un PDF nuevo, dividir antes de ellas, elegir páginas, OCR...), en el
+  mismo orden, para las páginas elegidas o la que se ve.
 
 ## 1.39.1 — 2026-12-01
 

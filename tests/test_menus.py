@@ -133,3 +133,29 @@ def test_the_menu_annotate_in_submenus(window):
     annotate = [w.tool_actions[t] for group in TOOLS for t, _, _ in group]
     assert set(annotate) == set(placed) and len(placed) == len(set(placed))
     assert w.tool_actions["rect"].shortcut().toString() == "R" and w.tool_actions["highlight"].shortcut().toString() == "H"
+
+
+def test_the_pages_in_the_edit_menu(window, tmp_path):
+    """Edit > Pages, in any mode: what the thumbnails' menu does (rotate, duplicate, delete, move, insert, split
+    before them...), for the pages chosen or the page shown; without Ctrl+A, which is Edit > Select all."""
+    import pymupdf
+
+    doc = pymupdf.open()
+    for _ in range(3):
+        doc.new_page()
+    doc.save(tmp_path / "d.pdf")
+    assert window.open_path(tmp_path / "d.pdf")
+    menu = window.m_page_ops
+    assert menu.menuAction() in window.menuBar().actions()[1].menu().actions()  # (in Edit)
+    window.show_page(1)
+    menu.aboutToShow.emit()
+    texts = [a.text().replace("&", "") for a in menu.actions() if not a.isSeparator()]
+    for wanted in ("Rotate", "Duplicate", "Delete", "Move", "Insert", "Copy the page", "Choose the pages",
+                   "Split the document before this page…"):
+        assert any(t.startswith(wanted) for t in texts), wanted
+    every = next(a for a in menu.actions() if a.text() == "Select all the pages")
+    assert every.shortcut().isEmpty()
+    rotate = next(a for a in menu.actions() if a.text().replace("&", "") == "Rotate").menu()
+    next(a for a in rotate.actions() if a.text().startswith("90° clockwise")).trigger()
+    assert window.doc[1].rotation == 90 and window.doc[0].rotation == 0
+    window.maybe_discard = lambda *a, **k: True  # (closing: no question about the change)
