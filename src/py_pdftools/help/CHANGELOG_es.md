@@ -45,6 +45,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   documento antes de estas páginas. Con páginas elegidas, el diálogo queda
   listo para dividir antes de ellas; la manera por marcadores dice cuántos
   hay del nivel elegido, y queda apagada en un documento sin ninguno.
+- En el diálogo de Dividir, el primer valor de cada campo se muestra (nivel
+  1 de marcadores, 1 página, 0,1 MB), no «no».
 
 ## 1.39.1 — 2026-12-01
 

@@ -134,6 +134,7 @@ def test_before_the_pages_chosen_and_the_bookmarks_counted(book, tmp_path, monke
         assert d.how.checkedButton().property("how") == "at" and d.at.text() == "5, 9"
         assert d.names_shown.text().startswith("3 files")
         assert d.at_level.suffix() == " (3 bookmarks)"  # (level 1: Prologue, Chapter, End)
+        assert d.at_level.text() == "1 (3 bookmarks)" and d.every.text() != "no"  # (1 shown, not "no")
         d.at_level.setValue(2)
         assert d.at_level.suffix() == " (1 bookmark)"
         d.deleteLater()

@@ -42,6 +42,8 @@ Debian package, the RPM, the wheel and the source, are on
   pages. With pages chosen, the dialog is set to split before them; the
   way by bookmarks says how many there are of the level chosen, and is off
   in a document without any.
+- In the dialog of Split, the first value of each field shows itself (1
+  bookmark level, 1 page, 0.1 MB), not "no".
 
 ## 1.39.1 — 2026-12-01
 
