@@ -5,18 +5,13 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.37.1 — 2026-11-30
 
-## 1.37.0 — 2026-11-30
 - Smoother zoom: each step of the wheel (or of Ctrl++ and Ctrl+-) is spread
   evenly over its frames, instead of starting with a jump.
 
-## 1.36.0 — 2026-11-30
+## 1.37.0 — 2026-11-30
 
-- Full screen (F11) zooms: Ctrl with the wheel, Ctrl++, Ctrl+-, Ctrl+0;
-  zoomed in, the wheel and a drag move about the page, and a click still
-  turns it.
-- Fixed: zooming in further at the highest zoom (10,000 %) gave an error.
 - File > Quit (Ctrl+Q) closes the windows only when the program keeps
   running in the background: it goes on waiting in the tray, whose Quit
   ends it. A new setting in Settings > General makes File > Quit end it all,
@@ -24,6 +19,13 @@ Debian package, the RPM, the wheel and the source, are on
 - Fixed: in a window of tabs with no document open, Ctrl+Q (and the other
   keys of the window) did nothing: the focus stayed on the window of tabs,
   outside the tab.
+
+## 1.36.0 — 2026-11-30
+
+- Full screen (F11) zooms: Ctrl with the wheel, Ctrl++, Ctrl+-, Ctrl+0;
+  zoomed in, the wheel and a drag move about the page, and a click still
+  turns it.
+- Fixed: zooming in further at the highest zoom (10,000 %) gave an error.
 
 ## 1.35.0 — 2026-11-30
 

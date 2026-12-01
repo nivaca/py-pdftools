@@ -5,18 +5,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.37.1 — 2026-11-30
 
-## 1.37.0 — 2026-11-30
 - Zoom más suave: cada paso de la rueda (o de Ctrl++ y Ctrl+-) se reparte
   por igual entre sus cuadros, en vez de empezar con un salto.
 
-## 1.36.0 — 2026-11-30
+## 1.37.0 — 2026-11-30
 
-- La pantalla completa (F11) hace zoom: Ctrl con la rueda, Ctrl++, Ctrl+-,
-  Ctrl+0; con zoom, la rueda y un arrastre mueven la página, y un clic
-  sigue pasándola.
-- Corregido: acercar más con el zoom más alto (10 000 %) daba un error.
 - Archivo > Salir (Ctrl+Q) cierra solo las ventanas cuando el programa
   sigue en segundo plano: sigue esperando en la bandeja, cuyo Salir lo
   termina. Una opción nueva en Configuración > General hace que Archivo >
@@ -24,6 +19,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Corregido: en una ventana de pestañas sin documento abierto, Ctrl+Q (y
   las demás teclas de la ventana) no hacía nada: el foco se quedaba en la
   ventana de pestañas, fuera de la pestaña.
+
+## 1.36.0 — 2026-11-30
+
+- La pantalla completa (F11) hace zoom: Ctrl con la rueda, Ctrl++, Ctrl+-,
+  Ctrl+0; con zoom, la rueda y un arrastre mueven la página, y un clic
+  sigue pasándola.
+- Corregido: acercar más con el zoom más alto (10 000 %) daba un error.
 
 ## 1.35.0 — 2026-11-30
 
