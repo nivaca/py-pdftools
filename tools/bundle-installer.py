@@ -9,11 +9,11 @@ Cada uno lleva un Python 3.14 del proyecto python-build-standalone
 paquetes instalados dentro (PyMuPDF, pikepdf, reportlab, pyHanko para las firmas digitales, y PySide6
 recortado como en la AppImage):
 
-* Windows: dist/py-pdftools-VERSIÓN-windows-x64-setup.exe, hecho con Inno Setup
+* Windows: build/installers/py-pdftools-VERSIÓN-windows-x64-setup.exe, hecho con Inno Setup
   (packaging/installer/py-pdftools.iss): para el usuario (sin permisos de administrador) o para todos, con
   la entrada del menú Inicio, un ícono en el escritorio si se pide, py-pdftools en «Abrir con» de los PDF y
   el desinstalador en Configuración > Aplicaciones. Necesita ISCC, es decir, Windows.
-* macOS: dist/py-pdftools-VERSIÓN-macos-arm64.dmg (Apple Silicon, macOS 15 o posterior: pikepdf y PyMuPDF ya
+* macOS: build/installers/py-pdftools-VERSIÓN-macos-arm64.dmg (Apple Silicon, macOS 15 o posterior: pikepdf y PyMuPDF ya
   no publican nada para los Mac con Intel), una imagen de disco con py-pdftools.app,
   que se arrastra a Aplicaciones; la aplicación abre los PDF («Abrir con» del Finder). Necesita macOS
   (hdiutil y codesign).
@@ -45,7 +45,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "dist"
+# Fuera de dist/, que guarda solo el RPM, el ZIP y el .tar.gz: los instaladores no se publican
+OUTPUT = ROOT / "build" / "installers"
 INSTALLER = ROOT / "packaging" / "installer"
 ICONS = ROOT / "src" / "py_pdftools" / "icons"
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
@@ -406,7 +407,7 @@ def build(system: str, arch: str, output: Path, stage_only: bool = False, iscc: 
         image = make_image(work, system, arch, native)
         path = build_windows(image, output, arch, iscc) if system == "windows" else build_macos(
             image, work, output, arch)
-    # Solo el de esta versión en dist/, por sistema y arquitectura
+    # Solo el de esta versión en la carpeta, por sistema y arquitectura
     for old in output.glob(name(system, arch).replace(VERSION, "*")):
         if old.name != path.name:
             old.unlink()
@@ -418,7 +419,8 @@ def main(argv=None) -> int:
                                      description="Make the installer of py-pdftools for Windows or macOS.")
     parser.add_argument("--system", choices=("windows", "macos"), required=True)
     parser.add_argument("--arch", help="x64 (Windows), arm64 (macOS); default: this machine's")
-    parser.add_argument("-o", "--output", type=Path, default=DIST, help="the folder to write it in (dist)")
+    parser.add_argument("-o", "--output", type=Path, default=OUTPUT,
+                        help="the folder to write it in (build/installers)")
     parser.add_argument("--stage-only", action="store_true",
                         help="only lay out the folder of the installer (on any system)")
     parser.add_argument("--iscc", help="the ISCC.exe of Inno Setup (default: found)")

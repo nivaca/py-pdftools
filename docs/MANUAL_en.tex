@@ -238,7 +238,7 @@ and the packages:
 > uv run python tools/bundle-installer.py --system windows
 \end{verbatim}
 
-\noindent It writes \texttt{dist/py-pdftools-VERSION-windows-x64-setup.exe}
+\noindent It writes \texttt{build/installers/py-pdftools-VERSION-windows-x64-setup.exe}
 (\texttt{-o} chooses another folder). That installer installs the program
 with its own Python, Qt and libraries, pyHanko among them: nothing else is
 needed. It installs it for the user,
@@ -262,7 +262,7 @@ tools of macOS itself (\texttt{hdiutil}, \texttt{codesign}):
 $ uv run python tools/bundle-installer.py --system macos
 \end{verbatim}
 
-\noindent It writes \texttt{dist/py-pdftools-VERSION-macos-arm64.dmg}. Open the image
+\noindent It writes \texttt{build/installers/py-pdftools-VERSION-macos-arm64.dmg}. Open the image
 and drag py-pdftools to Applications; it brings its own Python, Qt and
 libraries. The Finder then offers it in \menu{Open with} for PDF
 documents. It is signed by no one and not notarized by Apple, so the first time macOS refuses

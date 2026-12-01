@@ -239,7 +239,7 @@ un Python 3.14 de python-build-standalone y los paquetes:
 > uv run python tools/bundle-installer.py --system windows
 \end{verbatim}
 
-\noindent Escribe \texttt{dist/py-pdftools-VERSIÓN-windows-x64-setup.exe}
+\noindent Escribe \texttt{build/installers/py-pdftools-VERSIÓN-windows-x64-setup.exe}
 (\texttt{-o} elige otra carpeta). Ese instalador instala el programa con
 su propio Python, Qt y bibliotecas, pyHanko entre ellas: no hace falta
 nada más. Lo instala para el usuario,
@@ -263,7 +263,7 @@ herramientas del propio macOS (\texttt{hdiutil}, \texttt{codesign}):
 $ uv run python tools/bundle-installer.py --system macos
 \end{verbatim}
 
-\noindent Escribe \texttt{dist/py-pdftools-VERSIÓN-macos-arm64.dmg}. Se
+\noindent Escribe \texttt{build/installers/py-pdftools-VERSIÓN-macos-arm64.dmg}. Se
 abre la imagen y se arrastra py-pdftools a Aplicaciones; lleva su propio Python,
 Qt y bibliotecas. El Finder lo ofrece entonces en \menu{Abrir con} de los
 documentos PDF. No lo firma nadie ni lo ha notarizado Apple, así que la primera vez macOS se

@@ -22,6 +22,9 @@ Debian package, the RPM, the wheel and the source, are on
   sessions (asking for each one again took up to 13 ms), and the processes
   that draw get ready while they wait (what drawing uses, and the document
   itself, opened while the window opens it).
+- tools/bundle-installer.py writes the installers for Windows and macOS in
+  build/installers/, no longer in dist/ (which keeps only the packages that
+  are published).
 
 ## 1.41.0 — 2026-12-01
 

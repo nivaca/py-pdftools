@@ -21,6 +21,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   entre sesiones (preguntar de nuevo por cada uno costaba hasta 13 ms), y los
   procesos que dibujan se preparan mientras esperan (lo que dibujar usa, y el
   documento mismo, abierto mientras la ventana lo abre).
+- tools/bundle-installer.py escribe los instaladores de Windows y macOS en
+  build/installers/, ya no en dist/ (que guarda solo los paquetes que se
+  publican).
 
 ## 1.41.0 — 2026-12-01
 

@@ -51,6 +51,10 @@ def test_installer_tool():
     assert "-m py_pdftools.gui" in bundle.MACOS_LAUNCHER
     compile((INSTALLER / "check.py").read_text(), "check.py", "exec")
     assert "slowdown" not in (ROOT / "tools" / "bundle-installer.py").read_text().lower()
+    # (written in build/installers, not dist/, which keeps only the RPM, the ZIP and the .tar.gz)
+    assert bundle.OUTPUT == ROOT / "build" / "installers"
+    workflow = (ROOT / ".github" / "workflows" / "installers.yml").read_text()
+    assert "dist/" not in workflow and "dist\\" not in workflow and "path: build/installers/*.exe" in workflow
 
 
 def test_workflow_only_by_hand():

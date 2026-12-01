@@ -160,12 +160,12 @@ PyPI):
 
 On **Windows** 10 or later (64 bits) it needs [Inno Setup](https://jrsoftware.org/isinfo.php)
 (its `ISCC.exe` is found by itself, or given with `--iscc`), and makes
-`dist/py-pdftools-VERSION-windows-x64-setup.exe`. That installer installs
+`build/installers/py-pdftools-VERSION-windows-x64-setup.exe`. That installer installs
 the program for the user (or for everyone, if you choose so), with a
 Start-menu entry and py-pdftools in "Open with" for PDF documents; it takes
 no one's default program. It is uninstalled from Settings > Apps. On
 **macOS** 15 or later, on a Mac with Apple Silicon, it makes
-`dist/py-pdftools-VERSION-macos-arm64.dmg`, with the tools of macOS itself
+`build/installers/py-pdftools-VERSION-macos-arm64.dmg`, with the tools of macOS itself
 (`hdiutil`, `codesign`): drag py-pdftools to Applications. There is none
 for Macs with Intel: PyMuPDF and pikepdf no longer publish their libraries
 for them. `-o` writes the installer in another folder.
