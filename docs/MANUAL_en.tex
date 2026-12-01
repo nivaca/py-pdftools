@@ -1769,6 +1769,15 @@ certificates, letters or receipts for a list of people.
 in one PDF instead (\texttt{-{}-single}, flattened, since copies of the same
 fields in one file would share their values).
 
+\index{forms!new fields}%
+\menu{Add a field}, in the panel, makes a new field: a text field, a check
+box, a radio button (those of a group share a name, each with its value),
+a list, a drop-down list, a date (a text field that takes and shows dates
+as \texttt{yyyy-mm-dd}) or an empty signature field, to sign later. Its
+kind is chosen, then its box dragged on the page (\key{Esc} gives up),
+then its name, its choices and the tip it shows under the pointer. Each is
+a step that \menu{Undo} takes back.
+
 \index{forms}\index{forms!command line}\index{command line}%
 The command \texttt{py-pdftools form} does the same from the command line:
 it shows the fields of a form, fills it from a data file, makes a table of

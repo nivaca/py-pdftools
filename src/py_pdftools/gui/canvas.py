@@ -765,6 +765,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
     link_clicked = Signal(int, dict)  # page, the link clicked (see links.py)
     field_clicked = Signal(str, str)  # the name of a form field clicked, and the state of its button (see forming.py)
     sign_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a visible signature (see signing.py)
+    field_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new form field (see forming.py)
     link_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new link, drawn with the tool Link
     # page, (x0, y0, x1, y1), the place on the screen: an area framed with the tool Picture of an area (pictures.py)
     area_framed = Signal(int, object, object)
@@ -2402,6 +2403,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             return
         if event.key() == Qt.Key.Key_Escape and self.mode == "signarea":  # (la firma, sin dibujar: cancelada)
             self.sign_drawn.emit(-1, None)
+        if event.key() == Qt.Key.Key_Escape and self.mode == "fieldarea":  # (el campo, sin dibujar: cancelado)
+            self.field_drawn.emit(-1, None)
             event.accept()
             return
         if event.key() == Qt.Key.Key_Escape and self.text_sel:  # (the text selected, unselected)
@@ -2550,7 +2553,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 super().mousePressEvent(event)
                 return
             self.commit_text()
-        if self.mode in ("link", "signarea") and self.doc is not None and \
+        if self.mode in ("link", "signarea", "fieldarea") and self.doc is not None and \
                 event.button() == Qt.MouseButton.LeftButton:
             # La herramienta Enlace: un clic sobre un enlace lo cambia; un arrastre dibuja el área de uno nuevo.
             # (El área de una firma visible se dibuja igual.)
@@ -2567,7 +2570,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 pen.setCosmetic(True)
                 band.setPen(pen)
                 band.setZValue(4)
-                self._drag = {"kind": "linkarea" if self.mode == "link" else "signarea", "page": page,
+                self._drag = {"kind": {"link": "linkarea"}.get(self.mode, self.mode), "page": page,
                               "start": start, "item": band}
             event.accept()
             return
@@ -2868,7 +2871,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self._show_text(self._text_selection(n, drag["start"], point))
         elif kind == "erase":
             self._erase_at(point)
-        elif kind in ("band", "zoomarea", "snapshot", "linkarea", "signarea"):
+        elif kind in ("band", "zoomarea", "snapshot", "linkarea", "signarea", "fieldarea"):
             drag["item"].setRect(QRectF(drag["start"], self._clamp(page, point)).normalized())
         elif kind == "click" and drag.get("fixed"):  # (the frame of a note's icon stays where it was pressed)
             end = self._clamp(page, point)
@@ -3070,11 +3073,11 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         if kind == "select-text":
             self.text_select_release(drag, moved)
             return
-        if kind in ("linkarea", "signarea"):
+        if kind in ("linkarea", "signarea", "fieldarea"):
             r = drag["item"].rect()
             self.scene().removeItem(drag["item"])
             if moved and r.width() > 2 and r.height() > 2:
-                (self.link_drawn if kind == "linkarea" else self.sign_drawn).emit(
+                {"linkarea": self.link_drawn, "signarea": self.sign_drawn, "fieldarea": self.field_drawn}[kind].emit(
                     n, (r.left(), r.top(), r.right(), r.bottom()))
             return
         if kind == "snapshot":

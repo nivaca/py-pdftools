@@ -4053,6 +4053,17 @@ one that begins in lowercase, is now one. Justified text in so narrow a
 column spread its words; it is set flush left. A scanned book without text
 goes to k2pdfopt, if it is installed, or is sent to OCR first.
 
+Forms could be filled, exported, locked and flattened; now new fields can be
+made, as pdfcpu makes them. The panel's Add a field offers the kind, a box
+is dragged on the page as for a new link or a visible signature, and a short
+dialog asks the name, the choices and the tip; PyMuPDF makes the field, as a
+step of the history. Radio buttons of one group share a name, each with its
+value; a date is a text field with the scripts of the format that PDF
+viewers understand. PyMuPDF wrote only the script that shows a date, in the
+field's parent, not the one that checks what is typed; that one is written
+beside it. A box on a turned page is turned back to the page's own
+coordinates first.
+
 Testing
 -------
 

@@ -4,6 +4,94 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Value:</en>
+    <tr>Valor:</tr>
+  </text>
+  <text>
+    <en>Unknown kind of field: {kind}</en>
+    <tr>Tipo de campo desconocido: {kind}</tr>
+  </text>
+  <text>
+    <en>Tip:</en>
+    <tr>Ayuda:</tr>
+  </text>
+  <text>
+    <en>There is a field named {name} already</en>
+    <tr>Ya hay un campo llamado {name}</tr>
+  </text>
+  <text>
+    <en>The value of this button; the buttons of a group share the name</en>
+    <tr>El valor de este botón; los botones de un grupo comparten el nombre</tr>
+  </text>
+  <text>
+    <en>The field {name} was added</en>
+    <tr>Se añadió el campo {name}</tr>
+  </text>
+  <text>
+    <en>The field is too small</en>
+    <tr>El campo es demasiado pequeño</tr>
+  </text>
+  <text>
+    <en>The field cannot be made: {error}</en>
+    <tr>No se puede hacer el campo: {error}</tr>
+  </text>
+  <text>
+    <en>Text field</en>
+    <tr>Campo de texto</tr>
+  </text>
+  <text>
+    <en>Signature field</en>
+    <tr>Campo de firma</tr>
+  </text>
+  <text>
+    <en>Shown under the pointer (optional)</en>
+    <tr>Se muestra bajo el puntero (opcional)</tr>
+  </text>
+  <text>
+    <en>Radio button</en>
+    <tr>Botón de opción</tr>
+  </text>
+  <text>
+    <en>One choice on each line</en>
+    <tr>Una opción en cada línea</tr>
+  </text>
+  <text>
+    <en>No field added</en>
+    <tr>No se añadió ningún campo</tr>
+  </text>
+  <text>
+    <en>List</en>
+    <tr>Lista</tr>
+  </text>
+  <text>
+    <en>Drop-down list</en>
+    <tr>Lista desplegable</tr>
+  </text>
+  <text>
+    <en>Drag where the field goes (Escape: cancel)</en>
+    <tr>Arrastre donde va el campo (Esc: cancelar)</tr>
+  </text>
+  <text>
+    <en>Choices:</en>
+    <tr>Opciones:</tr>
+  </text>
+  <text>
+    <en>Check box</en>
+    <tr>Casilla</tr>
+  </text>
+  <text>
+    <en>A new field of the form: choose its kind, then drag where it goes</en>
+    <tr>Un campo nuevo del formulario: elija su tipo, y luego arrastre donde va</tr>
+  </text>
+  <text>
+    <en>A new field</en>
+    <tr>Un campo nuevo</tr>
+  </text>
+  <text>
+    <en>A list needs its choices</en>
+    <tr>Una lista necesita sus opciones</tr>
+  </text>
+  <text>
     <en>scanned books set again for small screens</en>
     <tr>libros escaneados compuestos de nuevo para pantallas pequeñas</tr>
   </text>

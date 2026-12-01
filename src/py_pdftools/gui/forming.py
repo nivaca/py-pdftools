@@ -14,7 +14,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDockWidget, QFileDialog, QFormLayout, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-    QListWidget, QPlainTextEdit,
+    QListWidget, QMenu, QPlainTextEdit,
     QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
@@ -83,7 +83,19 @@ class FormMixin:
         self.b_form_many.setToolTip(tr("This form filled once for each row of a table (CSV or JSON): a PDF each, "
                                        "for certificates or letters to a list of people"))
         self.b_form_many.clicked.connect(lambda: self.fill_many_dialog())
+        # Campos nuevos, dibujados sobre la página (pages/formfields.py): el tipo, luego un recuadro
+        from ..pages.formfields import KINDS
+
+        self.b_form_add = QPushButton(tr("Add a field"))
+        self.b_form_add.setToolTip(tr("A new field of the form: choose its kind, then drag where it goes"))
+        add_menu = QMenu(self.b_form_add)
+        for kind, (title, _type, _stem) in KINDS.items():
+            add_menu.addAction(tr(title), lambda k=kind: self.start_new_field(k))
+        self.b_form_add.setMenu(add_menu)
+        self._field_pending = None  # ((kind, the tool before) while a field's box is to be drawn)
+        self.canvas.field_drawn.connect(self._field_drawn)
         self.form_buttons = QHBoxLayout()
+        self.form_buttons.addWidget(self.b_form_add)
         self.form_buttons.addWidget(self.b_form_reset)
         self.form_buttons.addWidget(self.b_form_export)
         self.form_buttons.addWidget(self.b_form_import)
@@ -108,6 +120,84 @@ class FormMixin:
         self.canvas.field_clicked.connect(self.field_clicked)
 
     # ----------------------------------------------------------------- the panel
+
+    # ----------------------------------------------------------------- new fields
+
+    def start_new_field(self, kind: str) -> bool:
+        """Form fields > Add a field: KIND chosen, its box to drag on the page (Escape: cancel)."""
+        if self.doc is None:
+            return False
+        self._field_pending = (kind, self.canvas.mode)
+        self.canvas.set_mode("fieldarea")
+        self.status(tr("Drag where the field goes (Escape: cancel)"))
+        return True
+
+    def ask_field(self, kind: str) -> tuple[str, list[str], str] | None:
+        """(name, choices, tip) of a new field of KIND; None if cancelled."""
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLineEdit, QPlainTextEdit
+
+        from ..pages import formfields
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr(formfields.KINDS[kind][0]))
+        name = QLineEdit(formfields.new_name(self.doc, kind))
+        tip = QLineEdit()
+        tip.setPlaceholderText(tr("Shown under the pointer (optional)"))
+        form = QFormLayout(dialog)
+        form.addRow(tr("Name:"), name)
+        choices = None
+        if kind in ("list", "combo"):
+            choices = QPlainTextEdit()
+            choices.setPlaceholderText(tr("One choice on each line"))
+            form.addRow(tr("Choices:"), choices)
+        elif kind == "radio":
+            choices = QLineEdit(tr("Yes"))
+            choices.setToolTip(tr("The value of this button; the buttons of a group share the name"))
+            form.addRow(tr("Value:"), choices)
+        form.addRow(tr("Tip:"), tip)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        text = choices.toPlainText() if isinstance(choices, QPlainTextEdit) else \
+            (choices.text() if choices is not None else "")
+        return name.text().strip(), text.splitlines(), tip.text().strip()
+
+    def _field_drawn(self, page: int, rect):
+        if self._field_pending is None:
+            return
+        kind, tool = self._field_pending
+        self._field_pending = None
+        self.set_tool(tool if tool in self.tool_actions else "select")
+        if page < 0:
+            self.status(tr("No field added"))
+            return
+        self.add_form_field(page, rect, kind)
+
+    def add_form_field(self, page: int, rect, kind: str) -> bool:
+        """A new field of KIND in RECT of PAGE, as a step of the history (its name and choices asked)."""
+        from ..pages import formfields
+
+        asked = self.ask_field(kind)
+        if asked is None:
+            return False
+        name, choices, tip = asked
+        made = []
+
+        def edit(doc):
+            made.append(formfields.add_field(doc, page, rect, kind, name, choices, tip))
+
+        try:
+            done = self.edit_document(edit, message=tr("A new field"))
+        except formfields.FieldError as e:
+            self.status(str(e), error=True)
+            return False
+        if done and made:
+            self.form_refresh()
+            self.status(tr("The field {name} was added", name=made[0]))
+        return bool(done)
 
     def form_refresh(self):
         """The fields of the document as it is now: the editors made again if the fields are others, else only

@@ -54,6 +54,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   de nuevo para un teléfono, un lector de libros o una tableta pequeña, una
   columna, letra mayor, sin márgenes, encabezados ni números de página; los
   libros escaneados, con k2pdfopt, si está instalado.
+- Campos de formulario nuevos, dibujados sobre la página (Campos del
+  formulario > Añadir un campo): de texto, casillas, botones de opción,
+  listas, listas desplegables, fechas y campos de firma vacíos.
 
 ## 1.38.1 — 2026-11-30
 

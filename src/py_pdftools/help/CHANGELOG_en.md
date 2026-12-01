@@ -51,6 +51,9 @@ Debian package, the RPM, the wheel and the source, are on
   an e-reader or a small tablet, one column, larger letters, no margins,
   running heads or page numbers; scanned books through k2pdfopt, if it is
   installed.
+- New form fields, drawn on the page (Form fields > Add a field): text
+  fields, check boxes, radio buttons, lists, drop-down lists, dates and
+  empty signature fields.
 
 ## 1.38.1 — 2026-11-30
 
