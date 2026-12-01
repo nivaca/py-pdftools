@@ -277,6 +277,29 @@ class EscapeToDocument(QObject):
         return False
 
 
+PICTURES = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".tif", ".tiff")  # (dropped on a page: stamps)
+
+
+def _picture(path) -> bool:
+    return Path(path).suffix.lower() in PICTURES
+
+
+def ask_dropped(parent, pdfs: list, number: int) -> str | None:
+    """What to do with PDFS dropped on a document open, on its page NUMBER (0-based): 'tab' (open them in tabs),
+    'insert' (their pages after that page), 'combine' (with this document, in Combine files); None if cancelled."""
+    names = ", ".join(Path(p).name for p in pdfs[:3]) + ("…" if len(pdfs) > 3 else "")
+    box = QMessageBox(QMessageBox.Icon.Question, tr("PDF dropped"),
+                      ntr("What should be done with {names}?", "What should be done with these {count} files "
+                          "({names})?", len(pdfs), names=names), parent=parent)
+    tab = box.addButton(tr("Open in a tab"), QMessageBox.ButtonRole.AcceptRole)
+    insert = box.addButton(tr("Insert after page {number}", number=number + 1), QMessageBox.ButtonRole.AcceptRole)
+    combine = box.addButton(tr("Combine with this document…"), QMessageBox.ButtonRole.AcceptRole)
+    box.addButton(QMessageBox.StandardButton.Cancel)
+    box.setDefaultButton(tab)
+    box.exec()
+    return {tab: "tab", insert: "insert", combine: "combine"}.get(box.clickedButton())
+
+
 def in_temporary_folder(path: Path) -> bool:
     """Whether PATH is in a folder that the system may empty: the temporary folder (/tmp, /var/tmp, that of Windows
     and macOS), or that of an attachment opened from a PDF (inside the temporary folder too)."""
@@ -3498,25 +3521,30 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         image = board.image()
         return None if image.isNull() else image
 
-    def paste_picture(self, image=None) -> bool:
+    def paste_picture(self, image=None, number: int | None = None, at: tuple | None = None) -> bool:
         """A picture of the clipboard (IMAGE, else the clipboard's) as a stamp in the middle of the page in view,
-        as SumatraPDF does: at most half the page wide, its proportions kept; moved and resized as any stamp."""
+        as SumatraPDF does (or on page NUMBER, centred AT a point of it: a picture dropped there): at most half the
+        page wide, its proportions kept; moved and resized as any stamp."""
         from PySide6.QtCore import QBuffer, QIODevice
 
         image = image if image is not None else self._clipboard_picture()
-        if image is None or self.doc is None:
+        if image is None or image.isNull() or self.doc is None:
             return False
+        number = self.page if number is None else number
         buffer = QBuffer()
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
         image.save(buffer, "PNG")
-        page = self.doc[self.page].rect
+        page = self.doc[number].rect
         # (a 96 ppp, el tamaño con que se veía en la pantalla, si cabe en media página)
         w, h = image.width() * 0.75, image.height() * 0.75
         f = min(1.0, page.width / 2 / w, page.height / 2 / h)
         w, h = w * f, h * f
-        x0, y0 = (page.width - w) / 2, (page.height - h) / 2
+        cx, cy = (page.width / 2, page.height / 2) if at is None else at
+        # (centrada en el punto, sin salirse de la página)
+        x0 = min(max(cx - w / 2, 0.0), page.width - w)
+        y0 = min(max(cy - h / 2, 0.0), page.height - h)
         rect = (round(x0, 2), round(y0, 2), round(x0 + w, 2), round(y0 + h, 2))
-        a = self.new_annotation("stamp", self.page, rect)
+        a = self.new_annotation("stamp", number, rect)
         # (el rectángulo otra vez: el sello de la herramienta lo hizo a la medida del suyo)
         a = dataclasses.replace(a, stamp="", image=bytes(buffer.data()), contents=tr("Pasted picture"), rect=rect)
         self.add(a)
@@ -5501,14 +5529,59 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         return formats.openable(name)
 
     def dragEnterEvent(self, event):
-        if any(self._openable(u.toLocalFile()) for u in event.mimeData().urls()):
+        names = [u.toLocalFile() for u in event.mimeData().urls()]
+        # (las imágenes, solo con un documento abierto: van como sellos en la página)
+        if any(self._openable(n) for n in names) or (self.doc is not None and any(_picture(n) for n in names)):
             event.acceptProposedAction()
 
-    def dropEvent(self, event):
-        # El primero se abre aquí, como siempre; los demás, cada uno en una pestaña propia junto a él
-        self.open_paths([Path(u.toLocalFile()) for u in event.mimeData().urls() if self._openable(u.toLocalFile())])
+    def _page_at_drop(self, event) -> tuple[int, tuple | None]:
+        """The page under the pointer of a drop (else the page in view), and the point on it (None if none)."""
+        port = self.canvas.viewport()
+        pos = port.mapFrom(self, event.position().toPoint())
+        if port.rect().contains(pos):
+            item, point = self.canvas.locate(pos)
+            if item is not None:
+                return item.number, (point.x(), point.y())
+        return self.page, None
 
-    def open_paths(self, paths: list[Path], all_in_tabs: bool = False) -> int:
+    def dropEvent(self, event):
+        paths = [Path(u.toLocalFile()) for u in event.mimeData().urls() if u.isLocalFile()]
+        pictures = [p for p in paths if _picture(p)]
+        pdfs = [p for p in paths if p.suffix.lower() == ".pdf"]
+        others = [p for p in paths if self._openable(p) and p not in pdfs]
+        # Imágenes sobre una página: sellos allí, donde se soltaron (una tras otra, un poco corridas)
+        if self.doc is not None and pictures and not pdfs and not others:
+            from PySide6.QtGui import QImage
+
+            number, at = self._page_at_drop(event)
+            event.acceptProposedAction()
+            for k, path in enumerate(pictures):
+                spot = None if at is None else (at[0] + 12 * k, at[1] + 12 * k)
+                self.paste_picture(QImage(str(path)), number, spot)
+            return
+        # PDF con un documento abierto: se pregunta qué hacer (antes se abría en su lugar)
+        if self.path is not None and pdfs and not others:
+            number, _at = self._page_at_drop(event)
+            event.acceptProposedAction()
+            # (después del diálogo: el arrastre del gestor de archivos no debe quedar esperando)
+            QTimer.singleShot(0, lambda: self.dropped_pdfs(pdfs, number))
+            return
+        # El primero se abre aquí, como siempre; los demás, cada uno en una pestaña propia junto a él
+        self.open_paths([p for p in paths if self._openable(p)])
+
+    def dropped_pdfs(self, pdfs: list[Path], number: int) -> bool:
+        """PDFS dropped on this document, page NUMBER under the pointer: opened in tabs, their pages inserted after
+        that page, or combined with this document, as the user chooses."""
+        choice = ask_dropped(self, pdfs, number)
+        if choice == "tab":
+            return self.open_paths(pdfs, all_in_tabs=True) > 0
+        if choice == "insert":
+            return self.files_dropped(pdfs, number + 2)
+        if choice == "combine":
+            return self.combine_dialog(pdfs) is not None
+        return False
+
+    def open_paths(self, paths: list, all_in_tabs: bool = False) -> int:
         """PATHS opened: the first here (in a tab of its own too, with ALL_IN_TABS), the others each in a tab beside
         it, as Okular and SumatraPDF open several files dropped or chosen. How many opened."""
         from .tabs import open_in_tab

@@ -25,6 +25,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   ve como quedará: la caja del recorte con lo que se quita oscurecido, y sus
   bordes se arrastran para fijar los márgenes; el otro PDF ya encima o
   debajo de la página.
+- Lo soltado, donde se suelta: una imagen soltada sobre una página se
+  vuelve un sello allí; un PDF soltado sobre un documento abierto pregunta
+  si abrirlo en una pestaña, insertar sus páginas tras la página bajo el
+  puntero, o combinarlo con este documento (antes se abría en su lugar).
 
 ## 1.37.1 — 2026-11-30
 

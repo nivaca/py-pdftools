@@ -4,6 +4,26 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>What should be done with {names}?</en>
+    <tr>¿Qué se hace con {names}?</tr>
+  </text>
+  <text>
+    <en>What should be done with these {count} files ({names})?</en>
+    <tr>¿Qué se hace con estos {count} archivos ({names})?</tr>
+  </text>
+  <text>
+    <en>PDF dropped</en>
+    <tr>PDF soltado</tr>
+  </text>
+  <text>
+    <en>Insert after page {number}</en>
+    <tr>Insertar tras la página {number}</tr>
+  </text>
+  <text>
+    <en>Combine with this document…</en>
+    <tr>Combinar con este documento…</tr>
+  </text>
+  <text>
     <en>Page {number}: its own content only (OK measures all the pages)</en>
     <tr>Página {number}: solo lo suyo (Aceptar mide todas las páginas)</tr>
   </text>

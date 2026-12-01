@@ -3812,6 +3812,17 @@ OK on a copy of the document in memory, for that page only, and draws the
 result: what is shown is what will be made. PDF Arranger's dialog of crop
 and Stirling-PDF's crop area were the models.
 
+After that, what is dropped on the window does what the place suggests. A
+PDF dropped on an open document used to replace it, after asking about what
+was not saved; now a question offers three things: open it in a tab, insert
+its pages after the page under the pointer (found as a click finds it), or
+combine it with this document, in Combine files with both already in the
+list. The question waits until the drop is over, so that the file manager is
+not left holding the drag. A picture dropped on a page becomes a stamp
+there, centred where it was let go and kept inside the page, through the
+same code as a picture pasted from the clipboard. Skim and PDF Arranger do
+the like with what is dropped on their windows.
+
 Testing
 -------
 

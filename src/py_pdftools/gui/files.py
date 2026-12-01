@@ -77,21 +77,25 @@ class FilesMixin:
         win = open_in_tab(None, near=self)
         return win if win.open_path(target, place, password) else None
 
-    def ask_combine(self):
-        """(parts, options) chosen in the dialog of Combine files; None if cancelled."""
+    def ask_combine(self, more: list | None = None):
+        """(parts, options) chosen in the dialog of Combine files (with MORE files after this one: those dropped on
+        it); None if cancelled."""
         from PySide6.QtWidgets import QDialog
 
         from .combine_dialog import CombineDialog
 
         dialog = CombineDialog(self, (self.path, self.password) if self.path is not None else None)
+        if more:
+            dialog.add_paths(list(more), {self.path: self.password} if self.path is not None else None)
         return (dialog.parts(), dialog.options()) if dialog.exec() == QDialog.DialogCode.Accepted else None
 
-    def combine_dialog(self):
-        """File > Combine files: the PDF made of those chosen, opened. Returns its window (None if not made)."""
+    def combine_dialog(self, more: list | None = None):
+        """File > Combine files: the PDF made of those chosen, opened (MORE: files to add after this one). Returns its
+        window (None if not made)."""
         from ..pages import combine
         from .redact import background
 
-        chosen = self.ask_combine()
+        chosen = self.ask_combine(more) if more else self.ask_combine()
         if chosen is None:
             return None
         parts, options = chosen

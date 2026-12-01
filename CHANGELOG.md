@@ -24,6 +24,10 @@ Debian package, the RPM, the wheel and the source, are on
 - Crop the pages and Another PDF over or under show the page in view as it
   will be: the crop box with what is cut away darkened, its edges dragged
   to set the margins; the other PDF already over or under the page.
+- Drops where they are meant: a picture dropped on a page becomes a stamp
+  there; a PDF dropped on an open document asks whether to open it in a
+  tab, insert its pages after the page under the pointer, or combine it
+  with this document (before, it was opened in its place).
 
 ## 1.37.1 — 2026-11-30
 
