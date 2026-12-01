@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pymupdf
 
+from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import tr
 from ..annotate.exchange import doc_labels
 from ..core.pagesel import PageError, parse_pages
@@ -210,6 +211,7 @@ def combine(parts: list[Part], target: Path, bookmarks: str = "files", labels: b
     names: list[str] = []  # (the file of each page, for FOOTER)
     try:
         for done, part in enumerate(parts):
+            steps.report(done + 1, len(parts), Path(part.path).name)  # (el archivo que se añade)
             with _open(part.path, part.password) as doc:
                 pages = chosen_pages(part, doc.page_count)
                 if not pages:
@@ -317,6 +319,7 @@ def from_images(images: list[Path], target: Path, paper: str = "", landscape: bo
     out = pymupdf.open()
     try:
         for done, path in enumerate(images):
+            steps.report(done + 1, len(images), Path(path).name)
             # (la foto de una página, enderezada: con sus esquinas dadas, o halladas; si no se hallan, como está)
             flat = None
             given = (corners or {}).get(str(path))

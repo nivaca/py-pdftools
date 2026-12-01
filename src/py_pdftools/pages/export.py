@@ -15,6 +15,7 @@ import pymupdf
 
 from ..core import pdfdoc
 from ..core.filename import resolve
+from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import tr
 
 PICTURE_FORMATS = ("png", "jpg", "tiff")
@@ -130,6 +131,7 @@ def export_pages(source: Path, folder: Path, pages: list[int] | None = None, fmt
         stem = stem or source.stem
         out = []
         for i, n in enumerate(pages):
+            steps.report(i + 1, len(pages), tr("page {number}", number=n + 1))
             path = resolve(folder / f"{stem}-{names[n]}.{fmt}", existing)
             if path is None:  # (ya estaba, y se pidió dejarlo)
                 if progress is not None:

@@ -2164,9 +2164,12 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             return False
         try:
             count = background.run(self, tr("Making a PDF of {name}…", name=source.name), ebooks.to_pdf, source,
-                                   target)
+                                   target, cancel=True, made=target)
         except ebooks.EbookError as e:
             self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return False
         # (en una pestaña nueva si aquí hay un documento: el abierto no se cierra)
         win = self.open_made(target, place)

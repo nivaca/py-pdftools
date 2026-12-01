@@ -15,6 +15,7 @@ import pymupdf
 
 from ..core import pdfdoc
 from ..core.pagesel import PageError, parse_pages
+from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import tr
 
 # Una página muy grande (un plano, un cartel) a 600 ppp pasaría de los mil millones de píxeles: por encima de
@@ -102,7 +103,8 @@ def rasterize(source: Path, target: Path, options: Options, pages: list[int] | s
     try:
         if any(not 0 <= i < doc.page_count for i in chosen):
             raise RasterizeError(tr("The document has only {count} pages", count=doc.page_count))
-        for i in chosen:
+        for k, i in enumerate(chosen):
+            steps.report(k + 1, len(chosen), tr("page {number}", number=i + 1))
             rasterize_page(doc, i, options)
         keep = pdfdoc.kept_encryption(doc)
         # garbage=3: las fuentes, imágenes y flujos que ya nadie usa salen del archivo (con ellas, el texto).

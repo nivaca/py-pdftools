@@ -115,9 +115,12 @@ class FilesMixin:
             job = functools.partial(combine.combine, **{k: options.get(k, False) for k in
                                                          ("blank_after_odd", "footer", "same_width", "fields_apart")})
             count = background.run(self, tr("Combining the files…"), job, parts, target,
-                                   options["bookmarks"], options["labels"])
+                                   options["bookmarks"], options["labels"], cancel=True, made=target)
         except combine.CombineError as e:
             self.status(str(e), error=True)
+            return None
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return None
         made = self.open_made(target)
         if made is not None:
@@ -195,9 +198,13 @@ class FilesMixin:
         try:
             count = background.run(self, tr("Making the PDF…"), combine.from_images, images, target,
                                    options["paper"], options["landscape"], options["margin"], None,
-                                   options.get("straighten", False), options.get("corners"))
+                                   options.get("straighten", False), options.get("corners"), cancel=True,
+                                   made=target)
         except combine.CombineError as e:
             self.status(str(e), error=True)
+            return None
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return None
         made = self.open_made(target)
         if made is not None:
@@ -273,9 +280,12 @@ class FilesMixin:
             return False
         try:
             background.run(self, tr("Changing the colours…"), recolor.recolor, self.file, target, components,
-                           self.password)
+                           self.password, cancel=True, made=target)
         except recolor.RecolorError as e:
             self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return False
         self.status(tr(recolor.SAVED[components], path=target))
         return True
@@ -368,9 +378,12 @@ class FilesMixin:
             return False
         try:
             count = background.run(self, tr("Making the text outlines…"), outlines.outline_text, self.file, target,
-                                   self.password)
+                                   self.password, cancel=True, made=target)
         except outlines.OutlinesError as e:
             self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return False
         self.status_made(target, tr("Saved {path}, its text made outlines", path=target) + " ("
                     + ntr("{count} page", "{count} pages", count) + ")")
@@ -448,9 +461,12 @@ class FilesMixin:
             job = functools.partial(export.export_pages, existing=existing)
             made = background.run(self, tr("Drawing the pages…"), job, self.file, folder,
                                   options["pages"], options["fmt"], options["dpi"], options["gray"],
-                                  options["quality"], self.password, self.path.stem)
+                                  options["quality"], self.password, self.path.stem, cancel=True)
         except export.ExportError as e:
             self.status(str(e), error=True)
+            return []
+        except background.Cancelled:  # (the pictures drawn until then stay: each is whole)
+            self.status(tr("Stopped: the pictures drawn so far are in {folder}", folder=folder))
             return []
         self.status_made(folder, ntr("{count} picture saved in {folder}", "{count} pictures saved in {folder}", len(made),
                         folder=folder))
@@ -580,9 +596,12 @@ class FilesMixin:
             return False
         try:
             before, after = background.run(self, tr("Making the copy smaller…"), reduce.reduce, self.path, target,
-                                           options, self.password)
+                                           options, self.password, cancel=True, made=target)
         except reduce.ReduceError as e:
             self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return False
         if after >= before:
             self.status_made(target, tr("Saved {path}: it could not be made smaller", path=target))
@@ -627,9 +646,12 @@ class FilesMixin:
             return False
         try:
             count = background.run(self, tr("Drawing the pages…"), rasterize.rasterize, self.path, target,
-                                   options, pages, self.password)
+                                   options, pages, self.password, cancel=True, made=target)
         except rasterize.RasterizeError as e:
             self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
             return False
         self.status_made(target, ntr("Saved {path}, with {count} page as a picture",
                         "Saved {path}, with {count} pages as pictures", count, path=target))

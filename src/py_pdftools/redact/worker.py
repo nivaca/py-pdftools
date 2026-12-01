@@ -8,10 +8,14 @@ Nothing here uses Qt: the process imports only this and what the function needs.
 from __future__ import annotations
 
 
-def run_and_send(conn, language: str, func, args: tuple) -> None:
+def run_and_send(conn, language: str, func, args: tuple, progress_conn=None) -> None:
     """Send through CONN (a pipe) (True, FUNC(*ARGS)), or (False, the error),
-    with the interface in LANGUAGE, as in the window (for the error's text)."""
-    from ..core import interface
+    with the interface in LANGUAGE, as in the window (for the error's text);
+    the progress FUNC reports (core/progress.py), through PROGRESS_CONN."""
+    from ..core import interface, progress
+
+    if progress_conn is not None:  # (cada aviso, una tupla por la otra tubería)
+        progress.listen(lambda done, total, what: progress_conn.send((done, total, what)))
 
     # El proceso nuevo arranca con el idioma por omisión; se fija el de la ventana para que el
     # texto de un error llegue en ese idioma.

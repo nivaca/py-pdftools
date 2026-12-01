@@ -4,6 +4,26 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>{done} of {total}</en>
+    <tr>{done} de {total}</tr>
+  </text>
+  <text>
+    <en>picture {number}</en>
+    <tr>imagen {number}</tr>
+  </text>
+  <text>
+    <en>page {number}</en>
+    <tr>página {number}</tr>
+  </text>
+  <text>
+    <en>Stopped: the pictures drawn so far are in {folder}</en>
+    <tr>Detenido: las imágenes hechas hasta ahora están en {folder}</tr>
+  </text>
+  <text>
+    <en>Stopped: nothing was saved</en>
+    <tr>Detenido: no se guardó nada</tr>
+  </text>
+  <text>
     <en>{count} pages copied</en>
     <tr>{count} páginas copiadas</tr>
   </text>

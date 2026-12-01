@@ -16,6 +16,11 @@ Debian package, the RPM, the wheel and the source, are on
   thumbnails inserts them; pages dragged from one document's thumbnails to
   another's are copied there, and a tab comes to the front when they are
   dragged over it.
+- Long work (combining, a PDF from pictures, smaller copies, rasterizing,
+  outlines, colours, exporting pictures, books as PDFs) shows how far it is,
+  "3 of 40" with the file or page being done, and can be cancelled; a new
+  file half written is removed, and a file being written over stays as it
+  was.
 
 ## 1.37.1 — 2026-11-30
 

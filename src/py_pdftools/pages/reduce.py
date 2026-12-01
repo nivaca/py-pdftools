@@ -17,6 +17,7 @@ from pathlib import Path
 import pymupdf
 
 from ..core import pdfdoc
+from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import N_, tr
 
 
@@ -175,7 +176,8 @@ def _rewrite_pictures(doc: pymupdf.Document, options: Options) -> None:
     shown = _shown_dpi(doc)
     masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
     threshold = options.dpi * 1.5
-    for xref, dpi in shown.items():
+    for i, (xref, dpi) in enumerate(shown.items()):
+        steps.report(i + 1, len(shown), tr("picture {number}", number=i + 1))
         if xref in masks or _key(doc, xref, "ImageMask")[1] == "true" or _key(doc, xref, "Mask")[0] == "array":
             continue
         bits = _key(doc, xref, "BitsPerComponent")[1]
@@ -276,7 +278,8 @@ def _make_bitonal(doc: pymupdf.Document, options: Options) -> int:
     shown = _shown_dpi(doc)
     masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
     made = 0
-    for xref, dpi in shown.items():
+    for i, (xref, dpi) in enumerate(shown.items()):
+        steps.report(i + 1, len(shown), tr("picture {number}", number=i + 1))
         if dpi < BITONAL_DPI or xref in masks or _key(doc, xref, "ImageMask")[1] == "true" or \
                 _key(doc, xref, "Mask")[0] == "array" or _key(doc, xref, "BitsPerComponent")[1] == "1" or \
                 _key(doc, xref, "SMask")[0] == "xref":

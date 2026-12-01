@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pymupdf
 
+from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import tr
 from ..core.pdfdoc import kept_encryption, open_pdf
 from ..core.replacing import replace
@@ -28,7 +29,8 @@ def outline_text(source: Path, target: Path, password: str = "", pages: list[int
         encryption = kept_encryption(doc)
         numbers = list(range(doc.page_count)) if pages is None else [n for n in pages if 0 <= n < doc.page_count]
         try:
-            for n in numbers:
+            for i, n in enumerate(numbers):
+                steps.report(i + 1, len(numbers), tr("page {number}", number=n + 1))
                 # (la página de PDF bajo la de MuPDF: vectorize trabaja sobre ella, y escribe su contenido nuevo)
                 pymupdf.mupdf.pdf_vectorize_page(pymupdf.mupdf.pdf_page_from_fz_page(doc[n].this))
         except (RuntimeError, ValueError) as e:

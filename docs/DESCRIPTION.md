@@ -3782,6 +3782,23 @@ copies its pages through the same kind of file, and never removes them from
 where they were; a tab bar brings a tab to the front while pages are dragged
 over it. PDF Arranger copies pages between its windows in the same way.
 
+Long work came next: until then its dialog showed a bar that only went back
+and forth, and only the redacted copy could be cancelled. A small module,
+core/progress.py, now takes a report of each step of a job (3 of 40, and the
+file or page being done); the jobs call it in their loops without taking
+anything new, and where nobody listens it does nothing. The job runs in a
+process of its own, so its reports go up a second pipe, at most twenty a
+second and the last always, and the dialog turns them into a bar and a
+count. Recolouring and books opened as PDFs are one call of MuPDF each, with
+nothing to count: they keep the moving bar. Cancel stops the process at
+once, and a first version removed the file the job writes. That was wrong: a
+smaller copy may be saved over the document itself, and the jobs write a
+temporary file beside the target and replace it only at the end, so the
+target is the original until then, and the temporary file is what is left.
+Cancel now removes the target only when it was not there before the job, and
+the temporary files that appeared beside it during the job. The idea came
+from PDFCraft's notice of progress.
+
 Testing
 -------
 

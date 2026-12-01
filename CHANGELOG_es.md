@@ -16,6 +16,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   documento las inserta; las páginas arrastradas de las miniaturas de un
   documento a las de otro se copian allí, y una pestaña pasa al frente
   cuando se arrastran sobre ella.
+- Los trabajos largos (combinar, un PDF de imágenes, copias más pequeñas,
+  rasterizar, contornos, colores, exportar imágenes, libros como PDF)
+  muestran cuánto llevan, «3 de 40» con el archivo o la página en curso, y
+  se pueden cancelar; un archivo nuevo escrito a medias se quita, y uno que
+  se estaba reemplazando queda como estaba.
 
 ## 1.37.1 — 2026-11-30
 
