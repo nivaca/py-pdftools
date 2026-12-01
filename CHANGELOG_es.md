@@ -5,6 +5,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Con zoom, el marco de la parte a la vista sobre una miniatura se puede
+  arrastrar, y la vista va con él.
+
 ## 1.38.1 — 2026-11-30
 
 - Corregido: con el PySide6 de Fedora, el programa se rompía al terminar

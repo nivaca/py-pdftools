@@ -3884,6 +3884,18 @@ clipboard (the file of them stays where it is), and the tests do as well. On
 Windows, the same tests looked for the cache folder in XDG_CACHE_HOME, while
 there it is LOCALAPPDATA.
 
+132. The last of the surveys
+----------------------------
+
+Then came everything left of the two surveys, the larger ideas among them.
+The frame of the part in view, drawn over a thumbnail when the page is
+zoomed in, could only be looked at. Now it can be dragged, as in Okular's
+thumbnails: the view follows, keeping the point of the page under the
+frame's centre in the middle. The delegate of the thumbnails, which already
+drew the frame and watched their viewport, takes the presses on the frame
+before the list can start a drag of pages, so that outside the frame a drag
+still moves the pages.
+
 Testing
 -------
 

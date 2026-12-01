@@ -1395,3 +1395,41 @@ def test_a_step_of_zoom_is_spread_over_its_frames(window):
     shares = [curve.valueForProgress((k + 1) / frames) - curve.valueForProgress(k / frames) for k in range(frames)]
     assert anim.duration() == scrolling.ZOOM_MS and frames >= 12
     assert max(shares) < 0.13 and shares == sorted(shares, reverse=True) and shares[-1] < 0.02
+
+
+def test_the_frame_on_a_thumbnail_is_dragged(window):
+    """Zoomed in, the frame of the part in view on the page's thumbnail can be dragged: the view goes with it
+    (Okular); a press beside the frame doesn't move the view."""
+    from PySide6.QtCore import QEvent, QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+
+    w = window
+    w.show_thumbnails(True)
+    w.canvas.set_zoom(4.0)
+    w.show_page(0)
+    QApplication.processEvents()
+    part = w.part_in_view(0)
+    assert part is not None
+    view = w.pages.viewport()
+    filt = w._center_thumbs
+    found = None
+    rect = w.pages.visualRect(w.pages.model().index(0, 0))
+    for y in range(rect.top(), rect.bottom(), 3):  # (a point inside the frame, wherever it is drawn)
+        for x in range(rect.left(), rect.right(), 3):
+            if filt.frame_at(QPointF(x, y).toPoint()) is not None:
+                found = QPointF(x, y)
+                break
+        if found:
+            break
+    assert found is not None
+
+    def mouse(kind, pos, button=Qt.MouseButton.LeftButton):
+        buttons = Qt.MouseButton.NoButton if kind == QEvent.Type.MouseButtonRelease else button
+        return filt.eventFilter(view, QMouseEvent(kind, pos, pos, button, buttons, Qt.KeyboardModifier.NoModifier))
+
+    assert mouse(QEvent.Type.MouseButtonPress, found)
+    assert mouse(QEvent.Type.MouseMove, found + QPointF(0, 15))
+    assert mouse(QEvent.Type.MouseButtonRelease, found + QPointF(0, 15))
+    after = w.part_in_view(0)
+    assert after is not None and after[1] > part[1]  # (moved down the page)
+    assert not mouse(QEvent.Type.MouseButtonPress, QPointF(rect.left() + 1, rect.bottom() - 1))  # (not on it)

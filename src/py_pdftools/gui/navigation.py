@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote
 
 import pymupdf
-from PySide6.QtCore import QEvent, QObject, QRectF, QSize, Qt, QTimer, QUrl
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence, QPalette, QPen
 from PySide6.QtWidgets import (
     QApplication, QMessageBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolTip,
@@ -109,9 +109,71 @@ class CenterThumbnails(QStyledItemDelegate):
         return QRectF(room.x() + (room.width() - size.width()) / 2, room.y() + (room.height() - size.height()) / 2,
                       size.width(), size.height())
 
+    # ----------------------------------------------------------------- dragging the frame (Okular)
+
+    _dragging = None  # (while the frame is dragged: (page, press point, centre of the part at the press, picture))
+
+    def frame_at(self, pos) -> tuple[int, QRectF, QRectF] | None:
+        """The frame of the part in view under POS (viewport coordinates): (page, frame, the picture of the
+        thumbnail); None if POS is on no frame."""
+        view = self.window.pages
+        index = view.indexAt(pos)
+        if not index.isValid():
+            return None
+        part = self.window.part_in_view(index.row())
+        if part is None:
+            return None
+        option = QStyleOptionViewItem()
+        view.initViewItemOption(option)
+        option.rect = view.visualRect(index)
+        picture = self._icon_rect(option, index)
+        if picture is None:
+            return None
+        x0, y0, x1, y1 = part
+        frame = QRectF(picture.x() + x0 * picture.width(), picture.y() + y0 * picture.height(),
+                       (x1 - x0) * picture.width(), (y1 - y0) * picture.height())
+        return (index.row(), frame, picture) if frame.contains(QPointF(pos)) else None
+
+    def _move_view(self, page: int, cx: float, cy: float):
+        """The part in view centred on (CX, CY), shares of PAGE."""
+        canvas = self.window.canvas
+        item = canvas.pages.get(page)
+        if item is None:
+            return
+        whole = item.rect()
+        cx, cy = min(max(cx, 0.0), 1.0), min(max(cy, 0.0), 1.0)
+        canvas.centerOn(item.mapToScene(QPointF(whole.left() + cx * whole.width(), whole.top() + cy * whole.height())))
+
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.Type.Resize and event.size().width() != event.oldSize().width():
+        kind = event.type()
+        if kind == QEvent.Type.Resize and event.size().width() != event.oldSize().width():
             self.window._size_thumbnails()
+            return False
+        # Arrastrar el marco de la parte a la vista mueve la vista por la página, como en Okular; fuera del
+        # marco, arrastrar sigue moviendo las páginas
+        if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+            found = self.frame_at(event.position().toPoint())
+            if found is not None:
+                page, frame, picture = found
+                centre = ((frame.center().x() - picture.x()) / picture.width(),
+                          (frame.center().y() - picture.y()) / picture.height())
+                self._dragging = (page, event.position(), centre, picture)
+                obj.setCursor(Qt.CursorShape.ClosedHandCursor)
+                return True
+        elif kind == QEvent.Type.MouseMove:
+            if self._dragging is not None:
+                page, start, centre, picture = self._dragging
+                moved = event.position() - start
+                self._move_view(page, centre[0] + moved.x() / picture.width(),
+                                centre[1] + moved.y() / picture.height())
+                return True
+            # (sobre un marco, la mano abierta: dice que se puede arrastrar)
+            over = self.frame_at(event.position().toPoint()) is not None
+            obj.setCursor(Qt.CursorShape.OpenHandCursor if over else Qt.CursorShape.ArrowCursor)
+        elif kind == QEvent.Type.MouseButtonRelease and self._dragging is not None:
+            self._dragging = None
+            obj.setCursor(Qt.CursorShape.OpenHandCursor)
+            return True
         return False
 
 
