@@ -4028,6 +4028,17 @@ the class from its own module, the very object it would have become. The PIN
 is not tried before signing, as the password of an ID file is, since a card
 counts the wrong tries and locks itself.
 
+Touch came next, as Okular, GNOME Papers and Xournal++ handle it. Qt's
+QScroller, grabbed for touch alone, gives one finger a scroll with momentum,
+and the mouse stays as it was; a quick stroke sideways, measured by hand
+from the touch events, turns the page when one page is shown at a time.
+While the pen is near the screen, touches are dropped and the scroller let
+go, so that a palm resting on the screen moves nothing. Qt tells only the
+application when the pen comes near; one filter of the application, shared
+by every window, listens for it, since a filter for each window would see
+every event of the program once more. With no touch screen here, the tests
+make the events themselves.
+
 Testing
 -------
 

@@ -468,6 +468,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._size_thumbnails()
 
         self.canvas = PageCanvas()
+        from .touch import Touch
+
+        self._touch = Touch(self)  # (el dedo: desplaza con inercia, un golpe de lado pasa la página; touch.py)
         self.canvas.setAccessibleName(tr("Pages"))
         self.canvas.pen_pressure, self.canvas.pen_curve, self.canvas.pen_button = (
             self.prefs.pen_pressure, self.prefs.pen_curve, self.prefs.pen_button)

@@ -47,6 +47,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   documento de identidad (PKCS #11): la clave se queda en la tarjeta, y su
   PIN se pide al firmar (hace falta python-pkcs11: pip install
   'py-pdftools[cards]').
+- Pantallas táctiles: un dedo desplaza las páginas con inercia, un golpe
+  rápido de lado pasa la página (una página a la vez), y los toques no
+  cuentan mientras el lápiz está cerca de la pantalla.
 
 ## 1.38.1 — 2026-11-30
 

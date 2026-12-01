@@ -44,6 +44,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Sign digitally with a smart card, a USB token or an identity card (PKCS
   #11): the key stays on the card, and its PIN is asked when signing (needs
   python-pkcs11: pip install 'py-pdftools[cards]').
+- Touch screens: one finger scrolls the pages with momentum, a quick
+  stroke sideways turns the page (one page at a time), and touches are
+  ignored while the pen is near the screen.
 
 ## 1.38.1 — 2026-11-30
 
