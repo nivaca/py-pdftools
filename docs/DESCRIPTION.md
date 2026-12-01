@@ -3906,6 +3906,16 @@ and as a PNG file in the cache folder, for the programs that only take
 files. The data of each drag belongs to the drag, which Qt deletes when it
 ends: the clipboard's, left until the program ended, had made it crash.
 
+Drawing got snapping. Every point drawn, whatever the tool, already went
+through one method of the view that kept it on the page; that method now
+also moves it to the corner, the middle of an edge or the centre of the
+page, of an annotation or of a picture, when one is within eight pixels of
+the screen (so the reach in points of the page shrinks as the zoom grows),
+and puts a small ring there. The annotations chosen are left out, since they
+are the ones being moved or reshaped; the boxes of the pictures are read
+once for each page. Holding Alt draws freely, and a setting in Edit >
+Arrange turns it off. PDF4QT's snapper and Xournal++ gave the idea.
+
 Testing
 -------
 

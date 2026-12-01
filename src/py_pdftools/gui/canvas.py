@@ -1010,6 +1010,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.pages, self.items_ = {}, []
         self._found_items, self._found_drawn = [], set()  # (scene.clear() acaba de borrarlos)
         self._kept_area = None  # (its frame went with the scene too)
+        self._snap_mark, self._picture_boxes = None, {}  # (y la del ajuste; las imágenes, de otro documento quizá)
         self.shown_sizes = {}
         self._row_tops, self._row_pages = [], []
         if self.doc is None:
@@ -1871,10 +1872,74 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             return Qt.CursorShape.CrossCursor
         return Qt.CursorShape.SizeAllCursor
 
-    @staticmethod
-    def _clamp(page: PageItem, point: QPointF) -> QPointF:
+    snap = True  # (View > Snap while drawing: see snapping.py)
+    _snap_mark = None  # (the ring where the last point snapped)
+    _picture_boxes: dict = {}  # (page: the boxes of its pictures, found once)
+
+    def _clamp(self, page: PageItem, point: QPointF) -> QPointF:
+        """POINT kept on PAGE; and, with snapping on (and Alt not held), moved to a corner, a middle of an edge or
+        a centre of the page, an annotation or a picture that is near (see snapping.py)."""
         r = page.rect()
-        return QPointF(min(max(point.x(), r.left()), r.right()), min(max(point.y(), r.top()), r.bottom()))
+        p = QPointF(min(max(point.x(), r.left()), r.right()), min(max(point.y(), r.top()), r.bottom()))
+        if not self.snap or self.doc is None or self.mode in ("hand", TEXT_SELECT) \
+                or QApplication.keyboardModifiers() & Qt.KeyboardModifier.AltModifier:
+            self._hide_snap()
+            return p
+        from . import snapping
+
+        # (el alcance en puntos de la página: los píxeles de la pantalla, divididos por la escala a la que se ve)
+        scale = (self.zoom() or 1) * self.factor(page.number)
+        found = snapping.nearest(p, self._snap_targets(page), snapping.REACH / scale)
+        if found is None:
+            self._hide_snap()
+            return p
+        self._show_snap(page, found)
+        return found
+
+    def _snap_targets(self, page: PageItem) -> list:
+        from . import snapping
+
+        r = page.rect()
+        rects = [(r.left(), r.top(), r.right(), r.bottom())]
+        # (las anotaciones de la página, menos las elegidas: las que se mueven o cambian no se atraen a sí mismas)
+        rects += [tuple(i.annot.rect) for i in self.items_ if i.parentItem() is page and not i.chosen]
+        n = page.number
+        if n not in self._picture_boxes:
+            try:
+                boxes = [tuple(info["bbox"]) for info in self.doc[n].get_image_info()]
+            except (RuntimeError, ValueError, KeyError):
+                boxes = []
+            self._picture_boxes = {**self._picture_boxes, n: boxes}
+        rects += self._picture_boxes[n]
+        return [pt for rect in rects for pt in snapping.points_of(rect)]
+
+    def _show_snap(self, page: PageItem, point: QPointF):
+        mark = self._snap_mark
+        try:
+            if mark is None or mark.parentItem() is not page:
+                self._hide_snap()
+                from PySide6.QtWidgets import QGraphicsEllipseItem
+
+                mark = QGraphicsEllipseItem(-5, -5, 10, 10, page)
+                mark.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)  # (the same on screen)
+                pen = QPen(QColor(230, 90, 0), 2)
+                mark.setPen(pen)
+                mark.setZValue(10)
+                self._snap_mark = mark
+            mark.setPos(point)
+            mark.show()
+        except RuntimeError:  # (the page was laid out again)
+            self._snap_mark = None
+
+    def _hide_snap(self):
+        mark, self._snap_mark = self._snap_mark, None
+        if mark is None:
+            return
+        try:
+            if mark.scene() is not None:
+                mark.scene().removeItem(mark)
+        except RuntimeError:
+            pass
 
     def contextMenuEvent(self, event):
         if self.mode == TEXT_SELECT and self.text_sel:  # (the menu of the text selected: see the window)
@@ -2956,6 +3021,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         return annots.fitted(a, rect)
 
     def mouseReleaseEvent(self, event):
+        self._hide_snap()  # (the ring of the snap, until the next point drawn)
         if self.autoscroll_release(event):
             return
         pressed, self._link_press = self._link_press, None

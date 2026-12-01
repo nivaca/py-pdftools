@@ -93,7 +93,7 @@ def regroup(window):
         "a_undo", "a_redo", SEP, "a_copy", "a_copy_unwrapped", "a_paste", "a_duplicate", SEP,
         "a_props", "a_comment", "a_delete", SEP,
         (tr("Select"), ["a_select_all", "a_select_kind", "a_select_none"]),
-        (tr("Arrange"), ["a_group", "a_ungroup", "a_lock", SEP, "m_align"]),
+        (tr("Arrange"), ["a_group", "a_ungroup", "a_lock", SEP, "m_align", SEP, "a_snap"]),
         (tr("Remove annotations"), ["a_clear_page", "a_clear_all"]), SEP, "m_links"], skip=moved)
     _fill(window, window.m_view, [
         (tr("Panels"), ["a_thumbs", "a_panel", "a_outline", "a_form", "a_results", "a_attachments",

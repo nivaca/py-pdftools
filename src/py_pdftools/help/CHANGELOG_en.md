@@ -12,6 +12,10 @@ Debian package, the RPM, the wheel and the source, are on
 - The text selected, and the picture of an area framed with Picture of an
   area, can be dragged out to another program (the picture also as a PNG
   file); the frame of the area stays on the page after its menu.
+- Snapping while drawing: points go to the corners, the middles of the
+  edges and the centres of the page, of annotations and of pictures near
+  them; Alt draws freely, and Edit > Arrange > Snap while drawing turns it
+  off.
 
 ## 1.38.1 — 2026-11-30
 

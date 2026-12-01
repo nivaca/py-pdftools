@@ -4,6 +4,14 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Points drawn go to the corners, the middles of the edges and the centres of the page, of the annotations and of the pictures near them (hold Alt to draw freely)</en>
+    <tr>Los puntos dibujados van a las esquinas, los puntos medios de los bordes y los centros de la página, de las anotaciones y de las imágenes cercanas (con Alt se dibuja libremente)</tr>
+  </text>
+  <text>
+    <en>Snap while drawing</en>
+    <tr>Ajustar al dibujar</tr>
+  </text>
+  <text>
     <en>{name} is protected</en>
     <tr>{name} está protegido</tr>
   </text>

@@ -879,6 +879,14 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_comment = self._action(m, tr("Edit comment…"), self.comment_action,
                                       tip=tr("Write the comment of the annotation selected; with none, add a note"))
         self.a_lock = self._action(m, tr("Lock"), self.toggle_lock)
+        # Al dibujar, los puntos se ajustan a las esquinas y centros cercanos (snapping.py); Alt los deja libres
+        self.a_snap = self._action(m, tr("Snap while drawing"), self.set_snap,
+                                   tip=tr("Points drawn go to the corners, the middles of the edges and the centres "
+                                          "of the page, of the annotations and of the pictures near them (hold Alt "
+                                          "to draw freely)"))
+        self.a_snap.setCheckable(True)
+        self.a_snap.setChecked(self.settings.value("snap", True, type=bool))
+        self.canvas.snap = self.a_snap.isChecked()
         # Backspace as well as Delete: some keyboards (laptops, Macs) have no separate Delete key.
         self.a_delete = self._action(m, tr("Delete"), self.delete_selected,
                                      [QKeySequence(QKeySequence.StandardKey.Delete), QKeySequence("Backspace")])
@@ -3847,6 +3855,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         tab, name = act.data() if act is not None and isinstance(act.data(), (tuple, list)) else ("", "")
         # (después de cerrarse la paleta: el diálogo no queda debajo)
         QTimer.singleShot(0, lambda: self.settings_dialog(tab, name))
+
+    def set_snap(self, on: bool):
+        """Edit > Arrange > Snap while drawing: on or off, and kept."""
+        self.canvas.snap = bool(on)
+        self.settings.setValue("snap", bool(on))
 
     def ask_reset_all(self) -> bool:
         return QMessageBox.warning(

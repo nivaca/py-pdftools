@@ -12,6 +12,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - El texto elegido, y la imagen de una zona enmarcada con Imagen de una
   zona, se pueden arrastrar a otro programa (la imagen, también como
   archivo PNG); el marco de la zona se queda en la página tras su menú.
+- Ajuste al dibujar: los puntos van a las esquinas, los puntos medios de
+  los bordes y los centros de la página, de las anotaciones y de las
+  imágenes cercanas; con Alt se dibuja libremente, y Editar > Organizar >
+  Ajustar al dibujar lo apaga.
 
 ## 1.38.1 — 2026-11-30
 
