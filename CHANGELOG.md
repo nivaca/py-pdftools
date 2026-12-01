@@ -9,6 +9,8 @@ Debian package, the RPM, the wheel and the source, are on
 
 - On Windows, File > Save a copy > For a small screen saves again: the
   file just written was still held open, and putting it in place failed.
+- On macOS, pinching a touchpad zooms about the fingers: it zoomed about a
+  point one toolbar height away.
 
 ## 1.39.1 — 2026-12-01
 

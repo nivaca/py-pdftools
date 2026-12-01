@@ -30,8 +30,8 @@ def test_pinch_zooms_about_the_fingers(tmp_path, monkeypatch):
         port = canvas.viewport()
         local = QPointF(port.width() / 2, port.height() / 3)
         spot = canvas.mapToScene(local.toPoint())
-        # (each place as Qt means it: in the view, in the window, on the screen; the window's was the view's
-        # before, and on macOS, where Qt places the event by it, the spot fell 49 pixels off, the toolbars' height)
+        # (each place as Qt means it: in the view, in the window, on the screen; on macOS Qt makes a pinch
+        # gesture of the event, whose place on the screen is its hotSpot: read as centerPoint, 49 pixels off)
         in_window = QPointF(port.mapTo(port.window(), local.toPoint()))
         event = QNativeGestureEvent(Qt.NativeGestureType.ZoomNativeGesture, QPointingDevice.primaryPointingDevice(),
                                     2, local, in_window, QPointF(port.mapToGlobal(local.toPoint())), 0.25,

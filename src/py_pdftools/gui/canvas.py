@@ -15,6 +15,7 @@ from __future__ import annotations
 import bisect
 import dataclasses
 import math
+import sys
 import time
 import uuid
 from collections import Counter, OrderedDict
@@ -2151,7 +2152,13 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             gesture = event.gesture(Qt.GestureType.PinchGesture)
             if gesture is not None:
                 if gesture.changeFlags() & gesture.ChangeFlag.ScaleFactorChanged:
-                    centre = self.viewport().mapFromGlobal(gesture.centerPoint().toPoint())
+                    # En macOS, Qt convierte el gesto nativo en este: su centerPoint se fija solo al empezar y ya
+                    # en la vista; el lugar de los dedos en cada paso va en hotSpot, en la pantalla
+                    if sys.platform == "darwin" and gesture.hasHotSpot():
+                        centre = self.viewport().mapFromGlobal(gesture.hotSpot().toPoint())
+                    else:
+                        # (a touch screen: centerPoint is on the screen)
+                        centre = self.viewport().mapFromGlobal(gesture.centerPoint().toPoint())
                     self.pinch(gesture.scaleFactor(), centre)
                 event.accept(gesture)
                 return True

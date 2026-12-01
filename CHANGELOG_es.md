@@ -10,6 +10,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - En Windows, Archivo > Guardar una copia > Para una pantalla pequeña vuelve
   a guardar: el archivo recién escrito seguía abierto y no se podía poner en
   su sitio.
+- En macOS, pellizcar el panel táctil acerca la página en torno a los dedos:
+  lo hacía en torno a un punto a la altura de una barra de herramientas.
 
 ## 1.39.1 — 2026-12-01
 
