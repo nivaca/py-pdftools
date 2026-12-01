@@ -29,6 +29,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   vuelve un sello allí; un PDF soltado sobre un documento abierto pregunta
   si abrirlo en una pestaña, insertar sus páginas tras la página bajo el
   puntero, o combinarlo con este documento (antes se abría en su lugar).
+- Configuración tiene una casilla para buscar un ajuste: los que no
+  coinciden se atenúan, las pestañas sin ninguno quedan en gris, y se
+  muestra la pestaña del primero hallado; la paleta de órdenes también
+  lista los ajustes, y cada uno abre Configuración con él hallado.
 
 ## 1.37.1 — 2026-11-30
 

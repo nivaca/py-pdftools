@@ -3823,6 +3823,20 @@ there, centred where it was let go and kept inside the page, through the
 same code as a picture pasted from the clipboard. Skim and PDF Arranger do
 the like with what is dropped on their windows.
 
+Settings, with ten tabs, had grown hard to search, so it got a box that
+finds a setting. A setting is a row of a form (its label and its field, with
+the field's text and tip) or a box, button or text outside the forms; those
+without every word typed, accents and capitals left aside, are dimmed with
+an effect of opacity, which leaves them usable, and the tabs with none are
+greyed. If the tab shown has none, the first that has one comes forward,
+scrolled to it. The command palette lists the settings too, once something
+is typed, so that the palette's first list stays that of the commands: the
+dialog is built once in each language, out of sight, to read them, and
+choosing one opens Settings at its tab with it found. Mapping each box to
+its key in the configuration, to switch it from the palette, would have
+meant a table kept by hand. SumatraPDF's advanced settings and the search of
+Stirling-PDF's settings gave the idea.
+
 Testing
 -------
 

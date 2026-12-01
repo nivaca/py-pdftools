@@ -123,6 +123,48 @@ def matching(found: list[tuple[str, QAction]], query: str, words_for=None, recen
     return sorted(hits, key=key)
 
 
+_SETTINGS: dict[str, list[tuple[str, str]]] = {}  # language: [(page of Settings, name of a setting)]
+
+
+def settings_found(window) -> list[tuple[str, str]]:
+    """Every setting of the Settings dialog, as (its page, its name), made once in each language (building the
+    dialog takes a moment)."""
+    from ..core import interface
+    from .prefs import SettingsDialog, setting_items
+
+    code = interface.code()
+    if code not in _SETTINGS:
+        dialog = SettingsDialog(window.prefs, window)
+        found = []
+        tabs = dialog.pages_tabs
+        for i in range(tabs.count()):
+            page = tabs.widget(i)
+            inner = page.widget() if hasattr(page, "widget") and callable(page.widget) else page
+            tab = tabs.tabText(i).replace("&", "")
+            for widgets, _said in setting_items(inner):
+                name = next((w.text() for w in widgets if hasattr(w, "text") and callable(w.text)
+                             and isinstance(w.text(), str) and w.text().strip()), "")
+                name = name.replace("&", "").strip().rstrip(":").strip()
+                if name and (tab, name) not in found:
+                    found.append((tab, name))
+        dialog.deleteLater()
+        _SETTINGS[code] = found
+    return _SETTINGS[code]
+
+
+def setting_commands(window, parent) -> list[tuple[str, QAction]]:
+    """Each setting as a command of the palette ('Settings › General › Keep running in the background'): it
+    opens Settings at its page, with the setting found (one click from changing it)."""
+    out = []
+    head = tr("Settings")
+    for tab, name in settings_found(window):
+        act = QAction(name, parent)
+        act.setData((tab, name))
+        act.triggered.connect(window.open_setting)  # (un método, no una lambda: véase qt-lambda)
+        out.append((f"{head} › {tab} › {name}", act))
+    return out
+
+
 class Palette(QDialog):
     """The box and the list of the commands (see the module's text)."""
 
@@ -130,6 +172,11 @@ class Palette(QDialog):
         super().__init__(window, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         self.window = window
         self.found = commands(window, everything=True)
+        # (los ajustes, solo al escribir algo: la lista de entrada sigue siendo la de las órdenes)
+        try:
+            self.settings = setting_commands(window, self)
+        except Exception:  # noqa: BLE001 (without them the palette still works)
+            self.settings = []
         self.recent = recent_commands(window)
         self.chosen: QAction | None = None
         self.box = QLineEdit()
@@ -154,7 +201,8 @@ class Palette(QDialog):
 
     def fill(self, query: str):
         self.list.clear()
-        for path, act in matching(self.found, query, lambda p, a: words_of(self.window, p, a), self.recent)[:SHOWN]:
+        found = self.found + (self.settings if query.strip() else [])
+        for path, act in matching(found, query, lambda p, a: words_of(self.window, p, a), self.recent)[:SHOWN]:
             keys = act.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
             text = f"{path}    ({keys})" if keys else path
             if act.isCheckable():
@@ -194,7 +242,7 @@ class Palette(QDialog):
             self.window.status(item.toolTip(), error=True)
             return
         self.chosen = act
-        remember(self.window, next((p for p, a in self.found if a is act), ""))
+        remember(self.window, next((p for p, a in self.found + self.settings if a is act), ""))
         self.accept()
 
     def place(self):

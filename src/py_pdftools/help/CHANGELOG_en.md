@@ -28,6 +28,10 @@ Debian package, the RPM, the wheel and the source, are on
   there; a PDF dropped on an open document asks whether to open it in a
   tab, insert its pages after the page under the pointer, or combine it
   with this document (before, it was opened in its place).
+- Settings has a box to find a setting: those that don't match are dimmed,
+  the tabs with none greyed, and the tab of the first found is shown; the
+  command palette lists the settings too, each opening Settings with it
+  found.
 
 ## 1.37.1 — 2026-11-30
 

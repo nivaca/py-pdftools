@@ -63,6 +63,45 @@ def action_name(action: str) -> str:
     return tr(ACTION_NAMES[action]) if action in ACTION_NAMES else tr(NAMES[action])
 
 
+def setting_items(page: QWidget) -> list[tuple[list[QWidget], str]]:
+    """The settings of PAGE: (its widgets, the text they are found by). A row of a form is one (its label and its
+    field, with the field's own text and tip); a box, a button or a text outside forms, one each."""
+    from PySide6.QtWidgets import QAbstractButton, QGroupBox
+
+    items, covered = [], set()
+
+    def text_of(w) -> str:
+        own = w.title() if isinstance(w, QGroupBox) else w.text() if hasattr(w, "text") and callable(w.text) else ""
+        return " ".join(t for t in (own if isinstance(own, str) else "", w.toolTip()) if t)
+
+    for form in page.findChildren(QFormLayout):
+        for row in range(form.rowCount()):
+            parts = []
+            for role in (QFormLayout.ItemRole.LabelRole, QFormLayout.ItemRole.FieldRole,
+                         QFormLayout.ItemRole.SpanningRole):
+                it = form.itemAt(row, role)
+                if it is None:
+                    continue
+                if it.widget() is not None:
+                    parts.append(it.widget())
+                elif it.layout() is not None:  # (a row of several widgets)
+                    lay = it.layout()
+                    parts += [lay.itemAt(k).widget() for k in range(lay.count()) if lay.itemAt(k).widget()]
+            if parts:
+                # (el texto de la fila: el de sus widgets y el de los que llevan dentro, como las casillas)
+                inner = [c for w in parts for c in w.findChildren(QAbstractButton)]
+                items.append((parts, " ".join(text_of(w) for w in parts + inner)))
+                covered.update(id(w) for w in parts)
+                covered.update(id(c) for w in parts for c in w.findChildren(QWidget))
+    for w in page.findChildren(QWidget):
+        if id(w) in covered or not isinstance(w, (QAbstractButton, QLabel, QGroupBox)):
+            continue
+        text = text_of(w)
+        if text.strip():
+            items.append(([w], text))
+    return items
+
+
 def _scrolled(page: QWidget) -> QScrollArea:
     """PAGE (a tab of forms) in a scroll area: in a dialog too small for it, it scrolls, instead of its rows
     being squeezed until the texts under a field (wrapped labels) are covered by the next one."""
@@ -370,7 +409,15 @@ class SettingsDialog(QDialog):
         self.help_button.clicked.connect(self.show_help)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        # Buscar un ajuste: lo que no coincide se atenúa, y se va a la página del primero que coincide
+        self.find = QLineEdit()
+        self.find.setPlaceholderText(tr("Find a setting…"))
+        self.find.setAccessibleName(tr("Find a setting"))
+        self.find.setClearButtonEnabled(True)
+        self.find.textChanged.connect(self.find_setting)
+        self._dimmed: list = []  # (the widgets dimmed by the search, to light again)
         outer = QVBoxLayout(self)
+        outer.addWidget(self.find)
         outer.addWidget(tabs)
         outer.addWidget(buttons)
         self.resize(560, 620)
@@ -470,6 +517,57 @@ class SettingsDialog(QDialog):
         """Every page as it was at first (without asking: Settings > Reset to defaults asks once)."""
         for index in range(self.pages_tabs.count()):
             self.reset_page(index, ask=False)
+
+    # ----------------------------------------------------------------- finding a setting
+
+    def find_setting(self, text: str) -> int:
+        """Dim the settings that don't have every word of TEXT (accents and capitals left aside), grey the pages
+        with none, and show the first that has them. How many have them."""
+        from PySide6.QtWidgets import QGraphicsOpacityEffect
+
+        from .palette import _plain
+
+        for w in self._dimmed:
+            try:
+                w.setGraphicsEffect(None)
+            except RuntimeError:  # (gone)
+                pass
+        self._dimmed = []
+        tabs = self.pages_tabs
+        words = _plain(text).split()
+        bar = tabs.tabBar()
+        first = None
+        total = 0
+        for i in range(tabs.count()):
+            page = tabs.widget(i)
+            inner = page.widget() if isinstance(page, QScrollArea) else page
+            found = 0
+            for widgets, said in setting_items(inner) if words else []:
+                if all(w in _plain(said) for w in words):
+                    found += 1
+                    if first is None:
+                        first = (i, page, widgets[0])
+                    continue
+                for w in widgets:
+                    effect = QGraphicsOpacityEffect(w)
+                    effect.setOpacity(0.3)
+                    w.setGraphicsEffect(effect)
+                    self._dimmed.append(w)
+            total += found
+            # (una página sin ninguno, en gris; sin búsqueda, como siempre)
+            bar.setTabTextColor(i, self.palette().color(self.palette().ColorGroup.Disabled,
+                                                        self.palette().ColorRole.WindowText)
+                                if words and not found else QColor())
+        if first is not None:
+            i, page, widget = first
+            current = tabs.widget(tabs.currentIndex())
+            current_inner = current.widget() if isinstance(current, QScrollArea) else current
+            # (se queda en la página de ahora si tiene alguno; si no, a la del primero)
+            if not any(all(w in _plain(s) for w in words) for _ws, s in setting_items(current_inner)):
+                tabs.setCurrentIndex(i)
+                if isinstance(page, QScrollArea):
+                    page.ensureWidgetVisible(widget)
+        return total
 
     def _reset_shown_page(self, *_):
         self.reset_page(self.pages_tabs.currentIndex())

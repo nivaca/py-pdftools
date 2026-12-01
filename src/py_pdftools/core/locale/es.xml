@@ -4,6 +4,14 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Find a setting…</en>
+    <tr>Buscar un ajuste…</tr>
+  </text>
+  <text>
+    <en>Find a setting</en>
+    <tr>Buscar un ajuste</tr>
+  </text>
+  <text>
     <en>What should be done with {names}?</en>
     <tr>¿Qué se hace con {names}?</tr>
   </text>

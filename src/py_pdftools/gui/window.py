@@ -3798,19 +3798,29 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
         WhatsNew(self).exec()
 
-    def settings_dialog(self, tab: str = ""):
-        """Settings; TAB: the name of the page to open it at (as its tab says it, translated)."""
+    def settings_dialog(self, tab: str = "", find: str = ""):
+        """Settings; TAB: the name of the page to open it at (as its tab says it, translated); FIND: a setting to
+        find there (the others dimmed)."""
         dialog = SettingsDialog(self.prefs, self)
         tabs = dialog.pages_tabs
         for i in range(tabs.count()):
             if tab and tabs.tabText(i).replace("&", "") == tab:
                 tabs.setCurrentIndex(i)
+        if find:
+            dialog.find.setText(find)
         # (con Aceptar y con Aplicar: los ajustes, en efecto en esta ventana)
         dialog.on_apply = self._settings_applied
         done = dialog.exec() == QDialog.DialogCode.Accepted
         if (done or dialog.applied) and dialog.language_changed:
             # (after the dialog: the windows are built again)
             QTimer.singleShot(0, lambda code=dialog.language.currentData(): self.change_language(code))
+
+    def open_setting(self, *_):
+        """A setting chosen in the command palette: Settings at its page, with it found."""
+        act = self.sender()
+        tab, name = act.data() if act is not None and isinstance(act.data(), (tuple, list)) else ("", "")
+        # (después de cerrarse la paleta: el diálogo no queda debajo)
+        QTimer.singleShot(0, lambda: self.settings_dialog(tab, name))
 
     def ask_reset_all(self) -> bool:
         return QMessageBox.warning(
