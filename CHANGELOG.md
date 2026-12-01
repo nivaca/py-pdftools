@@ -25,6 +25,9 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Reading colours > Brightness and contrast: brightness, contrast and
   gamma of the pages in view, for faded scans (the gamma darkens the greys
   of pale letters, the paper staying white).
+- File > Save a copy > In reading colours: a copy whose text and paper are
+  in the colours chosen (white on black, yellow on black...), in the file
+  itself; the text stays text, and the pictures can keep their colours.
 
 ## 1.38.1 — 2026-11-30
 

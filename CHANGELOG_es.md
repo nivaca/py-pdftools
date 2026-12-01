@@ -25,6 +25,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Colores de lectura > Brillo y contraste: brillo, contraste y gamma de
   las páginas a la vista, para escaneos pálidos (la gamma oscurece los
   grises de las letras desvaídas, y el papel sigue blanco).
+- Archivo > Guardar una copia > En colores de lectura: una copia cuyo texto y
+  papel van en los colores elegidos (blanco sobre negro, amarillo sobre
+  negro...), en el archivo mismo; el texto sigue siendo texto, y las
+  imágenes pueden conservar sus colores.
 
 ## 1.38.1 — 2026-11-30
 

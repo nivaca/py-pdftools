@@ -294,6 +294,79 @@ class FilesMixin:
         self.status(tr(recolor.SAVED[components], path=target))
         return True
 
+    def ask_reading_copy(self) -> tuple[int, int, bool] | None:
+        """(text, paper, whether pictures keep their colours) for a copy in reading colours; None if cancelled.
+        The schemes of View > Reading colours (not that which keeps the hues: blend modes can't make it), and
+        one's own colours, if chosen once; at first, those of the view now."""
+        from PySide6.QtWidgets import (
+            QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QVBoxLayout,
+        )
+
+        from . import reading
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr("A copy in reading colours"))
+        schemes = QComboBox()
+        for key, title, text, paper in reading.SCHEMES:
+            if text is not None and text != reading.HUES:
+                schemes.addItem(tr(title), (text, paper))
+        custom = str(self.settings.value("reading_custom", ""))
+        try:
+            mine = tuple(int(v) for v in custom.split(",")) if custom else None
+        except ValueError:
+            mine = None
+        if mine and len(mine) == 2:
+            schemes.addItem(tr("My own colours"), mine)
+        now = reading.TINT[:2] if reading.TINT is not None else None
+        at = schemes.findData(now) if now is not None else -1
+        schemes.setCurrentIndex(max(at, 0))
+        spare = QCheckBox(tr("Leave the pictures in their colours"))
+        spare.setChecked(reading.SPARE)
+        note = QLabel(tr("The text stays text. The annotations keep their colours."))
+        note.setWordWrap(True)
+        note.setStyleSheet("color: palette(placeholder-text);")
+        form = QFormLayout()
+        form.addRow(tr("Colours:"), schemes)
+        form.addRow("", spare)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        lay = QVBoxLayout(dialog)
+        lay.addLayout(form)
+        lay.addWidget(note)
+        lay.addWidget(buttons)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        text, paper = schemes.currentData()
+        return text, paper, spare.isChecked()
+
+    def save_reading_copy_dialog(self) -> bool:
+        """File > Save a copy > In reading colours: the document as last saved, its text and paper in the colours
+        chosen, in the file itself (pages/reading_copy.py)."""
+        from ..pages import reading_copy
+        from .redact import background
+
+        if self.path is None:
+            return False
+        chosen = self.ask_reading_copy()
+        if chosen is None:
+            return False
+        text, paper, spare = chosen
+        target = self.ask_new_pdf(tr("Save a copy in reading colours"), f"{self.path.stem}-reading.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            background.run(self, tr("Changing the colours…"), reading_copy.write, self.file, target, text, paper,
+                           spare, self.password, cancel=True, made=target)
+        except reading_copy.ReadingCopyError as e:
+            self.status(str(e), error=True)
+            return False
+        except background.Cancelled:  # (Cancelar: lo escrito a medias ya se quitó)
+            self.status(tr("Stopped: nothing was saved"))
+            return False
+        self.status_made(target, tr("Saved {path}, in reading colours", path=target))
+        return True
+
     def ask_repair(self, report) -> bool:
         """Whether to save a repaired copy of the document, damaged as REPORT says."""
         box = QMessageBox(QMessageBox.Icon.Warning, tr("Check the file"),

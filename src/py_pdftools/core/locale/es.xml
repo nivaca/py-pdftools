@@ -4,6 +4,38 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>The text stays text. The annotations keep their colours.</en>
+    <tr>El texto sigue siendo texto. Las anotaciones conservan sus colores.</tr>
+  </text>
+  <text>
+    <en>Saved {path}, in reading colours</en>
+    <tr>Se guardó {path}, en colores de lectura</tr>
+  </text>
+  <text>
+    <en>Save a copy in reading colours</en>
+    <tr>Guardar una copia en colores de lectura</tr>
+  </text>
+  <text>
+    <en>My own colours</en>
+    <tr>Mis propios colores</tr>
+  </text>
+  <text>
+    <en>In reading colours…</en>
+    <tr>En colores de lectura…</tr>
+  </text>
+  <text>
+    <en>Colours:</en>
+    <tr>Colores:</tr>
+  </text>
+  <text>
+    <en>A copy whose text and paper are in the colours chosen (white on black, yellow on black...), in the file itself: for readers without them</en>
+    <tr>Una copia cuyo texto y papel van en los colores elegidos (blanco sobre negro, amarillo sobre negro...), en el archivo mismo: para lectores que no los tienen</tr>
+  </text>
+  <text>
+    <en>A copy in reading colours</en>
+    <tr>Una copia en colores de lectura</tr>
+  </text>
+  <text>
     <en>The light parts lighter and the dark ones darker</en>
     <tr>Lo claro más claro y lo oscuro más oscuro</tr>
   </text>

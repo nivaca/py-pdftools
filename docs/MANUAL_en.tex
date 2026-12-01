@@ -2563,6 +2563,16 @@ grey (to print in black and white, or for a smaller file), CMYK (for a
 print shop) or RGB. MuPDF changes them; the copy keeps the document's
 protection.
 
+\index{reading colours!in the file}%
+\menu{File\then Save a copy\then In reading colours} writes a copy whose
+text and paper are in the colours of View > Reading colours (white on
+black, yellow on black, light on dark grey, one's own), in the file
+itself: for a reader or a device without such colours, or for someone
+with low vision. The text stays text, and the pictures can be left in
+their colours; the other colours of the page are inverted, as in the
+view, and the annotations keep theirs. It is done with the blend modes of
+PDF 1.4, which every common viewer draws.
+
 \index{text as outlines}\index{fonts!outlines}%
 \menu{File\then Save a copy\then With text as outlines} makes every letter
 of the pages a drawn path, as \texttt{mutool clean -v} does. The copy looks

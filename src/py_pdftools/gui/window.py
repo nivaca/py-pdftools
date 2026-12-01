@@ -671,6 +671,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_version = self._action(sub, tr("As another PDF version…"), lambda: self.save_version_dialog(),
                                       tip=tr("The same document, saying it is another version of PDF (1.3 to "
                                              "2.0), for programs that ask for one"))
+        self.a_reading_copy = self._action(sub, tr("In reading colours…"), lambda: self.save_reading_copy_dialog(),
+                                           tip=tr("A copy whose text and paper are in the colours chosen (white "
+                                                  "on black, yellow on black...), in the file itself: for "
+                                                  "readers without them"))
         self.a_recolor = self._action(sub, tr("In grey or CMYK…"), lambda: self.save_recolored_dialog(),
                                       tip=tr("Every colour of the pages, of their pictures and of the "
                                              "annotations made grey (to print in black and white), CMYK or "

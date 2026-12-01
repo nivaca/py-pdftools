@@ -3947,6 +3947,20 @@ it darkens the greys of faded letters, while the paper stays nearly white),
 then the contrast about the middle grey, then the brightness. A small dialog
 with three sliders changes them as they move, in every window.
 
+Next, a copy in reading colours, written into the file, as Stirling-PDF
+makes one. Rewriting the colours of the content would have meant following
+every way a page sets them; instead, up to three rectangles go over each
+page with the blend modes of PDF 1.4: Difference with white turns the page
+over, Multiply with the colour of the text tints the letters, Screen with
+the colour of the paper lifts the black. The first try left the paper
+yellow, not black: the paper of a page is not part of its content, so
+Difference had no white to turn over; a white sheet under the content gave
+it one. The pictures, when they are to keep their colours, are holes in the
+rectangles (filled by the even-odd rule). The text stays text and can be
+copied; the annotations, drawn over the content, keep their colours; and the
+scheme that keeps the hues can't be made this way, so the copy doesn't offer
+it.
+
 Testing
 -------
 
