@@ -77,26 +77,15 @@ def test_from_the_window(source, tmp_path, monkeypatch):
         assert w.open_path(source)
         w.set_mode("editpdf")
         assert w.canvas.mode == "edittext" and w.tool_actions["objects"].isEnabled()
-        # En su sitio: un campo sobre el bloque, con su texto; lo escrito entra en la página al terminar
-        assert w.edit_text_at(0, 80, 95) and w._inline is not None
-        field = w._inline["editor"]
-        assert field.toPlainText() == "Hello old world"
-        field.setPlainText("Hello edited world")
-        assert w.finish_inline() and w._inline is None
-        assert "edited world" in w.doc[0].get_text()
-        assert not w.edit_text_at(0, 500, 750)  # (no text there)
-        # Lo que no cabe no se escribe: el campo sigue abierto con lo escrito; dejarlo no cambia nada
-        assert w.edit_text_at(0, 80, 95)
-        w._inline["editor"].setPlainText("Hello " * 2000)
-        assert not w.finish_inline() and w._inline is not None
-        w.cancel_inline()
-        assert w._inline is None and "edited world" in w.doc[0].get_text()
-        # El diálogo, para el tamaño, el color y la fuente
         w.ask_text = lambda **look: {**{k: look.get(k) for k in ("size", "colour", "align", "bold", "italic")},
                                      "text": "Hello edited world", "family": ""}
-        block = w._block_at(0, 80, 95)
-        assert w.edit_text_dialog(0, block) and "edited world" in w.doc[0].get_text()
-        w.undo()
+        assert w.edit_text_at(0, 80, 95)
+        assert "edited world" in w.doc[0].get_text()
+        assert not w.edit_text_at(0, 500, 750)  # (no text there)
+        # Lo que no cabe no se escribe, y nada cambia
+        w.ask_text = lambda **look: {**{k: look.get(k) for k in ("size", "colour", "align", "bold", "italic")},
+                                     "text": "Hello " * 2000, "family": ""}
+        assert not w.edit_text_at(0, 80, 95) and "edited world" in w.doc[0].get_text()
         w.ask_text = lambda **look: {"text": "Brand new", "size": 12.0, "colour": 0, "family": "sans-serif",
                                      "align": "left", "bold": True, "italic": False}
         assert w.add_text_in(0, (300, 600, 500, 650)) and "Brand new" in w.doc[0].get_text()

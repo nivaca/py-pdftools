@@ -4214,29 +4214,25 @@ their subset lacks, which went to the standard font as meant, and a
 formula whose symbols no standard font has, which is refused with a note.
 Text the page doesn't draw itself, inside a form, is still set by MuPDF.
 
-137. Text edited in place, within its margins
----------------------------------------------
+137. Text kept within its margins
+---------------------------------
 
-Edit text still opened a dialog, while PDFCraft lets one write where the
-text is. Nothing kept it so but its history: the dialog came first, when
-MuPDF set the text, and the new writer doesn't care where its words come
-from. So a click now opens the block in place, as PDFCraft does: the block
-is covered by its own place drawn without its text (the writer, asked for
-an empty text on a copy of the page), and over that a field takes the
-words, in the block's size and colour and in a screen font of its family,
-its first baseline on the block's. While one types, the letters are the
-screen's, not the PDF's; they become the page's own when the text is kept.
-The dialog went into the field's menu, for size, colour and font.
+Edit text kept its dialog. I tried writing in place, as PDFCraft does: the
+block covered by its own place drawn without its text, and a field of its
+size and colour over it. In use it didn't work well enough (the field's
+letters are the screen's, not the PDF's, and they never sit quite where the
+page's will), and it was taken out again; the words are still written in
+the dialog.
 
-The text must never spill past the margins. A block's room is found among
-the blocks of its page: a paragraph keeps its own width; a line on its own
-may grow up to the next block beside it (another column) or the right
-edge of the page's text; and no text goes below the lowest text of the
-page. The field wraps at that width, the writer breaks a word too long for
-it, and a text that would pass the bottom is refused: the field stays open
-with what was written, and the status bar says why.
+What stayed is the room the text may take, so that it never spills past
+the margins. A block's room is found among the blocks of its page: a
+paragraph keeps its own width; a line on its own may grow up to the next
+block beside it (another column) or the right edge of the page's text; and
+no text goes below the lowest text of the page. The writer breaks a word
+too long for its line, and a text that would pass the bottom is refused,
+with a note, and nothing changes.
 
-Writing in place showed a hole in the check of glyphs. pdfTeX gives every
+The same work showed a hole in the check of glyphs. pdfTeX gives every
 code of a subset its width, even those of the letters it left out: "T" was
 taken as present in Computer Modern and drawn as nothing. A simple font's
 glyph is now looked up in its embedded program too, by its name in the

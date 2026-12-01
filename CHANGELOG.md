@@ -29,13 +29,11 @@ Debian package, the RPM, the wheel and the source, are on
   file's font lacks is set in the standard font of its family, for that
   word only. Before, the whole block was set anew, often in another font
   and smaller.
-- Edit text works in place: a click opens the block where it is, the page
-  shown without it, and the words are written over it in a field of its
-  size, colour and kind of letters. The text never goes past the margins:
-  a paragraph keeps its width, a line may grow only to the next column or
-  the edge of the page's text, a word too long is broken, and a text that
-  would run below the lowest text of the page is not written (the field
-  stays open). The dialog of size, colour and font is in the field's menu.
+- Edited text never goes past the margins: a paragraph keeps its width, a
+  line may grow only to the next column or the edge of the page's text, a
+  word too long is broken, and a text that would run below the lowest text
+  of the page is not written. A letter a font's subset left out (pdfTeX
+  lists widths for them) is no longer drawn as nothing.
 
 ## 1.39.1 — 2026-12-01
 

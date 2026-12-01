@@ -31,14 +31,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   que sigue no se mueve. Una letra que la fuente del archivo no tiene va en
   la fuente estándar de su familia, solo en esa palabra. Antes, todo el
   bloque se componía de nuevo, a menudo en otra fuente y más pequeño.
-- Editar texto trabaja en su sitio: un clic abre el bloque donde está, con
-  la página mostrada sin él, y las palabras se escriben encima en un campo
-  de su tamaño, su color y su clase de letra. El texto nunca pasa de los
-  márgenes: un párrafo conserva su ancho, una línea crece solo hasta la
-  columna siguiente o el borde del texto de la página, una palabra muy
-  larga se parte, y un texto que bajaría más allá del texto más bajo de la
-  página no se escribe (el campo sigue abierto). El diálogo de tamaño,
-  color y fuente está en el menú del campo.
+- El texto editado nunca pasa de los márgenes: un párrafo conserva su
+  ancho, una línea crece solo hasta la columna siguiente o el borde del
+  texto de la página, una palabra muy larga se parte, y un texto que
+  bajaría más allá del texto más bajo de la página no se escribe. Una letra
+  que el subconjunto de una fuente dejó fuera (pdfTeX le da anchura) ya no
+  se dibuja como nada.
 
 ## 1.39.1 — 2026-12-01
 

@@ -8,7 +8,6 @@ pages/contentedit.py."""
 
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 from PySide6.QtGui import QAction, QColor
@@ -24,7 +23,7 @@ KIND = "editpdf"
 # The tools of the mode: name, its title, its icon, what it does (no keys: T and Shift+T are Annotate's text tools)
 TOOLS = (
     ("edittext", N_("Edit text"), "pdftools-edit-text",
-     N_("Click a block of text to change its words in place; its menu changes the size, colour and font")),
+     N_("Click a block of text to change it: its words, size, colour, font and alignment")),
     ("addtext", N_("Add text"), "pdftools-add-text", N_("Drag a box where new text goes, then write it")),
     ("addpicture", N_("Add a picture"), "pdftools-add-picture", N_("Click where a picture goes, then choose it")),
 )
@@ -146,8 +145,6 @@ class EditPdfMixin:
         dialog = TextDialog(self, **look)
         return dialog.values() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
-    _inline = None  # (the block being edited in place: its page, block, room, field, cover and frame)
-
     def _paragraph(self, pdf, page: int, block, room=None):
         """BLOCK of PAGE as the page's own operators show it (see core/textedit.py), and those operators."""
         import pikepdf
@@ -172,159 +169,20 @@ class EditPdfMixin:
                      if b.rect[0] - 2 <= x <= b.rect[2] + 2 and b.rect[1] - 2 <= y <= b.rect[3] + 2), None)
 
     def edit_text_at(self, page: int, x: float, y: float) -> bool:
-        """Edit text: the block of text at (X, Y) of PAGE opened in place, as PDFCraft does: the page drawn without
-        it underneath, and a field of its size, colour and family of letters over it, wrapped to the room it may
-        take. Text it can't edit so (turned, inside a form) opens in the dialog."""
-        import pikepdf
-
-        from ..core import textedit
-
-        if self._inline is not None and not self.finish_inline():
-            return False  # (the text open doesn't fit yet: it stays open)
+        """Edit text: the block of text at (X, Y) of PAGE, changed in the dialog, as a step of the history."""
         if self.doc is None or not self.canvas.editable:
             return False
         block = self._block_at(page, x, y)
         if block is None:
             self.status(tr("There is no text there: Add text writes new text"))
             return False
-        room = self._room(page, block)
-        try:
-            with pikepdf.open(self.work or self.path, password=self.password) as pdf:
-                para = self._paragraph(pdf, page, block, room)[0]
-        except textedit.TextEditError as e:
-            self.status(str(e), error=True)
-            return False
-        except (pikepdf.PdfError, OSError, ValueError):
-            para = None
-        item = self.canvas.pages.get(page)
-        # (en su sitio solo el texto derecho en la página, que la página misma dibuja)
-        upright = False
-        if para is not None:
-            a, b, c, d = para.shown[:4]
-            vx, vy = para.u[0] * a + para.u[1] * c, para.u[0] * b + para.u[1] * d
-            upright = vx > 0 and abs(vy) < 1e-3 * math.hypot(vx, vy)
-        if para is None or item is None or not upright:
-            return self.edit_text_dialog(page, block)
-        return self._open_inline(page, block, room, para, item)
-
-    def _open_inline(self, page: int, block, room, para, item) -> bool:
-        from . import inlinetext
-
-        x0, y0, x1, y1 = block.rect
-        right, bottom = room
-        image, zoom = self._without_block(page, block, room)
-        covering = inlinetext.cover(item, (x0 - 1, y0 - 1), image, zoom) if image is not None else None
-        guide = inlinetext.margin_guide(item, x0 - 1, y0 - 1, right + 1, max(bottom, y1) + 1)
-        editor = inlinetext.InlineEditor(self, item)
-        font = inlinetext.screen_font(block.family, block.bold, block.italic, block.size)
-        inlinetext.set_up(editor, para.text, font, block.colour, right - x0, para.lead, para.align)
-        # La primera línea base del campo, sobre la del bloque
-        from ..core.pageobjects import apply
-
-        first = para.lines[0]
-        n = (-para.u[1], para.u[0])
-        point = (first.along * para.u[0] + first.across * n[0], first.along * para.u[1] + first.across * n[1])
-        baseline = apply(para.shown, *point)[1]
-        line = editor.document().firstBlock().layout().lineAt(0)
-        ascent = line.y() + line.ascent() if line.isValid() else block.size * 0.8
-        editor.setPos(x0, baseline - ascent)
-        self._inline = {"page": page, "block": block, "room": room, "text": para.text, "editor": editor,
-                        "items": [i for i in (covering, guide, editor) if i is not None]}
-        self.canvas.ensureVisible(editor, 40, 40)
-        self.canvas.setFocus()
-        editor.setFocus()
-        self.status(tr("Write in place; Ctrl+Enter, Escape or a click elsewhere keeps it. The dotted frame is the "
-                       "room it may take"))
-        return True
-
-    def _without_block(self, page: int, block, room):
-        """The block's place drawn without its text (the page as it will be under the new one), and the zoom it is
-        drawn at; (None, 1) if it can't be drawn."""
-        import io
-
-        import pikepdf
-        import pymupdf
-        from PySide6.QtGui import QImage
-
-        from ..core import pageobjects as po
-        from ..core import textedit
-
-        try:
-            with pikepdf.open(self.work or self.path, password=self.password) as pdf:
-                para, ops = self._paragraph(pdf, page, block, room)
-                po.set_contents(pdf, page, textedit.rewrite(ops, pdf.pages[page], para, "").data)
-                scratch = pikepdf.new()
-                scratch.pages.append(pdf.pages[page])
-                data = io.BytesIO()
-                scratch.save(data)
-            zoom = self.canvas.zoom() * self.canvas.factor(page) * self.canvas.devicePixelRatioF()
-            x0, y0, x1, y1 = block.rect
-            with pymupdf.open("pdf", data.getvalue()) as doc:
-                pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False, annots=False,
-                                        clip=pymupdf.Rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1))
-            image = QImage(pix.samples, pix.width, pix.height, pix.stride, QImage.Format.Format_RGB888).copy()
-            return image, zoom
-        except (textedit.TextEditError, pikepdf.PdfError, OSError, ValueError, RuntimeError):
-            return None, 1.0
-
-    def _drop_inline(self) -> dict | None:
-        state, self._inline = self._inline, None
-        if state is None:
-            return None
-        for it in state["items"]:
-            try:
-                if it.scene() is not None:
-                    it.scene().removeItem(it)
-            except RuntimeError:  # (the page was laid out again: its items are gone already)
-                pass
-        return state
-
-    def finish_inline(self, only=None) -> bool:
-        """The text written in place, into the page. Whether it is done (else, as it doesn't fit, the field stays
-        open). ONLY: only if that is the field open now."""
-        state = self._inline
-        if state is None or (only is not None and state["editor"] is not only):
-            return True
-        try:
-            text = state["editor"].toPlainText()
-        except RuntimeError:
-            self._drop_inline()
-            return True
-        if text == state["text"]:
-            self._drop_inline()
-            self.status(tr("The text was left as it was"))
-            return True
-        self._inline = None  # (while it is written: a loss of focus meanwhile changes nothing)
-        done = self._rewrite_block(state["page"], state["block"], text, {}, state["room"])
-        if not done:
-            # No cabe (o no se pudo): el campo sigue abierto con lo escrito
-            self._inline = state
-            try:
-                state["editor"].setFocus()
-            except RuntimeError:
-                self._drop_inline()
-            return False
-        self._inline = state
-        self._drop_inline()
-        return True
-
-    def cancel_inline(self) -> None:
-        if self._drop_inline() is not None:
-            self.status(tr("The text was left as it was"))
-
-    def inline_look(self) -> None:
-        """The dialog of size, colour and font, with what was written in place."""
-        state = self._drop_inline()
-        if state is not None:
-            try:
-                text = state["editor"].toPlainText()
-            except RuntimeError:
-                text = state["text"]
-            self.edit_text_dialog(state["page"], state["block"], text)
+        return self.edit_text_dialog(page, block)
 
     def edit_text_dialog(self, page: int, block, text: str | None = None) -> bool:
-        """BLOCK of PAGE changed in the dialog: its words (TEXT, if given, as written so far), size, colour, font,
-        alignment, bold and italic."""
+        """BLOCK of PAGE changed in the dialog: its words (TEXT, if given), size, colour, font, alignment, bold and
+        italic. They are written again in its own font, size and colour, in its own lines (core/textedit.py, as
+        PDFCraft does), never past its room (the margin, the next column, the lowest text of the page); only text
+        the page's operators don't show themselves (inside a form) is set anew by MuPDF."""
         import pikepdf
 
         from ..core import textedit
