@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-six stages.
+I explain how it was made, in a hundred and forty-seven stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4368,6 +4368,22 @@ place in the menu Annotate and their check marks stay as they were; the
 button takes the icon and the name of the one in use, and a click on it
 takes up the last one chosen. The bars of Annotate and Edit PDF lost their
 arrows.
+
+147. Scrolling as one likes it
+------------------------------
+
+The touchpad, once it followed the fingers exactly, seemed slow to whoever
+was used to the old jumps, and the speed of a wheel is a matter of taste
+and of the wheel. Settings > Performance has now three values beside the
+switch of the animation: the speed of the wheel and the speed of the
+touchpad, in per cent of the usual distance, and the glide of the wheel,
+how many milliseconds a turn of it takes to arrive (140 at first). The
+wheel kept the desktop's distance only while it was animated; without the
+animation Qt scrolled it, and the speed would have been lost, so the
+canvas scrolls it itself in both cases. A touchpad at a speed other than
+100 % keeps the fractions of a pixel for the next movement, so that slow
+fingers still move the page. None of the three makes the pages drawn
+again.
 
 Testing
 -------

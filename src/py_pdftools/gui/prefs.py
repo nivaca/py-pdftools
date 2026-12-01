@@ -381,6 +381,21 @@ class SettingsDialog(QDialog):
         for box in (self.transparency, self.text_antialias, self.graphics_antialias, self.thin_lines, self.smooth, self.gpu,
                     self.thumb_cache):
             form.addRow("", box)
+        # El desplazamiento: cuánto lleva la rueda y el panel táctil, y cuánto dura el deslizamiento de la rueda
+        self.wheel_speed = QSpinBox(minimum=10, maximum=1000, singleStep=10, suffix=" %")
+        self.wheel_speed.setValue(int(current.get("wheel_speed", 100)))
+        self.wheel_speed.setToolTip(tr("How far a turn of the mouse wheel scrolls: 100 % is the desktop's usual "
+                                       "distance"))
+        self.touchpad_speed = QSpinBox(minimum=10, maximum=1000, singleStep=10, suffix=" %")
+        self.touchpad_speed.setValue(int(current.get("touchpad_speed", 100)))
+        self.touchpad_speed.setToolTip(tr("How far a touchpad scrolls: 100 % follows the fingers exactly"))
+        self.glide_ms = QSpinBox(minimum=30, maximum=1000, singleStep=10, suffix=" ms")
+        self.glide_ms.setValue(int(current.get("glide_ms", 140)))
+        self.glide_ms.setToolTip(tr("How long a turn of the wheel glides, when it is animated: longer is smoother, "
+                                    "shorter is quicker"))
+        form.addRow(tr("Speed of the wheel:"), self.wheel_speed)
+        form.addRow(tr("Speed of the touchpad:"), self.touchpad_speed)
+        form.addRow(tr("Glide of the wheel:"), self.glide_ms)
         # El motor que dibuja las páginas (core/backends.py): los que faltan aquí, desactivados, con lo que piden.
         from PySide6.QtGui import QStandardItemModel
 
@@ -1357,12 +1372,15 @@ class SettingsDialog(QDialog):
                   "text_antialias": self.text_antialias.isChecked(),
                   "graphics_antialias": self.graphics_antialias.isChecked(), "thin_lines": self.thin_lines.isChecked(),
                   "smooth": self.smooth.isChecked(),
-                  "thumb_cache": self.thumb_cache.isChecked()}
+                  "thumb_cache": self.thumb_cache.isChecked(), "wheel_speed": self.wheel_speed.value(),
+                  "touchpad_speed": self.touchpad_speed.value(), "glide_ms": self.glide_ms.value()}
         before = performance.settings()
         # (de esta vez: lo que la ventana debe dibujar de nuevo; guardar las miniaturas en el disco no cambia nada
         # de lo dibujado)
-        self.performance_changed = {k: v for k, v in values.items() if k != "thumb_cache"} != \
-            {k: v for k, v in before.items() if k != "thumb_cache"}
+        # (ni el desplazamiento: no cambia lo dibujado)
+        quiet = ("thumb_cache", "wheel_speed", "touchpad_speed", "glide_ms")
+        self.performance_changed = {k: v for k, v in values.items() if k not in quiet} != \
+            {k: v for k, v in before.items() if k not in quiet}
         if values != before:
             try:
                 config.set_many({k: v for k, v in values.items() if v != before[k]})

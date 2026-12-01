@@ -825,6 +825,44 @@ def test_a_touchpad_scrolls_as_far_as_the_fingers(window):
     assert bar.value() == 14
 
 
+def test_the_speed_of_scrolling_is_a_setting(window):
+    """Settings > Performance: the speed of the wheel and of the touchpad (per cent of the usual scroll), and how
+    long a turn of the wheel glides; the wheel keeps its speed without the animation too."""
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtGui import QWheelEvent
+
+    from py_pdftools.gui import performance, scrolling
+
+    canvas = window.canvas
+    bar = canvas.verticalScrollBar()
+
+    def wheel(angle, pixels=QPoint()):
+        canvas.wheelEvent(QWheelEvent(QPointF(200, 200), QPointF(200, 200), pixels, QPoint(0, angle),
+                                      Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                                      Qt.ScrollPhase.ScrollUpdate if not pixels.isNull() else
+                                      Qt.ScrollPhase.NoScrollPhase, False))
+
+    usual = dict(performance.settings())
+    try:
+        performance.apply({**usual, "smooth": False, "wheel_speed": 100})
+        bar.setValue(0)
+        wheel(-120)
+        one = bar.value()
+        performance.apply({**usual, "smooth": False, "wheel_speed": 200})
+        bar.setValue(0)
+        wheel(-120)
+        assert one > 0 and abs(bar.value() - 2 * one) <= 1
+        performance.apply({**usual, "touchpad_speed": 50})
+        bar.setValue(0)
+        for _ in range(4):
+            wheel(-12, QPoint(0, -4))
+        assert bar.value() == 8  # (half the fingers' 16 pixels)
+        performance.apply({**usual, "glide_ms": 300})
+        assert scrolling.SCROLL_MS == 300
+    finally:
+        performance.apply(usual)
+
+
 def test_hiding_the_gaps_between_pages(window):
     canvas = window.canvas
     p = canvas.pages

@@ -33,6 +33,9 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # (Settings > Performance: see gui/performance.py)
             "memory": "normal", "transparency": True, "text_antialias": True, "graphics_antialias": True,
             "smooth": True,  # (smooth: zooming and the wheel animated, see gui/scrolling.py)
+            # (wheel_speed, touchpad_speed: per cent of the usual scroll; glide_ms: how long a turn of the wheel
+            # glides; see gui/scrolling.py)
+            "wheel_speed": 100, "touchpad_speed": 100, "glide_ms": 140,
             "thin_lines": False,  # (thin_lines: lines drawn at least a pixel wide, see gui/performance.py)
             "thumb_cache": False,  # (thumb_cache: the thumbnails kept on disk too, see core/thumbcache.py)
             "reopen": False,  # (reopen: the documents of the last session, at the start: see gui/__init__.py)

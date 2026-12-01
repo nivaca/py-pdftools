@@ -42,7 +42,8 @@ THIN_LINE = 1.0  # pixels: thin lines made visible (see apply)
 def settings() -> dict:
     """The settings of performance in the configuration file, with their usual values."""
     out = {"memory": "normal", "transparency": True, "text_antialias": True, "graphics_antialias": True,
-           "smooth": True, "thumb_cache": False, "thin_lines": False}
+           "smooth": True, "thumb_cache": False, "thin_lines": False,
+           "wheel_speed": 100, "touchpad_speed": 100, "glide_ms": 140}
     for key in out:
         try:
             value = config.get(key)
@@ -94,6 +95,10 @@ def apply(values: dict | None = None) -> dict:
                  THIN_LINE if values.get("thin_lines") else 0.0)
     set_antialias(ANTIALIAS)
     scrolling.SMOOTH = values.get("smooth", True)
+    # (el desplazamiento: la rueda y el panel táctil, en por ciento de lo habitual; cuánto dura el deslizamiento)
+    scrolling.WHEEL_SPEED = max(10, min(int(values.get("wheel_speed", 100)), 1000)) / 100
+    scrolling.TOUCHPAD_SPEED = max(10, min(int(values.get("touchpad_speed", 100)), 1000)) / 100
+    scrolling.SCROLL_MS = max(30, min(int(values.get("glide_ms", 140)), 1000))
     window.DISK_THUMBS = bool(values.get("thumb_cache", False))
     if not window.DISK_THUMBS:
         from ..core import thumbcache

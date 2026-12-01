@@ -19280,4 +19280,28 @@ Should the saved PDF also contain the annotations?</en>
     <en>The mode in use</en>
     <tr>El modo en uso</tr>
   </text>
+  <text>
+    <en>Glide of the wheel:</en>
+    <tr>Deslizamiento de la rueda:</tr>
+  </text>
+  <text>
+    <en>How far a touchpad scrolls: 100 % follows the fingers exactly</en>
+    <tr>Cuánto desplaza el panel táctil: 100 % sigue exactamente a los dedos</tr>
+  </text>
+  <text>
+    <en>How far a turn of the mouse wheel scrolls: 100 % is the desktop's usual distance</en>
+    <tr>Cuánto desplaza un giro de la rueda del ratón: 100 % es la distancia habitual del escritorio</tr>
+  </text>
+  <text>
+    <en>How long a turn of the wheel glides, when it is animated: longer is smoother, shorter is quicker</en>
+    <tr>Cuánto dura el deslizamiento de un giro de la rueda, cuando está animado: más largo es más suave, más corto es más rápido</tr>
+  </text>
+  <text>
+    <en>Speed of the touchpad:</en>
+    <tr>Velocidad del panel táctil:</tr>
+  </text>
+  <text>
+    <en>Speed of the wheel:</en>
+    <tr>Velocidad de la rueda:</tr>
+  </text>
 </interface>

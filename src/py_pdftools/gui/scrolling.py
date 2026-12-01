@@ -24,7 +24,9 @@ SMOOTH = True  # (zooming and scrolling with the wheel animated: Settings > Perf
 # How long a step of the zoom takes: 160 ms with OutCubic did a third of the step in the first frame, and looked
 # like a jump; 220 ms with OutSine spreads it over some 14 frames, none above about a tenth of it
 ZOOM_MS = 220
-SCROLL_MS = 140  # how long a turn of the wheel takes to scroll
+SCROLL_MS = 140  # how long a turn of the wheel takes to scroll (Settings > Performance: glide_ms)
+WHEEL_SPEED = 1.0  # (how far a turn of the wheel scrolls, times the usual: wheel_speed)
+TOUCHPAD_SPEED = 1.0  # (how far a touchpad scrolls, times the fingers' movement: touchpad_speed)
 # 5 % to 10000 %, for every zoom (set_zoom too): so deep, only the part in view is drawn, in tiles (see canvas.py)
 MIN_ZOOM, MAX_ZOOM = 0.05, 100
 MAX_OVERLAP = 50  # (per cent of the view kept in sight by Down a screen: more would hardly move)
@@ -129,15 +131,20 @@ class ScrollingMixin:
         """A turn of the wheel (not of a touchpad, which already scrolls by pixels) scrolls with an animation,
         as far as it would at once; whether it was taken."""
         dy = event.angleDelta().y()
-        if (not SMOOTH or not self.isVisible() or not dy or not event.pixelDelta().isNull()
+        if (not dy or not event.pixelDelta().isNull()
                 or event.modifiers() != Qt.KeyboardModifier.NoModifier):
             return False
         bar = self.verticalScrollBar()
-        # (lo mismo que la barra haría sola: líneas de la rueda por el paso de la barra, por cada 120 de giro)
-        step = bar.singleStep() * QApplication.wheelScrollLines() * -dy / 120
+        # (lo mismo que la barra haría sola: líneas de la rueda por el paso de la barra, por cada 120 de giro; por
+        # la velocidad de Configuración > Rendimiento)
+        step = bar.singleStep() * QApplication.wheelScrollLines() * -dy / 120 * WHEEL_SPEED
+        if not SMOOTH or not self.isVisible():  # (sin animación: de una vez, pero a la misma velocidad)
+            bar.setValue(round(max(bar.minimum(), min(bar.value() + step, bar.maximum()))))
+            return True
         start = float(self._scroll_anim.endValue()) if self._animating(self._scroll_anim) else bar.value()
         goal = max(bar.minimum(), min(start + step, bar.maximum()))
         self._scroll_anim.stop()
+        self._scroll_anim.setDuration(SCROLL_MS)
         if round(goal) == bar.value():
             return True
         self._scroll_anim.setStartValue(float(bar.value()))
@@ -153,9 +160,15 @@ class ScrollingMixin:
         if pixels.isNull() or event.modifiers() != Qt.KeyboardModifier.NoModifier:
             return False
         self._scroll_anim.stop()  # (a turn of the wheel still gliding gives way to the fingers)
-        for bar, delta in ((self.verticalScrollBar(), pixels.y()), (self.horizontalScrollBar(), pixels.x())):
+        # (por la velocidad de Configuración > Rendimiento; lo que no llega a un píxel se guarda para el siguiente)
+        rest = self.__dict__.setdefault("_pixel_rest", [0.0, 0.0])
+        for k, (bar, delta) in enumerate(((self.verticalScrollBar(), pixels.y()),
+                                          (self.horizontalScrollBar(), pixels.x()))):
             if delta:
-                bar.setValue(bar.value() - delta)
+                rest[k] += -delta * TOUCHPAD_SPEED
+                whole = int(rest[k])
+                rest[k] -= whole
+                bar.setValue(bar.value() + whole)
         return True
 
     def scroll_screen(self, down: bool = True, overlap: int | None = None) -> bool:

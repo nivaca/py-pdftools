@@ -26,6 +26,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   contenido de la página misma) y Seleccionar texto; muestra la que está en
   uso. Los botones aparte de Seleccionar y Seleccionar objetos dejan las
   barras de Anotar y Editar PDF; las teclas V, Mayús+V y X siguen.
+- Configuración > Rendimiento: la velocidad de la rueda y del panel táctil
+  (en por ciento), y cuánto dura el deslizamiento de la rueda (más suave o
+  más rápido).
 
 ## 1.40.0 — 2026-12-01
 

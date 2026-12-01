@@ -25,6 +25,8 @@ Debian package, the RPM, the wheel and the source, are on
   text; it shows the one in use. The separate Select and Select objects
   buttons are gone from the toolbars of Annotate and Edit PDF; the keys V,
   Shift+V and X stay.
+- Settings > Performance: the speed of the wheel and of the touchpad (in
+  per cent), and how long a turn of the wheel glides (smoother or quicker).
 
 ## 1.40.0 — 2026-12-01
 
