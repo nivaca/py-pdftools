@@ -6,10 +6,16 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
 ## Sin publicar
+
 - Las miniaturas admiten arrastres: las páginas elegidas se mueven adonde
   se sueltan (con Ctrl, se copian), y una raya entre dos miniaturas muestra
   dónde; los PDF soltados entre dos insertan allí sus páginas. Un panel
   ancho muestra las miniaturas en varias columnas.
+- Páginas copiadas entre documentos: Ctrl+C en las miniaturas copia las
+  páginas elegidas (con sus anotaciones), Ctrl+V en las miniaturas de otro
+  documento las inserta; las páginas arrastradas de las miniaturas de un
+  documento a las de otro se copian allí, y una pestaña pasa al frente
+  cuando se arrastran sobre ella.
 
 ## 1.37.1 — 2026-11-30
 

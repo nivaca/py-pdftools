@@ -363,3 +363,71 @@ def test_dragging_in_the_thumbnails(book, tmp_path, monkeypatch):
         w.annotations = w.saved = []
         w.close()
         app.processEvents()
+
+
+def test_pages_copied_between_documents(book, tmp_path, monkeypatch):
+    """Ctrl+C in the thumbnails copies the chosen pages (a PDF of them on the clipboard); Ctrl+V in another
+    document's thumbnails inserts them after its chosen page; pages dragged from another document's
+    thumbnails are copied where they are dropped, and stay in theirs."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtCore import QMimeData, QPointF, Qt
+    from PySide6.QtGui import QDropEvent
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui import paging
+    from py_pdftools.gui.window import MainWindow
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    other = tmp_path / "other.pdf"
+    shutil.copy(book, other)
+    wins = []
+    try:
+        for path in (book, other):
+            w = MainWindow()
+            w.ask_recover = lambda when: False
+            w.maybe_discard = lambda *a, **k: True
+            w.set_labels_rule(arrange.POSITION)
+            assert w.open_path(path)
+            w.show_thumbnails(True)
+            w.show()
+            wins.append(w)
+        a, b = wins
+        app.processEvents()
+        a.pages.clearSelection()
+        for row in (4, 5):
+            a.pages.item(row).setSelected(True)
+        words = [a.doc[i].get_text().strip() for i in (4, 5)]
+        a.activateWindow()
+        a.pages.setFocus()
+        app.processEvents()
+        QTest.keyClick(a.pages, Qt.Key.Key_C, Qt.KeyboardModifier.ControlModifier)
+        copied = a.pages_on_clipboard()
+        assert copied == paging.clipboard_file() and copied.is_file() and a.count == 100
+        assert copied.is_relative_to(tmp_path / "cache")
+        b.pages.clearSelection()
+        b.pages.item(0).setSelected(True)
+        b.activateWindow()
+        b.pages.setFocus()
+        app.processEvents()
+        QTest.keyClick(b.pages, Qt.Key.Key_V, Qt.KeyboardModifier.ControlModifier)
+        assert b.count == 102 and [b.doc[i].get_text().strip() for i in (1, 2)] == words
+        # A drag from A's thumbnails to B's: copied before B's page 1, A unchanged
+        mime = QMimeData()
+        mime.setData(b.pages.mimeTypes()[0], b"")
+
+        class FromA(QDropEvent):
+            def source(self):
+                return a.pages
+
+        first = b.pages.visualItemRect(b.pages.item(0))
+        b.pages.dropEvent(FromA(QPointF(first.center().x(), first.top() + 2), Qt.DropAction.MoveAction, mime,
+                                Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+        app.processEvents()
+        assert b.count == 104 and [b.doc[i].get_text().strip() for i in (0, 1)] == words and a.count == 100
+    finally:
+        for w in wins:
+            w.annotations = w.saved = []
+            w.close()
+        app.processEvents()

@@ -31,6 +31,20 @@ from ..pages.changes import Change
 from ..pages.labels import LabelError, Range
 from ..pages.view import View
 from .modes import Mode
+
+PAGES_MIME = "application/x-py-pdftools-pages"  # (the path of the PDF of the pages copied)
+
+
+def clipboard_file() -> Path:
+    """Where the pages copied are written: py-pdftools/clipboard/pages.pdf in the cache folder (beside the
+    working copies, not among them: their cleaning would remove it)."""
+    from .working import work_root
+
+    root = work_root()
+    folder = (root.parent if root is not None else Path(__import__("tempfile").gettempdir()) / "py-pdftools") \
+        / "clipboard"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "pages.pdf"
 from .pages.arrange_dialog import PageList, ask_arrange, ask_labels
 from .pages.headfoot_dialog import ask_header_footer
 from .pages.watermark_dialog import ask_watermark
@@ -238,6 +252,8 @@ class PagesMixin:
         pl.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         pl.moved.connect(self.move_pages)
         pl.files_dropped.connect(self.files_dropped)
+        pl.pages_dragged_in.connect(self.pages_dragged_in)
+        pl.owner = self
         # Guarda contra el bucle: show_page vuelve a mover la fila actual, así que solo se llama si cambió de verdad.
         pl.currentRowChanged.connect(lambda row: self.show_page(row) if row >= 0 and row != self.page else None)
         pl.itemDoubleClicked.connect(lambda item: self.start_range_at(pl.row(item) + 1))
@@ -1034,6 +1050,61 @@ class PagesMixin:
             done = self.arrange_pages(arrange.Insert(str(path), (), before, labels=choice), ask=False) or done
             before += count
         return done
+
+    # ----------------------------------------------------------------- pages copied between documents
+
+    def copy_pages(self, pages: list[int] | None = None) -> bool:
+        """Copy (Ctrl+C in the thumbnails): PAGES (those chosen), with their annotations, to the clipboard, as a
+        PDF of their own (see clipboard_file); pasted in another document's thumbnails, or in a file manager."""
+        from PySide6.QtCore import QMimeData, QUrl
+        from PySide6.QtWidgets import QApplication
+
+        pages = pages or self.selected_pages()
+        if self.doc is None or not pages:
+            return False
+        target = clipboard_file()
+        if not self.write_parts([(target, pages)]):
+            return False
+        data = QMimeData()
+        data.setData(PAGES_MIME, str(target).encode())
+        data.setUrls([QUrl.fromLocalFile(str(target))])  # (para el gestor de archivos: un PDF)
+        QApplication.clipboard().setMimeData(data)
+        self.status(ntr("{count} page copied", "{count} pages copied", len(pages)))
+        return True
+
+    def pages_on_clipboard(self) -> Path | None:
+        """The PDF of the pages copied last (by this program, in any window), if it is still on the clipboard."""
+        from PySide6.QtWidgets import QApplication
+
+        board = QApplication.clipboard()
+        data = board.mimeData() if board is not None else None
+        if data is None or not data.hasFormat(PAGES_MIME):
+            return None
+        path = Path(bytes(data.data(PAGES_MIME)).decode(errors="replace"))
+        return path if path.is_file() else None
+
+    def paste_pages(self) -> bool:
+        """Paste (Ctrl+V in the thumbnails): the pages copied, after the last one chosen (or the page shown)."""
+        path = self.pages_on_clipboard()
+        if path is None or self.path is None:
+            return False
+        before = max(self.selected_pages()) + 1
+        if not self.files_dropped([path], before):
+            return False
+        self.show_page(before - 1)
+        return True
+
+    def pages_dragged_in(self, source, before: int) -> bool:
+        """The pages chosen in another document's list (SOURCE, a tab, the other side), dropped here before page
+        BEFORE: copied, through a PDF of them that the other window writes."""
+        other = getattr(source, "owner", None)
+        if other is None or other is self or other.doc is None or self.path is None:
+            return False
+        pages = other.selected_pages()
+        part = self._new_work("-dragged")
+        if not other.write_parts([(part, pages)]):
+            return False
+        return self.files_dropped([part], before)
 
     def arrange_dialog(self, mode: str, pages: list[int] | None = None) -> bool:
         """The dialog of an operation on the pages (see pages/arrange_dialog.MODES), and the operation."""

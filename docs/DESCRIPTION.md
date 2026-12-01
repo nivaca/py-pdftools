@@ -3768,6 +3768,20 @@ it brings files. When the panel is wide, the thumbnails are laid out in
 several columns, by rows; this idea came from PDF Arranger, whose drag of
 pages works the same way.
 
+Next, pages copied from one document to another. Copy in the thumbnails
+writes the chosen pages, with their annotations, to a PDF of their own in
+the cache folder (py-pdftools/clipboard, beside the working copies and not
+among them, whose cleaning would remove it), and puts its path on the
+clipboard in a format of the program, with the file's address too, so that a
+file manager pastes it as a PDF. Paste in another document's thumbnails
+inserts that file's pages after the chosen page, as a dropped file is
+inserted. Qt's lists take Ctrl+C for themselves, copying an item's text, and
+Copy is switched off while no annotation is chosen, so the list of pages
+copies and pastes its pages itself. A drag from another document's list
+copies its pages through the same kind of file, and never removes them from
+where they were; a tab bar brings a tab to the front while pages are dragged
+over it. PDF Arranger copies pages between its windows in the same way.
+
 Testing
 -------
 

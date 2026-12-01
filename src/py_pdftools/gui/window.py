@@ -417,6 +417,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.pages.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.pages.moved.connect(self.move_pages)
         self.pages.files_dropped.connect(self.files_dropped)
+        self.pages.pages_dragged_in.connect(self.pages_dragged_in)  # (de otro documento: se copian)
+        self.pages.owner = self
         # La fila -1 llega cuando se vacía la lista (se abre otro documento): no hay nada que mostrar.
         self.pages.currentRowChanged.connect(self._thumb_row_changed)
         self.pages.itemSelectionChanged.connect(self._thumbs_selection_changed)
@@ -3457,6 +3459,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             self._remove(lambda a: False)
 
     def copy_selected(self):
+        # En las miniaturas, Copiar copia las páginas elegidas (para pegarlas en otro documento)
+        if self.pages.hasFocus() and self.doc is not None:
+            self.copy_pages()
+            return
         # (with the tool Select text, the text selected, to the clipboard)
         if self.canvas.mode == TEXT_SELECT and self.canvas.text_sel:
             self.copy_selected_text()
@@ -3473,7 +3479,8 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
     def _clipboard_changed(self):
         try:
-            self.a_paste.setEnabled(self.doc is not None and (bool(_CLIPBOARD) or self._clipboard_picture() is not None))
+            self.a_paste.setEnabled(self.doc is not None and (bool(_CLIPBOARD) or self._clipboard_picture() is not None
+                                                              or self.pages_on_clipboard() is not None))
         except RuntimeError:  # (the window is going)
             pass
 
@@ -3514,7 +3521,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
 
     def paste(self, offset: float | None = None):
         """The annotations copied, on the page in view: a little apart from where they were if
-        that is this page (marks over text, in the same place); or a picture another program copied, as a stamp."""
+        that is this page (marks over text, in the same place); or a picture another program copied, as a stamp;
+        in the thumbnails, the pages copied, after those chosen."""
+        if self.pages.hasFocus() and self.pages_on_clipboard() is not None:
+            self.paste_pages()
+            return
         if self._clipboard_picture() is not None and self.doc is not None:
             self.paste_picture()
             return
@@ -4736,6 +4747,10 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             return
         pages = self.selected_pages()
         menu.addSeparator()
+        # Copiar y pegar páginas entre documentos (también Ctrl+C y Ctrl+V en las miniaturas)
+        menu.addAction(ntr("Copy the page", "Copy the {count} pages", len(pages)), lambda: self.copy_pages(pages))
+        paste = menu.addAction(tr("Paste the pages copied after these"), self.paste_pages)
+        paste.setEnabled(self.pages_on_clipboard() is not None)
         menu.addAction(self.a_sorter)  # (las páginas en grande, para ordenarlas de una vez)
         every = menu.addAction(tr("Select all the pages"), self.select_all_pages)
         every.setShortcut(QKeySequence.StandardKey.SelectAll)  # (que se vea: la tecla la toma la lista)

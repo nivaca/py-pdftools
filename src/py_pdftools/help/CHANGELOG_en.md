@@ -6,10 +6,16 @@ Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
 ## Unreleased
+
 - The thumbnails take drags: the chosen pages move where they are dropped
   (with Ctrl, they are copied), a line between two thumbnails shows where;
   PDFs dropped between two insert their pages there. A wide panel shows the
   thumbnails in several columns.
+- Pages copied between documents: Ctrl+C in the thumbnails copies the
+  chosen pages (with their annotations), Ctrl+V in another document's
+  thumbnails inserts them; pages dragged from one document's thumbnails to
+  another's are copied there, and a tab comes to the front when they are
+  dragged over it.
 
 ## 1.37.1 — 2026-11-30
 

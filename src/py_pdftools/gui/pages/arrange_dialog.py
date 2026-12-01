@@ -6,8 +6,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, Qt, QTimer, Signal
-from PySide6.QtGui import QPainter, QPalette, QPen
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import QKeySequence, QPainter, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QListView, QListWidget, QMessageBox, QPushButton, QSpinBox, QVBoxLayout,
@@ -25,6 +25,8 @@ class PageList(QListWidget):
 
     moved = Signal(list, int, bool)  # (pages, before which page, copied)
     files_dropped = Signal(list, int)  # (paths, before which page)
+    # (the list of another document whose chosen pages were dropped here, before which page: they are copied)
+    pages_dragged_in = Signal(object, int)
 
     def __init__(self):
         super().__init__()
@@ -35,6 +37,27 @@ class PageList(QListWidget):
         # (la marca de Qt rodea una miniatura; la propia, una raya entre dos, dice mejor dónde caen)
         self.setDropIndicatorShown(False)
         self.marker: int | None = None  # (before which page what is dragged would go, while a drag is over it)
+        self.owner = None  # (la ventana del documento, para que otra lista le pida sus páginas)
+
+    def event(self, event):
+        # Qt's lists take Ctrl+C (and Ctrl+V) for themselves, copying the text of an item: here they are left to
+        # the window's Copy and Paste, which copy and paste the pages chosen
+        if event.type() == QEvent.Type.ShortcutOverride and (
+                event.matches(QKeySequence.StandardKey.Copy) or event.matches(QKeySequence.StandardKey.Paste)):
+            event.ignore()
+            return True
+        return super().event(event)
+
+    def keyPressEvent(self, event):
+        # (Copiar puede estar apagado, sin anotaciones elegidas: la lista copia y pega sus páginas ella misma)
+        owner = self.owner
+        if owner is not None and event.matches(QKeySequence.StandardKey.Copy):
+            owner.copy_pages()
+            return
+        if owner is not None and event.matches(QKeySequence.StandardKey.Paste) and owner.pages_on_clipboard():
+            owner.paste_pages()
+            return
+        super().keyPressEvent(event)
 
     def before_of(self, pos) -> int:
         """The page (1-based) before which something dropped at POS goes (count + 1: at the end)."""
@@ -81,7 +104,9 @@ class PageList(QListWidget):
         """Whether what is dragged is files, or pages of this list (whose drags never carry files)."""
         # Drags from other applications (text, images) are refused, so that the cursor shows they cannot be dropped.
         mime = event.mimeData()
-        return mime.hasUrls() or (event.source() is self and any(mime.hasFormat(f) for f in self.mimeTypes()))
+        # (pages of another document's list come too: they are copied here, see dropEvent)
+        return mime.hasUrls() or (isinstance(event.source(), PageList)
+                                  and any(mime.hasFormat(f) for f in self.mimeTypes()))
 
     def dragEnterEvent(self, event):
         if self._ours(event):
@@ -134,6 +159,14 @@ class PageList(QListWidget):
     def dropEvent(self, event):
         self._mark(None)
         before = self.before_of(event.position().toPoint())
+        source = event.source()
+        if isinstance(source, PageList) and source is not self:
+            # Páginas de otro documento (otra pestaña, el otro lado): se copian aquí, nunca se quitan de allá
+            event.setDropAction(Qt.DropAction.CopyAction)
+            event.accept()
+            if source.owner is not self.owner:
+                QTimer.singleShot(0, lambda: self.pages_dragged_in.emit(source, before))
+            return
         # Solo se aceptan archivos .pdf; los demás se descartan sin aviso.
         if event.mimeData().hasUrls():
             paths = [Path(u.toLocalFile()) for u in event.mimeData().urls()

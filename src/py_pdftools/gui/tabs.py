@@ -87,6 +87,9 @@ class TabHost(QMainWindow):
         tabs.tabBar().setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tabs.tabBar().customContextMenuRequested.connect(lambda pos, t=tabs: self._menu(t, pos))
         tabs.tabBar().setElideMode(Qt.TextElideMode.ElideRight)  # (long names shortened at the end)
+        # (pages dragged over a tab bring it to the front, to drop them in its thumbnails)
+        tabs.tabBar().setChangeCurrentOnDrag(True)
+        tabs.tabBar().setAcceptDrops(True)
         tabs.tabBar().installEventFilter(self)  # (middle click closes the tab)
         self.splitter.addWidget(tabs)
         return tabs
