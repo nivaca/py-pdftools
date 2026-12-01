@@ -137,6 +137,7 @@ TOOLS = [
 ]
 ZOOMS = (25, 50, 75, 100, 125, 150, 200, 300, 400, 800, 1600, 3200, 6400, 10000)  # (the percentages offered in the box of the zoom)
 DEFAULT_MODE = "read"  # (the mode of the window the first time; then, the one it was left in)
+READ_ON_OPEN = True  # (a document opened goes to the mode Read, unless Settings says the mode in use; tests: off)
 # the toolbar of each group of TOOLS (object name, title)
 TOOL_BARS = [("selection", N_("Selection")), ("markup", N_("Text markup")), ("notes", N_("Notes and text")),
              ("shapes", N_("Shapes")), ("drawing", N_("Drawing"))]
@@ -2262,6 +2263,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         it is protected (else it is asked for)."""
         self.canvas.commit_text()
         self.keep_comment()
+        before = self.path  # (another document, or this one again: Revert, a change from outside, a new name)
         self.reset_history()  # (the places of another document)
         if not path.is_file():
             self.status(tr("{path} not found", path=path), error=True)
@@ -2351,6 +2353,13 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                     + (" — " + tr("the file is damaged (MuPDF repaired it to open it): Tools > Check the file")
                        if self.__dict__.get("_damaged") else ""), error=bool(self.__dict__.get("_damaged")))
         self.document_notice(path, signed)
+        # Un documento abierto empieza en el modo Leer (salvo que Configuración diga «el modo en uso»); el mismo,
+        # abierto de nuevo, se queda en el modo en que estaba
+        from ..core import config
+
+        again = before is not None and Path(before).resolve() == Path(path).resolve()
+        if READ_ON_OPEN and not again and config.get("open_mode") != "last" and self.mode != "read":
+            self.set_mode("read")
         # Una copia de recuperación igual a lo que tiene el archivo no se ofrece: se guardó después.
         kept = recovery.find(path)
         if kept is not None and kept[1] != found:

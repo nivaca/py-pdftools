@@ -132,3 +132,27 @@ def test_the_hint_of_a_mode_over_the_pages(app, sample):
     w.set_mode("impose")  # (a mode without a hint: none shown)
     assert not shown(hint)
     close(w)
+
+
+def test_documents_open_in_the_mode_read(app, sample, tmp_path, monkeypatch):
+    """A document opened goes to the mode Read, from any mode; the same one opened again (Revert, a change from
+    another program) stays in its mode; Settings > General > Open documents in: The mode in use leaves the mode."""
+    from py_pdftools.core import config
+
+    monkeypatch.setattr(window_module, "READ_ON_OPEN", True)
+    other = tmp_path / "other.pdf"
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(other)
+    w = make(app, sample)
+    try:
+        w.set_mode("annotate")
+        assert w.open_path(other) and w.mode == "read"
+        w.set_mode("annotate")
+        assert w.open_path(other) and w.mode == "annotate"  # (the same document again)
+        config.set("open_mode", "last")
+        assert w.open_path(sample) and w.mode == "annotate"
+        config.set("open_mode", "read")
+        assert w.open_path(other) and w.mode == "read"
+    finally:
+        close(w)

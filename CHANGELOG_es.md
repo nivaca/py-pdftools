@@ -18,6 +18,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Configuración > Atajos > Teclas como las de: las teclas de Okular, Skim,
   Evince y Papers, o SumatraPDF, para las órdenes que aquí hacen lo mismo,
   tomadas de sus propias fuentes; las habituales vuelven con py-pdftools.
+- Los documentos se abren en el modo Leer, sea cual sea el modo en uso
+  (Configuración > General > Abrir los documentos en: El modo en uso, como
+  antes); el mismo documento abierto de nuevo conserva su modo.
 
 ## 1.40.0 — 2026-12-01
 

@@ -101,6 +101,7 @@ def annotating_first(monkeypatch):
     from py_pdftools.gui import window
 
     monkeypatch.setattr(window, "DEFAULT_MODE", "annotate")
+    monkeypatch.setattr(window, "READ_ON_OPEN", False)  # (a document opened stays in the mode of the test)
 
 
 @pytest.fixture(autouse=True)

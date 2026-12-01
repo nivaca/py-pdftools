@@ -19268,4 +19268,16 @@ Should the saved PDF also contain the annotations?</en>
     <en>py-pdftools</en>
     <tr>py-pdftools</tr>
   </text>
+  <text>
+    <en>Open documents in:</en>
+    <tr>Abrir los documentos en:</tr>
+  </text>
+  <text>
+    <en>The mode a document opens in; the same document opened again (Revert, a change from another program) stays in the mode it was in</en>
+    <tr>El modo en que se abre un documento; el mismo documento abierto de nuevo (Revertir, un cambio de otro programa) se queda en el modo en que estaba</tr>
+  </text>
+  <text>
+    <en>The mode in use</en>
+    <tr>El modo en uso</tr>
+  </text>
 </interface>

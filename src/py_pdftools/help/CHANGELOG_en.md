@@ -17,6 +17,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Settings > Shortcuts > Keys like those of: the keys of Okular, Skim,
   Evince and Papers, or SumatraPDF, for the commands that do the same here,
   taken from their own sources; the usual keys come back with py-pdftools.
+- Documents open in the mode Read, whatever mode was in use (Settings >
+  General > Open documents in: The mode in use, as before); the same
+  document opened again keeps its mode.
 
 ## 1.40.0 — 2026-12-01
 

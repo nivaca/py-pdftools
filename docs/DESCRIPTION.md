@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-four stages.
+I explain how it was made, in a hundred and forty-five stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4340,6 +4340,19 @@ mouse tools and SumatraPDF's zooms on Ctrl+1 to Ctrl+3 are not offered.
 Zathura was left out: like vi, its keys change their meaning with its
 mode, which a single set of window keys can't follow. The profile chosen
 is kept and shown the next time; any key can still be changed after it.
+
+145. Documents open to be read
+------------------------------
+
+The window kept the mode it was left in, and a document opened in it took
+that mode: a book opened after an afternoon of annotating came up in
+Annotate, with its toolbars and its tools at hand, though it was opened to
+be read. Now a document opened goes to the mode Read, from any mode. The
+same document opened again is another case: Revert, a change made by
+another program, a new name given in File > This file all open the file
+afresh, and none of them is a new reading, so it stays in its mode. The
+old way is kept as a setting, Settings > General > Open documents in: The
+mode in use.
 
 Testing
 -------

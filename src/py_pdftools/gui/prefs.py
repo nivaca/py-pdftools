@@ -201,6 +201,17 @@ class SettingsDialog(QDialog):
         except config.ConfigError:
             self.warn_many.setChecked(True)
         form.addRow("", self.warn_many)
+        # El modo en que se abre un documento: Leer, o el que esté en uso
+        self.open_mode = QComboBox()
+        self.open_mode.addItem(tr("Read"), "read")
+        self.open_mode.addItem(tr("The mode in use"), "last")
+        try:
+            self.open_mode.setCurrentIndex(max(0, self.open_mode.findData(config.get("open_mode") or "read")))
+        except config.ConfigError:
+            pass
+        self.open_mode.setToolTip(tr("The mode a document opens in; the same document opened again (Revert, a "
+                                     "change from another program) stays in the mode it was in"))
+        form.addRow(tr("Open documents in:"), self.open_mode)
         self.selection_bar = QCheckBox(tr("Show a small toolbar beside the text selected"))
         self.selection_bar.setToolTip(tr("Highlight, underline, strike out or copy it with one click"))
         try:
@@ -1407,6 +1418,8 @@ class SettingsDialog(QDialog):
                 config.set("selection_bar", self.selection_bar.isChecked())
             if self.warn_many.isChecked() != bool(config.get("warn_many")):
                 config.set("warn_many", self.warn_many.isChecked())
+            if self.open_mode.currentData() != config.get("open_mode"):
+                config.set("open_mode", self.open_mode.currentData())
             if self.lone_tab.isChecked() != bool(config.get("lone_tab")):
                 config.set("lone_tab", self.lone_tab.isChecked())
                 from .tabs import apply_tab_bars
