@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-five stages.
+I explain how it was made, in a hundred and forty-six stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4353,6 +4353,21 @@ another program, a new name given in File > This file all open the file
 afresh, and none of them is a new reading, so it stays in its mode. The
 old way is kept as a setting, Settings > General > Open documents in: The
 mode in use.
+
+146. One arrow
+--------------
+
+Three tools pointed with an arrow: Select, for annotations; Select objects,
+for the page's own text, pictures and drawings; and Select text. The first
+two sat side by side on the bar of Annotate, Select objects again on the
+bar of Edit PDF, and Select text on Mouse tools, so that a mode could show
+three arrows that looked alike. Now there is one, on Mouse tools, in every
+mode: a button with a menu, as Okular's button of the mouse's modes. Its
+menu holds the three tools themselves, so their keys (V, Shift+V, X), their
+place in the menu Annotate and their check marks stay as they were; the
+button takes the icon and the name of the one in use, and a click on it
+takes up the last one chosen. The bars of Annotate and Edit PDF lost their
+arrows.
 
 Testing
 -------

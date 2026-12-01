@@ -109,7 +109,9 @@ def test_in_every_mode(window):
     window.set_mode("read")
     act = window.tool_actions["selecttext"]
     assert act.isEnabled()
-    assert any(act in bar.actions() for bar in window.common_bars if not bar.isHidden())
+    # (en el menú de la flecha de Herramientas del ratón, que está en todos los modos)
+    assert act in window.a_pointer.menu().actions()
+    assert any(window.a_pointer in bar.actions() for bar in window.common_bars if not bar.isHidden())
 
 
 def test_copied_without_line_breaks(window):

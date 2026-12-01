@@ -106,7 +106,8 @@ class EditPdfMixin:
     """(Mixed into MainWindow: see the module's text.)"""
 
     def _build_editpdf(self) -> Mode:
-        """The mode Edit PDF: its tools (on the toolbar of the mode, with Select objects and Link), and its menu."""
+        """The mode Edit PDF: its tools (on the toolbar of the mode, with Link; Select objects is in the arrow of
+        Mouse tools), and its menu."""
         from .window import icon
 
         group = self.tool_actions["select"].actionGroup()
@@ -122,7 +123,8 @@ class EditPdfMixin:
         self.canvas.text_clicked.connect(self.edit_text_at)
         self.canvas.text_box_drawn.connect(self.add_text_in)
         self.canvas.picture_spot.connect(self.add_picture_at)
-        others = [self.tool_actions[t] for t in ("objects", "link") if t in self.tool_actions]
+        # (Seleccionar objetos está en la flecha de Herramientas del ratón, en todos los modos: no se repite aquí)
+        others = [self.tool_actions[t] for t in ("link",) if t in self.tool_actions]
         m = QMenu(tr("Edit &PDF"), self)
         m.setToolTipsVisible(True)
         for act in acts + others:

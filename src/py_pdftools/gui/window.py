@@ -1348,8 +1348,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.common_bars = [
             self.toolbar_of("file", tr("File"), [self.a_open, self.a_save]),
             self.toolbar_of("edit", tr("Edit"), [self.a_undo, self.a_redo, self.a_delete]),
-            # (Select text and Hand: in every mode, Read too)
-            self.toolbar_of("mousetools", tr("Mouse tools"), [self.tool_actions["selecttext"],
+            # (the arrow, with its menu of what it selects, and Hand: in every mode, Read too)
+            self.toolbar_of("mousetools", tr("Mouse tools"), [self._pointer_action(),
                                                               self.tool_actions["hand"],
                                                               self.tool_actions["zoomarea"],
                                                               self.tool_actions["magnifier"],
@@ -1365,7 +1365,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         # those of the mode Annotate: a toolbar for each group of tools (Hand and Select text are in Navigation)
         self.tool_bars = []
         for (name, title), group_ in zip(TOOL_BARS, TOOLS, strict=True):
-            tools = [tool for tool, _, _ in group_ if tool not in ("hand", "selecttext", "zoomarea", "magnifier", "snapshot")]
+            # (Seleccionar y Seleccionar objetos van en la flecha de Herramientas del ratón: una sola flecha)
+            tools = [tool for tool, _, _ in group_ if tool not in ("hand", "selecttext", "zoomarea", "magnifier",
+                                                                   "snapshot", "select", "objects")]
             bar = self.toolbar_of(name, tr(title), [self.tool_actions[tool] for tool in tools])
             self._tool_button_menus(bar)
             self.tool_bars.append(bar)
@@ -1378,6 +1380,46 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         from .menus import regroup
 
         regroup(self)  # (Archivo, Editar y Ver, en grupos: véase menus.py)
+
+    POINTERS = ("select", "objects", "selecttext")  # (what the arrow selects: annotations, objects, text)
+
+    def _pointer_action(self) -> QAction:
+        """The arrow of Mouse tools: one button for the three ways of selecting (annotations, objects of the
+        page, text), chosen in its menu; it shows the one in use, and a click takes up the last one chosen. The
+        keys stay those of each tool (V, Shift+V, X)."""
+        if getattr(self, "a_pointer", None) is not None:
+            return self.a_pointer
+        act = QAction(self.tool_actions["select"].icon(), tool_name("select"), self)
+        act.setCheckable(True)
+        menu = QMenu(self)
+        menu.setToolTipsVisible(True)
+        for tool in self.POINTERS:
+            menu.addAction(self.tool_actions[tool])
+            self.tool_actions[tool].toggled.connect(self._pointer_follow)
+        act.setMenu(menu)
+        act.triggered.connect(self._pointer_clicked)
+        self.a_pointer = act
+        self._pointer_tool = "select"
+        self._pointer_follow()
+        return act
+
+    def _pointer_clicked(self, *_):
+        self.set_tool(self._pointer_tool)
+        self._pointer_follow()
+
+    def _pointer_follow(self, *_):
+        """The arrow as the tool in use: its icon and name if it is one of the three, checked or not."""
+        act = getattr(self, "a_pointer", None)
+        if act is None:
+            return
+        on = next((t for t in self.POINTERS if self.tool_actions[t].isChecked()), None)
+        if on is not None:
+            self._pointer_tool = on
+        chosen = self.tool_actions[self._pointer_tool]
+        act.setIcon(chosen.icon())
+        act.setText(chosen.text())
+        act.setToolTip(chosen.toolTip())
+        act.setChecked(on is not None)
 
     def _tool_button_menus(self, bar: QToolBar):
         """The buttons of the tools on BAR, each with its menu (a right click: colour, stamp, properties...)."""

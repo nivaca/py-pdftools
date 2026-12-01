@@ -275,8 +275,17 @@ def test_the_order_of_the_toolbars(window, app):
     assert w.bar_ids(bar(w, "find")) == ["a_find", "a_find_bar"]
     assert w.bar_ids(bar(w, "tools")) == ["a_sorter", "a_word_index"]
     assert w.bar_ids(bar(w, "navigation")) == ["a_back", "a_forward"]
-    assert w.bar_ids(bar(w, "mousetools")) == ["tool:selecttext", "tool:hand", "tool:zoomarea", "tool:magnifier",
+    assert w.bar_ids(bar(w, "mousetools")) == ["a_pointer", "tool:hand", "tool:zoomarea", "tool:magnifier",
                                                   "tool:snapshot"]
+    # Una sola flecha: su menú elige qué selecciona (anotaciones, objetos de la página, texto)
+    assert [a.text() for a in w.a_pointer.menu().actions()] == ["Select", "Select objects", "Select text"]
+    assert w.bar_ids(bar(w, "selection")) == ["tool:eraser"]
+    w.set_tool("selecttext")
+    assert w.a_pointer.isChecked() and w.a_pointer.text() == "Select text"
+    w.set_tool("hand")
+    assert not w.a_pointer.isChecked()
+    w.a_pointer.trigger()  # (a click takes up the last one chosen)
+    assert w.canvas.mode == "selecttext"
 
 
 def test_an_old_arrangement_in_the_new_order(app, tmp_path, monkeypatch):

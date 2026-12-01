@@ -21,6 +21,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los documentos se abren en el modo Leer, sea cual sea el modo en uso
   (Configuración > General > Abrir los documentos en: El modo en uso, como
   antes); el mismo documento abierto de nuevo conserva su modo.
+- Una sola flecha en Herramientas del ratón para las tres maneras de
+  elegir: su menú tiene Seleccionar (anotaciones), Seleccionar objetos (el
+  contenido de la página misma) y Seleccionar texto; muestra la que está en
+  uso. Los botones aparte de Seleccionar y Seleccionar objetos dejan las
+  barras de Anotar y Editar PDF; las teclas V, Mayús+V y X siguen.
 
 ## 1.40.0 — 2026-12-01
 

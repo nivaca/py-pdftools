@@ -20,6 +20,11 @@ Debian package, the RPM, the wheel and the source, are on
 - Documents open in the mode Read, whatever mode was in use (Settings >
   General > Open documents in: The mode in use, as before); the same
   document opened again keeps its mode.
+- One arrow in Mouse tools for the three ways of selecting: its menu has
+  Select (annotations), Select objects (the page's own content) and Select
+  text; it shows the one in use. The separate Select and Select objects
+  buttons are gone from the toolbars of Annotate and Edit PDF; the keys V,
+  Shift+V and X stay.
 
 ## 1.40.0 — 2026-12-01
 

@@ -438,10 +438,14 @@ Figure~\ref{fig:read_en} shows the window with a document open. From the
 top: the menus; the bar of the modes (Read, OCR, Redact, Annotate, Foliate,
 Impose: each shown by its icon, with its name and key in the tip) and the
 toolbars of every mode, in one row, by kinds of work (File; Edit; Mouse
-tools: Select text, Hand, Zoom to area, Magnifier, Picture of an area; Navigation: back and
+tools: the arrow, Hand, Zoom to area, Magnifier, Picture of an area; Navigation: back and
 forward; Page navigation; Zoom and the box of the zoom; Find: Find and
 highlight and Find as you type; Tools: Page sorter and Word index), with
-those of the mode below; on the left, the thumbnails of the pages,
+those of the mode below. The arrow is one button for the three ways of
+selecting: its small arrow opens a menu with \menu{Select} (annotations,
+\key{V}), \menu{Select objects} (the page's own text, pictures and
+drawings, \key{Shift+V}) and \menu{Select text} (\key{X}); the button shows
+the one in use, and a click takes up the last one chosen; on the left, the thumbnails of the pages,
 and here, beside them, the bookmarks; in the middle, the pages; at the
 bottom, the status bar, where the program says what it has just done.
 \index{thumbnails!part in view}When a page is only partly in view (zoomed
@@ -1605,7 +1609,7 @@ annotations} deletes those of the page, or all.
 
 \index{tools!select objects@Select objects}\index{objects of the page}%
 Annotations lie over the page; the tool Select objects (\key{Shift+V}, in
-the toolbar Selection) works on the page itself: its blocks of text, its
+the menu of the arrow of Mouse tools) works on the page itself: its blocks of text, its
 pictures, its drawings and groups of drawings. The object under the pointer
 is framed in orange; a click chooses it (\key{Ctrl} or \key{Shift}+click
 adds or takes away one more), and a frame dragged round several chooses
@@ -2414,7 +2418,7 @@ picture's top left corner goes, then the picture (PNG, JPEG, and the
 others usual), at most half the page wide.
 
 \index{editing the PDF!pictures}%
-\menu{Select objects}, on the toolbar of the mode too, chooses a picture
+\menu{Select objects}, in the menu of the arrow, chooses a picture
 (or a drawing, a block of text) to move, resize, delete or bring to the
 front; its right click replaces a picture with another, and \menu{Turn or
 flip} turns an object a quarter right or left or flips it. \menu{Link} draws and
