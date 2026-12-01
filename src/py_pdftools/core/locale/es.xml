@@ -4,6 +4,22 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>The eraser, while it is held</en>
+    <tr>La goma, mientras se mantiene apretado</tr>
+  </text>
+  <text>
+    <en>Select, while it is held</en>
+    <tr>Seleccionar, mientras se mantiene apretado</tr>
+  </text>
+  <text>
+    <en>Select text, while it is held</en>
+    <tr>Seleccionar texto, mientras se mantiene apretado</tr>
+  </text>
+  <text>
+    <en>Highlight, while it is held</en>
+    <tr>Resaltar, mientras se mantiene apretado</tr>
+  </text>
+  <text>
     <en>Points drawn go to the corners, the middles of the edges and the centres of the page, of the annotations and of the pictures near them (hold Alt to draw freely)</en>
     <tr>Los puntos dibujados van a las esquinas, los puntos medios de los bordes y los centros de la página, de las anotaciones y de las imágenes cercanas (con Alt se dibuja libremente)</tr>
   </text>

@@ -3916,6 +3916,15 @@ are the ones being moved or reshaped; the boxes of the pictures are read
 once for each page. Holding Alt draws freely, and a setting in Edit >
 Arrange turns it off. PDF4QT's snapper and Xournal++ gave the idea.
 
+Two ideas seen in Xournal++ and left aside before came next. The first, the
+pen's side button as a tool: it could move the page or make a right click;
+now it can also be the eraser, Select, Select text or Highlight while it is
+held. The pen turned over already swapped the tool for the eraser while it
+touched, and gave the old one back on release; the side button uses the same
+swap. The side button pressed by itself, without the tip, is taken, so that
+it opens no menu. I could check it only with events made in the tests, not
+with a tablet.
+
 Testing
 -------
 

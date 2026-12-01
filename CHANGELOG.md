@@ -16,6 +16,9 @@ Debian package, the RPM, the wheel and the source, are on
   edges and the centres of the page, of annotations and of pictures near
   them; Alt draws freely, and Edit > Arrange > Snap while drawing turns it
   off.
+- The pen's side button can be a tool while it is held: the eraser,
+  Select, Select text or Highlight (Settings > Annotations > Pen side
+  button).
 
 ## 1.38.1 — 2026-11-30
 

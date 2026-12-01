@@ -74,3 +74,38 @@ def test_annotations_attract_but_not_those_chosen(window):
     assert canvas._clamp(page, QPointF(300 + near, 125 - near)) == QPointF(300, 125)  # (its centre)
     item.chosen = True  # (chosen, being moved or changed: it doesn't attract)
     assert canvas._clamp(page, QPointF(350 - near, 150 + near)) == QPointF(350 - near, 150 + near)
+
+
+class _Pen:
+    """(what _side_tool reads of a tablet's event: its buttons)"""
+
+    def __init__(self, button, buttons):
+        self._b, self._bs = button, buttons
+
+    def button(self):
+        return self._b
+
+    def buttons(self):
+        return self._bs
+
+
+def test_the_pen_side_button_as_a_tool(window):
+    """Settings > Annotations > Pen side button can be a tool, used while the button is held (Xournal++): the side
+    button pressed by itself is taken (no menu); the tip pressed with it held uses that tool, and the one before
+    comes back when it is let go."""
+    from py_pdftools.annotate.settings import PEN_BUTTON, PEN_TOOLS
+
+    canvas = window.canvas
+    assert set(PEN_TOOLS) <= set(PEN_BUTTON)
+    canvas.set_mode("rect")
+    canvas.pen_button = "pan"
+    assert not canvas._side_tool(_Pen(Qt.MouseButton.RightButton, Qt.MouseButton.RightButton))
+    canvas.pen_button = "eraser"
+    assert canvas._side_tool(_Pen(Qt.MouseButton.RightButton, Qt.MouseButton.RightButton))  # (by itself: taken)
+    assert canvas.mode == "rect"
+    tip = _Pen(Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton | Qt.MouseButton.RightButton)
+    assert not canvas._side_tool(tip) and canvas.mode == "eraser"
+    canvas._end_pen_eraser()  # (let go)
+    assert canvas.mode == "rect"
+    assert not canvas._side_tool(_Pen(Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton))  # (tip alone)
+    assert canvas.mode == "rect"

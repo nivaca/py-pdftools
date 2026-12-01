@@ -16,6 +16,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   los bordes y los centros de la página, de las anotaciones y de las
   imágenes cercanas; con Alt se dibuja libremente, y Editar > Organizar >
   Ajustar al dibujar lo apaga.
+- El botón lateral del lápiz puede ser una herramienta mientras se mantiene
+  apretado: la goma, Seleccionar, Seleccionar texto o Resaltar
+  (Configuración > Anotaciones > Botón lateral del lápiz).
 
 ## 1.38.1 — 2026-11-30
 

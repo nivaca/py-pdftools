@@ -17,7 +17,8 @@
 * ``pen_pressure`` and ``pen_curve``: how the pressure of a tablet's pen counts
   (``along`` the stroke, once for the whole ``stroke``, or ``off``), and how
   hard it must press (``soft``, ``normal``, ``firm``); ``pen_button``: what its side
-  button does (``pan``: moves the page while held; ``menu``: a right click);
+  button does (``pan``: moves the page while held; ``menu``: a right click; or a tool while held, one of
+  PEN_TOOLS);
 * ``autosave``: every how many minutes a recovery copy of the annotations
   is kept (0: never; see recovery.py).
 
@@ -123,7 +124,11 @@ PEN_PRESSURE = {"stroke": N_("Once for each drawing (by its first stroke)"),
                 "along": N_("Along each stroke (cut into pieces of different widths)"), "off": N_("Not at all")}
 PEN_CURVES = {"soft": N_("Soft (a light touch is enough)"), "normal": N_("Normal"),
               "firm": N_("Firm (it must press harder)")}
-PEN_BUTTON = {"pan": N_("Moves the page, while it is held"), "menu": N_("A right click (the menu)")}
+PEN_BUTTON = {"pan": N_("Moves the page, while it is held"), "menu": N_("A right click (the menu)"),
+              # (una herramienta mientras se tiene apretado, como el borrador al dar vuelta al lápiz; Xournal++)
+              "eraser": N_("The eraser, while it is held"), "select": N_("Select, while it is held"),
+              "selecttext": N_("Select text, while it is held"), "highlight": N_("Highlight, while it is held")}
+PEN_TOOLS = ("eraser", "select", "selecttext", "highlight")  # (the choices of PEN_BUTTON that are tools)
 
 
 # the usual categories (translated where they are shown, while they are the usual ones)

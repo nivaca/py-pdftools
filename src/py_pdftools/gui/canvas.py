@@ -2104,6 +2104,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 and self._pen_moves_page(event):
             event.accept()  # (and no mouse event is made of it: no menu)
             return True
+        if kind == QEvent.Type.TabletPress and self._side_tool(event):
+            event.accept()  # (the side button pressed by itself: taken, so that it opens no menu)
+            return True
         if kind in (QEvent.Type.TabletPress, QEvent.Type.TabletMove):
             # La presión (de 0 a 1) se eleva a la potencia de la curva: menos de 1 hace el lápiz más sensible,
             # más de 1 obliga a apretar más.
@@ -2131,6 +2134,22 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             event.ignore()
             return False
         return super().viewportEvent(event)
+
+    def _side_tool(self, event) -> bool:
+        """With the side button set to a tool (Settings > Annotations): while it is held, the tip uses that tool,
+        as the pen turned over erases (Xournal++). True if EVENT was the side button pressed by itself (it is
+        taken: no menu)."""
+        from ..annotate.settings import PEN_TOOLS
+
+        if self.pen_button not in PEN_TOOLS:
+            return False
+        if event.button() & self.SIDE:
+            return True
+        held = bool(event.buttons() & self.SIDE)
+        if held and self._drag is None and self._pen_tool is None and self.mode != self.pen_button:
+            # (la herramienta de antes vuelve al soltar, como con el borrador: _end_pen_eraser)
+            self._pen_tool, self.mode = self.mode, self.pen_button
+        return False
 
     def _pen_moves_page(self, event) -> bool:
         """With a side button of the pen held (if the settings say so), the page follows the pen,
