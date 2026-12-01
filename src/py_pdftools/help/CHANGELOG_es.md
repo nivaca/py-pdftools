@@ -14,6 +14,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   lo hacía en torno a un punto a la altura de una barra de herramientas.
 - La pantalla de inicio oculta el panel de miniaturas: sin documento no
   tenía nada que mostrar. Vuelve con un documento, y F7 conserva su ajuste.
+- Vaciar la lista, en la pantalla de inicio, pregunta antes de olvidar los
+  documentos recientes.
 
 ## 1.39.1 — 2026-12-01
 

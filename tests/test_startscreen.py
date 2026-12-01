@@ -64,12 +64,19 @@ def test_turned_off(window):
     assert not window.start.isVisibleTo(window) and window.canvas.isVisibleTo(window)
 
 
-def test_the_list_cleared_by_its_button(window, tmp_path):
-    """Clear the list, beside the title: the recent documents forgotten (the files stay), in every window."""
+def test_the_list_cleared_by_its_button(window, tmp_path, monkeypatch):
+    """Clear the list, beside the title: asked first, then the recent documents forgotten (the files stay), in
+    every window."""
     a = made(tmp_path / "a.pdf")
     window._set_recent([a.resolve()])
     window.show_start()
     assert window.start.clear.isVisibleTo(window)
+    # (la respuesta No: nada cambia)
+    asked = []
+    monkeypatch.setattr(window.start, "confirm_clear", lambda: asked.append(1) or False)
+    window.start.clear.click()
+    assert asked and window.recent_files() == [a.resolve()] and window.start.grid.count() == 1
+    monkeypatch.setattr(window.start, "confirm_clear", lambda: True)
     window.start.clear.click()
     assert window.recent_files() == [] and a.exists()
     assert window.start.grid.count() == 0 and not window.start.clear.isVisibleTo(window)

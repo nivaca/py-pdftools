@@ -182,9 +182,20 @@ class StartScreen(QWidget):
         self.empty.setVisible(not has)
         self.timer.start()
 
+    def confirm_clear(self) -> bool:
+        """Whether to forget the recent documents (asked first: the list can't be had back)."""
+        from PySide6.QtWidgets import QMessageBox
+
+        return QMessageBox.question(self, tr("Clear the list"),
+                                    tr("Forget all the recent documents? The files stay where they are.")) \
+            == QMessageBox.StandardButton.Yes
+
     def _clear(self):
         from .window import _WINDOWS
 
+        # Se pregunta antes: la lista no se puede recuperar
+        if not self.confirm_clear():
+            return
         # (la suya primero, y las demás ventanas, que comparten la lista)
         for win in [self.window_, *[w for w in list(_WINDOWS) if w is not self.window_]]:
             win.clear_recent()

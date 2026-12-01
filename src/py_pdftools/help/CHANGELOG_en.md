@@ -13,6 +13,8 @@ Debian package, the RPM, the wheel and the source, are on
   point one toolbar height away.
 - The start screen hides the panel of thumbnails: with no document it had
   nothing to show. It comes back with a document, and F7 keeps its setting.
+- Clear the list, on the start screen, asks before forgetting the recent
+  documents.
 
 ## 1.39.1 — 2026-12-01
 

@@ -19156,4 +19156,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>The pages alone, full screen, with every tool: Alt shows the menus; Escape or Ctrl+F11 leaves</en>
     <tr>Las páginas solas, a pantalla completa, con todas las herramientas: Alt muestra los menús; Escape o Ctrl+F11 la dejan</tr>
   </text>
+  <text>
+    <en>Forget all the recent documents? The files stay where they are.</en>
+    <tr>¿Olvidar todos los documentos recientes? Los archivos siguen donde están.</tr>
+  </text>
 </interface>
