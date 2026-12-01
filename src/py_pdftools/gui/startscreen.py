@@ -95,9 +95,7 @@ class StartScreen(QWidget):
         font.setPointSizeF(font.pointSizeF() * 1.3)
         self.title.setFont(font)
         # (la primera vez: también dónde está el manual y cómo hallar cualquier orden)
-        self.empty = QLabel(tr("No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here.") + "\n\n"
-                            + tr("New here? Help ▸ User manual explains it all; Ctrl+Shift+P finds any command by "
-                                 "its name."))
+        self.empty = QLabel()
         self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty.setWordWrap(True)
         self.grid = QListWidget()
@@ -139,6 +137,9 @@ class StartScreen(QWidget):
 
     def _make_tasks(self):
         """The buttons of the tasks, each running its command of the menus (and greyed when it can't be used)."""
+        # (la ventana nueva muestra esta pantalla antes de tener sus menús: los botones, cuando existan sus acciones)
+        if getattr(self.window_, TASKS[0][0], None) is None:
+            return
         for name, text in TASKS:
             act = getattr(self.window_, name, None)
             if act is None or name in self.task_buttons:
@@ -158,12 +159,28 @@ class StartScreen(QWidget):
             if act is not None:
                 b.setEnabled(act.isEnabled())
 
-    def refresh(self):
-        """The list again, from the recent files (those still there); the pictures come one by one."""
+    def refresh(self, recent: bool | None = None):
+        """The list again, from the recent files (those still there); the pictures come one by one. RECENT:
+        whether to list them (by default, as the setting start_screen says); without them, only the tasks and
+        how to open a document, and nothing is read nor drawn."""
         if not self.task_buttons:
             self._make_tasks()
         self.grid.clear()
         self._waiting = []
+        if recent is None:
+            from ..core import config
+
+            recent = bool(config.get("start_screen"))
+        # (la primera vez: también dónde está el manual y cómo hallar cualquier orden)
+        help_line = tr("New here? Help ▸ User manual explains it all; Ctrl+Shift+P finds any command by its name.")
+        if not recent:  # Sin los recientes (el ajuste): ni la lista ni sus dibujos, que retrasaban el arranque
+            self.empty.setText(tr("Open a document with File ▸ Open (Ctrl+O), or drop it here.") + "\n\n" + help_line)
+            for widget in (self.grid, self.title, self.clear):
+                widget.setVisible(False)
+            self.empty.setVisible(True)
+            return
+        self.empty.setText(tr("No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here.") + "\n\n"
+                           + help_line)
         # Los fijados primero (en el orden de los recientes), como en la página de inicio de SumatraPDF
         pinned = self.pinned()
         recent = [p for p in self.window_.recent_files() if p.is_file()]

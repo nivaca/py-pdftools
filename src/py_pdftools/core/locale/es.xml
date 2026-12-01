@@ -19340,4 +19340,8 @@ Should the saved PDF also contain the annotations?</en>
     <en>Gruvbox light</en>
     <tr>Gruvbox claro</tr>
   </text>
+  <text>
+    <en>Open a document with File ▸ Open (Ctrl+O), or drop it here.</en>
+    <tr>Abra un documento con Archivo ▸ Abrir (Ctrl+O), o suéltelo aquí.</tr>
+  </text>
 </interface>

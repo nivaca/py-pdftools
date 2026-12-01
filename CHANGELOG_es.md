@@ -24,6 +24,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - tools/bundle-installer.py escribe los instaladores de Windows y macOS en
   build/installers/, ya no en dist/ (que guarda solo los paquetes que se
   publican).
+- Los documentos recientes de la pantalla de inicio están desactivados al
+  principio (Configuración > Documentos > Mostrar los archivos recientes en
+  una ventana sin documento): dibujar sus primeras páginas ocupaba al
+  programa unos 40 ms cada una al arrancar. Sin ellos, una ventana vacía
+  muestra los botones de las tareas y cómo abrir un documento.
+- Con ese ajuste desactivado, una ventana sin documento ya no deja de
+  arrancar (desde 1.40.0); y los botones de las tareas se ven también en la
+  primera ventana.
 
 ## 1.41.0 — 2026-12-01
 

@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty stages.
+I explain how it was made, in a hundred and fifty-one stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4471,6 +4471,24 @@ them the document to open as soon as it knows it, before the page. The
 first page came at about 600 ms instead of 675, in runs alternated with the
 version before. Building the window, 130 ms, and importing Qt and PyMuPDF,
 some 90, are left as they are: nothing in them was worth its risk.
+
+151. The recent documents, if wanted
+------------------------------------
+
+The start screen drew the first page of each recent document, one by one,
+on the window's thread, just after the window showed: about 40 ms each, so
+that the program was busy for a moment more with each document in the
+list. It became a setting long ago, but on at first; now it is off at
+first, and an empty window shows only the buttons of what can be done
+without a document and a line on how to open one. Turning it off showed
+two faults. The new window called the start screen before its menus were
+made, and with the recent documents off it asked for the action of the
+thumbnails, which didn't exist yet: since 1.40.0, whoever had turned the
+setting off couldn't start the program without a document. And the buttons
+of the tasks were made at that same moment, when there were no actions to
+make them from, so the first window never had them; they are made now
+once the menus are there. A test starts a window with the settings as they
+come, which would have found both.
 
 Testing
 -------

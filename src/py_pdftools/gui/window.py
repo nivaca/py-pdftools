@@ -392,6 +392,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self._build_history()
         self._build_form()
         self._build_menus()
+        if self.doc is None and not self.start.task_buttons:  # (the start screen's tasks, now that there are actions)
+            self.start._make_tasks()
         self._build_modes()
         from . import sidebuttons
 
@@ -2926,10 +2928,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         return True
 
     def show_start(self):
-        """The start screen in place of the pages when there is no document (if the settings want it)."""
-        from ..core import config
-
-        wanted = self.doc is None and bool(config.get("start_screen"))
+        """The start screen in place of the pages when there is no document: with the recent documents, if the
+        settings want them (start_screen), else only the tasks and how to open one."""
+        wanted = self.doc is None
         if wanted:
             self.start.refresh()
         self.start.setVisible(wanted)
@@ -2940,8 +2941,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         # rehecho a destiempo, en Windows)
         if wanted:
             QTimer.singleShot(0, self._thumbs_for_start)
-        else:
+        elif "a_thumbs" in self.__dict__:
             self.thumbs_box.setVisible(self.a_thumbs.isChecked())
+        # (sin la pantalla de inicio, la ventana nueva llega aquí antes de tener sus menús, y con ellos a_thumbs:
+        # el panel se queda como está, y show_thumbnails lo pone luego como diga F7)
         # En una pestaña, el foco se queda dentro de ella (no en la ventana de pestañas, adonde no llegan sus teclas)
         if self.host is not None:
             side = self.host.side_of(self)

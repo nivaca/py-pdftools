@@ -25,6 +25,14 @@ Debian package, the RPM, the wheel and the source, are on
 - tools/bundle-installer.py writes the installers for Windows and macOS in
   build/installers/, no longer in dist/ (which keeps only the packages that
   are published).
+- The recent documents on the start screen are off at first (Settings >
+  Documents > Show the recent files in a window with no document): drawing
+  their first pages kept the program busy some 40 ms each as it started.
+  Without them, an empty window shows the buttons of the tasks and how to
+  open a document.
+- With that setting off, a window with no document no longer fails to
+  start (since 1.40.0); and the buttons of the tasks show on the first
+  window too.
 
 ## 1.41.0 — 2026-12-01
 

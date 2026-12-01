@@ -1,4 +1,5 @@
-"""La pantalla de inicio (startscreen.py): los recientes, con su primera página, su título y su autor."""
+"""La pantalla de inicio (startscreen.py): los recientes, con su primera página, su título y su autor, si el
+ajuste lo pide (apagado al principio: entonces solo las tareas y cómo abrir un documento)."""
 
 import pymupdf
 import pytest
@@ -11,8 +12,10 @@ def window(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     monkeypatch.setenv("PY_PDFTOOLS_CONFIG", str(tmp_path / "config" / "config.toml"))
     QApplication.instance() or QApplication([])
+    from py_pdftools.core import config
     from py_pdftools.gui.window import MainWindow
 
+    config.set("start_screen", True)  # (the recent documents: off at first, see test_off_at_first)
     w = MainWindow()
     yield w
     w.drop_work()
@@ -56,12 +59,47 @@ def test_the_recent_documents(window, tmp_path):
     assert a.resolve() not in window.recent_files()
 
 
-def test_turned_off(window):
+def test_turned_off(window, tmp_path):
+    """Without the recent documents: the tasks and how to open one, and no first page read or drawn."""
     from py_pdftools.core import config
 
+    window._set_recent([made(tmp_path / "a.pdf").resolve()])
     config.set("start_screen", False)
     window.show_start()
-    assert not window.start.isVisibleTo(window) and window.canvas.isVisibleTo(window)
+    start = window.start
+    assert start.isVisibleTo(window) and not window.canvas.isVisibleTo(window)
+    assert start.grid.count() == 0 and not start._waiting and not start.grid.isVisibleTo(window)
+    assert start.empty.isVisibleTo(window) and "Ctrl+O" in start.empty.text()
+    assert "No recent" not in start.empty.text() and start.task_buttons
+
+
+def test_off_at_first(tmp_path, monkeypatch):
+    """The recent documents are off at first; a new window, without them, starts (in 1.40.0 and 1.41.0 it
+    failed: the screen asked for the action of the thumbnails before the menus had made it), with the
+    buttons of the tasks, and without the thumbnails."""
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.core import config
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("PY_PDFTOOLS_CONFIG", str(tmp_path / "config" / "config.toml"))
+    QApplication.instance() or QApplication([])
+    from py_pdftools.gui.window import MainWindow
+
+    assert config.get("start_screen") is False
+    w = MainWindow()
+    try:
+        assert w.start.isVisibleTo(w) and not w.start.grid.isVisibleTo(w)
+        from py_pdftools.gui.startscreen import TASKS
+
+        assert set(w.start.task_buttons) == {name for name, _ in TASKS if getattr(w, name, None) is not None}
+        assert "a_open" in w.start.task_buttons
+        QApplication.processEvents()  # (the thumbnails are hidden a moment later: see show_start)
+        assert not w.thumbs_box.isVisibleTo(w)
+    finally:
+        w.drop_work()
+        w.close()
+        w.deleteLater()
 
 
 def test_the_list_cleared_by_its_button(window, tmp_path, monkeypatch):
