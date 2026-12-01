@@ -12,6 +12,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   su sitio.
 - En macOS, pellizcar el panel táctil acerca la página en torno a los dedos:
   lo hacía en torno a un punto a la altura de una barra de herramientas.
+- La pantalla de inicio oculta el panel de miniaturas: sin documento no
+  tenía nada que mostrar. Vuelve con un documento, y F7 conserva su ajuste.
 
 ## 1.39.1 — 2026-12-01
 

@@ -2870,6 +2870,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             self.start.refresh()
         self.start.setVisible(wanted)
         self.canvas.setVisible(not wanted)
+        # Sin documento no hay páginas que mostrar: las miniaturas se ocultan (el ajuste de F7 no cambia)
+        self.thumbs_box.setVisible(not wanted and self.a_thumbs.isChecked())
         # En una pestaña, el foco se queda dentro de ella (no en la ventana de pestañas, adonde no llegan sus teclas)
         if self.host is not None:
             side = self.host.side_of(self)
@@ -5174,7 +5176,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
 
     def show_thumbnails(self, on: bool):
         """Show or hide the thumbnails of the pages (View menu)."""
-        self.thumbs_box.setVisible(on)
+        # (not over the start screen: there are no pages then)
+        start = self.__dict__.get("start")
+        self.thumbs_box.setVisible(on and (start is None or start.isHidden()))
         if on:  # (the panel, closed by dragging its border: F7 opens it again)
             self.splitter.unfold()
         if self.a_thumbs.isChecked() != on:

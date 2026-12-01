@@ -11,6 +11,8 @@ Debian package, the RPM, the wheel and the source, are on
   file just written was still held open, and putting it in place failed.
 - On macOS, pinching a touchpad zooms about the fingers: it zoomed about a
   point one toolbar height away.
+- The start screen hides the panel of thumbnails: with no document it had
+  nothing to show. It comes back with a document, and F7 keeps its setting.
 
 ## 1.39.1 — 2026-12-01
 

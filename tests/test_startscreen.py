@@ -77,6 +77,20 @@ def test_the_list_cleared_by_its_button(window, tmp_path):
     assert not window.m_recent.actions()[-1].isEnabled()  # (File ▸ Open recent: empty too)
 
 
+def test_no_thumbnails_over_the_start_screen(window, tmp_path):
+    """The panel of thumbnails is hidden while the start screen shows, and back with a document; F7 keeps its
+    setting."""
+    window.show_start()
+    assert window.start.isVisibleTo(window) and not window.thumbs_box.isVisibleTo(window)
+    assert window.a_thumbs.isChecked()
+    # (F7 sin documento: el ajuste cambia, el panel sigue oculto)
+    window.a_thumbs.setChecked(False)
+    window.a_thumbs.setChecked(True)
+    assert not window.thumbs_box.isVisibleTo(window)
+    assert window.open_path(made(tmp_path / "a.pdf"))
+    assert window.thumbs_box.isVisibleTo(window) and not window.start.isVisibleTo(window)
+
+
 def test_progress_and_pins(window, tmp_path):
     """A recent document shows how far it was read (page of how many, and a bar), and can be pinned to the top."""
     import json
