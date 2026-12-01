@@ -380,6 +380,7 @@ def test_pages_copied_between_documents(book, tmp_path, monkeypatch):
     app = QApplication.instance() or QApplication(sys.argv[:1])
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))  # (the cache folder on Windows)
     other = tmp_path / "other.pdf"
     shutil.copy(book, other)
     wins = []
@@ -426,7 +427,12 @@ def test_pages_copied_between_documents(book, tmp_path, monkeypatch):
                                 Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
         app.processEvents()
         assert b.count == 104 and [b.doc[i].get_text().strip() for i in (0, 1)] == words and a.count == 100
+        # Al salir, el portapapeles suelta las páginas: con el PySide6 de Fedora, el programa se rompía al terminar
+        from py_pdftools.gui import let_go_of_pages
+
+        assert let_go_of_pages() and a.pages_on_clipboard() is None and not let_go_of_pages()
     finally:
+        QApplication.clipboard().clear()  # (also when the test fails: a crash at the end hides the reason)
         for w in wins:
             w.annotations = w.saved = []
             w.close()

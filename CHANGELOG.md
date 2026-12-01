@@ -5,6 +5,13 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Fixed: with Fedora's PySide6, the program crashed as it ended after pages
+  had been copied (Ctrl+C in the thumbnails); the clipboard now lets go of
+  them first. This kept 1.38.0 from Copr, and so from the APT repository
+  and Zenodo; this version has all of them.
+
 ## 1.38.0 — 2026-11-30
 
 - The thumbnails take drags: the chosen pages move where they are dropped

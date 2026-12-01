@@ -115,6 +115,8 @@ def main(argv: list[str] | None = None) -> int:
     # La hoja de estilo del alto contraste se quita antes de salir: si Qt la destruye después que la aplicación,
     # el programa puede romperse al terminar (un fallo de segmentación, no siempre).
     app.aboutToQuit.connect(lambda: app.setStyleSheet(""))
+    # (las páginas copiadas, sueltas del portapapeles antes de salir: véase let_go_of_pages)
+    app.aboutToQuit.connect(let_go_of_pages)
     if sys.platform == "darwin":  # (los documentos del Finder y el clic en el Dock: ver appevents.py)
         from . import appevents
 
@@ -236,6 +238,22 @@ def any_window_shown() -> bool:
     from .window import _WINDOWS
 
     return any(w.isVisible() for w in (*_WINDOWS, *_HOSTS))
+
+
+def let_go_of_pages() -> bool:
+    """Before the program ends: the pages copied (paging.copy_pages) let go of by the clipboard. With Fedora's
+    PySide6 (6.11), data of the program's own left on the clipboard made it crash as it ended; the file of the
+    pages stays where it is. Whether there were any."""
+    from PySide6.QtWidgets import QApplication
+
+    from .paging import PAGES_MIME
+
+    board = QApplication.clipboard()
+    data = board.mimeData() if board is not None else None
+    if data is None or not data.hasFormat(PAGES_MIME):
+        return False
+    board.clear()
+    return True
 
 
 def quit_all(windows_only: bool = False) -> bool:

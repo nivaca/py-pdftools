@@ -5,6 +5,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Corregido: con el PySide6 de Fedora, el programa se rompía al terminar
+  si se habían copiado páginas (Ctrl+C en las miniaturas); ahora el
+  portapapeles las suelta antes. Esto dejó la 1.38.0 fuera de Copr, y por
+  eso del repositorio APT y de Zenodo; esta versión los tiene todos.
+
 ## 1.38.0 — 2026-11-30
 
 - Las miniaturas admiten arrastres: las páginas elegidas se mueven adonde

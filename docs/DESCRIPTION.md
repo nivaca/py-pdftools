@@ -3871,6 +3871,19 @@ other files never touches it; a password kept that no longer opens the file
 is forgotten, and the page asks as the first time. GNOME Papers asks for
 passwords in such a page.
 
+The release of those ideas failed on Copr: the tests of copying pages
+passed, and then the process crashed as it ended, in Fedora 45 and in
+rawhide, never on my machine. A container of Fedora 45, with the RPM built
+installed in it, showed it every time, and a script of three lines showed
+why: Fedora's PySide6 (6.11) crashes as the program ends if the clipboard
+still holds data the program put there, while the PySide6 of the project's
+own environment (6.12) does not. It was not only the tests: the RPM, which
+uses Fedora's PySide6, would have crashed on quitting after pages were
+copied. Before ending, the program now takes the pages back from the
+clipboard (the file of them stays where it is), and the tests do as well. On
+Windows, the same tests looked for the cache folder in XDG_CACHE_HOME, while
+there it is LOCALAPPDATA.
+
 Testing
 -------
 
