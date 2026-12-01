@@ -50,8 +50,12 @@ antes de guardarlas (un fallo, un corte de luz), las ofrece de nuevo la próxima
 <b>Nunca</b> apaga las copias. <span class="usual">Al principio: 2 minutos.</span></dd>
 <dt>Seguir funcionando en segundo plano, para abrir antes los documentos</dt>
 <dd>Al cerrar la última ventana, py-pdftools sigue funcionando, con un icono en la bandeja del sistema si la hay,
-y el siguiente documento se abre enseguida. <b>Archivo &gt; Salir</b> lo termina. <span class="usual">Al
-principio: desactivado.</span></dd>
+y el siguiente documento se abre enseguida. <b>Salir</b>, en el menú de la bandeja, lo termina. <span
+class="usual">Al principio: desactivado.</span></dd>
+<dt>Archivo &gt; Salir termina también el programa en segundo plano (y su icono de la bandeja)</dt>
+<dd>Desactivado, <b>Archivo &gt; Salir</b> (<kbd>Ctrl+Q</kbd>) cierra solo las ventanas, y py-pdftools sigue
+esperando en la bandeja; activado, termina también el programa. Necesita el ajuste anterior. <span
+class="usual">Al principio: desactivado.</span></dd>
 <dt>Empezar al iniciar la sesión, en la bandeja del sistema</dt>
 <dd>py-pdftools arranca al iniciar la sesión, sin ventana, y espera en segundo plano, de modo que también el
 primer documento se abre enseguida. Necesita el ajuste anterior, y lo marca. <span class="usual">Al principio:
@@ -211,6 +215,9 @@ instaladores lo traen. Sin él, la opción aparece gris. <span class="usual">Al 
 <dt>Diccionario</dt>
 <dd>El idioma de las palabras. <b>Automático</b> toma el diccionario más cercano al idioma de la interfaz (con el
 país del sistema, si coincide: es_CO). <span class="usual">Al principio: Automático.</span></dd>
+<dt>Mis comentarios</dt>
+<dd>Comentarios que se escriben a menudo, uno por línea (¿Fuente?, Citar la edición…): el clic derecho en una
+página pone uno allí como nota, con <b>Añadir un comentario aquí</b>.</dd>
 <dt>Presión del lápiz</dt>
 <dd>Cómo cuenta la presión del lápiz de una tableta: una vez por dibujo, según su primer trazo; a lo largo de
 cada trazo, cortado en piezas de distinto grosor; o nada. La punta de borrar del lápiz siempre borra. <span
@@ -218,8 +225,9 @@ class="usual">Al principio: una vez por dibujo.</span></dd>
 <dt>Toque del lápiz</dt>
 <dd>Cuánto debe apretar el lápiz: suave, normal o firme. <span class="usual">Al principio: Normal.</span></dd>
 <dt>Botón lateral del lápiz</dt>
-<dd>Lo que hace el botón del costado del lápiz: mueve la página mientras se mantiene apretado, o funciona como
-un clic derecho. <span class="usual">Al principio: mueve la página.</span></dd>
+<dd>Lo que hace el botón del costado del lápiz: mueve la página mientras se mantiene apretado, funciona como
+un clic derecho, o da otra herramienta mientras se mantiene apretado (la goma, Seleccionar, Seleccionar texto o
+Resaltar), y al soltarlo vuelve la del lápiz. <span class="usual">Al principio: mueve la página.</span></dd>
 <dt>Estabilizar el trazo</dt>
 <dd>Una línea más firme para las herramientas A mano alzada y Resaltado a mano alzada, con el ratón o un lápiz:
 la línea sigue al puntero unos píxeles por detrás, como una cuerda de la que se tira, y deja fuera el temblor de
@@ -305,6 +313,9 @@ Normal.</span></dd>
 <dt>Suavizar el texto, Suavizar los gráficos (antialiasing)</dt>
 <dd>Los bordes de las letras y de las líneas, dibujados suaves. Desactivados, salen dentados pero algo más
 rápido. <span class="usual">Al principio: activados.</span></dd>
+<dt>Mostrar las líneas finas de al menos un píxel</dt>
+<dd>Las líneas finísimas de las tablas, los dibujos y los mapas no desaparecen al alejar la página; el archivo
+no cambia. <span class="usual">Al principio: desactivado.</span></dd>
 <dt>Animar el zoom y el desplazamiento con la rueda</dt>
 <dd>El zoom crece o se reduce en unos pocos pasos, y la rueda se desliza, en lugar de saltar. <span
 class="usual">Al principio: activado.</span></dd>

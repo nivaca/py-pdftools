@@ -32,6 +32,8 @@
       <li xml:lang="es">Páginas: etiquetas de página (números romanos, folios, prefijos), encabezados y pies con números Bates, marcas de agua, y páginas movidas, borradas, giradas, insertadas y extraídas</li>
       <li>Impose: booklets, n-up, step and repeat, bleeds, crop marks, sequences and hot folders</li>
       <li xml:lang="es">Imponer: folletos, n-up, paso y repetición, sangrados, marcas de corte, secuencias y carpetas vigiladas</li>
+      <li>Edit PDF: the text and pictures of the pages themselves changed, added, moved, turned or deleted</li>
+      <li xml:lang="es">Editar PDF: el texto y las imágenes de las páginas mismas, cambiados, añadidos, movidos, girados o borrados</li>
       <li>Copies as PDF/A and PDF/X</li>
       <li xml:lang="es">Copias como PDF/A y PDF/X</li>
       <li>A window and a command line in English or Spanish</li>

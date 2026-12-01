@@ -49,7 +49,11 @@ saved (a crash, a power cut), it offers them back the next time the document is 
 copies off. <span class="usual">At first: 2 minutes.</span></dd>
 <dt>Keep running in the background, to open documents faster</dt>
 <dd>When the last window is closed, py-pdftools goes on running, with an icon in the system tray where there
-is one, and the next document opens at once. <b>File &gt; Quit</b> ends it. <span class="usual">At first:
+is one, and the next document opens at once. <b>Quit</b> in the tray's menu ends it. <span class="usual">At
+first: off.</span></dd>
+<dt>File &gt; Quit also ends the program in the background (and its tray icon)</dt>
+<dd>Unticked, <b>File &gt; Quit</b> (<kbd>Ctrl+Q</kbd>) closes the windows only, and py-pdftools goes on
+waiting in the tray; ticked, it ends the program too. It needs the setting above. <span class="usual">At first:
 off.</span></dd>
 <dt>Start at login, in the system tray</dt>
 <dd>py-pdftools starts when you log in, without a window, and waits in the background, so that even the first
@@ -202,6 +206,9 @@ the setting is greyed. <span class="usual">At first: on.</span></dd>
 <dt>Dictionary</dt>
 <dd>The language of the words. <b>Automatic</b> takes the dictionary closest to the language of the interface
 (with the country of the system, if it matches: es_CO). <span class="usual">At first: Automatic.</span></dd>
+<dt>My comments</dt>
+<dd>Comments written often, one on each line (Source?, Cite the edition…): the right click on a page puts one
+there as a note, with <b>Add a comment here</b>.</dd>
 <dt>Pen pressure</dt>
 <dd>How the pressure of a tablet's pen counts: once for each drawing, by its first stroke; along each stroke,
 cut into pieces of different widths; or not at all. The eraser end of the pen always erases. <span
@@ -209,8 +216,9 @@ class="usual">At first: once for each drawing.</span></dd>
 <dt>Pen touch</dt>
 <dd>How hard the pen must press: soft, normal or firm. <span class="usual">At first: Normal.</span></dd>
 <dt>Pen side button</dt>
-<dd>What the button on the side of the pen does: moves the page while it is held, or works as a right click.
-<span class="usual">At first: moves the page.</span></dd>
+<dd>What the button on the side of the pen does: moves the page while it is held, works as a right click, or
+gives another tool while it is held (the eraser, Select, Select text or Highlight), and the pen's own comes back
+when it is let go. <span class="usual">At first: moves the page.</span></dd>
 <dt>Steady the stroke</dt>
 <dd>A steadier line for the tools Freehand and Freehand highlight, with the mouse or a pen: the line follows
 the pointer a few pixels behind it, as a string pulled along, and leaves out the trembling of the hand; the
@@ -291,6 +299,9 @@ class="usual">At first: on.</span></dd>
 <dt>Smooth the text, Smooth the graphics (antialiasing)</dt>
 <dd>The edges of letters and of lines drawn smooth. Off, they are jagged but a little faster. <span
 class="usual">At first: on.</span></dd>
+<dt>Show thin lines at least one pixel wide</dt>
+<dd>The hairlines of tables, drawings and maps don't vanish when the page is zoomed out; the file doesn't
+change. <span class="usual">At first: off.</span></dd>
 <dt>Animate zooming and scrolling with the wheel</dt>
 <dd>The zoom grows or shrinks in a few steps, and the wheel glides, instead of jumping. <span
 class="usual">At first: on.</span></dd>
