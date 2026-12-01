@@ -1,4 +1,4 @@
-# py-pdftools 1.39.1: descripción
+# py-pdftools 1.40.0: descripción
 
 ## Análisis
 
@@ -14,7 +14,7 @@ Por último se incorporó pdf-word-finder, otro programa del autor: dada una lis
 
 ## Diseño
 
-El código de los cuatro programas se copió en un paquete nuevo, que no depende de ellos; los programas antiguos quedan como estaban. Sus motores están en cuatro subpaquetes, `annotate`, `redact`, `pages` e `impose`, y lo que compartían está en `core`: la traducción de la interfaz (`interface.py`, `locale/es.xml`), la configuración, el paso a PDF/A y PDF/X con pdf2iso, el dibujo de páginas en procesos propios y la lectura de listas de páginas. `cli/` reúne las dos líneas de órdenes, y `gui/` la ventana.
+El código de los cuatro programas se copió en un paquete nuevo, que no depende de ellos. Sus motores están en cuatro subpaquetes, `annotate`, `redact`, `pages` e `impose`, y lo que compartían está en `core`: la traducción de la interfaz (`interface.py`, `locale/es.xml`), la configuración, el paso a PDF/A y PDF/X con pdf2iso, el dibujo de páginas en procesos propios y la lectura de listas de páginas. `cli/` reúne las dos líneas de órdenes, y `gui/` la ventana.
 
 Se conservaron las dos bibliotecas. PyMuPDF dibuja las páginas, lee y escribe las anotaciones y censura; pikepdf cambia las etiquetas, los encabezados y pies (como capas que pueden quitarse), el orden de las páginas y la imposición.
 
@@ -24,33 +24,33 @@ Los recuadros de censura son anotaciones de redacción del propio PDF (`/Redact`
 
 ### La ventana al trabajar
 
-Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú de páginas de Foliar; la casilla de la página muestra su etiqueta y acepta una etiqueta o un número. El OCR tiene un gestor de idiomas que descarga o quita los modelos mejores de tesseract. Una herramienta selecciona texto como un editor, un panel (F8) da todos los lugares de un texto y otro (F9) los adjuntos. Archivo, Editar y Ver van en submenús, una paleta (Ctrl+Mayús+P) busca cualquier orden, también por sinónimos, y las barras se configuran como en KDE. Avisos sobre las páginas dicen lo borrado (con Deshacer), adónde fue una copia (con Abrir y Mostrar en la carpeta) y qué trae un documento al abrirse.
+Las miniaturas admiten varias páginas a la vez, en cualquier modo, con el menú de páginas de Foliar, que está también en Editar > Páginas; la casilla de la página muestra su etiqueta y acepta una etiqueta o un número. El OCR tiene un gestor de idiomas que descarga o quita los modelos mejores de tesseract. Una herramienta selecciona texto como un editor, un panel (F8) da todos los lugares de un texto y otro (F9) los adjuntos. Archivo, Editar y Ver van en submenús, una paleta (Ctrl+Mayús+P) busca cualquier orden, también por sinónimos, y las barras se configuran como en KDE. Avisos sobre las páginas dicen lo borrado (con Deshacer), adónde fue una copia y qué trae un documento al abrirse.
 
 ### Moverse por el documento
 
-Los marcadores son un panel común a todos los modos, y allí se editan; Ctrl+B añade uno, y Ver > Ir a lleva al siguiente o al anterior. Se siguen los enlaces y las direcciones escritas en el texto; cada salto queda en un historial (Alt+Izquierda, Alt+Derecha). La vista admite dos páginas lado a lado, más zooms, una lupa, el giro sin tocar el archivo, colores de lectura, márgenes recortados y pantalla completa. Las pestañas pueden verse dos a la vez. Un archivo que otro programa cambia se vuelve a abrir. Las teclas son las de Okular donde hacen lo mismo. Una pestaña con cambios sin guardar lleva un asterisco, y cualquier orden de los menús puede recibir otra tecla en Configuración > Atajos.
+Los marcadores son un panel común a todos los modos, y allí se editan; Ctrl+B añade uno, que se nombra allí, y Ver > Ir a lleva al siguiente o al anterior. Se siguen los enlaces y las direcciones escritas en el texto; cada salto queda en un historial (Alt+Izquierda, Alt+Derecha). La vista admite dos páginas lado a lado, más zooms, una lupa, el giro sin tocar el archivo, colores de lectura, márgenes recortados y pantalla completa. Un archivo que otro programa cambia se vuelve a abrir. Las teclas son las de Okular donde hacen lo mismo. Una pestaña con cambios sin guardar lleva un asterisco, y cualquier orden de los menús puede recibir otra tecla en Configuración > Atajos.
 
 ### Seguridad, formularios y archivos nuevos
 
-Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotación) y quita también las capas apagadas. Archivo > Seguridad > Proteger con contraseñas cifra con AES-256; Firmar digitalmente usa un ID digital (pyHanko), lo crea, puede mostrar una firma a mano, del alto elegido, y valida. El panel Campos de formulario rellena los campos, con las funciones estándar de formato y cálculo hechas en Python, sin JavaScript, y lleva sus datos dentro y fuera. Archivo combina PDF, hace uno de imágenes, lo compara con otro PDF, guarda copias más pequeñas, con otra versión de PDF o con páginas hechas imágenes sin texto, y exporta páginas, imágenes y texto; Foliar divide también por marcadores y por tamaño; la herramienta Enlace dibuja enlaces.
+Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotación) y quita también las capas apagadas. Archivo > Seguridad > Proteger con contraseñas cifra con AES-256; Firmar digitalmente usa un ID digital (pyHanko), lo crea, puede mostrar una firma a mano, del alto elegido, y valida. El panel Campos de formulario rellena los campos, con las funciones estándar de formato y cálculo hechas en Python, sin JavaScript, y lleva sus datos dentro y fuera. Archivo combina PDF, hace uno de imágenes, lo compara con otro PDF, guarda copias más pequeñas, con otra versión de PDF o con páginas hechas imágenes sin texto, y exporta páginas, imágenes y texto; Archivo > Nuevo divide el documento (cada tantas páginas, antes de las elegidas, por marcadores o por tamaño); la herramienta Enlace dibuja enlaces.
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 278 archivos de Python, unas 74 300 líneas (un 15 %, comentarios y explicaciones de funciones), y 4745 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 280 archivos de Python, unas 76 000 líneas (un 15 %, comentarios y explicaciones de funciones), y 4761 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
-Un script copió los módulos y reescribió sus importaciones. Las cuatro traducciones se unieron en un archivo, y de 35 textos con dos traducciones se eligió una, salvo donde el sentido cambiaba (*izquierda* como alineación, *izquierdo* como margen). Las claves que los programas antiguos escriben en un PDF conservan su nombre, para que sus documentos se sigan leyendo.
+Un script copió los módulos y sus importaciones. Las cuatro traducciones se unieron en un archivo, y de 35 textos con dos traducciones se eligió una, salvo donde el sentido cambiaba. Las claves que los programas antiguos escriben en un PDF conservan su nombre, para que sus documentos se sigan leyendo.
 
 ### La línea de órdenes
 
-Los dos analizadores de argumentos se injertaron, sin reescribirlos, en un árbol que da la ayuda, el manual y el completado de bash, fish y zsh; cada orden sigue ejecutándose donde lo hacía.
+Los dos analizadores de argumentos se injertaron, sin reescribirlos, en un árbol que da la ayuda, el manual y el completado de bash, fish y zsh.
 
 ### Las copias de trabajo
 
 Cada cambio del documento lo escribe primero con sus anotaciones, lo cambia con pikepdf y abre el resultado; las anotaciones van con sus páginas. El historial guarda, antes de cada cambio, el archivo, las anotaciones y la página: Deshacer recorre por igual los cambios de las anotaciones y los del documento.
 
-Las copias están en `~/.cache/py-pdftools/work`, no en /tmp (en Fedora, en la memoria); el historial guarda diez cambios.
+Las copias van en `~/.cache/py-pdftools/work`, no en /tmp; el historial guarda diez cambios.
 
 ### pdf2iso, incluido
 
@@ -58,23 +58,27 @@ pdf2iso, que hace las copias PDF/A y PDF/X, es ahora un módulo del paquete (`co
 
 ### Documentos grandes
 
-Varias ideas vienen de PDFCraft y de Calibre. Cada carril tiene varios procesos de dibujo, que arrancan con el programa; una página que tarda más de 20 s o hace caer su proceso se muestra en gris con la causa. Con mucho zoom, la página se dibuja entera a 2048 píxeles a lo sumo, y la parte que se ve, en teselas de 1024. Cada página tiene una huella (`core/pageprint.py`), ajena a la numeración de los objetos. Tras un cambio, al deshacer o al guardar, las páginas con la misma huella no se dibujan otra vez, y las miniaturas pueden guardarse en el disco.
+Varias ideas vienen de PDFCraft y de Calibre. Cada carril tiene varios procesos de dibujo, que arrancan con el programa; una página que tarda más de 20 s o hace caer su proceso se muestra en gris con la causa. Con mucho zoom, la página se dibuja entera a 2048 píxeles a lo sumo, y la parte que se ve, en teselas de 1024. Cada página tiene una huella (`core/pageprint.py`). Tras un cambio, al deshacer o al guardar, las páginas con la misma huella no se dibujan otra vez, y las miniaturas pueden guardarse en el disco.
 
 ### Anotaciones en un archivo aparte
 
-Idea de Skim: las anotaciones pueden guardarse fuera del PDF, en `.libro.pdf.pdfnotes`, oculto (`annotate/sidecar.py`), un XML propio. Las que vinieron del PDF guardan su xref y una huella: al abrir ocultan las del PDF que siguen iguales, y al volver al PDF se cambian allí; las que se le quitaron vuelven exactas: el archivo guarda sus objetos. Guarda también el giro de cada página. Los `.skim` de Skim se importan y se exportan; sus ajustes tienen una pestaña en Configuración.
+Idea de Skim: las anotaciones pueden guardarse fuera del PDF, en `.libro.pdf.pdfnotes`, oculto (`annotate/sidecar.py`), un XML propio. Las que vinieron del PDF guardan su xref y una huella: al abrir ocultan las del PDF que siguen iguales, y al volver al PDF se cambian allí; las que se le quitaron vuelven exactas: el archivo guarda sus objetos. Los `.skim` de Skim se importan y se exportan; sus ajustes tienen una pestaña en Configuración.
 
 ### Pandoc
 
-Pandoc, opcional como tesseract (`core/pandoc.py`), convierte en Word, ODT, EPUB, HTML o LaTeX el informe de anotaciones, el aparato crítico y el texto con sus imágenes; y hace PDF de documentos (Markdown, Word, ODT…) con LuaLaTeX, XeLaTeX o Typst, en una fuente con griego si la hay.
+Pandoc, opcional como tesseract (`core/pandoc.py`), convierte el informe de anotaciones, el aparato crítico y el texto en Word, ODT, EPUB, HTML o LaTeX, y hace PDF de documentos con LuaLaTeX, XeLaTeX o Typst.
 
 ### Motores de dibujo
 
-Como en Okular, las páginas puede dibujarlas MuPDF, PDFium (Qt PDF en Fedora; pypdfium2 en los demás) o Poppler (pdftoppm) (`core/backends.py`). MuPDF quita antes las anotaciones que la ventana dibuja y pasa al otro motor un PDF de esa sola página. El arranque bajó de 510 a 405 ms hasta la primera página.
+Como en Okular, las páginas puede dibujarlas MuPDF, PDFium (Qt PDF en Fedora; pypdfium2 en los demás) o Poppler (pdftoppm) (`core/backends.py`). MuPDF quita antes las anotaciones que la ventana dibuja y pasa al otro motor un PDF de esa sola página.
 
 ### Los programas de fuera
 
-Abierto desde el menú del escritorio, no recibe el PATH que añade la configuración de Fish, Zsh o Bash (como TeX Live en `/opt/texlive`). Al empezar añade las carpetas habituales de TeX Live y las halladas la vez anterior, y en otro hilo pregunta su PATH a cada intérprete instalado (`core/searchpath.py`).
+Abierto desde el menú del escritorio, no recibe el PATH de la configuración de Fish, Zsh o Bash (TeX Live en `/opt/texlive`): añade las carpetas habituales y, en otro hilo, pregunta su PATH a cada intérprete (`core/searchpath.py`).
+
+### Editar el contenido
+
+Como en PDFCraft, cuyo código se portó: un objeto se mueve con su propio ámbito (el q … Q que no dibuja otra cosa) y sus recortes. El texto se reescribe en el flujo de contenido con su propia fuente, codificada de nuevo por su ToUnicode y sus glifos (`core/pdffont.py`, `core/textedit.py`), solo en las líneas que cambian y sin pasar de los márgenes; lo que la fuente no tiene va en una de las 14 estándar.
 
 ### OCR
 
