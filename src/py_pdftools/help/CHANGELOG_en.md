@@ -5,6 +5,12 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- A document opened in place of another no longer hides and shows the
+  thumbnails for a moment: the view changed width twice, and on Windows a
+  fit could be redone after a zoom set by hand.
+
 ## 1.41.0 — 2026-12-01
 
 - Several bookmarks can be chosen at once (Shift+click, Ctrl+click, Ctrl+A

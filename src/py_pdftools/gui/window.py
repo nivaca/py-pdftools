@@ -2928,8 +2928,14 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             self.start.refresh()
         self.start.setVisible(wanted)
         self.canvas.setVisible(not wanted)
-        # Sin documento no hay páginas que mostrar: las miniaturas se ocultan (el ajuste de F7 no cambia)
-        self.thumbs_box.setVisible(not wanted and self.a_thumbs.isChecked())
+        # Sin documento no hay páginas que mostrar: las miniaturas se ocultan (el ajuste de F7 no cambia). Se
+        # ocultan después, si sigue sin haberlo: un documento que reemplaza a otro deja la ventana un instante
+        # sin ninguno, y ocultarlas y mostrarlas de nuevo cambiaba dos veces el ancho de la vista (un ajuste
+        # rehecho a destiempo, en Windows)
+        if wanted:
+            QTimer.singleShot(0, self._thumbs_for_start)
+        else:
+            self.thumbs_box.setVisible(self.a_thumbs.isChecked())
         # En una pestaña, el foco se queda dentro de ella (no en la ventana de pestañas, adonde no llegan sus teclas)
         if self.host is not None:
             side = self.host.side_of(self)
@@ -5261,6 +5267,14 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
     def refresh_captions(self):
         """The captions of the thumbnails as the labels are now (see _label_pages)."""
         self._label_pages()
+
+    def _thumbs_for_start(self):
+        """The thumbnails hidden, if the start screen is still shown (see show_start)."""
+        try:
+            if not self.start.isHidden():
+                self.thumbs_box.setVisible(False)
+        except RuntimeError:  # (the window was closed meanwhile)
+            pass
 
     def show_thumbnails(self, on: bool):
         """Show or hide the thumbnails of the pages (View menu)."""

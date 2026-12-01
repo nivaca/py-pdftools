@@ -87,7 +87,10 @@ def test_the_list_cleared_by_its_button(window, tmp_path, monkeypatch):
 def test_no_thumbnails_over_the_start_screen(window, tmp_path):
     """The panel of thumbnails is hidden while the start screen shows, and back with a document; F7 keeps its
     setting."""
+    from PySide6.QtWidgets import QApplication
+
     window.show_start()
+    QApplication.processEvents()  # (hidden a moment later: a document that replaces another doesn't hide them)
     assert window.start.isVisibleTo(window) and not window.thumbs_box.isVisibleTo(window)
     assert window.a_thumbs.isChecked()
     # (F7 sin documento: el ajuste cambia, el panel sigue oculto)
@@ -142,3 +145,27 @@ def test_the_tasks_offered(window, monkeypatch):
     assert not start.task_buttons["a_scan"].isEnabled()
     w.a_scan.setEnabled(True)
     assert start.task_buttons["a_scan"].isEnabled()
+
+
+def test_a_document_replaced_keeps_the_thumbnails(window, tmp_path):
+    """A document opened in place of another leaves the window a moment with none: the thumbnails stay, so the
+    width of the view doesn't change twice (a fit redone late changed the zoom set after it, on Windows)."""
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtWidgets import QApplication
+
+    assert window.open_path(made(tmp_path / "a.pdf"))
+    QApplication.processEvents()
+    hidden = []
+
+    class Watch(QObject):
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.Hide:
+                hidden.append(1)
+            return False
+
+    watch = Watch()
+    window.thumbs_box.installEventFilter(watch)
+    assert window.open_path(made(tmp_path / "b.pdf"))
+    QApplication.processEvents()
+    window.thumbs_box.removeEventFilter(watch)
+    assert not hidden and window.thumbs_box.isVisibleTo(window)

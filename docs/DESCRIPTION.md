@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-seven stages.
+I explain how it was made, in a hundred and forty-eight stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4384,6 +4384,23 @@ canvas scrolls it itself in both cases. A touchpad at a speed other than
 100 % keeps the fractions of a pixel for the next movement, so that slow
 fingers still move the page. None of the three makes the pages drawn
 again.
+
+148. A zoom undone on Windows
+-----------------------------
+
+After 1.40.0 one test failed on GitHub's Windows runner only, every time:
+the zoom set to 250 % came back as a page fitted. It passed on Linux, also
+with the whole suite in one process, as the runner has it. To find the
+change that did it, the Windows tests ran on four throwaway branches at
+once, at four points between the last version that passed and the first
+that failed; the first passed and the second failed, and between them
+there was one change: the start screen hiding the thumbnails. A document
+opened in place of another leaves the window a moment with none, so the
+thumbnails were hidden and shown again, and the view changed width twice;
+on the slower runner the second resize came after the zoom was set, and
+redid the fit. Now the thumbnails are hidden only once the event is over,
+and only if the window still has no document; a document replaced never
+touches them, as a test checks with the panel watched for being hidden.
 
 Testing
 -------
