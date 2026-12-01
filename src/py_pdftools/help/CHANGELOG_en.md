@@ -34,6 +34,9 @@ Debian package, the RPM, the wheel and the source, are on
   word too long is broken, and a text that would run below the lowest text
   of the page is not written. A letter a font's subset left out (pdfTeX
   lists widths for them) is no longer drawn as nothing.
+- A new bookmark (Ctrl+B) is named in the panel Bookmarks, not in a
+  dialog: the panel opens with it, its title ready to be written; Enter
+  keeps it, Escape keeps the page's.
 
 ## 1.39.1 — 2026-12-01
 

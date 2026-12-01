@@ -1024,12 +1024,30 @@ def test_bookmark_keys_as_in_okular(window, monkeypatch):
         visited.append(window.page)
     assert visited[-2:] == [1, 3] and not window.go_bookmark(1)
     assert window.go_bookmark(-1) and window.page == 1
-    from PySide6.QtWidgets import QInputDialog
+    # En el panel, no en un diálogo: el panel se abre con el nuevo, su título listo para escribir
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QLineEdit
 
-    monkeypatch.setattr(QInputDialog, "getText", lambda *a, **k: ("Here", True))
+    window.show()
     window.show_page(5)
     window.a_add_bookmark.trigger()
+    QApplication.processEvents()
+    tree = window.outline_tree
+    assert window.outline_dock.isVisible() and tree.state() == tree.State.EditingState
+    field = tree.findChild(QLineEdit)
+    field.setText("Here")
+    QTest.keyClick(field, Qt.Key.Key_Return)
+    QApplication.processEvents()
     assert (1, "Here") in titles(window) or (2, "Here") in titles(window)
+    # Escape: se queda con el título propuesto, el de la página
+    window.show_page(2)
+    window.a_add_bookmark.trigger()
+    QApplication.processEvents()
+    QTest.keyClick(tree.findChild(QLineEdit), Qt.Key.Key_Escape)
+    QApplication.processEvents()
+    QApplication.processEvents()
+    assert any(title == "Page 3" for _, title in titles(window))
 
 
 def test_trimmed_margins(tmp_path, monkeypatch):

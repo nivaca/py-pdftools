@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and thirty-seven stages.
+I explain how it was made, in a hundred and thirty-eight stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4237,6 +4237,18 @@ code of a subset its width, even those of the letters it left out: "T" was
 taken as present in Computer Modern and drawn as nothing. A simple font's
 glyph is now looked up in its embedded program too, by its name in the
 font's encoding, and only an outline counts.
+
+138. Bookmarks named in their panel
+-----------------------------------
+
+Ctrl+B asked for a bookmark's title in a small dialog, away from the
+bookmarks themselves, though the panel already renamed them in place. Now
+the panel opens with the new bookmark after the one chosen, its title (the
+page's, to begin with) open for writing in the tree. The bookmark is
+written into the document when the title is closed, whether by Enter or by
+Escape, which keeps the title proposed, so that adding and naming is one
+step of the history. The page's label is read from the page shown, not from
+the field of the page number, which may not have caught up yet.
 
 Testing
 -------

@@ -18,7 +18,7 @@ import os
 from collections import Counter
 
 import pymupdf
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu, QMessageBox, QToolButton,
@@ -59,6 +59,8 @@ class OutlineMixin:
         tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tree.customContextMenuRequested.connect(self._outline_menu)
         tree.itemChanged.connect(self._outline_renamed)
+        # (un marcador nuevo se escribe al cerrar su título, también con Escape: véase add_bookmark)
+        tree.itemDelegate().closeEditor.connect(self._outline_editor_closed)
         from .emptyhint import EmptyHint
 
         # (sin marcadores: cómo hacerlos, en lugar de un árbol en blanco)
@@ -94,7 +96,7 @@ class OutlineMixin:
         self.a_outline.setShortcut(QKeySequence("F12"))  # (F5 is Revert)
         self.a_outline.setToolTip(tr("The bookmarks of the document (its outline), to go to its parts"))
         # Añadir uno (Ctrl+B, como en Okular) e ir al siguiente o al anterior, desde el menú Ver > Ir a.
-        self.a_add_bookmark = QAction(tr("Add a bookmark here…"), self, shortcut=QKeySequence("Ctrl+B"))
+        self.a_add_bookmark = QAction(tr("Add a bookmark here"), self, shortcut=QKeySequence("Ctrl+B"))
         self.a_add_bookmark.setToolTip(tr("A bookmark of the place shown, in the panel Bookmarks"))
         self.a_add_bookmark.triggered.connect(lambda: self.add_bookmark())
         self.a_next_bookmark = QAction(tr("Next bookmark"), self)
@@ -355,7 +357,7 @@ class OutlineMixin:
             tree.setCurrentItem(item)
         menu = QMenu(self)
         has = item is not None
-        menu.addAction(tr("Add a bookmark here…"), self.add_bookmark).setEnabled(self.doc is not None)
+        menu.addAction(tr("Add a bookmark here"), self.add_bookmark).setEnabled(self.doc is not None)
         menu.addSeparator()
         menu.addAction(tr("Rename"), self.rename_bookmark).setEnabled(has)
         menu.addAction(tr("Point it here"), self.point_bookmark_here).setEnabled(has)
@@ -406,28 +408,73 @@ class OutlineMixin:
             return 0.0
         return max(0.0, page.mapFromScene(self.canvas.mapToScene(0, 0)).y())
 
+    _new_bookmark = None  # (the bookmark added whose title is being written in the panel)
+
     def add_bookmark(self, title: str | None = None) -> bool:
-        """A bookmark of the place shown, after the one chosen (at its level), or at the end."""
+        """A bookmark of the place shown, after the one chosen (at its level), or at the end. Without TITLE, the
+        panel Bookmarks opens with the new one, its title ready to be written there (Enter keeps it; Escape keeps
+        the one proposed, the page's); it is written into the document when its title is closed."""
         if self.doc is None:
             return False
-        if title is None:
-            title, ok = QInputDialog.getText(self, tr("Add a bookmark"), tr("Its title:"),
-                                             text=tr("Page {page}", page=self.a_page_number.text_shown or self.page + 1))
-            if not ok or not title.strip():
-                return False
-        item = QTreeWidgetItem([title.strip(), ""])
+        self._finish_new_bookmark()  # (otro a medio escribir, antes)
+        # (la etiqueta de la página mostrada, si tiene una; si no, su número)
+        labels = self.page_labels() if hasattr(self, "page_labels") else []
+        shown = (labels[self.page] if 0 <= self.page < len(labels) else "") or str(self.page + 1)
+        proposed = tr("Page {page}", page=shown)
+        item = QTreeWidgetItem([(title or proposed).strip(), shown])
+        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
         item.setData(0, PAGE, self.page)
         item.setData(0, TOP, self._view_top())
         item.setData(0, DEST, {})
+        if title is None:
+            self.outline_filter.clear()  # (que el nuevo no quede oculto por lo buscado)
         chosen = self.outline_tree.currentItem()
-        if chosen is not None and chosen.parent() is not None:
-            parent = chosen.parent()
-            parent.insertChild(parent.indexOfChild(chosen) + 1, item)
-        elif chosen is not None:
-            self.outline_tree.insertTopLevelItem(self.outline_tree.indexOfTopLevelItem(chosen) + 1, item)
-        else:
-            self.outline_tree.addTopLevelItem(item)
-        self.outline_tree.setCurrentItem(item)
+        self.outline_tree.blockSignals(True)
+        try:
+            if chosen is not None and chosen.parent() is not None:
+                parent = chosen.parent()
+                parent.insertChild(parent.indexOfChild(chosen) + 1, item)
+            elif chosen is not None:
+                self.outline_tree.insertTopLevelItem(self.outline_tree.indexOfTopLevelItem(chosen) + 1, item)
+            else:
+                self.outline_tree.addTopLevelItem(item)
+            self.outline_tree.setCurrentItem(item)
+        finally:
+            self.outline_tree.blockSignals(False)
+        if title is not None:
+            return self.write_outline(message=tr("Bookmark added"))
+        # En el panel: el marcador nuevo, con su título listo para escribir
+        self.outline_dock.show()
+        self.outline_dock.raise_()
+        self.outline_empty.check()
+        self.outline_tree.scrollToItem(item)
+        self._new_bookmark = (item, proposed)
+        self.outline_tree.setFocus()
+        self.outline_tree.editItem(item, 0)
+        self.status(tr("Write the title of the bookmark; Enter keeps it"))
+        return True
+
+    def _outline_editor_closed(self, *_):
+        # Escape, o Intro sin cambiar el título: el marcador nuevo se escribe igual (después, fuera de la señal)
+        if self._new_bookmark is not None:
+            QTimer.singleShot(0, self._finish_new_bookmark)
+
+    def _finish_new_bookmark(self) -> bool:
+        """The bookmark added in the panel, written into the document with the title it has (the one proposed,
+        if it was left empty)."""
+        pending, self._new_bookmark = self._new_bookmark, None
+        if pending is None:
+            return False
+        item, proposed = pending
+        try:
+            if not item.text(0).strip():
+                self.outline_tree.blockSignals(True)
+                try:
+                    item.setText(0, proposed)
+                finally:
+                    self.outline_tree.blockSignals(False)
+        except RuntimeError:  # (the panel was filled again meanwhile: the item is gone)
+            return False
         return self.write_outline(message=tr("Bookmark added"))
 
     def _set_item(self, item: QTreeWidgetItem, values: dict):
@@ -445,6 +492,9 @@ class OutlineMixin:
             self.outline_tree.editItem(item, 0)
 
     def _outline_renamed(self, item: QTreeWidgetItem, column: int):
+        if self._new_bookmark is not None and item is self._new_bookmark[0]:
+            self._finish_new_bookmark()  # (el título del nuevo: se escribe como marcador añadido)
+            return
         if column == 0 and item.text(0).strip():
             self.write_outline(message=tr("Bookmark renamed"))
 

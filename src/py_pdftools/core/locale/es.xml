@@ -10805,12 +10805,8 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Primer nivel</tr>
   </text>
   <text>
-    <en>Add a bookmark</en>
-    <tr>Añadir un marcador</tr>
-  </text>
-  <text>
-    <en>Add a bookmark here…</en>
-    <tr>Añadir un marcador aquí…</tr>
+    <en>Add a bookmark here</en>
+    <tr>Añadir un marcador aquí</tr>
   </text>
   <text>
     <en>Bookmark added</en>
@@ -19195,5 +19191,9 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>The text doesn't fit above the lowest text of the page: shorten it, or make it smaller</en>
     <tr>El texto no cabe por encima del texto más bajo de la página: acórtelo o hágalo más pequeño</tr>
+  </text>
+  <text>
+    <en>Write the title of the bookmark; Enter keeps it</en>
+    <tr>Escriba el título del marcador; Intro lo conserva</tr>
   </text>
 </interface>

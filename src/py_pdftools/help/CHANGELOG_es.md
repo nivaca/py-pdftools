@@ -37,6 +37,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   bajaría más allá del texto más bajo de la página no se escribe. Una letra
   que el subconjunto de una fuente dejó fuera (pdfTeX le da anchura) ya no
   se dibuja como nada.
+- Un marcador nuevo (Ctrl+B) se nombra en el panel Marcadores, no en un
+  diálogo: el panel se abre con él, su título listo para escribirse; Intro
+  lo conserva, Escape conserva el de la página.
 
 ## 1.39.1 — 2026-12-01
 
