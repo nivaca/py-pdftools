@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and twenty-six stages.
+I explain how it was made, in a hundred and thirty-four stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4100,6 +4100,34 @@ the test's own fault: its event gave as its place in the window the place in
 the view, and the view sits under the toolbars, 49 pixels down; macOS,
 unlike Linux, places the event by the first. The test now gives each place
 as Qt means it. Only a run on GitHub's Macs can say whether that was all.
+
+134. Installers only when wanted
+--------------------------------
+
+Until 1.39.1 every tag started the workflow that makes the installer for
+Windows and the disk image for macOS. Each run took half an hour or more,
+GitHub often had no Mac free, and most versions changed nothing that
+needed a new installer on those systems. Since December 2026 they are made
+only for the versions I choose: `tools/release.py --installers` starts the
+workflow on the tag of a release that lacks them, waits for it, and signs
+what it makes, as before. The tag starts nothing now, and the README and
+the manuals say that the installers come with some versions only, and
+what to do when a release has none: take those of the latest release that
+has them, or install from the source with the scripts of its ZIP.
+
+The last run of the old kind still showed two failures. On Windows, the
+copy for a small screen was never saved: MuPDF's DocumentWriter kept its
+file open after `close()`, and Windows refuses to move a file held open.
+The copy is now written in memory, then to a temporary file put in place
+with the module that retries on Windows. On macOS the pinch test was still
+off, 51 pixels this time, so the cause of the last stage was not the one.
+Reading Qt's source showed it: on macOS Qt turns the touchpad's native
+zoom into its own pinch gesture, whose centre point is set only when the
+gesture begins, and in the view's coordinates, while the program read it
+as a place on the screen. Where the fingers are at each step is in the
+gesture's hot spot, on the screen, and that is what the program reads now
+on macOS. Touch screens elsewhere keep the centre point, which there is on
+the screen.
 
 Testing
 -------

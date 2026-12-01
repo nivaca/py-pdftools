@@ -224,6 +224,12 @@ the first page), with these files:
 \texttt{SHA256SUMS-installers} does the same for the installers of Windows
 and macOS, which are made apart.
 
+\noindent The installer for Windows and the disk image for macOS come only
+with some versions: they are made when a version is worth them, not with
+each one. If a release lacks them, take those of the latest release that
+has them, or install the version from its source, with the scripts of its
+ZIP (section~\ref{sec:installers}).
+
 \subsection{Windows}
 
 \index{macos and windows@macOS and Windows}\index{smartscreen@SmartScreen}%
@@ -303,6 +309,7 @@ $ ./py-pdftools-*-x86_64.AppImage impose booklet book.pdf
 \end{verbatim}
 
 \subsection{The installers (Linux, macOS, Windows)}
+\label{sec:installers}
 
 They need Python 3.14 or later. From the folder of the source (the ZIP):
 

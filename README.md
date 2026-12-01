@@ -133,6 +133,12 @@ with these files:
     SHA256SUMS-installers, and its .asc     the same, of the installers for Windows and macOS
     RPM-GPG-KEY-py-pdftools                 the key that signs them all
 
+The installer for Windows and the disk image for macOS come only with some
+versions: they are made when a version is worth them, not with each one.
+If a release lacks them, take those of the latest release that has them,
+or install from the source of the version, with the scripts of its ZIP
+(*With the installers*, below).
+
 Every file, and the tag of the version, is signed with the same key. To
 check a download, import the key once, then check the file's signature and
 its checksum:

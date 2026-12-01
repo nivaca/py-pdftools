@@ -136,6 +136,12 @@ con estos archivos:
     SHA256SUMS-installers, y su .asc        lo mismo, de los instaladores de Windows y macOS
     RPM-GPG-KEY-py-pdftools                 la clave que los firma todos
 
+El instalador para Windows y la imagen de disco para macOS vienen solo con
+algunas versiones: se hacen cuando una versión lo amerita, no con cada una.
+Si a una publicación le faltan, sirven los de la última que los tenga; o
+se instala desde el código de la versión, con los guiones de su ZIP (*Con
+los instaladores*, más abajo).
+
 Cada archivo, y la etiqueta de la versión, se firman con la misma clave.
 Para comprobar una descarga, se importa la clave una vez y luego se
 comprueban la firma del archivo y su suma:
