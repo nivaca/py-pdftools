@@ -5,7 +5,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.41.0 — 2026-12-01
 
 - Pueden elegirse varios marcadores a la vez (Mayús+clic, Ctrl+clic,
   Ctrl+A o Elegir todos los marcadores en el panel), y borrarse, moverse,
