@@ -2599,6 +2599,18 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
             from .toolbars import ButtonTips
 
             self._button_tips = ButtonTips(self)
+        if not hasattr(self, "_button_drag"):
+            from .toolbars import ButtonDrag
+
+            self._button_drag = ButtonDrag(self)  # (Mayús y arrastrar: los botones se mueven entre barras)
+        for bar in self.editable_bars():
+            bar.setAcceptDrops(True)
+            bar.removeEventFilter(self._button_drag)
+            bar.installEventFilter(self._button_drag)
+            for button in bar.findChildren(QToolButton):
+                if button.defaultAction() is not None:
+                    button.removeEventFilter(self._button_drag)
+                    button.installEventFilter(self._button_drag)
         for bar in self.toolbars():
             for button in bar.findChildren(QToolButton):
                 if button.defaultAction() is not None:

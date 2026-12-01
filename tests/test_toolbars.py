@@ -359,3 +359,53 @@ def test_reset_the_toolbars(window, app, monkeypatch):
     app.processEvents()
     assert top_rows(w)[0] == NEW and bar(w, "zoom").isVisible()
     assert w.attach_dock.isVisible() and w.dockWidgetArea(w.attach_dock) == Qt.DockWidgetArea.RightDockWidgetArea
+
+
+def test_buttons_moved_with_shift_and_a_drag(tmp_path, monkeypatch):
+    """Shift and a drag on a toolbar button move it, in its toolbar or to another (a line marks where), and off
+    every toolbar remove it; kept as Customize the toolbars keeps it (Xournal++)."""
+    from PySide6.QtCore import QMimeData, QPointF, Qt
+    from PySide6.QtGui import QDrag, QDropEvent
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.toolbars import BUTTON_MIME
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    w = MainWindow()
+    w.resize(1400, 800)
+    w.show()
+    QApplication.processEvents()
+    try:
+        drag = w._button_drag
+        bars = [b for b in w.editable_bars() if b.isVisible() and len(drag.entries(b)) >= 3]
+        a, b = bars[0], bars[1]
+        names_a = [n for _x, n in drag.entries(a)]
+        first = names_a[0]
+        # In its own toolbar, to the end
+        assert drag.move(a, first, a, len(names_a))
+        assert [n for _x, n in drag.entries(a)] == names_a[1:] + [first]
+        # To another toolbar, at its start
+        assert drag.move(a, first, b, 0)
+        assert drag.entries(b)[0][1] == first and first not in [n for _x, n in drag.entries(a)]
+        assert first in w.toolbar_layout()["bars"][b.objectName()]  # (kept)
+        # A drop on a toolbar: the line shows, then the move
+        QApplication.processEvents()  # (the toolbar laid out again after the move)
+        button = b.widgetForAction(drag.entries(b)[1][0])
+        data = QMimeData()
+        data.setData(BUTTON_MIME, f"{b.objectName()}\n{first}".encode())
+        spot = QPointF(button.geometry().right() - 1, button.geometry().center().y())
+        drop = QDropEvent(spot, Qt.DropAction.MoveAction, data, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+        assert drag.eventFilter(b, drop)
+        QApplication.processEvents()
+        assert [n for _x, n in drag.entries(b)][1] == first  # (after the second button: now second itself)
+        # Off every toolbar: removed
+        target = b.widgetForAction(drag.entries(b)[1][0])
+        monkeypatch.setattr(QDrag, "exec", lambda self, *x: Qt.DropAction.IgnoreAction)
+        assert drag.drag(target) == "removed"
+        assert first not in [n for _x, n in drag.entries(b)]
+        assert drag.mark is None
+    finally:
+        w.close()

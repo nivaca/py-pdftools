@@ -3925,6 +3925,16 @@ swap. The side button pressed by itself, without the tip, is taken, so that
 it opens no menu. I could check it only with events made in the tests, not
 with a tablet.
 
+The second idea from Xournal++: arranging the toolbars on themselves, not
+only in the dialog. Shift and a drag on a button move it, in its toolbar or
+to another, with a line where it would go; dropped off every toolbar, it
+leaves its own. A plain drag would have clashed with a click, and Alt with
+KDE, where Alt or Meta and a drag move the whole window. The move goes
+through the same layout as the dialog, so it is kept, and Reset the toolbars
+undoes it. A flag that told whether the drag ended on a toolbar was left set
+by one drag for the next, which then thought it had landed; the test of
+removing a button found it.
+
 Testing
 -------
 

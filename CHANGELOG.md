@@ -19,6 +19,9 @@ Debian package, the RPM, the wheel and the source, are on
 - The pen's side button can be a tool while it is held: the eraser,
   Select, Select text or Highlight (Settings > Annotations > Pen side
   button).
+- Toolbar buttons are moved on the toolbars themselves: Shift and a drag
+  move a button, in its toolbar or to another; dropped off every toolbar,
+  it leaves its toolbar.
 
 ## 1.38.1 — 2026-11-30
 

@@ -19,6 +19,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - El botón lateral del lápiz puede ser una herramienta mientras se mantiene
   apretado: la goma, Seleccionar, Seleccionar texto o Resaltar
   (Configuración > Anotaciones > Botón lateral del lápiz).
+- Los botones de las barras se mueven sobre las barras mismas: Mayús y un
+  arrastre mueven un botón, en su barra o a otra; soltado fuera de toda
+  barra, deja la suya.
 
 ## 1.38.1 — 2026-11-30
 

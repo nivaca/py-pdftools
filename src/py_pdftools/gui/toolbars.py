@@ -96,6 +96,174 @@ class ButtonTips(QObject):
         return False
 
 
+BUTTON_MIME = "application/x-py-pdftools-toolbar-button"  # (the name of the action dragged)
+
+
+class ButtonDrag(QObject):
+    """Shift and a drag on a button of a toolbar moves it, in that toolbar or to another, as Xournal++ lets the
+    toolbars be arranged on themselves; dropped off every toolbar, it leaves it. A line marks where it goes. (Not
+    Alt: in KDE, Alt or Meta and a drag move the whole window.)"""
+
+    def __init__(self, win):
+        super().__init__(win)
+        self.win = win
+        self._press = None  # (the button pressed with Shift, and where)
+        self.mark = None  # (the line where the button would go: a QFrame on the toolbar)
+
+    # ---- the buttons: the drag starts
+
+    def eventFilter(self, obj, event):
+        kind = event.type()
+        if isinstance(obj, QToolBar):
+            return self._bar_event(obj, event)
+        if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton \
+                and event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            self._press = (obj, event.position())
+            return True  # (Shift and a press: the button isn't run)
+        if kind == QEvent.Type.MouseMove and self._press is not None and self._press[0] is obj:
+            from PySide6.QtWidgets import QApplication
+
+            if (event.position() - self._press[1]).manhattanLength() >= QApplication.startDragDistance():
+                self._press = None
+                self.drag(obj)
+            return True
+        if kind == QEvent.Type.MouseButtonRelease and self._press is not None and self._press[0] is obj:
+            self._press = None
+            return True
+        return False
+
+    def drag(self, button: QToolButton) -> str:
+        """BUTTON dragged; what became of it: 'moved', 'removed' or '' (dropped where it was)."""
+        from PySide6.QtCore import QMimeData
+        from PySide6.QtGui import QDrag
+
+        act = button.defaultAction()
+        bar = button.parentWidget()
+        name = self.win.action_names().get(id(act)) if act is not None else None
+        if name is None or not isinstance(bar, QToolBar):
+            return ""
+        drag = QDrag(button)
+        data = QMimeData()  # (de QDrag, que lo borra al terminar)
+        data.setData(BUTTON_MIME, f"{bar.objectName()}\n{name}".encode())
+        drag.setMimeData(data)
+        drag.setPixmap(button.grab())
+        self._dropped = None  # (set by a drop on a toolbar, during this drag)
+        done = drag.exec(Qt.DropAction.MoveAction)
+        if done == Qt.DropAction.IgnoreAction and self._dropped is None:
+            # (soltado fuera de toda barra: el botón deja la suya)
+            return "removed" if self.move(bar, name, None, 0) else ""
+        dropped, self._dropped = self._dropped, None
+        return "moved" if dropped else ""
+
+    _dropped = None
+
+    # ---- the toolbars: where it goes
+
+    def _bar_event(self, bar: QToolBar, event) -> bool:
+        kind = event.type()
+        if kind in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
+            if not event.mimeData().hasFormat(BUTTON_MIME):
+                return False
+            event.acceptProposedAction()
+            self._show_mark(bar, self.index_at(bar, event.position().toPoint()))
+            return True
+        if kind == QEvent.Type.DragLeave:
+            self._hide_mark()
+            return False
+        if kind == QEvent.Type.Drop and event.mimeData().hasFormat(BUTTON_MIME):
+            self._hide_mark()
+            source, name = bytes(event.mimeData().data(BUTTON_MIME)).decode().split("\n", 1)
+            src = next((b for b in self.win.editable_bars() if b.objectName() == source), None)
+            index = self.index_at(bar, event.position().toPoint())
+            event.acceptProposedAction()
+            self._dropped = True
+            # (después del soltar: la barra se rehace, y con ella el botón que se arrastraba)
+            QTimer.singleShot(0, lambda: self.move(src, name, bar, index))
+            return True
+        return False
+
+    def entries(self, bar: QToolBar) -> list[tuple[QAction, str]]:
+        """The actions of BAR kept in its layout, with their names (separators and spacers too)."""
+        names = self.win.action_names()
+        out = []
+        for a in bar.actions():
+            if a.isSeparator():
+                out.append((a, SEPARATOR))
+            elif a.objectName() == SPACER_NAME:
+                out.append((a, SPACER))
+            elif id(a) in names:
+                out.append((a, names[id(a)]))
+        return out
+
+    def index_at(self, bar: QToolBar, pos) -> int:
+        """Where in BAR's list (see entries) something dropped at POS goes: before the first button whose middle
+        is past POS."""
+        across = bar.orientation() == Qt.Orientation.Horizontal
+        for i, (act, _name) in enumerate(self.entries(bar)):
+            w = bar.widgetForAction(act)
+            if w is None or not w.isVisible():
+                continue
+            middle = w.geometry().center()
+            if (pos.x() < middle.x()) if across else (pos.y() < middle.y()):
+                return i
+        return len(self.entries(bar))
+
+    def move(self, source: QToolBar | None, name: str, target: QToolBar | None, index: int) -> bool:
+        """The button NAME out of SOURCE and into TARGET at INDEX (None: only out), kept as the dialog keeps it."""
+        win = self.win
+        layout = win.toolbar_layout()
+        lists = {b.objectName(): [n for _a, n in self.entries(b)] for b in win.editable_bars()}
+        if source is not None:
+            ids = lists[source.objectName()]
+            if name not in ids:
+                return False
+            at = ids.index(name)
+            ids.pop(at)
+            if target is source and at < index:
+                index -= 1  # (later in the same toolbar: one place less, now that it left)
+            layout["bars"][source.objectName()] = ids
+        if target is not None:
+            ids = lists[target.objectName()] if target is not source else layout["bars"][target.objectName()]
+            if name in ids and target is not source:
+                return False  # (already there)
+            ids.insert(max(0, min(index, len(ids))), name)
+            layout["bars"][target.objectName()] = ids
+        win.apply_toolbar_layout(layout)
+        win.schedule_pack()
+        return True
+
+    def _show_mark(self, bar: QToolBar, index: int):
+        from PySide6.QtWidgets import QFrame
+
+        if self.mark is None or self.mark.parentWidget() is not bar:
+            self._hide_mark()
+            self.mark = QFrame(bar)
+            self.mark.setStyleSheet("background: palette(highlight);")
+        across = bar.orientation() == Qt.Orientation.Horizontal
+        # (la raya, antes del botón de INDEX; tras el último, si INDEX es el final)
+        shown = [bar.widgetForAction(a) for a, _n in self.entries(bar)]
+        if index < len(shown) and shown[index] is not None:
+            g = shown[index].geometry()
+            edge = g.left() if across else g.top()
+        elif any(w is not None for w in shown):
+            g = [w for w in shown if w is not None][-1].geometry()
+            edge = g.right() + 1 if across else g.bottom() + 1
+        else:
+            edge = 4
+        if across:
+            self.mark.setGeometry(edge - 1, 2, 3, bar.height() - 4)
+        else:
+            self.mark.setGeometry(2, edge - 1, bar.width() - 4, 3)
+        self.mark.show()
+        self.mark.raise_()
+
+    def _hide_mark(self):
+        if self.mark is not None:
+            self.mark.hide()
+            self.mark.deleteLater()
+            self.mark = None
+
+
 def add_spacer(bar: QToolBar) -> QAction:
     """An expanding spacer at the end of BAR."""
     space = QWidget(bar)
