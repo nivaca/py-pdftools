@@ -1177,11 +1177,15 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_next = self._action(m, tr("Next page"), lambda: self.turn_page(1),
                                    [QKeySequence("PgDown")])
         # (Page Down sigue siendo la página siguiente; estas bajan o suben lo que se ve, menos un trozo)
-        self.a_screen_down = self._action(m, tr("Down a screen"), lambda: self.canvas.scroll_screen(True),
+        self.a_screen_down = self._action(m, tr("Down a screen"),
+                                          lambda: self.column_step(1) if self._read_columns
+                                          else self.canvas.scroll_screen(True),
                                           "Shift+PgDown",
                                           tip=tr("Down the height of the window, keeping in sight the last "
                                                  "lines (how many: Settings > Documents)"))
-        self.a_screen_up = self._action(m, tr("Up a screen"), lambda: self.canvas.scroll_screen(False),
+        self.a_screen_up = self._action(m, tr("Up a screen"),
+                                        lambda: self.column_step(-1) if self._read_columns
+                                        else self.canvas.scroll_screen(False),
                                         "Shift+PgUp")
         self.a_first = self._action(m, tr("First page"), lambda: self.show_page(0), "Ctrl+Home")
         self.a_last = self._action(m, tr("Last page"), lambda: self.show_page(self.count - 1), "Ctrl+End")
@@ -1233,6 +1237,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.a_fit = self._action(m, tr("Fit page"), lambda: self._fit("page"), "Ctrl+0")
         self.a_fit_width = self._action(m, tr("Fit width"), lambda: self._fit("width"), "Ctrl+9")
         self.a_fit_height = self._action(m, tr("Fit height"), lambda: self._fit("height"), "Ctrl+8")
+        # Leer por columnas: cada columna tan ancha como la ventana; Av Pág baja por ella y pasa a la siguiente
+        self.a_read_columns = self._action(m, tr("Read by columns"), self.set_read_columns, "Ctrl+Alt+C",
+                                           tip=tr("Each column of the page as wide as the window: Page Down goes "
+                                                  "down it, then to the top of the next, then to the next page"))
+        self.a_read_columns.setCheckable(True)
         self.a_fit_visible = self._action(m, tr("Fit visible content"), lambda: self._fit("visible"), "Ctrl+7",
                                           tip=tr("The part of the page that has ink (its margins left out), as wide "
                                                  "as the window"))
@@ -4793,6 +4802,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
     def turn_page(self, step: int):
         """Next page (STEP 1) or Previous page (-1); with Settings > Documents > Keep the place on the page, at
         the same height and side of the new page as of the one left (as SumatraPDF's rememberViewOffsetOnPageTurn)."""
+        if self._read_columns:  # (by columns: down the column, then the next, then the next page)
+            self.column_step(step)
+            return
         target = self.canvas.neighbour(self.page, step)
         old = self.canvas.pages.get(self.page)
         if not appearance.value("keep_offset") or old is None or self.doc is None:
@@ -5112,6 +5124,11 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self._show_zoom(self.canvas.zoom())
 
     def _fit(self, how: str):
+        if self._read_columns:  # (otro ajuste: se deja de leer por columnas)
+            self._read_columns, self._column = False, None
+            self.a_read_columns.blockSignals(True)
+            self.a_read_columns.setChecked(False)
+            self.a_read_columns.blockSignals(False)
         self.canvas.fit = how
         self.canvas.apply_fit()
 

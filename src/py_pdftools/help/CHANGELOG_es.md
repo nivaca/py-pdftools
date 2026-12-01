@@ -37,6 +37,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   CMYK, colores de lectura, incrustar las fuentes, texto como contornos,
   sanear, linealizar, título y autor), y Vigilar una carpeta: cada PDF que
   llega allí pasa por los pasos.
+- Ver > Zoom > Leer por columnas (Ctrl+Alt+C): cada columna de una página, y
+  cada parte a lo ancho, tan ancha como la ventana por turno; Av Pág baja
+  por ella, luego a la parte siguiente, y después a la página siguiente.
 
 ## 1.38.1 — 2026-11-30
 

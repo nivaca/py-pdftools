@@ -3988,6 +3988,18 @@ done or to errors, with the reason, as the hot folders of imposition already
 did. The first test of $name gave 0, the name of the temporary file a step
 works on; the step is now told the original's.
 
+Reading by columns came next, as KOReader and SumatraPDF have it. The XY cut
+that already ordered the text by columns gave the columns themselves with a
+change: a page is cut into columns at a vertical blank band at least ten
+points wide, and into bands across where something spans them, a title over
+the columns or a note under them. The first try made a part of every line,
+since the page was cut into bands at every line and each band then into its
+two columns; consecutive bands of the same kind are now joined first, those
+with columns cut together and those without kept as one part. In the window,
+each part is made as wide as the window in turn; Page Down goes down it a
+screen at a time, then to the top of the next part, then to the next page,
+and Page Up the other way.
+
 Testing
 -------
 

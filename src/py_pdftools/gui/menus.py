@@ -102,7 +102,7 @@ def regroup(window):
         (tr("Go to"), ["a_goto_page", SEP, "a_prev", "a_next", "a_screen_down", "a_screen_up", "a_first", "a_last", SEP, "a_back", "a_forward", "a_halfway_on", "a_halfway_back", SEP,
                        "a_mark_place", "a_go_mark", "a_link_hints", "a_caret", SEP,
                        "a_add_bookmark", "a_next_bookmark", "a_prev_bookmark"]),
-        (tr("Zoom"), ["a_fit", "a_fit_width", "a_fit_height", "a_fit_visible", "a_actual", SEP,
+        (tr("Zoom"), ["a_fit", "a_fit_width", "a_fit_height", "a_fit_visible", "a_actual", SEP, "a_read_columns", SEP,
                       "a_zoom_in", "a_zoom_out"]),
         (tr("Page layout"), ["a_continuous", "a_spread", "a_spread3", "a_spread4", "a_spread6", "a_cover", "a_rtl", "a_one_width", "a_no_pictures", "a_gaps", "a_trim", SEP, "a_turn_right",
                              "a_turn_left", SEP, "a_box_links", "a_box_images", "a_box_fields", "a_box_pages"]),

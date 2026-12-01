@@ -69,3 +69,69 @@ def by_columns(words: list) -> list:
     order = {r: i for i, r in enumerate(xy_cut({k: tuple(v) for k, v in boxes.items()}))}
     ranked = sorted(range(len(words)), key=lambda i: order[of[i]])  # (sorted keeps the order within a run)
     return [words[i] for i in ranked]
+
+
+COLUMN_GAP = 10.0  # points: a vertical blank band at least this wide parts two columns
+
+
+def regions(boxes: list) -> list[tuple[float, float, float, float]]:
+    """The parts of a page read one after the other, for reading by columns: BOXES (the runs of its text, see
+    runs) cut into columns where a vertical band is blank, and into bands across where something spans the
+    columns (a title over them, a note under them); text without columns stays one part, its paragraphs
+    together. In reading order: each band from the top, its columns from the left."""
+    if not boxes:
+        return []
+
+    def around(group):
+        return (min(b[0] for b in group), min(b[1] for b in group), max(b[2] for b in group), max(b[3] for b in group))
+
+    def cut(group: list) -> list:
+        down = [g for g in _gaps([(b[0], b[2]) for b in group]) if g[1] >= COLUMN_GAP]
+        if down:  # (columns: from the widest gutter, each side cut again)
+            start, width = max(down, key=lambda g: g[1])
+            middle = start + width / 2
+            left = [b for b in group if (b[0] + b[2]) / 2 < middle]
+            right = [b for b in group if (b[0] + b[2]) / 2 >= middle]
+            if left and right:
+                return cut(left) + cut(right)
+        across = _gaps([(b[1], b[3]) for b in group])
+        if across:
+            # Bandas a lo ancho: si alguna tiene columnas, cada una se corta aparte; si ninguna, todo es una parte
+            edges = [start + width / 2 for start, width in sorted(across)]
+            bands, lows = [], [float("-inf"), *edges]
+            highs = [*edges, float("inf")]
+            for low, high in zip(lows, highs):
+                band = [b for b in group if low <= (b[1] + b[3]) / 2 < high]
+                if band:
+                    bands.append(band)
+            if len(bands) > 1 and any(any(g[1] >= COLUMN_GAP for g in _gaps([(b[0], b[2]) for b in band]))
+                                      for band in bands):
+                # Las bandas seguidas de la misma clase se juntan (las líneas de unas columnas, los párrafos de una
+                # nota a lo ancho); luego las de columnas se cortan juntas, y las otras son una parte cada tramo
+                stretches, run, kind = [], [], None
+                for band in bands:
+                    cols = any(g[1] >= COLUMN_GAP for g in _gaps([(b[0], b[2]) for b in band]))
+                    if run and cols != kind:
+                        stretches.append((run, kind))
+                        run = []
+                    run, kind = run + band, cols
+                stretches.append((run, kind))
+                if len(stretches) > 1:  # (one stretch would be the group again: cutting it would never end)
+                    out = []
+                    for stretch, cols in stretches:
+                        out += cut(stretch) if cols else [around(stretch)]
+                    return out
+        return [around(group)]
+
+    return cut([tuple(b) for b in boxes])
+
+
+def page_regions(words: list) -> list[tuple[float, float, float, float]]:
+    """The parts of a page to read one after the other (see regions), from its WORDS as get_text('words')
+    gives them."""
+    of = runs(words)
+    boxes: dict[int, list[float]] = {}
+    for (x0, y0, x1, y1, *_), r in zip(words, of):
+        b = boxes.setdefault(r, [x0, y0, x1, y1])
+        b[0], b[1], b[2], b[3] = min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1)
+    return regions(list(boxes.values()))

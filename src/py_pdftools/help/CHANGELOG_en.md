@@ -35,6 +35,9 @@ Debian package, the RPM, the wheel and the source, are on
   reading colours, embed every font, text as outlines, sanitize, linearize,
   title and author), and Watch a folder: each PDF that arrives there goes
   through the steps.
+- View > Zoom > Read by columns (Ctrl+Alt+C): each column of a page, and each
+  part across it, as wide as the window in turn; Page Down goes down it,
+  then to the next part, then to the next page.
 
 ## 1.38.1 — 2026-11-30
 

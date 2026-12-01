@@ -4,6 +4,14 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Each column of the page as wide as the window: Page Down goes down it, then to the top of the next, then to the next page</en>
+    <tr>Cada columna de la página tan ancha como la ventana: Av Pág baja por ella, luego va al principio de la siguiente, y después a la página siguiente</tr>
+  </text>
+  <text>
+    <en>Read by columns</en>
+    <tr>Leer por columnas</tr>
+  </text>
+  <text>
     <en>Watching {folder}: each PDF put there goes through the steps</en>
     <tr>Se vigila {folder}: cada PDF puesto allí pasa por los pasos</tr>
   </text>

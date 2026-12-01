@@ -311,6 +311,102 @@ class NavigationMixin:
         # (la vista se movió: los marcos de las miniaturas se dibujan otra vez)
         self.pages.viewport().update()
 
+    # ----------------------------------------------------------------- reading by columns (KOReader, SumatraPDF)
+
+    COLUMN_MARGIN = 8  # points left around a column in view
+    _read_columns = False
+    _column = None  # (page, index of the part in view) while reading by columns
+
+    def column_regions(self, n: int) -> list:
+        """The parts of page N read one after the other (core/readingorder.page_regions), kept for the document;
+        the whole page, if it has no text."""
+        from ..core.readingorder import page_regions
+
+        cache = self.__dict__.setdefault("_regions", {})
+        key = (id(self.doc), n)
+        if key not in cache:
+            try:
+                found = page_regions(self.doc[n].get_text("words"))
+            except (RuntimeError, ValueError):
+                found = []
+            r = self.doc[n].rect
+            cache[key] = found or [(0.0, 0.0, r.width, r.height)]
+        return cache[key]
+
+    def set_read_columns(self, on: bool):
+        """View > Zoom > Read by columns: each column (or part across the page) as wide as the window, Page Down
+        and Page Up going down it, then to the next; off, the zoom of before."""
+        self._read_columns = bool(on) and self.doc is not None
+        if self._read_columns:
+            self._column_fit = self.canvas.fit or "width"
+            self.show_column(self.page, 0)
+        else:
+            self._column = None
+            if getattr(self, "_column_fit", None):
+                self._fit(self._column_fit)
+
+    def show_column(self, n: int, i: int, at_end: bool = False):
+        """Part I of page N as wide as the window, from its top (or its foot, AT_END)."""
+        from PySide6.QtCore import QPointF
+
+        canvas = self.canvas
+        parts = self.column_regions(n)
+        i = max(0, min(i, len(parts) - 1))
+        x0, y0, x1, y1 = parts[i]
+        m = self.COLUMN_MARGIN
+        if n != self.page:
+            self.show_page(n)
+        port = canvas.viewport()
+        zoom = port.width() / ((x1 - x0 + 2 * m) * canvas.factor(n))
+        canvas.set_zoom(zoom)
+        item = canvas.pages.get(n)
+        if item is None:
+            return
+        visible = port.height() / (canvas.zoom() * canvas.factor(n))  # (points of the page in sight)
+        top = (y1 + m - visible) if at_end and y1 - y0 + 2 * m > visible else y0 - m
+        spot = canvas.mapFromScene(item.mapToScene(QPointF(x0 - m, top)))
+        canvas.horizontalScrollBar().setValue(canvas.horizontalScrollBar().value() + spot.x())
+        canvas.verticalScrollBar().setValue(canvas.verticalScrollBar().value() + spot.y())
+        self._column = (n, i)
+
+    def column_step(self, step: int) -> bool:
+        """Down (STEP 1) or up (-1) the column in view a screen, or to the next (previous) part, or page."""
+        from PySide6.QtCore import QPoint
+
+        canvas = self.canvas
+        if self._column is None or self._column[0] not in canvas.pages:
+            self.show_column(self.page, 0)
+            return True
+        n, i = self._column
+        parts = self.column_regions(n)
+        x0, y0, x1, y1 = parts[min(i, len(parts) - 1)]
+        item = canvas.pages[n]
+        port = canvas.viewport()
+        top = item.mapFromScene(canvas.mapToScene(QPoint(0, 0))).y()
+        bottom = item.mapFromScene(canvas.mapToScene(QPoint(0, port.height()))).y()
+        bar = canvas.verticalScrollBar()
+        if step > 0:
+            if bottom < y1 - 2:  # (more of this column below: a screen down, a little kept in sight)
+                bar.setValue(bar.value() + round(port.height() * 0.9))
+                return True
+            if i + 1 < len(parts):
+                self.show_column(n, i + 1)
+            elif n + 1 < self.count:
+                self.show_column(n + 1, 0)
+            else:
+                return False
+            return True
+        if top > y0 + 2:
+            bar.setValue(bar.value() - round(port.height() * 0.9))
+            return True
+        if i > 0:
+            self.show_column(n, i - 1, at_end=True)
+        elif n > 0:
+            self.show_column(n - 1, len(self.column_regions(n - 1)) - 1, at_end=True)
+        else:
+            return False
+        return True
+
     # ----------------------------------------------------------------- a marked place (Skim's Mark page)
 
     def _marks(self) -> dict:
