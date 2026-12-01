@@ -18,6 +18,9 @@ recortado como en la AppImage):
   que se arrastra a Aplicaciones; la aplicación abre los PDF («Abrir con» del Finder). Necesita macOS
   (hdiutil y codesign).
 
+Desde diciembre de 2026 ninguna publicación los trae: quien necesite uno lo hace con este guion en su sistema,
+desde el código (necesita uv e internet), y no lleva firma alguna (ni GPG ni de Microsoft o Apple).
+
 Los paquetes de Python se instalan con el Python del instalador cuando este corre en el sistema para el que
 es (así se hace en GitHub, en .github/workflows/installers.yml); en otro sistema, con --stage-only, uv los
 instala para esa plataforma, y queda solo la carpeta del instalador, para revisarla (y para las pruebas). El

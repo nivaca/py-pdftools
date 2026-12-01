@@ -202,10 +202,6 @@ the first page), with these files:
 
 \index{appimage@AppImage}\index{fedora (copr, rpm)@Fedora (Copr, RPM)}\index{installers}\index{macos and windows@macOS and Windows}%
 \begin{itemize}
-\item \texttt{py-pdftools-VERSION-windows-x64-setup.exe}: the installer
-  for Windows;
-\item \texttt{py-pdftools-VERSION-macos-arm64.dmg}: the disk image for
-  macOS, on Macs with Apple Silicon;
 \item \texttt{py-pdftools-VERSION-x86\_64.AppImage}: the AppImage, for any
   Linux;
 \item \texttt{py-pdftools\_VERSION-1\_amd64.deb}: the package for Debian and
@@ -220,41 +216,56 @@ the first page), with these files:
 \end{itemize}
 
 \noindent Each file has its signature beside it (\texttt{FILE.asc}), and
-\texttt{SHA256SUMS} lists their checksums;
-\texttt{SHA256SUMS-installers} does the same for the installers of Windows
-and macOS, which are made apart.
+\texttt{SHA256SUMS} lists their checksums.
 
-\noindent The installer for Windows and the disk image for macOS come only
-with some versions: they are made when a version is worth them, not with
-each one. If a release lacks them, take those of the latest release that
-has them, or install the version from its source, with the scripts of its
-ZIP (section~\ref{sec:installers}).
+\noindent The releases carry no installer for Windows nor disk image for
+macOS. On those systems py-pdftools is installed from its source, with the
+scripts of the ZIP (section~\ref{sec:installers}), or with an installer
+that brings its own Python, which anyone can build on that system, as the
+next two sections tell.
 
 \subsection{Windows}
 
 \index{macos and windows@macOS and Windows}\index{smartscreen@SmartScreen}%
-\texttt{py-pdftools-VERSION-windows-x64-setup.exe} installs the program
-on Windows 10 or later (64 bits), with its own Python, Qt and libraries,
-pyHanko among them: nothing else is needed. It installs it for the user,
+The script \texttt{tools/bundle-installer.py} builds the installer. It is
+run on Windows 10 or later (64 bits), from the folder of the source (a
+clone, or the ZIP of a release), with uv, Inno Setup (its
+\texttt{ISCC.exe} is found by itself, or given with \texttt{-{}-iscc})
+and internet, since it downloads a Python 3.14 of python-build-standalone
+and the packages:
+
+\begin{verbatim}
+> uv run python tools/bundle-installer.py --system windows
+\end{verbatim}
+
+\noindent It writes \texttt{dist/py-pdftools-VERSION-windows-x64-setup.exe}
+(\texttt{-o} chooses another folder). That installer installs the program
+with its own Python, Qt and libraries, pyHanko among them: nothing else is
+needed. It installs it for the user,
 without administrator rights, or for everyone, if that is chosen on its
 first page. It adds py-pdftools to the Start menu (and to the desktop, if
 asked), and to \menu{Open with} of the PDF documents, without taking
 their default program from anyone. It is uninstalled from
 \menu{Settings\then Apps}, and an update is installed over the version
-there is; the settings are kept. The installer is not signed with a
-certificate that Windows knows, so the first time Windows may say that it
-protected the computer (SmartScreen): \menu{More info\then Run anyway}
-goes on. The signature of the file (\texttt{.asc}) is what proves that it
-is the one published.
+there is; the settings are kept. The installer is signed by no one, so
+the first time Windows may say that it protected the computer
+(SmartScreen): \menu{More info\then Run anyway} goes on.
 
 \subsection{macOS}
 
 \index{macos and windows@macOS and Windows}\index{gatekeeper}%
-\texttt{py-pdftools-VERSION-macos-arm64.dmg} is for Macs with Apple
-Silicon (M1 and later), with macOS 15 (Sequoia) or later. Open the image
+On a Mac with Apple Silicon (M1 and later), with macOS 15 (Sequoia) or
+later, the same script builds a disk image, with uv, internet and the
+tools of macOS itself (\texttt{hdiutil}, \texttt{codesign}):
+
+\begin{verbatim}
+$ uv run python tools/bundle-installer.py --system macos
+\end{verbatim}
+
+\noindent It writes \texttt{dist/py-pdftools-VERSION-macos-arm64.dmg}. Open the image
 and drag py-pdftools to Applications; it brings its own Python, Qt and
 libraries. The Finder then offers it in \menu{Open with} for PDF
-documents. It is not notarized by Apple, so the first time macOS refuses
+documents. It is signed by no one and not notarized by Apple, so the first time macOS refuses
 to open it: \menu{System Settings\then Privacy \& Security\then Open
 Anyway} lets it run from then on. There is no image for Macs with Intel:
 PyMuPDF and pikepdf, the libraries that read and write the PDFs, no longer

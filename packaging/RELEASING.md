@@ -29,67 +29,43 @@
    deleted at the end, once published: only the RPM is kept here, in
    `build/rpm/` and its copy in `dist/`.
 
-3. The installers for Windows and macOS are no longer made for each
-   release, only when wanted. Then:
-
-   ```bash
-   uv run python tools/release.py --installers
-   ```
-
-   This starts `.github/workflows/installers.yml` on GitHub on the tag
-   (the tag no longer starts it), which makes the installers for Windows
-   (Inno Setup) and macOS (a `.dmg` for Apple Silicon; PyMuPDF and pikepdf
-   publish nothing for Intel Macs), each on its own system, installs each
-   one, tries it, removes it, and adds them to the release. It waits for
-   that (half an hour or so), then downloads them, signs them here (`FILE.asc`, and
-   `SHA256SUMS-installers` with its signature), checks each signature with
-   the published key, and attaches the signatures to GitHub's release and
-   the installers with their signatures to Codeberg's.
-
-   With SignPath set up (below), the Windows job of a tag waits for its
-   signing request to be approved: approve it on SignPath (signing requests
-   of the project py-pdftools) once the tag is pushed; it waits up to four
-   hours.
+3. The installers for Windows and macOS are not published: no release
+   carries them since December 2026. Whoever needs one builds it on that
+   system, from the source (see below and the README). To check that they
+   still build, `.github/workflows/installers.yml` can be run by hand
+   ("Run workflow") on a branch: it makes them, installs each one, tries
+   it and removes it, and keeps them only as artifacts of the run. Do not
+   run it on a tag, nor `tools/release.py --installers`, which would still
+   add them to the release.
 
 ## Signing the Windows installer with SignPath
 
-The installer for Windows is signed with Authenticode by SignPath, for free,
-with SignPath Foundation's certificate; `CODE_SIGNING_POLICY.md` is the
-policy that SignPath asks for, and the README links to it. To set it up,
-once:
-
-1. Apply at https://signpath.org/apply, with the repository and that policy.
-2. When accepted, in SignPath: add the trusted build system "GitHub.com" to
-   the organization and link it to the project, install the SignPath GitHub
-   App (https://github.com/apps/signpath) on the repository, and paste
-   `packaging/signpath/artifact-configuration.xml` as the project's
-   artifact configuration. Turn on multi-factor authentication there (and on
-   GitHub, where it is already on).
-3. In the repository's settings on GitHub (Secrets and variables > Actions):
-   the secret `SIGNPATH_API_TOKEN` (a SignPath user that may submit), and
-   the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and
-   `SIGNPATH_SIGNING_POLICY_SLUG`.
-
-From then on `installers.yml` sends the Windows installer of each tag to
-SignPath (never those of pushes to main, of the weekly run or of a run by
-hand), waits for the approval, checks the signature
-(`Get-AuthenticodeSignature`) and installs the signed one to try it.
-Without those variables the steps are skipped. The release notes say, with
-the files: "Code signing policy: see CODE_SIGNING_POLICY.md", as SignPath
-asks for on the download pages. `tools/release.py --installers` then adds
-the GPG signatures, as before.
+No longer used: with no installer for Windows published, nothing goes to
+SignPath. `packaging/signpath/` and the SignPath steps of `installers.yml`
+are left as they were; they run only on a tag, and only once the
+repository has the `SIGNPATH_*` variables, which it doesn't have.
 
 ## The installers for Windows and macOS
 
-`tools/bundle-installer.py` makes them, on their own systems (that is,
-on GitHub): a Python 3.14 of python-build-standalone, pinned with its
-SHA-256, with py-pdftools and its wheels installed into it (pyHanko
-included), never compiled (`--only-binary`), and Qt trimmed as in the
-AppImage. `packaging/installer/check.py` runs with that Python before the
-installer is made and again once it is installed. `--stage-only` lays out
-the folder of an installer on any system, to look at it. They are not
-signed by Microsoft or Apple (that needs paid certificates), so SmartScreen
-and Gatekeeper warn the first time; the manuals say what to do.
+`tools/bundle-installer.py` makes them, each on its own system:
+
+```
+uv run python tools/bundle-installer.py --system windows|macos [--arch x64|arm64] [-o DIR] [--stage-only] [--iscc ISCC]
+```
+
+Each carries a Python 3.14 of python-build-standalone, pinned with its
+SHA-256 (downloaded once into `~/.cache/py-pdftools-build`), with
+py-pdftools and its wheels installed into it (pyHanko included), never
+compiled (`--only-binary`), and Qt trimmed as in the AppImage. The one for
+Windows needs Inno Setup (`ISCC.exe`, found by itself or given with
+`--iscc`); the one for macOS (Apple Silicon only: PyMuPDF and pikepdf
+publish nothing for Intel Macs) needs `hdiutil` and `codesign`, which macOS
+has. They are written in `dist/`, or in the folder of `-o`.
+`packaging/installer/check.py` runs with that Python before the installer
+is made and again once it is installed. `--stage-only` lays out the folder
+of an installer on any system, to look at it. They are signed by no one
+(not with GPG, nor by Microsoft or Apple), so SmartScreen and Gatekeeper
+warn the first time; the README and the manuals say what to do.
 
 ## What the RPM build needs
 

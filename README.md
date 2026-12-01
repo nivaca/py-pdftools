@@ -29,8 +29,7 @@ earlier programs of mine did apart:
   printed on them (the page labels), as lines ready for an index.
 
 The window and the command line are in English and in Spanish. It runs on
-Linux, and its installers also install it on Windows and macOS. This is
-version 1.41.0.
+Linux, Windows and macOS. This is version 1.41.0.
 
 The user manual, with pictures of the window and its dialogs, explains it
 all at length: [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf) (in Spanish,
@@ -120,8 +119,6 @@ Every version is in the [releases](https://github.com/nivaca/py-pdftools/release
 on GitHub and on [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases),
 with these files:
 
-    py-pdftools-VERSION-windows-x64-setup.exe   the installer for Windows
-    py-pdftools-VERSION-macos-arm64.dmg     the disk image for macOS (Apple Silicon)
     py-pdftools-VERSION.zip                 the source, with the installers
     py-pdftools-VERSION-x86_64.AppImage     the AppImage (Linux)
     py-pdftools_VERSION-1_amd64.deb         the Debian and Ubuntu package
@@ -130,14 +127,13 @@ with these files:
     py_pdftools-VERSION-py3-none-any.whl    the wheel, for Python
     FILE.asc                                the signature of each file
     SHA256SUMS, SHA256SUMS.asc              the checksums, and their signature
-    SHA256SUMS-installers, and its .asc     the same, of the installers for Windows and macOS
     RPM-GPG-KEY-py-pdftools                 the key that signs them all
 
-The installer for Windows and the disk image for macOS come only with some
-versions: they are made when a version is worth them, not with each one.
-If a release lacks them, take those of the latest release that has them,
-or install from the source of the version, with the scripts of its ZIP
-(*With the installers*, below).
+The releases carry no installer for Windows nor disk image for macOS. On
+those systems py-pdftools is installed from the source, with the scripts of
+its ZIP (*With the installers*, below), or with an installer that brings its
+own Python, which anyone can build on that system (*Windows and macOS*,
+below).
 
 Every file, and the tag of the version, is signed with the same key. To
 check a download, import the key once, then check the file's signature and
@@ -151,19 +147,32 @@ The RPM carries its signature inside too: after `sudo rpm --import
 RPM-GPG-KEY-py-pdftools`, `rpm -K` checks it. The tag can be checked in a
 clone with `git tag -v vVERSION`.
 
-**Windows** 10 or later (64 bits): `py-pdftools-VERSION-windows-x64-setup.exe`
-installs the program with its own Python, Qt and libraries (pyHanko among
-them), for the user (or for everyone, if you choose so), with a Start-menu
-entry and py-pdftools in "Open with" for PDF documents; it takes no one's
-default program. It is uninstalled from Settings > Apps. The installer is
-not signed by Microsoft: if SmartScreen stops it, choose *More info > Run
-anyway*.
+**Windows and macOS.** The script `tools/bundle-installer.py` builds an
+installer with its own Python, Qt and libraries (pyHanko among them), so
+that nothing else is needed. It must run on the system the installer is
+for, from the folder of the source (a clone, or the ZIP of a release), with
+[uv](https://docs.astral.sh/uv/) and internet (it downloads a Python 3.14
+of python-build-standalone, checked by its SHA-256, and the packages from
+PyPI):
 
-**macOS** 15 or later, on a Mac with Apple Silicon:
-`py-pdftools-VERSION-macos-arm64.dmg`. Drag py-pdftools to Applications.
-It is not notarized by Apple: the first time, choose *Open Anyway* in
-System Settings > Privacy & Security. There is none for Macs with Intel:
-PyMuPDF and pikepdf no longer publish their libraries for them.
+    > uv run python tools/bundle-installer.py --system windows
+    $ uv run python tools/bundle-installer.py --system macos
+
+On **Windows** 10 or later (64 bits) it needs [Inno Setup](https://jrsoftware.org/isinfo.php)
+(its `ISCC.exe` is found by itself, or given with `--iscc`), and makes
+`dist/py-pdftools-VERSION-windows-x64-setup.exe`. That installer installs
+the program for the user (or for everyone, if you choose so), with a
+Start-menu entry and py-pdftools in "Open with" for PDF documents; it takes
+no one's default program. It is uninstalled from Settings > Apps. On
+**macOS** 15 or later, on a Mac with Apple Silicon, it makes
+`dist/py-pdftools-VERSION-macos-arm64.dmg`, with the tools of macOS itself
+(`hdiutil`, `codesign`): drag py-pdftools to Applications. There is none
+for Macs with Intel: PyMuPDF and pikepdf no longer publish their libraries
+for them. `-o` writes the installer in another folder.
+
+An installer built so carries no signature of mine, nor one of Microsoft or
+Apple: if SmartScreen stops it, choose *More info > Run anyway*; on macOS,
+the first time, *Open Anyway* in System Settings > Privacy & Security.
 
 **Fedora.** From [Copr](https://copr.fedorainfracloud.org/coprs/nivaca/py-pdftools/),
 for Fedora 45 and later, with Fedora's own Python, PyMuPDF, pikepdf,
@@ -664,13 +673,12 @@ watch them on the desktop) choose otherwise. See
 Code signing policy
 -------------------
 
-Free code signing provided by [SignPath.io](https://about.signpath.io),
-certificate by [SignPath Foundation](https://signpath.org). The installer
-for Windows is signed with Authenticode, and only when GitHub builds it from
-this repository; every signing is approved by hand. What is signed, the
-team roles and the privacy policy (the program goes to the internet only
-when one asks it to: to check for updates, or to download OCR models) are
-in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+No installer for Windows is published any more, so nothing is signed with
+Authenticode, and the signing by [SignPath](https://signpath.org) that was
+set up for it is not used. What is signed (every file of a release, with
+the project's GPG key), the team roles and the privacy policy (the program
+goes to the internet only when one asks it to: to check for updates, or to
+download OCR models) are in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 Licensing
 ---------

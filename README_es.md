@@ -31,8 +31,7 @@ páginas escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sol
   índice.
 
 La ventana y la línea de órdenes están en español y en inglés. Funciona en
-Linux, y sus instaladores lo instalan también en Windows y macOS. Esta es la
-versión 1.41.0.
+Linux, Windows y macOS. Esta es la versión 1.41.0.
 
 El manual de usuario, con imágenes de la ventana y de sus diálogos, lo
 explica todo por extenso: [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en
@@ -123,8 +122,6 @@ Cada versión está en las [publicaciones](https://github.com/nivaca/py-pdftools
 en GitHub y en [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases),
 con estos archivos:
 
-    py-pdftools-VERSIÓN-windows-x64-setup.exe   el instalador para Windows
-    py-pdftools-VERSIÓN-macos-arm64.dmg     la imagen de disco para macOS (Apple Silicon)
     py-pdftools-VERSIÓN.zip                 el código, con los instaladores
     py-pdftools-VERSIÓN-x86_64.AppImage     la AppImage (Linux)
     py-pdftools_VERSIÓN-1_amd64.deb         el paquete de Debian y Ubuntu
@@ -133,14 +130,13 @@ con estos archivos:
     py_pdftools-VERSIÓN-py3-none-any.whl    la rueda, para Python
     ARCHIVO.asc                             la firma de cada archivo
     SHA256SUMS, SHA256SUMS.asc              las sumas de comprobación, y su firma
-    SHA256SUMS-installers, y su .asc        lo mismo, de los instaladores de Windows y macOS
     RPM-GPG-KEY-py-pdftools                 la clave que los firma todos
 
-El instalador para Windows y la imagen de disco para macOS vienen solo con
-algunas versiones: se hacen cuando una versión lo amerita, no con cada una.
-Si a una publicación le faltan, sirven los de la última que los tenga; o
-se instala desde el código de la versión, con los guiones de su ZIP (*Con
-los instaladores*, más abajo).
+Las publicaciones no traen instalador para Windows ni imagen de disco para
+macOS. En esos sistemas py-pdftools se instala desde el código, con los
+guiones de su ZIP (*Con los instaladores*, más abajo), o con un instalador
+que lleva su propio Python y que cualquiera puede hacer en ese sistema
+(*Windows y macOS*, más abajo).
 
 Cada archivo, y la etiqueta de la versión, se firman con la misma clave.
 Para comprobar una descarga, se importa la clave una vez y luego se
@@ -154,20 +150,33 @@ El RPM lleva además su firma dentro: después de `sudo rpm --import
 RPM-GPG-KEY-py-pdftools`, `rpm -K` la comprueba. La etiqueta puede
 comprobarse en un clon con `git tag -v vVERSIÓN`.
 
-**Windows** 10 o posterior (64 bits): `py-pdftools-VERSIÓN-windows-x64-setup.exe`
-instala el programa con su propio Python, Qt y bibliotecas (pyHanko entre
-ellas), para el usuario (o para todos, si se elige), con una entrada en el
+**Windows y macOS.** El guion `tools/bundle-installer.py` hace un
+instalador con su propio Python, Qt y bibliotecas (pyHanko entre ellas), de
+modo que no hace falta nada más. Se corre en el sistema para el que es el
+instalador, desde la carpeta del código (un clon, o el ZIP de una
+publicación), con [uv](https://docs.astral.sh/uv/) y con internet (descarga
+un Python 3.14 de python-build-standalone, comprobado con su SHA-256, y los
+paquetes de PyPI):
+
+    > uv run python tools/bundle-installer.py --system windows
+    $ uv run python tools/bundle-installer.py --system macos
+
+En **Windows** 10 o posterior (64 bits) necesita [Inno Setup](https://jrsoftware.org/isinfo.php)
+(su `ISCC.exe` se busca solo, o se indica con `--iscc`), y hace
+`dist/py-pdftools-VERSIÓN-windows-x64-setup.exe`. Ese instalador instala el
+programa para el usuario (o para todos, si se elige), con una entrada en el
 menú Inicio y py-pdftools en «Abrir con» de los documentos PDF; no le quita
 a nadie su programa predeterminado. Se desinstala desde Configuración >
-Aplicaciones. El instalador no está firmado por Microsoft: si SmartScreen
-lo detiene, se elige *Más información > Ejecutar de todas formas*.
+Aplicaciones. En **macOS** 15 o posterior, en un Mac con Apple Silicon, hace
+`dist/py-pdftools-VERSIÓN-macos-arm64.dmg`, con las herramientas del propio
+macOS (`hdiutil`, `codesign`): se arrastra py-pdftools a Aplicaciones. No
+hay uno para los Mac con Intel: PyMuPDF y pikepdf ya no publican sus
+bibliotecas para ellos. `-o` lo escribe en otra carpeta.
 
-**macOS** 15 o posterior, en un Mac con Apple Silicon:
-`py-pdftools-VERSIÓN-macos-arm64.dmg`. Se arrastra py-pdftools a
-Aplicaciones. Apple no lo ha notarizado: la primera vez, se elige *Abrir de
-todos modos* en Ajustes del Sistema > Privacidad y seguridad. No hay uno
-para los Mac con Intel: PyMuPDF y pikepdf ya no publican sus bibliotecas
-para ellos.
+Un instalador hecho así no lleva firma mía, ni de Microsoft ni de Apple: si
+SmartScreen lo detiene, se elige *Más información > Ejecutar de todas
+formas*; en macOS, la primera vez, *Abrir de todos modos* en Ajustes del
+Sistema > Privacidad y seguridad.
 
 **Fedora.** Desde [Copr](https://copr.fedorainfracloud.org/coprs/nivaca/py-pdftools/),
 para Fedora 45 y posteriores, con el Python, el PyMuPDF, el pikepdf, el
@@ -705,13 +714,13 @@ programa está en [docs/DESCRIPCIÓN_es.md](docs/DESCRIPCIÓN_es.md).
 Política de firma de código (Code signing policy)
 -------------------------------------------------
 
-Free code signing provided by [SignPath.io](https://about.signpath.io),
-certificate by [SignPath Foundation](https://signpath.org). El instalador
-para Windows se firma con Authenticode, y solo cuando GitHub lo hace a
-partir de este repositorio; cada firma se aprueba a mano. Qué se firma, los
-papeles del equipo y la política de privacidad (el programa va a internet
-solo cuando se le pide: para buscar actualizaciones o descargar modelos del
-OCR) están en [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+Ya no se publica instalador para Windows, así que nada se firma con
+Authenticode, y la firma de [SignPath](https://signpath.org) que se había
+preparado para él no se usa. Qué se firma (cada archivo de una publicación,
+con la clave GPG del proyecto), los papeles del equipo y la política de
+privacidad (el programa va a internet solo cuando se le pide: para buscar
+actualizaciones o descargar modelos del OCR) están en
+[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 Licencia
 --------

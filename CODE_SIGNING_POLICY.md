@@ -1,28 +1,27 @@
 Code signing policy
 ===================
 
-Free code signing provided by [SignPath.io](https://about.signpath.io),
-certificate by [SignPath Foundation](https://signpath.org).
+py-pdftools no longer publishes an installer for Windows, so nothing of it
+is signed with Authenticode. The signing by
+[SignPath Foundation](https://signpath.org), which was set up for that
+installer, is not used.
 
 What is signed
 --------------
 
-The installer for Windows (`py-pdftools-VERSION-windows-x64-setup.exe`) is
-signed with Authenticode by SignPath Foundation's certificate. It is built
-from the source of this repository, at the tag of each release, by the
-workflow `.github/workflows/installers.yml` on GitHub's own runners, and it
-is sent to SignPath from that same workflow; no installer built anywhere
-else is signed. Each signing request is approved by hand.
+Every file of every release (the source, the wheel, the AppImage, the
+Debian package, the RPM) has a detached signature (`FILE.asc`) made with
+the project's own GPG key,
+[packaging/RPM-GPG-KEY-py-pdftools](packaging/RPM-GPG-KEY-py-pdftools), and
+so does `SHA256SUMS`; the RPM carries its signature inside too, and the tag
+of each version is signed with the same key. See the README.
 
-The libraries that the installer carries (Python, Qt, PyMuPDF, pikepdf,
-tesseract and the others, listed with their licences in
-[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md)) are not signed by this project:
-they are those of their own maintainers.
-
-Apart from that, every file of every release, the installers too, has a
-detached signature (`FILE.asc`) made with the project's own GPG key,
-[packaging/RPM-GPG-KEY-py-pdftools](packaging/RPM-GPG-KEY-py-pdftools);
-see the README.
+The installers for Windows and macOS that anyone may build from the source
+with `tools/bundle-installer.py` are signed by no one: not with that key,
+nor by Microsoft or Apple. The libraries they carry (Python, Qt, PyMuPDF,
+pikepdf and the others, listed with their licences in
+[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md)) are those of their own
+maintainers.
 
 Team roles
 ----------
@@ -33,8 +32,7 @@ py-pdftools has one maintainer, who holds every role:
 - Approvers: [Nicolas Vaughan](https://github.com/nivaca)
 
 Changes proposed by anyone else (pull requests) are reviewed by him
-before they are merged. Multi-factor authentication is used for GitHub and
-for SignPath.
+before they are merged. Multi-factor authentication is used for GitHub.
 
 Privacy policy
 --------------

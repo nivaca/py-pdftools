@@ -4407,6 +4407,20 @@ a push to main and the Monday run test on Linux only, and the other two
 systems run only when the workflow is started by hand, as the installers
 already did.
 
+The same day I went one step further with the installers than in stage
+134: no release carries the installer for Windows or the disk image for
+macOS any more, not even some of them. The reasons were those of then.
+Each build took half an hour or more, GitHub often had no Mac free, and
+most versions change little for those systems; making them now and then
+still meant waiting on GitHub, and a release that had them beside one that
+didn't was only confusing. Whoever needs one builds it on that system from
+the source, with `tools/bundle-installer.py` (on Windows with Inno Setup,
+on a Mac with the tools macOS has), and it carries no signature of mine.
+The READMEs, the manuals, `CODE_SIGNING_POLICY.md` and `RELEASING.md` say
+so now, and the signing by SignPath, set up for the Windows installer, is
+left unused. The workflow still makes both when it is started by hand,
+but only to see that they build: they stay as artifacts of the run.
+
 Testing
 -------
 

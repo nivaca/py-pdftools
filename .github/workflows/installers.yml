@@ -4,17 +4,17 @@
 # the program installed, and uninstalls it. A push to main and the Monday run
 # test on Linux only; Windows and macOS run only when started by hand.
 #
-# For tags and when started by hand, it also makes the installers of
+# When started by hand, it also makes the installers of
 # tools/bundle-installer.py, each on its own system, installs each one, tries
 # it and removes it:
 #
 #   Windows   py-pdftools-VERSION-windows-x64-setup.exe   (Inno Setup)
 #   macOS     py-pdftools-VERSION-macos-arm64.dmg          (Apple Silicon)
 #
-# With a tag, they are added to the release of the tag once tools/release.py
-# has published it (it is waited for, never made here); then tools/release.py
-# --installers signs them and copies them to Codeberg. Started by hand, they
-# are only kept as artifacts of the run.
+# Since December 2026 no release carries them: the workflow is run by hand on
+# a branch only to see that they still build, and they are kept as artifacts
+# of the run. (On a tag the job below would still add them to its release,
+# and tools/release.py --installers would sign them: neither is used now.)
 
 name: installers
 
