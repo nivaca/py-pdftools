@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-one stages.
+I explain how it was made, in a hundred and forty-two stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4293,6 +4293,19 @@ from the last when moving down, and none passes over another chosen one.
 After a change of the document the tree is filled again, so the places of
 those chosen are kept and chosen again, and the same move can be repeated.
 Renaming and Point it here still take one.
+
+142. Thumbnails evenly spaced
+-----------------------------
+
+Every thumbnail had a cell of the same height, and its picture was drawn
+into a box the size of the tallest page, resting on the box's foot. A page
+lying sideways, or a narrow one, so left a wide gap over itself, and the
+column looked uneven. Now, in one column, the list has no fixed grid: each
+cell is as tall as its own page's picture and its label, measured from the
+page's size (read once per document, as the pages are laid out), and the
+picture is drawn at its own size, with nothing around it. The gap between
+two thumbnails is then the same everywhere. With several columns the grid
+stays, as its rows must line up.
 
 Testing
 -------

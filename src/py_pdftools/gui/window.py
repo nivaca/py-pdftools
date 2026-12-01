@@ -4147,12 +4147,17 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         columns = max(1, room // cell)
         width = max(cell, room // columns)
         size = QSize(width, self.thumb.height() + 30)
+        self.thumb_cell = size  # (in one column, each cell takes its own height: see CenterThumbnails)
         flow = QListView.Flow.LeftToRight if columns > 1 else QListView.Flow.TopToBottom
         if self.pages.flow() != flow:
             self.pages.setFlow(flow)
             self.pages.setWrapping(columns > 1)  # (por filas, de izquierda a derecha)
-        if self.pages.gridSize() != size:
-            self.pages.setGridSize(size)
+        # En filas, una rejilla igual para todas; en una columna, sin rejilla: cada celda a la altura de su dibujo
+        grid = size if columns > 1 else QSize()
+        self.pages.setUniformItemSizes(columns > 1)
+        if self.pages.gridSize() != grid:
+            self.pages.setGridSize(grid)
+        self.pages.doItemsLayout()
         self.pages.setMinimumWidth(min(self.thumb.width() + 50, 140))
 
     # ----------------------------------------------------------------- the menu of an annotation
@@ -5382,12 +5387,12 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         if self._thumb_shown.get(n) == shown:
             return
         self._thumb_shown[n] = shown
-        pixmap = QPixmap(self.thumb)
+        # (del tamaño del dibujo, sin relleno: la celda se ajusta a él, y el hueco entre miniaturas es siempre igual)
+        pixmap = QPixmap(image.size())
         pixmap.fill(QColor(0, 0, 0, 0))
         p = QPainter(pixmap)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        # La imagen va centrada a lo ancho y apoyada en el borde inferior del icono.
-        x, y = (self.thumb.width() - image.width()) // 2, self.thumb.height() - image.height()
+        x, y = 0, 0
         p.drawImage(x, y, image)
         p.save()
         p.translate(x, y)

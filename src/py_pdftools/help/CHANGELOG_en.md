@@ -10,6 +10,8 @@ Debian package, the RPM, the wheel and the source, are on
 - Several bookmarks can be chosen at once (Shift+click, Ctrl+click, Ctrl+A
   or Select all bookmarks in the panel), and deleted, moved, indented or
   styled together; they stay chosen after a change.
+- The thumbnails are evenly spaced: each takes the height of its page, so
+  that a landscape or narrow page no longer leaves a wider gap above it.
 
 ## 1.40.0 — 2026-12-01
 

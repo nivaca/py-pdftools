@@ -10,6 +10,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Pueden elegirse varios marcadores a la vez (Mayús+clic, Ctrl+clic,
   Ctrl+A o Elegir todos los marcadores en el panel), y borrarse, moverse,
   sangrarse o cambiar de estilo juntos; siguen elegidos tras un cambio.
+- Las miniaturas quedan a la misma distancia unas de otras: cada una toma
+  la altura de su página, y una página apaisada o estrecha ya no deja un
+  hueco mayor encima.
 
 ## 1.40.0 — 2026-12-01
 

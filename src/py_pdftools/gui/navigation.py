@@ -14,7 +14,7 @@ import pymupdf
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence, QPalette, QPen
 from PySide6.QtWidgets import (
-    QApplication, QMessageBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolTip,
+    QApplication, QListView, QMessageBox, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolTip,
 )
 
 from ..core.interface import ntr, tr
@@ -74,8 +74,34 @@ class CenterThumbnails(QStyledItemDelegate):
         super().__init__(window)
         self.window = window
 
+    def _single(self) -> bool:
+        return self.window.pages.flow() == QListView.Flow.TopToBottom
+
+    def picture_size(self, row: int) -> QSize:
+        """How large the picture of page ROW is drawn: its own proportions, within the size of the thumbnails."""
+        box = self.window.pages.iconSize()
+        try:
+            r = self.window.canvas.page_rect(row)  # (leído una vez por documento)
+        except (IndexError, RuntimeError, ValueError, AttributeError):
+            return box
+        if r.width() <= 0 or r.height() <= 0:
+            return box
+        scale = min(box.width() / r.width(), box.height() / r.height())
+        return QSize(max(1, round(r.width() * scale)), max(1, round(r.height() * scale)))
+
     def sizeHint(self, option, index) -> QSize:
-        return self.window.pages.gridSize()
+        cell = self.window.pages.gridSize()
+        if not self._single():
+            return cell
+        # En una columna, cada celda tan alta como su dibujo y su etiqueta: el hueco entre dos miniaturas es
+        # siempre el mismo, también con páginas apaisadas o estrechas
+        cell = self.window.thumb_cell
+        room = cell.height() - self.window.pages.iconSize().height()
+        return QSize(cell.width(), self.picture_size(index.row()).height() + room)
+
+    def initStyleOption(self, option, index):
+        super().initStyleOption(option, index)
+        option.decorationSize = self.picture_size(index.row())  # (the picture fills its room exactly)
 
     def paint(self, painter, option, index):
         super().paint(painter, option, index)
