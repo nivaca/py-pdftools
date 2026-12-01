@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and thirty-five stages.
+I explain how it was made, in a hundred and thirty-six stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4165,6 +4165,54 @@ with its own matrix, the `gs`, the colours, the line and the text state are
 set again, and any object, not only pictures, can be moved in the order.
 After the change the same measure passed on every object of the four pages
 and of a page made by pdfTeX, and no move changed anything else on them.
+
+136. Text edited in its own font
+--------------------------------
+
+Edit text changed the font and the size of what it touched. It took the
+block out with a redaction and had MuPDF set the new text in its box, by
+its HTML layout: the file's font only when it had every letter written, a
+font like it otherwise, and a size made smaller until the text fitted. I
+measured it on the same five pages, a word changed in every block: the
+pdfTeX title went from 14.3 to 7.2 points and its Computer Modern became
+Charis SIL, Chrome's text came out at half its size, Firefox's in a font
+with no name, and the macOS text vanished.
+
+PDFCraft edits text in the page's content itself, and its code (MIT or
+Apache) was ported here, in two new modules. `core/pdffont.py` reads a
+font as the text uses it: how a string splits into codes, the width of
+each, the letter each shows (its ToUnicode, else its encoding and the
+names of its glyphs), and, the other way, the codes that write a new text
+in the same font. A subset holds only the letters its document uses, while
+its widths and its ToUnicode may still list the others; so a code counts
+only if its glyph has an outline in the embedded program. A CFF font keyed
+by CID numbers its glyphs by its charset, not by the CID, and MuPDF doesn't
+say how; the charset is read here. `core/textedit.py` follows the text
+operators as a reader does (the font, size, spacing, colour, text and line
+matrices of every piece), finds the pieces in the block, groups them in
+lines, and gives every letter its style.
+
+On OK the new text is compared with the old, letter by letter: a letter
+left as it was keeps its style, and a new one takes that of the letters it
+replaces. The new text keeps the old lines where the edit left their
+beginnings in place, and only the lines whose text changed are written
+again, at their own origins, inside `q … Q` at the block's first `BT`. The
+pieces of an old line are replaced by a `TJ` holding only their advance,
+so whatever the same text object draws after them stays where it was.
+Only when a changed line no longer fits does the rest of the paragraph wrap
+again. A word the font can't write goes first to another subset of the
+same face on the page (Chrome splits faces in several), then to the
+standard font of its family, Times, Helvetica or Courier, bold or italic
+as it was. Ligatures are shown as their letters and written back with the
+ligature glyph only where the letters alone are missing. pdfTeX separates
+words by a gap at the start of the next string; that gap counts as a space.
+
+To check it, every block of the five pages was written again with its own
+text: every page stayed the same to the pixel. Then a word was changed in
+each: all blocks kept their font and size, except the words with a letter
+their subset lacks, which went to the standard font as meant, and a
+formula whose symbols no standard font has, which is refused with a note.
+Text the page doesn't draw itself, inside a form, is still set by MuPDF.
 
 Testing
 -------

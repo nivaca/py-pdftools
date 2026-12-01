@@ -2502,17 +2502,24 @@ están hechas: su texto y sus imágenes. Cada cambio es un paso que
 \index{editar el PDF!texto}%
 Con \menu{Editar texto}, el bloque de texto bajo el puntero se enmarca, y
 un clic lo abre: sus palabras, que pueden cambiarse, su tamaño, su color,
-su fuente, su alineación, la negrita y la cursiva. Con \menu{Aceptar} el
-texto viejo se quita de la página (solo el texto: las imágenes y los
-dibujos de debajo se quedan) y el nuevo se escribe en su lugar, en la misma
-caja; un párrafo vuelve a ajustarse a su ancho, y se hace algo más pequeño
-solo si no cupiera antes de lo que le sigue. Su propia fuente se conserva
-cuando el archivo la tiene y tiene todas las letras escritas; si no, se usa
-una parecida (con serifa, sin ella, o de ancho fijo), y la barra de estado
-lo dice. Un texto vacío quita el bloque. El texto escrito es texto de
-verdad, que se busca y se copia. Un bloque toma un solo aspecto: las
-palabras de otra fuente o de otro color dentro de él (una palabra en
-cursiva, por ejemplo) quedan como las demás.
+su fuente, su alineación, la negrita y la cursiva. Con \menu{Aceptar} las
+palabras nuevas se escriben en el texto mismo de la página, con la misma
+fuente, el mismo tamaño y el mismo color, en las mismas líneas: cada letra
+que queda como estaba conserva su aspecto (una palabra en cursiva o en
+negrita sigue así), y una letra escrita toma el de las que reemplaza. Solo
+se escriben de nuevo las líneas que cambiaron; las demás quedan tal cual, y
+lo que sigue a una línea cambiada no se mueve. Un párrafo vuelve a
+ajustarse a su ancho solo desde la línea que ya no cabe, y la barra de
+estado avisa si el texto creció algunas líneas, que pueden tocar lo que
+sigue. Una fuente guardada en el archivo como subconjunto solo tiene las
+letras que el documento usa: una palabra con una letra que le falta se
+escribe en la fuente estándar de su familia (Times, Helvetica o Courier,
+en negrita o cursiva si lo era), y la barra de estado lo dice. Un tamaño,
+un color, una fuente o una alineación nuevos, elegidos en el diálogo, valen
+para todo el bloque. Un texto vacío quita el bloque. El texto escrito es
+texto de verdad, que se busca y se copia. El texto que la página no dibuja
+ella misma (dentro de un grupo de dibujos) se quita y se compone de nuevo en
+su caja.
 
 \menu{Añadir texto} toma un recuadro arrastrado sobre la página y el texto
 que va en él, con su tamaño, su color, su fuente y su alineación; pasa a

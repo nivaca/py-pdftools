@@ -2371,16 +2371,22 @@ of: their text and their pictures. Each change is a step that
 \index{editing the PDF!text}%
 With \menu{Edit text}, the block of text under the pointer is framed, and
 a click opens it: its words, which can be changed, its size, colour, font,
-alignment, bold and italic. On \menu{OK} the old text is taken out of the
-page (only the text: the pictures and drawings under it stay) and the new
-one written in its place, in the same box; a paragraph wraps again to its
-width, and it is made a little smaller only if it would not fit before
-what follows it. Its own font is kept when the file holds it and it has
-every letter written; otherwise a font like it is used (with serifs, or
-without, or of fixed width), and the status bar says so. An empty text
-takes the block away. The text written is real text, which can be found
-and copied. A block takes a single look: the words of another font or
-colour within it (a word in italics, say) come out like the rest.
+alignment, bold and italic. On \menu{OK} the new words are written in the
+page's own text, in the same font, size and colour, on the same lines:
+each letter left as it was keeps its look (a word in italics or in bold
+stays so), and a letter typed takes the look of those it replaces. Only the
+lines that changed are written again; the others stay exactly as they were,
+and what follows a changed line keeps its place. A paragraph wraps again to
+its width only from the line that no longer fits, and the status bar says
+when the text has grown by some lines, which may then run into what
+follows. A font kept in the file as a subset holds only the letters the
+document uses: a word with a letter it lacks is set in the standard font of
+its family (Times, Helvetica or Courier, bold or italic as it was), and the
+status bar says so. A new size, colour, font or alignment chosen in the
+dialog applies to the whole block. An empty text takes the block away. The
+text written is real text, which can be found and copied. Text that the
+page doesn't draw itself (inside a group of drawings) is taken out and set
+anew in its box instead.
 
 \menu{Add text} takes a box dragged on the page and the text to write
 there, with its size, colour, font and alignment; it becomes part of the

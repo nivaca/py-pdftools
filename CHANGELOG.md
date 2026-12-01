@@ -22,6 +22,13 @@ Debian package, the RPM, the wheel and the source, are on
   drawn again at the front, free of it. Text can be resized and turned too,
   and anything brought to the front or sent to the back keeps its
   transparency and its clip.
+- Edit text keeps the text's own font, size and colour. The new words are
+  written in the page's own text, on the same lines: only the lines that
+  change are written again, letters left as they were keep their look (a
+  word in italics stays so), and what follows doesn't move. A letter the
+  file's font lacks is set in the standard font of its family, for that
+  word only. Before, the whole block was set anew, often in another font
+  and smaller.
 
 ## 1.39.1 — 2026-12-01
 

@@ -19156,4 +19156,40 @@ Should the saved PDF also contain the annotations?</en>
     <en>Brought to the front: where it went, the clipping of the page would have hidden it</en>
     <tr>Traído al frente: donde quedó, la máscara de recorte de la página lo habría ocultado</tr>
   </text>
+  <text>
+    <en>Some letters can be shown neither in the text's font nor in {font}: {text}</en>
+    <tr>Algunas letras no pueden mostrarse ni en la fuente del texto ni en {font}: {text}</tr>
+  </text>
+  <text>
+    <en>The block has text in more than one direction</en>
+    <tr>El bloque tiene texto en más de una dirección</tr>
+  </text>
+  <text>
+    <en>The block's font can't be read</en>
+    <tr>No se puede leer la fuente del bloque</tr>
+  </text>
+  <text>
+    <en>The block's text also clips what follows</en>
+    <tr>El texto del bloque también recorta lo que sigue</tr>
+  </text>
+  <text>
+    <en>The text is no longer there</en>
+    <tr>El texto ya no está allí</tr>
+  </text>
+  <text>
+    <en>The text was changed; it is longer by {count} line and may run into what follows</en>
+    <tr>Se cambió el texto; tiene {count} línea más y puede tocar lo que sigue</tr>
+  </text>
+  <text>
+    <en>The text was changed; it is longer by {count} lines and may run into what follows</en>
+    <tr>Se cambió el texto; tiene {count} líneas más y puede tocar lo que sigue</tr>
+  </text>
+  <text>
+    <en>The text was changed; letters its own font lacks were set in a standard font like it</en>
+    <tr>Se cambió el texto; las letras que su fuente no tiene se pusieron en una fuente estándar parecida</tr>
+  </text>
+  <text>
+    <en>Vertical text can't be edited yet</en>
+    <tr>El texto vertical todavía no se puede editar</tr>
+  </text>
 </interface>

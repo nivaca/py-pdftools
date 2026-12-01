@@ -24,6 +24,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
   libre de ella. El texto también puede cambiar de tamaño y girarse, y lo
   que se trae al frente o se envía al fondo conserva su transparencia y su
   recorte.
+- Editar texto conserva la fuente, el tamaño y el color del texto. Las
+  palabras nuevas se escriben en el texto mismo de la página, en las mismas
+  líneas: solo se escriben de nuevo las que cambian, las letras que quedan
+  como estaban conservan su aspecto (una palabra en cursiva sigue así) y lo
+  que sigue no se mueve. Una letra que la fuente del archivo no tiene va en
+  la fuente estándar de su familia, solo en esa palabra. Antes, todo el
+  bloque se componía de nuevo, a menudo en otra fuente y más pequeño.
 
 ## 1.39.1 — 2026-12-01
 

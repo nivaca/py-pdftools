@@ -2,8 +2,9 @@
 encima. Cambiar texto (un clic en un bloque lo abre, con su texto, su tamaño, su color y su fuente), añadir
 texto (un recuadro arrastrado), añadir una imagen (un clic donde va), y, con Seleccionar objetos, mover,
 cambiar de tamaño, girar, voltear, sustituir o borrar las imágenes y los dibujos; también los enlaces y las
-propiedades del documento. Cada cambio es un paso del historial (Deshacer lo devuelve). Lo que cambia la página
-está en pages/contentedit.py."""
+propiedades del documento. Cada cambio es un paso del historial (Deshacer lo devuelve). El texto de un bloque se
+cambia en el contenido mismo, con su fuente (core/textedit.py); lo demás que cambia la página está en
+pages/contentedit.py."""
 
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from PySide6.QtWidgets import (
     QMenu, QPlainTextEdit, QPushButton,
 )
 
-from ..core.interface import N_, tr
+from ..core.interface import N_, ntr, tr
 from .modes import Mode
 
 KIND = "editpdf"
@@ -144,9 +145,24 @@ class EditPdfMixin:
         dialog = TextDialog(self, **look)
         return dialog.values() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
+    def _paragraph(self, pdf, page: int, block):
+        """BLOCK of PAGE as the page's own operators show it (see core/textedit.py), and those operators."""
+        import pikepdf
+
+        from ..core import pageobjects as po
+        from ..core import textedit
+
+        ops = list(pikepdf.parse_content_stream(pdf.pages[page]))
+        return textedit.paragraph(pdf.pages[page], ops, po.shown_matrix(self.doc[page]), block.rect,
+                                  block.flowing, block.align), ops
+
     def edit_text_at(self, page: int, x: float, y: float) -> bool:
-        """Edit text: the block of text at (X, Y) of PAGE, changed as asked, as a step of the history."""
-        from ..pages import contentedit
+        """Edit text: the block of text at (X, Y) of PAGE, changed as asked, as a step of the history. Its words are
+        written again in its own font, size and colour, in its own lines (core/textedit.py, as PDFCraft does);
+        only text the page's operators don't show themselves (inside a form) is set anew by MuPDF."""
+        import pikepdf
+
+        from ..core import textedit
 
         if self.doc is None or not self.canvas.editable:
             return False
@@ -155,10 +171,73 @@ class EditPdfMixin:
         if block is None:
             self.status(tr("There is no text there: Add text writes new text"))
             return False
-        chosen = self.ask_text(text=block.text, size=block.size, colour=block.colour, family="",
-                               align=block.align, bold=block.bold, italic=block.italic)
+        para = None
+        try:
+            with pikepdf.open(self.work or self.path, password=self.password) as pdf:
+                para = self._paragraph(pdf, page, block)[0]
+        except textedit.TextEditError as e:
+            self.status(str(e), error=True)
+            return False
+        except (pikepdf.PdfError, OSError, ValueError):
+            para = None
+        chosen = self.ask_text(text=para.text if para is not None else block.text, size=block.size,
+                               colour=block.colour, family="", align=para.align if para is not None else block.align,
+                               bold=block.bold, italic=block.italic)
         if chosen is None:
             return False
+        if para is None:
+            return self._edit_text_by_layout(page, block, chosen)
+        # Solo lo que se cambió en el diálogo pasa como cambio de aspecto: lo demás queda como estaba
+        overrides = {}
+        if abs(chosen["size"] - block.size) > 0.05:
+            overrides["size"] = chosen["size"]
+        if chosen["colour"] != block.colour:
+            c = chosen["colour"]
+            overrides["colour"] = ((c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255)
+        if chosen["family"]:
+            overrides["family"] = chosen["family"]
+        if chosen["bold"] != block.bold:
+            overrides["bold"] = chosen["bold"]
+        if chosen["italic"] != block.italic:
+            overrides["italic"] = chosen["italic"]
+        if chosen["align"] != para.align:
+            overrides["align"] = chosen["align"]
+        result = []
+
+        def edit(pdf):
+            from ..core import pageobjects as po
+
+            again, ops = self._paragraph(pdf, page, block)
+            if again is None:
+                raise ValueError(tr("The text is no longer there"))
+            done = textedit.rewrite(ops, pdf.pages[page], again, chosen["text"], overrides)
+            po.set_contents(pdf, page, done.data)
+            result.append(done)
+
+        try:
+            if not self.transform(edit, page=page, message=tr("Text changed")):
+                return False
+        except textedit.TextEditError as e:
+            self.status(str(e), error=True)
+            return False
+        done = result[0]
+        if not chosen["text"].strip():
+            self.status(tr("The text was taken away"))
+        elif done.substituted:
+            self.status(tr("The text was changed; letters its own font lacks were set in a standard font like it"))
+        elif done.more_lines:
+            self.status(ntr("The text was changed; it is longer by {count} line and may run into what follows",
+                            "The text was changed; it is longer by {count} lines and may run into what follows",
+                            done.more_lines))
+        else:
+            self.status(tr("The text was changed"))
+        return True
+
+    def _edit_text_by_layout(self, page: int, block, chosen: dict) -> bool:
+        """The old way, for text the page's own operators don't show (inside a form): taken out, and set anew by
+        MuPDF's layout in its box."""
+        from ..pages import contentedit
+
         kept = []
 
         def edit(doc):
