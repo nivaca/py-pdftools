@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.38.1
+Version:        1.39.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -115,6 +115,12 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.39.0-1
+- Version 1.39.0: a mode to edit the PDF itself (text, pictures); snapping,
+  touch, reading by columns, brightness and contrast, reflowed and
+  reading-colour copies, embedded fonts, new form fields, smart cards, more
+  steps and a watched folder.
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.38.1-1
 - Version 1.38.1: no crash at the end after pages were copied, with Fedora's
   PySide6.

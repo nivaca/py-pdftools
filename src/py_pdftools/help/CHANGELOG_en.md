@@ -5,7 +5,7 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.39.0 — 2026-12-01
 
 - Zoomed in, the frame of the part in view on a thumbnail can be dragged,
   and the view goes with it.
