@@ -28,7 +28,9 @@ def test_each_kind(tmp_path):
     assert {t for _n, t in got} == {"Text", "CheckBox", "RadioButton", "ListBox", "ComboBox", "Signature"}
     saved = pymupdf.open(tmp_path / "f.pdf")
     date = next(w for w in saved[0].widgets() if w.field_name == "Date1")
-    field = int(saved.xref_get_key(date.xref, "Parent")[1].split()[0])  # (the scripts are the field's)
+    kind, parent = saved.xref_get_key(date.xref, "Parent")
+    # (the scripts are the field's: its parent, or the widget itself where PyMuPDF makes them one, as 1.28 does)
+    field = int(parent.split()[0]) if kind == "xref" else date.xref
     def script(key):
         action = int(saved.xref_get_key(field, f"AA/{key}")[1].split()[0])
         kind, js = saved.xref_get_key(action, "JS")  # (a string, or a stream)

@@ -1933,7 +1933,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         a centre of the page, an annotation or a picture that is near (see snapping.py)."""
         r = page.rect()
         p = QPointF(min(max(point.x(), r.left()), r.right()), min(max(point.y(), r.top()), r.bottom()))
-        if not self.snap or self.doc is None or self.mode in ("hand", TEXT_SELECT) \
+        # (a mano alzada no se ajusta: el trazo iría a saltos hacia las esquinas)
+        if not self.snap or self.doc is None or self.mode in ("hand", TEXT_SELECT) or self.mode in DRAWN \
                 or QApplication.keyboardModifiers() & Qt.KeyboardModifier.AltModifier:
             self._hide_snap()
             return p

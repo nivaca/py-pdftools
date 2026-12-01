@@ -113,9 +113,17 @@ def _give_back(source: Path, made: Path, out: Path, password: str) -> None:
         # (sin páginas dentro: se copian tal cual. Los marcadores sí apuntan a páginas: van abajo, por su título)
         for key in ("/PageLabels", "/Metadata", "/PageMode"):
             if key in old.Root and key not in new.Root:
-                new.Root[key] = new.copy_foreign(old.Root[key])
+                value = old.Root[key]
+                if isinstance(value, pikepdf.Name):
+                    new.Root[key] = pikepdf.Name(str(value))
+                    continue
+                if not value.is_indirect:  # (copy_foreign takes what is indirect: made so first)
+                    value = old.make_indirect(value)
+                new.Root[key] = new.copy_foreign(value)
         for k, v in old.docinfo.items():
-            new.docinfo[k] = new.copy_foreign(v) if v.is_indirect else v
+            # (los datos son textos: como textos, no como objetos del otro archivo)
+            new.docinfo[k] = pikepdf.String(str(v)) if isinstance(v, pikepdf.String) else new.copy_foreign(
+                v if v.is_indirect else old.make_indirect(v))
         new.save(plain)
     with pymupdf.open(source) as old, pymupdf.open(plain) as new:
         if old.needs_pass:
