@@ -1,4 +1,4 @@
-# py-pdftools 1.41.0: descripción
+# py-pdftools 1.42.0: descripción
 
 ## Análisis
 
@@ -36,11 +36,11 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 281 archivos de Python, unas 76 300 líneas (un 15 %, comentarios y explicaciones de funciones), y 4782 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 281 archivos de Python, unas 76 600 líneas, y 4792 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
-Un script copió los módulos y sus importaciones. Las cuatro traducciones se unieron en un archivo, y de 35 textos con dos traducciones se eligió una, salvo donde el sentido cambiaba. Las claves que los programas antiguos escriben en un PDF conservan su nombre, para que sus documentos se sigan leyendo.
+Un script copió los módulos y sus importaciones; las cuatro traducciones se unieron en un archivo. Las claves que los programas antiguos escriben en un PDF conservan su nombre, para que sus documentos se sigan leyendo.
 
 ### La línea de órdenes
 
@@ -58,7 +58,7 @@ pdf2iso, que hace las copias PDF/A y PDF/X, es ahora un módulo del paquete (`co
 
 ### Documentos grandes
 
-Varias ideas vienen de PDFCraft y de Calibre. Cada carril tiene varios procesos de dibujo, que arrancan con el programa; una página que tarda más de 20 s o hace caer su proceso se muestra en gris con la causa. Con mucho zoom, la página se dibuja entera a 2048 píxeles a lo sumo, y la parte que se ve, en teselas de 1024. Cada página tiene una huella (`core/pageprint.py`). Tras un cambio, al deshacer o al guardar, las páginas con la misma huella no se dibujan otra vez, y las miniaturas pueden guardarse en el disco.
+Ideas de PDFCraft y Calibre. Cada carril tiene varios procesos de dibujo, que arrancan con el programa y abren el documento mientras la ventana lo abre; una página que tarda más de 20 s o hace caer su proceso se muestra en gris con la causa. Con mucho zoom, la página se dibuja entera a 2048 píxeles a lo sumo, y la parte que se ve, en teselas de 1024. Cada página tiene una huella (`core/pageprint.py`). Tras un cambio, al deshacer o al guardar, las páginas con la misma huella no se dibujan otra vez, y las miniaturas pueden guardarse en el disco. Los nombres que faltan en el tema de iconos se recuerdan entre sesiones.
 
 ### Anotaciones en un archivo aparte
 
@@ -86,7 +86,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee e
 
 ## Validación
 
-Hay 1309 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1334 pruebas automáticas (`tools/test.py`, en paralelo, unos 20 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de órdenes y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim, de ida y vuelta, y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 Las pruebas de pdf-word-finder vinieron con él, sobre un documento hecho con PyMuPDF. La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. La copia censurada se escribe también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había debajo de los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 
