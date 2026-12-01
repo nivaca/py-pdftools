@@ -19220,4 +19220,24 @@ Should the saved PDF also contain the annotations?</en>
     <en>Split the document…</en>
     <tr>Dividir el documento…</tr>
   </text>
+  <text>
+    <en>Delete the {count} bookmarks</en>
+    <tr>Borrar los {count} marcadores</tr>
+  </text>
+  <text>
+    <en>Select all bookmarks</en>
+    <tr>Elegir todos los marcadores</tr>
+  </text>
+  <text>
+    <en>{count} bookmarks changed</en>
+    <tr>{count} marcadores cambiados</tr>
+  </text>
+  <text>
+    <en>{count} bookmarks deleted</en>
+    <tr>{count} marcadores borrados</tr>
+  </text>
+  <text>
+    <en>{count} bookmarks moved</en>
+    <tr>{count} marcadores movidos</tr>
+  </text>
 </interface>

@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty stages.
+I explain how it was made, in a hundred and forty-one stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4278,6 +4278,21 @@ the same order and for the same pages (those chosen in the thumbnails, or
 the page shown): both are made by one function now. The one difference is
 Ctrl+A: in the thumbnails it selects all the pages, but in Edit it is
 Select all, so Select all the pages has no key there.
+
+141. Several bookmarks at once
+------------------------------
+
+The panel of bookmarks chose one at a time, so that tidying an outline made
+by a program, a dozen entries to delete or to push a level down, took a
+dozen rounds of the same menu. The tree now chooses as file managers do:
+Shift+click a run, Ctrl+click one more or one less, Ctrl+A all, those in
+closed branches too (Qt's own Select all skips them, so the panel opens
+every branch first). Delete, the moves, Indent and Outdent, and the styles
+act on all those chosen. A move goes in the order that keeps them apart:
+from the last when moving down, and none passes over another chosen one.
+After a change of the document the tree is filled again, so the places of
+those chosen are kept and chosen again, and the same move can be repeated.
+Renaming and Point it here still take one.
 
 Testing
 -------

@@ -5,6 +5,12 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Several bookmarks can be chosen at once (Shift+click, Ctrl+click, Ctrl+A
+  or Select all bookmarks in the panel), and deleted, moved, indented or
+  styled together; they stay chosen after a change.
+
 ## 1.40.0 — 2026-12-01
 
 - The installer for Windows and the disk image for macOS come only with

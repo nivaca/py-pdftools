@@ -18,11 +18,11 @@ import os
 from collections import Counter
 
 import pymupdf
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, QItemSelectionModel, QObject, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu, QMessageBox, QToolButton,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QDockWidget, QFileDialog, QHBoxLayout, QHeaderView, QInputDialog, QLineEdit, QMenu,
+    QMessageBox, QToolButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from ..core.interface import ntr, tr
@@ -38,6 +38,7 @@ class OutlineMixin:
 
     def _build_outline(self):
         """The panel of the bookmarks: a dock of its own, not of a mode (each mode keeps whether it shows)."""
+        self._outline_keys = _SelectAllHere(self)
         self.outline_filter = QLineEdit()
         self.outline_filter.setPlaceholderText(tr("Find a bookmark…"))
         self.outline_filter.setClearButtonEnabled(True)
@@ -59,6 +60,9 @@ class OutlineMixin:
         tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tree.customContextMenuRequested.connect(self._outline_menu)
         tree.itemChanged.connect(self._outline_renamed)
+        # Varios a la vez: Mayús+clic, los de en medio; Ctrl+clic, uno más o uno menos; Ctrl+A, todos
+        tree.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        tree.installEventFilter(self._outline_keys)
         # (un marcador nuevo se escribe al cerrar su título, también con Escape: véase add_bookmark)
         tree.itemDelegate().closeEditor.connect(self._outline_editor_closed)
         from .emptyhint import EmptyHint
@@ -337,6 +341,8 @@ class OutlineMixin:
         toc = self._outline_toc() if toc is None else toc
         chosen = self.outline_tree.currentItem()
         place = [i for i, (_, item) in enumerate(self._outline_items()) if item is chosen]
+        # (los elegidos siguen elegidos: así un cambio puede repetirse sobre ellos)
+        picked = [i for i, (_, item) in enumerate(self._outline_items()) if item.isSelected()]
         # Los niveles no pueden saltar: un marcador no puede estar dos niveles por debajo del anterior.
         for i, entry in enumerate(toc):
             entry[0] = max(1, min(entry[0], (toc[i - 1][0] + 1) if i else 1))
@@ -348,20 +354,40 @@ class OutlineMixin:
                 for parent in _parents(item):
                     parent.setExpanded(True)
                 self.outline_tree.setCurrentItem(item)
+        if done and len(picked) > 1:
+            items = self._outline_items()
+            for i in picked:
+                if i < len(items):
+                    items[i][1].setSelected(True)
         return done
+
+    def selected_bookmarks(self) -> list[QTreeWidgetItem]:
+        """The bookmarks chosen, in the order of the tree (the one under the cursor, if none is)."""
+        found = [item for _, item in self._outline_items() if item.isSelected()]
+        current = self.outline_tree.currentItem()
+        return found or ([current] if current is not None else [])
+
+    def select_all_bookmarks(self):
+        self.outline_tree.expandAll()  # (los de las ramas cerradas también)
+        self.outline_tree.selectAll()
 
     def _outline_menu(self, pos):
         tree = self.outline_tree
         item = tree.itemAt(pos)
-        if item is not None:
+        # (un clic derecho fuera de los elegidos elige solo ese; sobre ellos, los deja)
+        if item is not None and not item.isSelected():
             tree.setCurrentItem(item)
+        elif item is not None:
+            tree.setCurrentItem(item, 0, QItemSelectionModel.SelectionFlag.NoUpdate)
         menu = QMenu(self)
         has = item is not None
+        many = len(self.selected_bookmarks()) > 1
         menu.addAction(tr("Add a bookmark here"), self.add_bookmark).setEnabled(self.doc is not None)
         menu.addSeparator()
-        menu.addAction(tr("Rename"), self.rename_bookmark).setEnabled(has)
-        menu.addAction(tr("Point it here"), self.point_bookmark_here).setEnabled(has)
-        menu.addAction(tr("Delete"), self.delete_bookmark).setEnabled(has)
+        menu.addAction(tr("Rename"), self.rename_bookmark).setEnabled(has and not many)
+        menu.addAction(tr("Point it here"), self.point_bookmark_here).setEnabled(has and not many)
+        count = len(self.selected_bookmarks())
+        menu.addAction(ntr("Delete", "Delete the {count} bookmarks", count), self.delete_bookmark).setEnabled(has)
         menu.addSeparator()
         for text, how in ((tr("Move up"), "up"), (tr("Move down"), "down"), (tr("Indent"), "in"),
                           (tr("Outdent"), "out")):
@@ -374,6 +400,11 @@ class OutlineMixin:
             a.setChecked(bool(has and (item.data(0, DEST) or {}).get(key)))
         style.addAction(tr("Colour…"), lambda: self.style_bookmark("color"))
         style.addAction(tr("No colour"), lambda: self.style_bookmark("nocolor"))
+        menu.addSeparator()
+        every = menu.addAction(tr("Select all bookmarks"), self.select_all_bookmarks)
+        every.setShortcut(QKeySequence.StandardKey.SelectAll)  # (que se vea: la tecla la toma el árbol)
+        every.setEnabled(tree.topLevelItemCount() > 0)
+        menu.addAction(tr("Select none"), tree.clearSelection).setEnabled(bool(tree.selectedItems()))
         menu.addSeparator()
         menu.addAction(tr("Bookmarks from the headings…"), self.bookmarks_from_headings).setEnabled(self.doc is not None)
         menu.addSeparator()
@@ -499,12 +530,16 @@ class OutlineMixin:
             self.write_outline(message=tr("Bookmark renamed"))
 
     def delete_bookmark(self) -> bool:
-        """The bookmark chosen, and those under it."""
-        item = self.outline_tree.currentItem()
-        if item is None:
+        """The bookmarks chosen, and those under them."""
+        chosen = self.selected_bookmarks()
+        if not chosen:
             return False
-        (item.parent() or self.outline_tree.invisibleRootItem()).removeChild(item)
-        return self.write_outline(message=tr("Bookmark deleted"))
+        ids = {id(i) for i in chosen}
+        # (uno bajo otro elegido se va con él)
+        tops = [i for i in chosen if not any(id(p) in ids for p in _parents(i))]
+        for item in tops:
+            (item.parent() or self.outline_tree.invisibleRootItem()).removeChild(item)
+        return self.write_outline(message=ntr("Bookmark deleted", "{count} bookmarks deleted", len(tops)))
 
     def point_bookmark_here(self) -> bool:
         """The bookmark chosen leads to the place shown now."""
@@ -518,46 +553,67 @@ class OutlineMixin:
         return self.write_outline(message=tr("Bookmark moved to page {page}", page=self.page + 1))
 
     def move_bookmark(self, how: str) -> bool:
-        """Up or down among its siblings; in (under the one before it) or out (after its parent)."""
-        item = self.outline_tree.currentItem()
-        if item is None:
+        """The bookmarks chosen up or down among their siblings; in (under the one before) or out (after the
+        parent). Those whose move would pass another chosen one stay, so that they keep their order."""
+        chosen = self.selected_bookmarks()
+        if not chosen:
             return False
+        ids = {id(i) for i in chosen}
+        chosen = [i for i in chosen if not any(id(p) in ids for p in _parents(i))]
+        current = self.outline_tree.currentItem()
+        moved = False
+        for item in (reversed(chosen) if how == "down" else chosen):
+            moved = self._move_one(item, how, ids) or moved
+        if not moved:
+            return False
+        if current is not None:
+            self.outline_tree.setCurrentItem(current, 0, QItemSelectionModel.SelectionFlag.NoUpdate)
+        for item in chosen:
+            item.setSelected(True)
+        return self.write_outline(message=ntr("Bookmark moved", "{count} bookmarks moved", len(chosen)))
+
+    def _move_one(self, item: QTreeWidgetItem, how: str, chosen: set[int]) -> bool:
         root = self.outline_tree.invisibleRootItem()
         parent = item.parent() or root
         i = parent.indexOfChild(item)
-        if how == "up" and i > 0:
+        if how == "up" and i > 0 and id(parent.child(i - 1)) not in chosen:
             parent.insertChild(i - 1, parent.takeChild(i))
-        elif how == "down" and i < parent.childCount() - 1:
+        elif how == "down" and i < parent.childCount() - 1 and id(parent.child(i + 1)) not in chosen:
             parent.insertChild(i + 1, parent.takeChild(i))
         elif how == "in" and i > 0:
             before = parent.child(i - 1)
             before.addChild(parent.takeChild(i))
+            before.setExpanded(True)
         elif how == "out" and parent is not root:
             grand = parent.parent() or root
             grand.insertChild(grand.indexOfChild(parent) + 1, parent.takeChild(i))
         else:
             return False
-        self.outline_tree.setCurrentItem(item)
-        return self.write_outline(message=tr("Bookmark moved"))
+        return True
 
     def style_bookmark(self, key: str) -> bool:
-        """Bold or italic (switched), a colour (asked), or none."""
-        item = self.outline_tree.currentItem()
-        if item is None:
+        """The bookmarks chosen bold or italic (switched as the first of them is), in a colour (asked), or
+        without one."""
+        items = self.selected_bookmarks()
+        if not items:
             return False
-        dest = dict(item.data(0, DEST) or {})
-        if key in ("bold", "italic"):
-            dest[key] = not dest.get(key)
-        elif key == "color":
-            start = QColor.fromRgbF(*dest["color"][:3]) if dest.get("color") else QColor("black")
-            chosen = colors.pick(start, self, tr("Colour"))
-            if not chosen.isValid():
+        first = dict(items[0].data(0, DEST) or {})
+        colour = None
+        if key == "color":
+            start = QColor.fromRgbF(*first["color"][:3]) if first.get("color") else QColor("black")
+            colour = colors.pick(start, self, tr("Colour"))
+            if not colour.isValid():
                 return False
-            dest["color"] = (chosen.redF(), chosen.greenF(), chosen.blueF())
-        else:
-            dest.pop("color", None)
-        self._set_item(item, {DEST: dest})
-        return self.write_outline(message=tr("Bookmark changed"))
+        for item in items:
+            dest = dict(item.data(0, DEST) or {})
+            if key in ("bold", "italic"):
+                dest[key] = not first.get(key)
+            elif key == "color":
+                dest["color"] = (colour.redF(), colour.greenF(), colour.blueF())
+            else:
+                dest.pop("color", None)
+            self._set_item(item, {DEST: dest})
+        return self.write_outline(message=ntr("Bookmark changed", "{count} bookmarks changed", len(items)))
 
     def headings(self) -> list[tuple[int, str, int, float]]:
         """The headings of the text: lines in a larger type than the body's (the most common size), the
@@ -690,6 +746,20 @@ class OutlineMixin:
                 os.remove(source)
             except OSError:
                 pass
+
+
+class _SelectAllHere(QObject):
+    """Ctrl+A in the tree of bookmarks selects them all (the window's Select all is for annotations)."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.ShortcutOverride and event.matches(QKeySequence.StandardKey.SelectAll):
+            event.accept()
+            return True
+        # (todos, también los de las ramas cerradas, que la selección de Qt deja fuera)
+        if event.type() == QEvent.Type.KeyPress and event.matches(QKeySequence.StandardKey.SelectAll):
+            self.parent().select_all_bookmarks()
+            return True
+        return False
 
 
 def _parents(item: QTreeWidgetItem) -> list[QTreeWidgetItem]:

@@ -1012,6 +1012,44 @@ def test_floating_parts_go_with_their_tab(book, tmp_path, monkeypatch):
     QApplication.processEvents()
 
 
+def test_several_bookmarks_at_once(window):
+    """Several bookmarks chosen at once: in a row (Shift+click), apart (Ctrl+click) or all (Ctrl+A in the tree,
+    not the window's Select all); deleted, moved and styled together, and still chosen after a change."""
+    from PySide6.QtCore import QItemSelectionModel, Qt
+    from PySide6.QtTest import QTest
+
+    tree = window.outline_tree
+    window.show()
+    for n in (3, 4, 5):
+        window.show_page(n)
+        assert window.add_bookmark(f"Mark {n}")
+    items = dict((i.text(0), i) for _, i in window._outline_items())
+    assert tree.selectionMode() == tree.SelectionMode.ExtendedSelection
+    # (apart: Ctrl+click on two)
+    tree.clearSelection()
+    for name in ("Mark 3", "Mark 5"):
+        tree.setCurrentItem(items[name], 0, QItemSelectionModel.SelectionFlag.Select)
+    assert [i.text(0) for i in window.selected_bookmarks()] == ["Mark 3", "Mark 5"]
+    assert window.style_bookmark("bold")
+    full = {e[1]: e[3] for e in window.doc.get_toc(simple=False)}
+    assert full["Mark 3"].get("bold") and full["Mark 5"].get("bold") and not full["Mark 4"].get("bold")
+    assert [i.text(0) for i in window.selected_bookmarks()] == ["Mark 3", "Mark 5"]  # (still chosen)
+    # Movidos juntos: suben un lugar cada uno, en su orden
+    before = [t for _, t in titles(window)]
+    assert window.move_bookmark("up")
+    after = [t for _, t in titles(window)]
+    assert after.index("Mark 3") == before.index("Mark 3") - 1 and after.index("Mark 5") == before.index("Mark 5") - 1
+    assert window.delete_bookmark()
+    left = [t for _, t in titles(window)]
+    assert "Mark 3" not in left and "Mark 5" not in left and "Mark 4" in left
+    # Todos: Ctrl+A en el árbol
+    tree.setFocus()
+    QTest.keyClick(tree, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+    assert len(window.selected_bookmarks()) == len(window._outline_items())
+    window.select_all_bookmarks()
+    assert len(tree.selectedItems()) == len(window._outline_items())
+
+
 def test_bookmark_keys_as_in_okular(window, monkeypatch):
     """Ctrl+B añade un marcador del lugar visible; Siguiente y Anterior van por los marcadores en el orden de
     las páginas."""
