@@ -5,6 +5,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.39.1 — 2026-12-01
+
+- La ayuda de la configuración está al día: Salir, en la bandeja, termina el
+  programa en segundo plano, y Archivo > Salir también solo con su propio
+  ajuste; el botón lateral del lápiz puede dar una herramienta mientras se
+  aprieta; se explican Mis comentarios y las líneas finas de al menos un
+  píxel. Los centros de software muestran el modo Editar PDF.
+
 ## 1.39.0 — 2026-12-01
 
 - Con zoom, el marco de la parte a la vista sobre una miniatura se puede

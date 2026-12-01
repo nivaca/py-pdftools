@@ -5,6 +5,14 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.39.1 — 2026-12-01
+
+- The help of the settings is up to date: the tray's Quit ends the program
+  in the background, and File > Quit too only with its own setting; the
+  pen's side button can give a tool while it is held; My comments and the
+  thin lines at least one pixel wide are explained. Software centres
+  show the mode Edit PDF.
+
 ## 1.39.0 — 2026-12-01
 
 - Zoomed in, the frame of the part in view on a thumbnail can be dragged,
