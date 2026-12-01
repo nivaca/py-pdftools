@@ -2465,6 +2465,12 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.layers_on_load(carry)
         if self.layer_overrides and self.canvas.source is not None:
             self.canvas.source = (*self.canvas.source, self.layer_overrides)
+        # Los procesos que dibujan abren ya el documento, mientras aquí se termina de abrir: la primera página
+        # no espera a que lo abran ellos (unos 15 ms, más con un documento grande)
+        if self.canvas.source is not None:
+            from .renderer import renderer
+
+            renderer().prepare("view", self.canvas.source, self.page, not self.canvas.no_pictures)
         # (the pages, not the start screen, before they are laid out: a fitted zoom needs the size of the view)
         self.show_start()
         self.canvas.set_document(doc, self.page)

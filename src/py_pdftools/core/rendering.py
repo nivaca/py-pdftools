@@ -94,9 +94,34 @@ def apply_layers(doc: pymupdf.Document, layers: tuple = ()) -> None:
 
 
 def ready() -> bool:
-    """Nothing: a new process runs this first, so that the time it takes to start (and to import
-    PyMuPDF) is not counted against the first page it renders (see renderer.py, LIMIT)."""
+    """What a new process runs first, so that the time it takes to start (and to import PyMuPDF) is not
+    counted against the first page it renders (see renderer.py, LIMIT): it also imports what drawing a page
+    uses besides (the engines, the fingerprints, taking the annotations out), which the first page waited for."""
+    # (unos 9 ms que el proceso, todavía ocioso, pasa aquí y no con la primera página)
+    from ..annotate import annots  # noqa: F401
+    from . import backends, pageprint  # noqa: F401
+
+    try:  # Pillow, para afilar el texto (sharpen): importarlo costaba otros 11 ms a la primera página
+        from PIL import Image, ImageFilter  # noqa: F401
+    except ImportError:
+        pass
     return True
+
+
+def prepare(path: str, password: str, stamp: tuple, number: int, bare: bool = False, pictures: bool = True) -> None:
+    """Open the document at PATH and get page NUMBER ready (without its annotations, if BARE), before it is
+    asked for: sent while the window is still opening the document (see Renderer.prepare), it saves the first
+    page the time of opening it here. Nothing is said if it fails: the page itself will say it."""
+    try:
+        doc = _document(path, password, stamp, bare, pictures)
+        if bare and number not in _bare.setdefault(path, set()):
+            from ..annotate.annots import remove_editable
+
+            remove_editable(doc, [number])
+            _bare[path].add(number)
+        doc.load_page(number)
+    except Exception:  # (el error, si lo hay, lo dirá la página al pedirse)
+        pass
 
 
 LOW_NICE = 10  # (how much lower the processes of the thumbnails run, on Linux and macOS)

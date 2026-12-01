@@ -16,6 +16,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   oscuro (los colores de KDE), Adwaita y Adwaita oscuro (los de GNOME),
   Gruvbox claro y oscuro, Catppuccin Latte y Mocha, y Drácula; sea cual sea el
   tema del escritorio, y con la variante oscura de los iconos en los oscuros.
+- La primera página de un documento abierto con el programa llega antes,
+  unos 70 a 80 ms: los nombres que el tema de iconos no tiene se recuerdan
+  entre sesiones (preguntar de nuevo por cada uno costaba hasta 13 ms), y los
+  procesos que dibujan se preparan mientras esperan (lo que dibujar usa, y el
+  documento mismo, abierto mientras la ventana lo abre).
 
 ## 1.41.0 — 2026-12-01
 

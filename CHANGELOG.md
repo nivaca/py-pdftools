@@ -17,6 +17,11 @@ Debian package, the RPM, the wheel and the source, are on
   light and dark, Catppuccin Latte and Mocha, and Dracula; whatever the
   desktop's own theme, and with the dark variant of the icons on the dark
   ones.
+- The first page of a document opened with the program comes sooner, by
+  some 70 to 80 ms: the names the icon theme lacks are remembered between
+  sessions (asking for each one again took up to 13 ms), and the processes
+  that draw get ready while they wait (what drawing uses, and the document
+  itself, opened while the window opens it).
 
 ## 1.41.0 — 2026-12-01
 

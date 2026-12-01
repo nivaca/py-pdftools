@@ -142,6 +142,23 @@ class Renderer(QObject):
             ln.waiting.append(entry)
         self._next(lane)
 
+    def prepare(self, lane: str, source: Source, number: int, pictures: bool = True) -> None:
+        """Have the processes of LANE that have started open SOURCE and get page NUMBER ready, before the page
+        is asked for (see rendering.prepare): sent straight to each process, without waiting for it to be
+        free, so that it goes before the page; nothing comes back."""
+        if not self.available() or source is None:
+            return
+        ln = self.lanes.get(lane)
+        if ln is None:
+            return
+        for slot in ln.slots:
+            if slot.pool is None or slot.killed:
+                continue
+            try:
+                slot.pool.submit(rendering.prepare, source[0], source[1], source[2], number, source[3], pictures)
+            except Exception:  # (a process that can't take it: the page will open the document itself)
+                pass
+
     def drop(self, lane: str, keep: Callable[[str, int], bool] = lambda path, number: False) -> None:
         """Forget the requests waiting in LANE, but those whose (path, page) KEEP wants."""
         ln = self.lanes.get(lane)

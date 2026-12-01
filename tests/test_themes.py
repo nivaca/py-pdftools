@@ -167,3 +167,36 @@ def test_kept_when_the_desktop_changes_the_palette():
         assert app.palette().color(QPalette.ColorRole.Window).name() != "#2e3440"
     finally:
         appearance.apply_theme("system")
+
+
+def test_names_the_theme_lacks_are_remembered(icon_themes, tmp_path, monkeypatch):
+    """A name the icon theme hasn't got is asked of Qt once: the next session knows it (asking for a missing
+    one cost 4 to 13 ms); the theme changed (its index written again), it is asked again."""
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    QIcon.setThemeName("Fake")
+    asked = []
+    real = QIcon.hasThemeIcon
+    monkeypatch.setattr(own_icons.QIcon, "hasThemeIcon", lambda name: asked.append(name) or real(name))
+
+    def new_session():
+        own_icons._MISSING.clear()
+        own_icons._KEYS.clear()
+        asked.clear()
+
+    new_session()
+    assert own_icons.has_theme_icon("signature") and not own_icons.has_theme_icon("no-such-icon")
+    own_icons._save()
+    assert (tmp_path / "cache" / "py-pdftools" / "icon-misses.json").is_file()
+    new_session()
+    assert not own_icons.has_theme_icon("no-such-icon") and asked == []
+    assert own_icons.has_theme_icon("signature") and asked == ["signature"]  # (those it has: asked, cheap)
+    # Otro estado del tema: se pregunta de nuevo
+    index = tmp_path / "Fake" / "index.theme"
+    index.write_text(index.read_text() + "\n")
+    import os
+
+    os.utime(index, ns=(index.stat().st_atime_ns, index.stat().st_mtime_ns + 10**9))
+    new_session()
+    assert not own_icons.has_theme_icon("no-such-icon") and asked == ["no-such-icon"]
+    new_session()

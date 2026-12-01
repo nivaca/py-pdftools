@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-nine stages.
+I explain how it was made, in a hundred and fifty stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4444,6 +4444,33 @@ legible on its background and on what is selected, by the ratio of WCAG
 under white text, so they are a little darker here, in the same hue, and
 three others needed the same. The dark ones take the dark variant of the
 icons, as before.
+
+150. The first page sooner
+--------------------------
+
+I measured the start again, phase by phase, to the first page of the
+manual drawn: some 650 ms. The first measures were wrong: the script gave
+the program an empty cache folder, as it must not touch my settings, and
+fontconfig rebuilt its cache there each time, which made the first text
+field of the window cost 60 ms that nobody pays; with a copy of the fonts'
+cache, and of the desktop's kdeglobals for the icon theme, the numbers were
+those of a real start. Two things stood out. The first painting of the
+window asked the icon theme for some forty names, and twenty-four were
+missing in Papirus: Qt looks for a missing name through every theme it
+inherits, and then with the name shortened at each hyphen, up to 13 ms
+each, 93 ms in all, while a name it has costs 0.03 ms. The names a theme
+lacks are now kept in a small file in the cache, under a key made of the
+folders of the themes of the chain and the dates of their indexes, so that
+a theme installed or brought up to date is asked again. The second was the
+processes that draw: they were ready some 150 ms before the first page was
+asked for, and then spent 57 ms on it, of which MuPDF's drawing was 5;
+the rest was importing what the extras use (the fingerprint, the copy
+without annotations, Pillow for sharpening the text) and opening the
+document. They import all that while they wait now, and the window sends
+them the document to open as soon as it knows it, before the page. The
+first page came at about 600 ms instead of 675, in runs alternated with the
+version before. Building the window, 130 ms, and importing Qt and PyMuPDF,
+some 90, are left as they are: nothing in them was worth its risk.
 
 Testing
 -------
