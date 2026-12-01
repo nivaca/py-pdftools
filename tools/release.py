@@ -13,9 +13,10 @@ comprueba, con la clave pública que se publica, antes de publicar nada.
                                    [--only github|codeberg] [--dry-run] [--yes]
     uv run python tools/release.py --installers [--dry-run] [--yes]
 
-Los instaladores de Windows y macOS los hace GitHub, en sus propias máquinas, cuando llega la etiqueta
-(.github/workflows/installers.yml), y los añade a la versión una vez que este script la ha publicado; luego
---installers los descarga, los firma aquí (FILE.asc, SHA256SUMS-installers y su firma) y adjunta las firmas a
+Los instaladores de Windows y macOS ya no se hacen solos con cada versión: solo cuando se piden. Los hace
+GitHub, en sus propias máquinas (.github/workflows/installers.yml, que ya no arranca con la etiqueta), y los
+añade a la versión; --installers arranca ese workflow sobre la etiqueta si la versión aún no los tiene, espera
+a que termine, los descarga, los firma aquí (FILE.asc, SHA256SUMS-installers y su firma) y adjunta las firmas a
 la versión de GitHub, y los instaladores con sus firmas a la de Codeberg.
 
 En orden, y cada paso solo si hace falta:
@@ -99,13 +100,23 @@ APPIMAGE = f"{OUT}/py-pdftools-{VERSION}-x86_64.AppImage"
 DEB = f"{OUT}/py-pdftools_{VERSION}-1_amd64.deb"  # (hecho de la AppImage, va con ella)
 # La herramienta del repositorio APT de estos programas: el proyecto apt, junto a este (github.com/nivaca/apt)
 APT_TOOL = Path(__file__).resolve().parent.parent.parent / "apt" / "tools" / "apt_repo.py"
-# Windows y macOS los hace GitHub (.github/workflows/installers.yml), y --installers los baja aquí (de macOS,
+# Windows y macOS los hace GitHub (.github/workflows/installers.yml, a mano), y --installers los baja aquí (de macOS,
 # solo Apple Silicon: pikepdf y PyMuPDF ya no publican nada para los Mac con Intel)
 CI_INSTALLERS = [f"build/installers/{name}" for name in (
     f"py-pdftools-{VERSION}-windows-x64-setup.exe",
     f"py-pdftools-{VERSION}-macos-arm64.dmg",
 )]
 CI_SUMS = "build/installers/SHA256SUMS-installers"
+# Wait for the run of installers.yml started by hand on the tag ($1) of the repository $2, and say how each job
+# ended (a job of tests may fail while the installers are made: the download that follows is what counts)
+WAIT_INSTALLERS = r"""
+sleep 20
+id=$(gh run list --repo "$2" --workflow installers.yml --branch "$1" --event workflow_dispatch --limit 1 \
+     --json databaseId --jq '.[0].databaseId')
+[ -n "$id" ] || { echo "no run of installers.yml for $1"; exit 1; }
+gh run watch "$id" --repo "$2" --interval 60 > /dev/null
+gh run view "$id" --repo "$2" --json jobs --jq '.jobs[] | "  \(.name): \(.conclusion)"'
+"""
 SPEC = "packaging/py-pdftools.spec"
 PUBLIC_KEY = "packaging/RPM-GPG-KEY-py-pdftools"  # (the public key published with every release)
 SUMS = f"{OUT}/SHA256SUMS"
@@ -365,8 +376,12 @@ class Release:
                               "--jq", ".assets[].name", check=False).split("\n")
         missing = [n for n in names if n not in on_github]
         if missing:
-            sys.exit(f"release.py: the release {TAG} on GitHub does not have {', '.join(missing)} "
-                     "(has installers.yml finished?)")
+            # (installers.yml ya no arranca con la etiqueta: se arranca aquí, sobre ella, y se espera; si algo
+            # faltara después, la descarga de abajo falla y lo dice)
+            self.plan(f"Start installers.yml on GitHub for {TAG} (the release lacks {', '.join(missing)})",
+                      "gh", "workflow", "run", "installers.yml", "--ref", TAG, "--repo", repos["github"])
+            self.plan("Wait for it to finish (half an hour or so; it attaches the installers to the release)",
+                      "bash", "-c", WAIT_INSTALLERS, "wait", TAG, repos["github"])
         patterns = [a for n in names for a in ("--pattern", n)]
         self.plan("Download the installers from GitHub", "gh", "release", "download", TAG, *patterns, "--dir",
                   "build/installers", "--clobber", "--repo", repos["github"])
@@ -470,7 +485,8 @@ def main(argv=None):
                              "replace the files of the releases")
     parser.add_argument("--only", choices=("github", "codeberg"), help="publish on one forge only")
     parser.add_argument("--installers", action="store_true",
-                        help="only sign the installers for Windows and macOS (made on GitHub by installers.yml) "
+                        help="only the installers for Windows and macOS: made on GitHub by installers.yml (started "
+                             "here on the tag if the release lacks them), signed here, "
                              "and copy them, with their signatures, to the release on Codeberg")
     parser.add_argument("--no-zenodo", action="store_true",
                         help="don't upload build/zenodo/ to Zenodo (by default it is uploaded and "

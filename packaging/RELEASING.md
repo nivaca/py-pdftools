@@ -29,18 +29,19 @@
    deleted at the end, once published: only the RPM is kept here, in
    `build/rpm/` and its copy in `dist/`.
 
-3. The tag starts `.github/workflows/installers.yml` on GitHub, which makes
-   the installers for Windows (Inno Setup) and macOS (a `.dmg` for Apple
-   Silicon; PyMuPDF and pikepdf publish nothing for Intel Macs), each on
-   its own system, installs each one, tries it, removes it, and adds them
-   to the release. When it has finished (half an hour or so), sign them and
-   copy them to Codeberg:
+3. The installers for Windows and macOS are no longer made for each
+   release, only when wanted. Then:
 
    ```bash
    uv run python tools/release.py --installers
    ```
 
-   This downloads them, signs them here (`FILE.asc`, and
+   This starts `.github/workflows/installers.yml` on GitHub on the tag
+   (the tag no longer starts it), which makes the installers for Windows
+   (Inno Setup) and macOS (a `.dmg` for Apple Silicon; PyMuPDF and pikepdf
+   publish nothing for Intel Macs), each on its own system, installs each
+   one, tries it, removes it, and adds them to the release. It waits for
+   that (half an hour or so), then downloads them, signs them here (`FILE.asc`, and
    `SHA256SUMS-installers` with its signature), checks each signature with
    the published key, and attaches the signatures to GitHub's release and
    the installers with their signatures to Codeberg's.

@@ -20,8 +20,7 @@ name: installers
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: [main]  # (the tests; the installers only when started by hand: tools/release.py --installers)
     paths: ["install/**", "src/**", "tests/**", "pyproject.toml", ".github/workflows/installers.yml"]
   schedule:
     - cron: "17 6 * * 1"
