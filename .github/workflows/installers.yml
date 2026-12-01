@@ -1,8 +1,8 @@
 # The installers of install/, run on Linux, macOS and Windows: each installs
 # py-pdftools from this source with Python 3.14, checks what it made, runs the
 # tests of the program (not those of the packaging, which are Fedora's) against
-# the program installed, and uninstalls it. macOS (whose minutes count ten
-# times) only for tags, on Mondays and when started by hand.
+# the program installed, and uninstalls it. A push to main and the Monday run
+# test on Linux only; Windows and macOS run only when started by hand.
 #
 # For tags and when started by hand, it also makes the installers of
 # tools/bundle-installer.py, each on its own system, installs each one, tries
@@ -20,7 +20,7 @@ name: installers
 
 on:
   push:
-    branches: [main]  # (the tests; the installers only when started by hand: tools/release.py --installers)
+    branches: [main]  # (the tests on Linux only; Windows, macOS and the installers when started by hand)
     paths: ["install/**", "src/**", "tests/**", "pyproject.toml", ".github/workflows/installers.yml"]
   schedule:
     - cron: "17 6 * * 1"
@@ -32,8 +32,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        # (macOS solo a mano: nunca con un push ni el lunes)
         mac:
-          - ${{ github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') }}
+          - ${{ github.event_name == 'workflow_dispatch' }}
         exclude:
           - os: macos-latest
             mac: false
@@ -91,6 +92,8 @@ jobs:
           test ! -e ~/.local/share/applications/py-pdftools.desktop
 
   windows:
+    # (Windows solo a mano, como macOS)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     env:
       QT_QPA_PLATFORM: offscreen

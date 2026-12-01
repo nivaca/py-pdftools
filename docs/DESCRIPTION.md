@@ -4402,6 +4402,11 @@ redid the fit. Now the thumbnails are hidden only once the event is over,
 and only if the window still has no document; a document replaced never
 touches them, as a test checks with the panel watched for being hidden.
 
+After this, the tests on Windows and macOS no longer run by themselves:
+a push to main and the Monday run test on Linux only, and the other two
+systems run only when the workflow is started by hand, as the installers
+already did.
+
 Testing
 -------
 

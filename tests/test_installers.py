@@ -63,3 +63,6 @@ def test_workflow_and_release_agree():
     assert "--system windows" in workflow and "--system macos --arch arm64" in workflow
     # (only for tags and by hand: not on every push to main)
     assert workflow.count("if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')") == 2
+    # (y las pruebas en Windows y macOS solo a mano: un push o el lunes, solo Linux)
+    assert "  windows:\n    # (Windows solo a mano, como macOS)\n    if: github.event_name == 'workflow_dispatch'\n" in workflow
+    assert "          - ${{ github.event_name == 'workflow_dispatch' }}" in workflow
