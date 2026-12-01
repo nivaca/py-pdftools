@@ -20,11 +20,13 @@
    source, the AppImage, the Debian package and the signed RPM (always now;
    `--no-rpm` leaves it out); signs every file (`FILE.asc`), with
    `SHA256SUMS` and its signature, and checks each signature with only the
-   public key that is published (`tools/sign_release.py`); tags `vVERSION`,
-   a signed tag, and checks it (`git tag -v`); pushes to
-   GitHub (`origin`) and Codeberg (`codeberg`); and attaches the files to the
-   release on both; then it sends the signed source RPM to Copr
-   (project nivaca/py-pdftools). `--dry-run` only shows the commands.
+   public key that is published (`tools/sign_release.py`); sends the signed
+   source RPM to Copr (project nivaca/py-pdftools) and waits for its builds,
+   which run the tests again on each Fedora: if they fail, it stops there,
+   before anything reaches the forges; then tags `vVERSION`, a signed tag,
+   and checks it (`git tag -v`); pushes to GitHub (`origin`) and Codeberg
+   (`codeberg`); and attaches the files to the release on GitHub, then on
+   Codeberg. `--dry-run` only shows the commands.
    Everything but the RPM is made in `build/release/`, not in `dist/`, and
    deleted at the end, once published: only the RPM is kept here, in
    `build/rpm/` and its copy in `dist/`.
@@ -53,7 +55,8 @@ compiled (`--only-binary`), and Qt trimmed as in the AppImage. The one for
 Windows needs Inno Setup (`ISCC.exe`, found by itself or given with
 `--iscc`); the one for macOS (Apple Silicon only: PyMuPDF and pikepdf
 publish nothing for Intel Macs) needs `hdiutil` and `codesign`, which macOS
-has. They are written in `dist/`, or in the folder of `-o`.
+has. They are written in `build/installers/`, or in the folder of `-o`
+(not in `dist/`, which keeps only the RPM, the ZIP and the `.tar.gz`).
 `packaging/installer/check.py` runs with that Python before the installer
 is made and again once it is installed. `--stage-only` lays out the folder
 of an installer on any system, to look at it. They are signed by no one

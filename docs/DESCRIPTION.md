@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty-one stages.
+I explain how it was made, in a hundred and fifty-two stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4489,6 +4489,17 @@ of the tasks were made at that same moment, when there were no actions to
 make them from, so the first window never had them; they are made now
 once the menus are there. A test starts a window with the settings as they
 come, which would have found both.
+
+152. Copr first
+---------------
+
+A release went to GitHub and Codeberg first, and only then to Copr, whose
+builds run the tests again on each Fedora. When one of them failed, the tag
+and both releases were already out, with a version that Fedora couldn't
+build. The order is now the other way: the files are made and signed, the
+source RPM goes to Copr and the script waits for its builds, and only if
+they pass are the tag made and pushed and the releases made, first on
+GitHub, then on Codeberg. The same order now holds in all my projects.
 
 Testing
 -------

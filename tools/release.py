@@ -31,18 +31,19 @@ En orden, y cada paso solo si hace falta:
    frase de contraseña); luego firma cada archivo (tools/sign_release.py: FILE.asc,
    build/release/SHA256SUMS y su .asc) y comprueba cada firma solo con la
    clave pública que se publica (packaging/RPM-GPG-KEY-py-pdftools);
-4. pone en HEAD la etiqueta vVERSION, firmada con la misma clave (git tag --sign),
-   y la comprueba (git tag -v). Si la etiqueta ya está en otro commit, se
-   detiene, salvo que --redo la mueva;
-5. manda main y la etiqueta a cada remoto (origin es GitHub, codeberg es
-   Codeberg; --redo manda la etiqueta con --force);
-6. en cada forja, crea la versión de la etiqueta, o conserva la que haya,
-   y le adjunta los archivos, que reemplazan a los del mismo nombre;
-7. salvo con --no-rpm o --no-copr, manda el RPM fuente firmado a Copr (copr-cli build, proyecto
-   nivaca/py-pdftools). Copr lo construye para cada Fedora
-   del proyecto y lo firma con su propia clave. Cada construcción necesita una
+4. salvo con --no-rpm o --no-copr, manda el RPM fuente firmado a Copr (copr-cli build, proyecto
+   nivaca/py-pdftools) y espera el resultado. Copr lo construye para cada Fedora
+   del proyecto, con sus pruebas, y lo firma con su propia clave; va primero: si falla, el script se
+   detiene antes de la etiqueta, y nada se ha publicado en las forjas. Cada construcción necesita una
    version-release mayor que la anterior, así que hay que haber subido la del
    spec (rpmdev-bumpspec; véase packaging/RELEASING.md);
+5. pone en HEAD la etiqueta vVERSION, firmada con la misma clave (git tag --sign),
+   y la comprueba (git tag -v). Si la etiqueta ya está en otro commit, se
+   detiene, salvo que --redo la mueva;
+6. manda main y la etiqueta a cada remoto (origin es GitHub, codeberg es
+   Codeberg; --redo manda la etiqueta con --force);
+7. en cada forja, primero GitHub y luego Codeberg, crea la versión de la etiqueta, o conserva la que
+   haya, y le adjunta los archivos, que reemplazan a los del mismo nombre;
 8. salvo con --no-apt (o --no-appimage, que no hace paquete de Debian), añade el
    paquete de Debian al repositorio APT de estos programas, github.com/nivaca/apt,
    con su herramienta (../apt/tools/apt_repo.py: el índice, firmado y comprobado);
@@ -378,12 +379,14 @@ class Release:
         self.tests()
         self.build()
         self.sign()
+        # Siempre en este orden: Copr, la etiqueta, GitHub, Codeberg. Copr vuelve a correr las pruebas en cada
+        # Fedora, y copr-cli espera su resultado: si falla, nada se ha publicado aún en las forjas.
+        if a.rpm and not a.no_copr:
+            self.copr()
         self.tag()
         self.zenodo_collect()
         for forge in self.forges:
             getattr(self, forge)(repos[forge])
-        if a.rpm and not a.no_copr:
-            self.copr()
         if not a.no_appimage and not a.no_apt:
             self.apt()
         if a.pypi:
