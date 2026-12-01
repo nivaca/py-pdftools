@@ -142,6 +142,12 @@ class TextSelectMixin:
                 self.set_text_selection({"anchor": (n, line[0]), "head": (n, line[-1])})
             return True
         mods = event.modifiers()
+        plain = not mods & (Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.AltModifier)
+        if plain and self.text_sel and any(r[0] <= point.x() <= r[2] and r[1] <= point.y() <= r[3]
+                                           for r in self.selection_rects().get(n, [])):
+            # Sobre el texto elegido: arrastrarlo lo lleva a otro programa (Evince); un clic lo deja de elegir
+            self._drag = {"kind": "drag-text", "page": page, "start": point, "pos": event.position()}
+            return True
         i = self._nearest(n, point)
         if not mods & Qt.KeyboardModifier.ShiftModifier:
             self.caret_click(n, i)  # (con el cursor de texto, a esa palabra: caret.py)

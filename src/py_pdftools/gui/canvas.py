@@ -768,6 +768,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
     link_drawn = Signal(int, object)  # page, (x0, y0, x1, y1): the area of a new link, drawn with the tool Link
     # page, (x0, y0, x1, y1), the place on the screen: an area framed with the tool Picture of an area (pictures.py)
     area_framed = Signal(int, object, object)
+    area_dragged = Signal(int, object)  # page, (x0, y0, x1, y1): the area framed dragged out, as a picture
     bar_resized = Signal(int)  # how many lines the reading bar covers now (Shift+arrows: see readingbar.py)
     link_edit = Signal(int, dict)  # page, a link of the document clicked with the tool Link
     double_clicked = Signal(int, int, tuple)  # index of the annotation (-1: none), page, (x, y) on it
@@ -1008,6 +1009,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         scene.clear()
         self.pages, self.items_ = {}, []
         self._found_items, self._found_drawn = [], set()  # (scene.clear() acaba de borrarlos)
+        self._kept_area = None  # (its frame went with the scene too)
         self.shown_sizes = {}
         self._row_tops, self._row_pages = [], []
         if self.doc is None:
@@ -1273,6 +1275,33 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             if item.scene() is not None:
                 self.scene().removeItem(item)
         self.items_ = items
+
+    _kept_area = None  # (the area last framed with Picture of an area, kept on its page: {page, rect, item})
+
+    def forget_kept_area(self):
+        """The frame of the area last framed, taken off its page."""
+        kept, self._kept_area = self._kept_area, None
+        if kept is not None:
+            try:
+                if kept["item"].scene() is not None:
+                    kept["item"].scene().removeItem(kept["item"])
+            except RuntimeError:  # (gone with the layout)
+                pass
+
+    def drag_text_out(self) -> bool:
+        """The text selected, dragged out of the window (to a text editor, a mail...), as Evince lets it."""
+        from PySide6.QtCore import QMimeData
+        from PySide6.QtGui import QDrag
+
+        text = self.selected_text()
+        if not text:
+            return False
+        drag = QDrag(self.viewport())
+        data = QMimeData()  # (de QDrag, que lo borra al terminar el arrastre: mucho antes que el programa)
+        data.setText(text)
+        drag.setMimeData(data)
+        drag.exec(Qt.DropAction.CopyAction)
+        return True
 
     def go_to(self, page: int, rect: Rect | None = None):
         """Bring PAGE into view (its top; or, if given, RECT on it)."""
@@ -1951,6 +1980,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self._lens.hide()
         if mode != TEXT_SELECT:
             self.clear_text_selection()
+        if mode != "snapshot":  # (el marco de la zona de la última imagen, con su herramienta)
+            self.forget_kept_area()
         if mode != "objects" and "objects_tool" in self.__dict__:
             self.objects_tool.clear()
         self.mode = mode
@@ -2466,6 +2497,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             # Zoom to area: a frame dragged on a page, zoomed to on the release (a click zooms in, there); Picture
             # of an area, the same frame, and its menu on the release.
             page, point = self.locate(event.position().toPoint())
+            kept = self._kept_area
+            if self.mode == "snapshot" and kept is not None and page is kept["page"] \
+                    and kept["rect"].contains(point):
+                # Dentro de la zona enmarcada: arrastrarla la saca como imagen; un clic vuelve a dar su menú
+                self._drag = {"kind": "drag-area", "page": page, "start": point, "pos": event.position()}
+                event.accept()
+                return
+            self.forget_kept_area()
             if page is not None:
                 start = self._clamp(page, point)
                 band = QGraphicsRectItem(QRectF(start, start), page)
@@ -2672,6 +2711,17 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self._show_polygon((round(p.x(), 2), round(p.y(), 2)))
         if drag is not None and drag["kind"] == "select-text":
             self.text_select_move(pos)
+            return
+        if drag is not None and drag["kind"] in ("drag-text", "drag-area"):
+            # Fuera de la ventana: el texto elegido, o la imagen de la zona, una vez el ratón se ha movido lo
+            # que el sistema llama un arrastre
+            if (event.position() - drag["pos"]).manhattanLength() >= QApplication.startDragDistance():
+                self._drag = None
+                if drag["kind"] == "drag-text":
+                    self.drag_text_out()
+                elif self._kept_area is not None:
+                    r = self._kept_area["rect"]
+                    self.area_dragged.emit(drag["page"].number, (r.left(), r.top(), r.right(), r.bottom()))
             return
         if drag is not None and drag["kind"] == "magnifier":
             self.magnify(event.position())
@@ -2944,10 +2994,22 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             return
         if kind == "snapshot":
             r = drag["item"].rect()
-            self.scene().removeItem(drag["item"])
             if moved and r.width() > 2 and r.height() > 2:
+                # (el marco se queda: desde él se arrastra la imagen de la zona a otro programa)
+                self._kept_area = {"page": page, "rect": r, "item": drag["item"]}
                 self.area_framed.emit(n, (r.left(), r.top(), r.right(), r.bottom()),
                                       self.viewport().mapToGlobal(event.position().toPoint()))
+            else:
+                self.scene().removeItem(drag["item"])
+            return
+        if kind == "drag-area":  # (a click inside the area kept, without dragging: its menu again)
+            r = self._kept_area["rect"] if self._kept_area is not None else None
+            if r is not None:
+                self.area_framed.emit(n, (r.left(), r.top(), r.right(), r.bottom()),
+                                      self.viewport().mapToGlobal(event.position().toPoint()))
+            return
+        if kind == "drag-text":  # (a click on the text selected, without dragging: it is unselected)
+            self.clear_text_selection()
             return
         if kind == "zoomarea":
             r = drag["item"].rect()

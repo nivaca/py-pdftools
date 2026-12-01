@@ -502,6 +502,7 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
         self.canvas.double_clicked.connect(self.double_clicked)
         self.canvas.menu_asked.connect(self.annotation_menu)
         self.canvas.area_framed.connect(self.area_menu)  # (la herramienta Imagen de una zona: pictures.py)
+        self.canvas.area_dragged.connect(self.drag_area_out)  # (y su imagen, arrastrada a otro programa)
         self.canvas.label_of = self.label_of  # (for the corner of the picture of where a link goes)
         self.canvas.bar_resized.connect(self._bar_resized)  # (the lines of the reading bar, kept)
         # El marco de la parte a la vista, sobre las miniaturas (navigation.part_in_view)

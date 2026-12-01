@@ -3896,6 +3896,16 @@ drew the frame and watched their viewport, takes the presses on the frame
 before the list can start a drag of pages, so that outside the frame a drag
 still moves the pages.
 
+What is chosen on a page can now be dragged out of the window, as in Evince.
+A press on the text selected waits: if the pointer moves as far as the
+system calls a drag, the text goes out as an ordinary drag; if not, the
+click unselects it, as before. The frame of Picture of an area used to
+vanish with its menu; now it stays, and a drag from inside it takes out the
+picture of the area, drawn as Copy as a picture draws it, both as a picture
+and as a PNG file in the cache folder, for the programs that only take
+files. The data of each drag belongs to the drag, which Qt deletes when it
+ends: the clipboard's, left until the program ended, had made it crash.
+
 Testing
 -------
 

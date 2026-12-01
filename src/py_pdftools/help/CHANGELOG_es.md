@@ -9,6 +9,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 - Con zoom, el marco de la parte a la vista sobre una miniatura se puede
   arrastrar, y la vista va con él.
+- El texto elegido, y la imagen de una zona enmarcada con Imagen de una
+  zona, se pueden arrastrar a otro programa (la imagen, también como
+  archivo PNG); el marco de la zona se queda en la página tras su menú.
 
 ## 1.38.1 — 2026-11-30
 

@@ -9,6 +9,9 @@ Debian package, the RPM, the wheel and the source, are on
 
 - Zoomed in, the frame of the part in view on a thumbnail can be dragged,
   and the view goes with it.
+- The text selected, and the picture of an area framed with Picture of an
+  area, can be dragged out to another program (the picture also as a PNG
+  file); the frame of the area stays on the page after its menu.
 
 ## 1.38.1 — 2026-11-30
 

@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pymupdf
-from PySide6.QtGui import QImage
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu
 
 from ..annotate import annots
@@ -71,6 +72,35 @@ class PicturesMixin:
         # (recortar las páginas a esta zona, como Recortar a la selección de Okular: pages/crop.py)
         menu.addAction(tr("Crop the pages to this area…"), lambda: self.crop_dialog(rect, page))
         self.show_menu(menu, where)
+
+    def drag_area_out(self, page: int, rect) -> bool:
+        """The picture of the area framed, dragged out of the window: as a picture, and as a PNG file (in the
+        cache folder) for the programs that take files, as a file manager."""
+        from PySide6.QtCore import QMimeData, QUrl
+        from PySide6.QtGui import QDrag
+
+        from .working import work_root
+
+        image = self.area_image(page, rect)
+        if image is None:
+            return False
+        root = work_root()
+        import tempfile
+
+        folder = (root.parent if root is not None else Path(tempfile.gettempdir()) / "py-pdftools") / "dragged"
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = self.path.stem if self.path is not None else "page"
+        target = folder / f"{stem}-{page + 1}.png"
+        image.save(str(target), "PNG")
+        drag = QDrag(self.canvas.viewport())
+        data = QMimeData()  # (de QDrag, que lo borra al terminar el arrastre)
+        data.setImageData(image)
+        data.setUrls([QUrl.fromLocalFile(str(target))])
+        drag.setMimeData(data)
+        drag.setPixmap(QPixmap.fromImage(image).scaled(160, 160, Qt.AspectRatioMode.KeepAspectRatio,
+                                                       Qt.TransformationMode.SmoothTransformation))
+        drag.exec(Qt.DropAction.CopyAction)
+        return True
 
     def area_text(self, page: int, rect) -> str:
         if self.doc is None or not 0 <= page < self.count:
