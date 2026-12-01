@@ -1134,6 +1134,7 @@ def test_thumbnails_hidden(window, sample):
     assert not window.thumb_timer.isActive() and window._thumbs == {}
     window.save_settings()
     other = MainWindow()
+    assert other.open_path(sample)  # (with no document, the start screen hides the panel anyway)
     assert not other.a_thumbs.isChecked() and other.thumbs_box.isHidden()
     other.a_thumbs.setChecked(True)
     assert not other.thumbs_box.isHidden()

@@ -93,6 +93,13 @@ def test_f7_opens_a_closed_panel(tmp_path, monkeypatch):
     w = MainWindow()
     w.resize(1200, 800)
     w.show()
+    # (un documento: sin él, la pantalla de inicio oculta el panel)
+    import pymupdf
+
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(tmp_path / "d.pdf")
+    assert w.open_path(tmp_path / "d.pdf")
     app().processEvents()
     w.splitter.moveSplitter(0, 1)
     assert w.splitter.sizes()[0] == 0  # (closed, and it stays so: the window doesn't open it by itself)
