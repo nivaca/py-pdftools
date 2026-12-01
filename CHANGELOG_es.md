@@ -50,6 +50,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Pantallas táctiles: un dedo desplaza las páginas con inercia, un golpe
   rápido de lado pasa la página (una página a la vez), y los toques no
   cuentan mientras el lápiz está cerca de la pantalla.
+- Archivo > Guardar una copia > Para una pantalla pequeña: el texto compuesto
+  de nuevo para un teléfono, un lector de libros o una tableta pequeña, una
+  columna, letra mayor, sin márgenes, encabezados ni números de página; los
+  libros escaneados, con k2pdfopt, si está instalado.
 
 ## 1.38.1 — 2026-11-30
 

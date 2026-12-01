@@ -678,6 +678,9 @@ class MainWindow(ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, T
                                            tip=tr("A copy whose text and paper are in the colours chosen (white "
                                                   "on black, yellow on black...), in the file itself: for "
                                                   "readers without them"))
+        self.a_reflow = self._action(sub, tr("For a small screen…"), lambda: self.save_reflowed_dialog(),
+                                     tip=tr("The text set again to the width of a phone or an e-reader, with larger "
+                                            "letters, one column, no margins"))
         self.a_embed_fonts = self._action(sub, tr("With every font embedded…"),
                                           lambda: self.save_embedded_fonts_dialog(),
                                           tip=tr("The fonts the document only names (Document properties lists "

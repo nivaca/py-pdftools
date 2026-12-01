@@ -4,6 +4,86 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>scanned books set again for small screens</en>
+    <tr>libros escaneados compuestos de nuevo para pantallas pequeñas</tr>
+  </text>
+  <text>
+    <en>k2pdfopt failed: {error}</en>
+    <tr>k2pdfopt falló: {error}</tr>
+  </text>
+  <text>
+    <en>k2pdfopt could not be run: {error}</en>
+    <tr>No se pudo ejecutar k2pdfopt: {error}</tr>
+  </text>
+  <text>
+    <en>Unknown size: {size}</en>
+    <tr>Tamaño desconocido: {size}</tr>
+  </text>
+  <text>
+    <en>The text set again to the width of a phone or an e-reader, with larger letters, one column, no margins</en>
+    <tr>El texto compuesto de nuevo al ancho de un teléfono o de un lector de libros, con letra mayor, una columna, sin márgenes</tr>
+  </text>
+  <text>
+    <en>The text is set again to the width of the screen, in the order of its columns, without running heads or page numbers. A scanned book needs its text read first (OCR), or k2pdfopt.</en>
+    <tr>El texto se compone de nuevo al ancho de la pantalla, en el orden de sus columnas, sin encabezados ni números de página. Un libro escaneado necesita antes que se lea su texto (OCR), o k2pdfopt.</tr>
+  </text>
+  <text>
+    <en>The document is scanned, without text: read its text first (OCR), or install k2pdfopt to set its lines again as pictures</en>
+    <tr>El documento está escaneado, sin texto: lea antes su texto (OCR), o instale k2pdfopt para componer de nuevo sus líneas como imágenes</tr>
+  </text>
+  <text>
+    <en>The document has no text to set again</en>
+    <tr>El documento no tiene texto que componer de nuevo</tr>
+  </text>
+  <text>
+    <en>Small tablet</en>
+    <tr>Tableta pequeña</tr>
+  </text>
+  <text>
+    <en>Setting the text again…</en>
+    <tr>Componiendo el texto de nuevo…</tr>
+  </text>
+  <text>
+    <en>Screen:</en>
+    <tr>Pantalla:</tr>
+  </text>
+  <text>
+    <en>Saved {path}, of {count} pages</en>
+    <tr>Se guardó {path}, de {count} páginas</tr>
+  </text>
+  <text>
+    <en>Saved {path}, of {count} page</en>
+    <tr>Se guardó {path}, de {count} página</tr>
+  </text>
+  <text>
+    <en>Save a copy for a small screen</en>
+    <tr>Guardar una copia para una pantalla pequeña</tr>
+  </text>
+  <text>
+    <en>Phone</en>
+    <tr>Teléfono</tr>
+  </text>
+  <text>
+    <en>Letters:</en>
+    <tr>Letra:</tr>
+  </text>
+  <text>
+    <en>For a small screen…</en>
+    <tr>Para una pantalla pequeña…</tr>
+  </text>
+  <text>
+    <en>E-reader, 6 inches</en>
+    <tr>Lector de libros, 6 pulgadas</tr>
+  </text>
+  <text>
+    <en>A6</en>
+    <tr>A6</tr>
+  </text>
+  <text>
+    <en>A copy for a small screen</en>
+    <tr>Una copia para una pantalla pequeña</tr>
+  </text>
+  <text>
     <en>{module} cannot be loaded as a PKCS #11 module: {error}</en>
     <tr>{module} no se puede cargar como módulo PKCS #11: {error}</tr>
   </text>

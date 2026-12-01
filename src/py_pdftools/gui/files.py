@@ -367,6 +367,67 @@ class FilesMixin:
         self.status_made(target, tr("Saved {path}, in reading colours", path=target))
         return True
 
+    def ask_reflow(self) -> tuple[str, float] | None:
+        """(the size of the screen, the size of the letters) for a copy for a small screen; None if cancelled."""
+        from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel
+
+        from ..pages import reflow
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr("A copy for a small screen"))
+        sizes = QComboBox()
+        for key, (name, (w, h)) in reflow.SIZES.items():
+            sizes.addItem(f"{tr(name)} ({w} × {h} mm)", key)
+        kept = str(self.settings.value("reflow_size", "reader"))
+        sizes.setCurrentIndex(max(sizes.findData(kept), 0))
+        letters = QDoubleSpinBox(minimum=6, maximum=24, decimals=1, suffix=" pt")
+        letters.setValue(float(self.settings.value("reflow_font", 11.0)))
+        note = QLabel(tr("The text is set again to the width of the screen, in the order of its columns, without "
+                         "running heads or page numbers. A scanned book needs its text read first (OCR), or "
+                         "k2pdfopt."))
+        note.setWordWrap(True)
+        note.setStyleSheet("color: palette(placeholder-text);")
+        form = QFormLayout(dialog)
+        form.addRow(tr("Screen:"), sizes)
+        form.addRow(tr("Letters:"), letters)
+        form.addRow(note)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(buttons)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        self.settings.setValue("reflow_size", sizes.currentData())
+        self.settings.setValue("reflow_font", letters.value())
+        return sizes.currentData(), letters.value()
+
+    def save_reflowed_dialog(self) -> bool:
+        """File > Save a copy > For a small screen: the text set again for a phone or an e-reader (pages/reflow.py)."""
+        from ..pages import reflow
+        from .redact import background
+
+        if self.path is None:
+            return False
+        chosen = self.ask_reflow()
+        if chosen is None:
+            return False
+        size, letters = chosen
+        target = self.ask_new_pdf(tr("Save a copy for a small screen"), f"{self.path.stem}-{size}.pdf")
+        if target is None or self._same_file(target):
+            return False
+        try:
+            count = background.run(self, tr("Setting the text again…"), reflow.reflow, self.file, target, size,
+                                   letters, self.password, cancel=True, made=target)
+        except reflow.ReflowError as e:
+            self.status(str(e), error=True)
+            return False
+        except background.Cancelled:
+            self.status(tr("Stopped: nothing was saved"))
+            return False
+        self.status_made(target, ntr("Saved {path}, of {count} page", "Saved {path}, of {count} pages", count,
+                                     path=target))
+        return True
+
     def save_embedded_fonts_dialog(self) -> bool:
         """File > Save a copy > With every font embedded: the document as last saved, the fonts it only names
         embedded by Ghostscript (pages/embedfonts.py)."""

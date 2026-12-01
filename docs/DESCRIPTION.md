@@ -4039,6 +4039,20 @@ by every window, listens for it, since a filter for each window would see
 every event of the program once more. With no touch screen here, the tests
 make the events themselves.
 
+A copy for a small screen followed, as KOReader makes one. KOReader cuts out
+the lines of a page as pictures, with k2pdfopt; a document with text can do
+better: its blocks are read in the order of the XY cut, the lines of each
+joined into a paragraph (a word cut at the end of a line joined again),
+titles told by their size, and the whole set again by MuPDF's own layout
+(pymupdf.Story) on pages the size of the screen, so the copy is text that
+can be searched. Running heads and page numbers are left out: the texts at
+the top and foot of the pages that come back on many of them, digits aside,
+and any bare number there. The first copy kept a page number and broke a
+paragraph at every page; a paragraph that ends without a stop, followed by
+one that begins in lowercase, is now one. Justified text in so narrow a
+column spread its words; it is set flush left. A scanned book without text
+goes to k2pdfopt, if it is installed, or is sent to OCR first.
+
 Testing
 -------
 

@@ -29,6 +29,7 @@ PROGRAMS: dict[str, tuple[str, tuple[str, ...], str]] = {
     "ddjvu": ("ddjvu (DjVuLibre)", ("ddjvu",), N_("opening DjVu books")),
     "scanimage": ("scanimage (SANE)", ("scanimage",), N_("scanning")),
     "synctex": ("synctex", ("synctex",), N_("going from the PDF to the LaTeX source")),
+    "k2pdfopt": ("k2pdfopt", ("k2pdfopt",), N_("scanned books set again for small screens")),
 }
 LATEX = ("lualatex", "xelatex", "pdflatex")
 

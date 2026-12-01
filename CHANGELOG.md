@@ -47,6 +47,10 @@ Debian package, the RPM, the wheel and the source, are on
 - Touch screens: one finger scrolls the pages with momentum, a quick
   stroke sideways turns the page (one page at a time), and touches are
   ignored while the pen is near the screen.
+- File > Save a copy > For a small screen: the text set again for a phone,
+  an e-reader or a small tablet, one column, larger letters, no margins,
+  running heads or page numbers; scanned books through k2pdfopt, if it is
+  installed.
 
 ## 1.38.1 — 2026-11-30
 
