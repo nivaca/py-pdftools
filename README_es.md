@@ -32,7 +32,7 @@ páginas escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sol
 
 La ventana y la línea de órdenes están en español y en inglés. Funciona en
 Linux, y sus instaladores lo instalan también en Windows y macOS. Esta es la
-versión 1.39.1.
+versión 1.40.0.
 
 El manual de usuario, con imágenes de la ventana y de sus diálogos, lo
 explica todo por extenso: [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en

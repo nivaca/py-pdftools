@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.39.1
+Version:        1.40.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -115,6 +115,11 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
 
 %changelog
+* Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.40.0-1
+- Edit text keeps the text's own font, size and colour; objects move with their
+  own clips; splitting from File > New and before the pages chosen; Edit >
+  Pages; bookmarks named in their panel; Windows and macOS fixes
+
 * Tue Dec 01 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.39.1-1
 - Version 1.39.1: the settings help brought up to date; Edit PDF in the
   metainfo.

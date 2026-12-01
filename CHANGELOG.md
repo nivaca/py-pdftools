@@ -5,8 +5,11 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.40.0 — 2026-12-01
 
+- The installer for Windows and the disk image for macOS come only with
+  some versions now; a release without them says, in the README, what to
+  use instead.
 - On Windows, File > Save a copy > For a small screen saves again: the
   file just written was still held open, and putting it in place failed.
 - On macOS, pinching a touchpad zooms about the fingers: it zoomed about a
