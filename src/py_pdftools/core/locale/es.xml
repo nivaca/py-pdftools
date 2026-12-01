@@ -17805,8 +17805,8 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Los cambios anteriores están en [la lista completa]({address}).</tr>
   </text>
   <text>
-    <en>What's new</en>
-    <tr>Novedades</tr>
+    <en>What's new…</en>
+    <tr>Novedades…</tr>
   </text>
   <text>
     <en>What's new in py-pdftools {version}</en>

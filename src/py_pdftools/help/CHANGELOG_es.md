@@ -10,6 +10,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Un documento abierto en lugar de otro ya no oculta y muestra un instante
   las miniaturas: la vista cambiaba dos veces de ancho, y en Windows un
   ajuste podía rehacerse después de un zoom elegido a mano.
+- Ayuda > Novedades… lleva sus puntos suspensivos, como las órdenes que abren
+  una ventana.
 
 ## 1.41.0 — 2026-12-01
 

@@ -1324,7 +1324,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.a_check = self._action(m, tr("System check…"), self.check_configuration,
                                     tip=tr("Whether py-pdftools has what it needs (Python, its libraries, "
                                            "tesseract, Ghostscript), and whether its settings are right"))
-        self.a_whatsnew = self._action(m, tr("What's new"), self.whats_new,
+        self.a_whatsnew = self._action(m, tr("What's new…"), self.whats_new,
                                        tip=tr("The changes of the latest versions of py-pdftools"))
         self.a_updates = self._action(m, tr("Check for updates…"), self.check_for_updates,
                                       tip=tr("Ask GitHub for the latest version of py-pdftools (only now, never "

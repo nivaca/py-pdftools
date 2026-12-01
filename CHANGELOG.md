@@ -10,6 +10,8 @@ Debian package, the RPM, the wheel and the source, are on
 - A document opened in place of another no longer hides and shows the
   thumbnails for a moment: the view changed width twice, and on Windows a
   fit could be redone after a zoom set by hand.
+- Help > What's new… is written with its ellipsis, as the entries that open a
+  window are.
 
 ## 1.41.0 — 2026-12-01
 
