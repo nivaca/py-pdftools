@@ -856,7 +856,8 @@ class PagesMixin:
         """The options of Another PDF over or under; None if cancelled."""
         from .overlay_dialog import OverlayDialog
 
-        dialog = OverlayDialog(self.last_dir(), self)
+        dialog = OverlayDialog(self.last_dir(), self, {"doc": self.doc, "file": self.file, "password": self.password,
+                                                       "page": self.page})
         return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
     def overlay_dialog(self) -> bool:
@@ -938,10 +939,10 @@ class PagesMixin:
                 self.status(ntr("{count} picture made even", "{count} pictures made even", counts[0]))
         return done
 
-    def ask_crop(self, chosen: int, area: bool):
+    def ask_crop(self, chosen: int, area: bool, preview: dict | None = None):
         from .crop_dialog import CropDialog
 
-        dialog = CropDialog(chosen, area, self)
+        dialog = CropDialog(chosen, area, self, preview)
         return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
     def crop_dialog(self, area: tuple | None = None, area_page: int | None = None) -> bool:
@@ -954,7 +955,10 @@ class PagesMixin:
         # (las páginas elegidas de verdad, en las miniaturas o en la lista de Foliar, contadas desde 0)
         chosen = sorted({i.row() for i in self.pages.selectedIndexes()}) \
             or sorted(self.page_list.row(item) for item in self.page_list.selectedItems())
-        options = self.ask_crop(len(chosen), area is not None)
+        # (la vista previa: la página que se ve si se recorta, si no la primera de las que se recortan)
+        shown = self.page if not chosen or self.page in chosen else chosen[0]
+        options = self.ask_crop(len(chosen), area is not None,
+                                {"doc": self.doc, "page": shown, "pages": chosen, "area": area})
         if options is None:
             return False
         pages = chosen if options["chosen"] and chosen else list(range(self.count))

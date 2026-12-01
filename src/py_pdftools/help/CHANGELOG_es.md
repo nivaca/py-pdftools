@@ -21,6 +21,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   muestran cuánto llevan, «3 de 40» con el archivo o la página en curso, y
   se pueden cancelar; un archivo nuevo escrito a medias se quita, y uno que
   se estaba reemplazando queda como estaba.
+- Recortar las páginas y Otro PDF encima o debajo muestran la página que se
+  ve como quedará: la caja del recorte con lo que se quita oscurecido, y sus
+  bordes se arrastran para fijar los márgenes; el otro PDF ya encima o
+  debajo de la página.
 
 ## 1.37.1 — 2026-11-30
 

@@ -100,3 +100,31 @@ def test_the_dialog(files):
     d.mapping.setCurrentIndex(d.mapping.findData("letterhead"))
     assert d.options() == {"other": files[1], "under": False, "mapping": "letterhead", "fit": True}
     d.deleteLater()
+
+
+def test_the_preview_of_the_overlay(files, tmp_path, monkeypatch):
+    """The page in view with the other PDF on it, as Accept would make it, before anything is changed."""
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.overlay_dialog import OverlayDialog
+
+    QApplication.instance() or QApplication([])
+    doc = pymupdf.open(files[0])
+    d = OverlayDialog("", None, {"doc": doc, "file": files[0], "password": "", "page": 0})
+    plain, size, note = d.preview_picture()
+    assert note == "Page 1" and size == (doc[0].rect.width, doc[0].rect.height)
+    d.file.setText(str(files[1]))
+    d.over.setChecked(True)
+    stuck, _size, note = d.preview_picture()
+    assert note == "Page 1" and stuck != plain  # (the other PDF drawn on it)
+    assert pymupdf.open(files[0])[0].get_text() == doc[0].get_text()  # (nothing changed in the file)
+    bad = tmp_path / "bad.pdf"
+    bad.write_bytes(b"not a pdf")
+    d.file.setText(str(bad))
+    _img, _size, note = d.preview_picture()
+    assert "bad.pdf" in note
+    d.deleteLater()

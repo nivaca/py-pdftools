@@ -4,6 +4,14 @@
      tests/test_interface.py checks that every text of the program is here, and nothing else. -->
 <interface code="es" name="Spanish" native="Español">
   <text>
+    <en>Page {number}: its own content only (OK measures all the pages)</en>
+    <tr>Página {number}: solo lo suyo (Aceptar mide todas las páginas)</tr>
+  </text>
+  <text>
+    <en>Page {number}</en>
+    <tr>Página {number}</tr>
+  </text>
+  <text>
     <en>{done} of {total}</en>
     <tr>{done} de {total}</tr>
   </text>

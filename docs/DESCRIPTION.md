@@ -3799,6 +3799,19 @@ Cancel now removes the target only when it was not there before the job, and
 the temporary files that appeared beside it during the job. The idea came
 from PDFCraft's notice of progress.
 
+Then the dialogs of Crop the pages and Another PDF over or under got a
+preview of the page in view (gui/pagepreview.py). For the crop, the box
+comes from the same functions as the cropping itself, and the ink of each
+page is measured once and kept, so that changing the margin around it costs
+nothing; one box around the content of hundreds of pages would mean
+measuring them all at every change, so past sixty pages the preview measures
+only the page in view, and says so, while OK still measures them all. The
+edges of the box can be dragged: that writes the margins they leave in Take
+off these margins. For the other PDF, the preview runs the very operation of
+OK on a copy of the document in memory, for that page only, and draws the
+result: what is shown is what will be made. PDF Arranger's dialog of crop
+and Stirling-PDF's crop area were the models.
+
 Testing
 -------
 

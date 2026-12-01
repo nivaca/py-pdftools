@@ -2107,7 +2107,8 @@ stamp, a printed form), as a step that \menu{Undo} takes back. Its pages go
 page by page, or its first page on every page, or its first on the first
 page and its second on all the others, as a letterhead with a different
 first sheet, or over and over. Each is scaled to fit the page, without
-being stretched, or put at its own size from the top left corner.
+being stretched, or put at its own size from the top left corner. Beside
+the choices, the page in view shows how it will look with them.
 
 \index{cropping pages}%
 \menu{Pages\then Crop the pages} crops them in the file, not only in the
@@ -2121,7 +2122,12 @@ to it. What is cropped away is only hidden: it stays in the file, and its
 text can still be copied, unless \menu{Remove what is outside, for good}
 is ticked: then, as \texttt{mutool trim} does, MuPDF takes it out of the
 pages' contents (text, pictures, drawings), and nothing of it is left in
-the file once it is saved; until then, \menu{Undo} brings it back.
+the file once it is saved; until then, \menu{Undo} brings it back. Beside
+the choices, the page in view shows the box, with what is cropped away
+darkened; its edges can be dragged, which writes the margins they leave in
+\menu{Take off these margins}. For one box around the content of many
+pages, the preview measures only the page in view; \menu{OK} measures them
+all.
 
 \index{scans!cleaning}\index{spreads, split}%
 \menu{Pages\then Clean scanned pages} prepares scanned chapters and

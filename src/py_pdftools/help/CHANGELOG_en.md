@@ -21,6 +21,9 @@ Debian package, the RPM, the wheel and the source, are on
   "3 of 40" with the file or page being done, and can be cancelled; a new
   file half written is removed, and a file being written over stays as it
   was.
+- Crop the pages and Another PDF over or under show the page in view as it
+  will be: the crop box with what is cut away darkened, its edges dragged
+  to set the margins; the other PDF already over or under the page.
 
 ## 1.37.1 — 2026-11-30
 

@@ -74,13 +74,13 @@ def test_in_the_window(doc, tmp_path, monkeypatch):
     try:
         assert w.open_path(doc)
         assert w.a_crop in w.m_pages.actions()
-        w.ask_crop = lambda chosen, area: {"how": "each", "pad": 0, "chosen": False, "top": 0, "bottom": 0,
+        w.ask_crop = lambda chosen, area, preview=None: {"how": "each", "pad": 0, "chosen": False, "top": 0, "bottom": 0,
                                            "left": 0, "right": 0}
         assert w.crop_dialog()
         assert abs(w.doc[0].rect.width - 200) < 6 and abs(w.doc[2].rect.height - 200) < 6
         w.undo()
         assert w.doc[0].rect.width == 595
-        w.ask_crop = lambda chosen, area: {"how": "area", "pad": 0, "chosen": False, "top": 0, "bottom": 0,
+        w.ask_crop = lambda chosen, area, preview=None: {"how": "area", "pad": 0, "chosen": False, "top": 0, "bottom": 0,
                                            "left": 0, "right": 0}
         assert w.crop_dialog((50, 60, 350, 460), 0)
         assert (round(w.doc[0].rect.width), round(w.doc[0].rect.height)) == (300, 400)
@@ -142,7 +142,7 @@ def test_removing_in_the_window(doc, tmp_path, monkeypatch):
     w.ask_recover = lambda when: False
     try:
         assert w.open_path(doc)
-        w.ask_crop = lambda chosen, area: {"how": "margins", "pad": 0, "chosen": False, "remove": True,
+        w.ask_crop = lambda chosen, area, preview=None: {"how": "margins", "pad": 0, "chosen": False, "remove": True,
                                            "top": 0, "bottom": 0, "left": 100, "right": 0}
         assert w.crop_dialog()
         assert abs(w.doc[0].rect.width - (595 - 100 * C.MM)) < 1
@@ -152,3 +152,45 @@ def test_removing_in_the_window(doc, tmp_path, monkeypatch):
         w.annotations = w.saved = []
         w.drop_work()
         w.close()
+
+
+def test_the_preview_of_the_crop(tmp_path, monkeypatch):
+    """The page in view, cropped as the choices say: to its content, to the margins written, to one box for
+    all (only this page measured when there are many); an edge of the box dragged writes the margins."""
+    import os
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui import crop_dialog
+    from py_pdftools.gui.crop_dialog import CropDialog
+
+    QApplication.instance() or QApplication([])
+    doc = pymupdf.open()
+    for k in range(3):
+        doc.new_page(width=400, height=600).insert_text((100 + 20 * k, 200), "INK", fontsize=30)
+    d = CropDialog(0, False, None, {"doc": doc, "page": 1, "pages": [], "area": None})
+    d.buttons["each"].setChecked(True)
+    d.pad.setValue(0)
+    box, note = d.preview_box()
+    ink = C.ink_box(doc[1])
+    assert box == pytest.approx(ink) and note == "Page 2"
+    d.buttons["combined"].setChecked(True)
+    box, _ = d.preview_box()
+    assert box[0] == pytest.approx(C.ink_box(doc[0])[0]) and box[2] == pytest.approx(C.ink_box(doc[2])[2])
+    d.buttons["margins"].setChecked(True)
+    for key in ("top", "bottom", "left", "right"):
+        d.margins[key].setValue(10)
+    box, _ = d.preview_box()
+    assert box == pytest.approx((10 * C.MM, 10 * C.MM, 400 - 10 * C.MM, 600 - 10 * C.MM))
+    d.buttons["each"].setChecked(True)
+    d.preview.box_dragged.emit((50.0, 60.0, 300.0, 500.0))  # (a box's edges dragged in the preview)
+    assert d.chosen_how() == "margins"
+    assert [d.margins[k].value() for k in ("left", "top", "right", "bottom")] == \
+        [round(50 / C.MM, 1), round(60 / C.MM, 1), round(100 / C.MM, 1), round(100 / C.MM, 1)]
+    monkeypatch.setattr(crop_dialog, "MEASURED", 2)  # (many pages: the one in view only)
+    d.buttons["combined"].setChecked(True)
+    box, note = d.preview_box()
+    assert box == pytest.approx(C.grown(C.ink_box(doc[1]), d.pad.value() * C.MM, doc[1])) and "only" in note
+    d.deleteLater()
