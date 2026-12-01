@@ -145,6 +145,19 @@ class ScrollingMixin:
         self._scroll_anim.start()
         return True
 
+    def scroll_by_pixels(self, event) -> bool:
+        """A touchpad's movement (pixels, not turns of a wheel) scrolls exactly as far as the fingers moved, both
+        ways: Qt scrolls it by its angle instead, a step of the bar per twelfth of a turn, which went three times
+        as far and in uneven jumps. Whether it was taken."""
+        pixels = event.pixelDelta()
+        if pixels.isNull() or event.modifiers() != Qt.KeyboardModifier.NoModifier:
+            return False
+        self._scroll_anim.stop()  # (a turn of the wheel still gliding gives way to the fingers)
+        for bar, delta in ((self.verticalScrollBar(), pixels.y()), (self.horizontalScrollBar(), pixels.x())):
+            if delta:
+                bar.setValue(bar.value() - delta)
+        return True
+
     def scroll_screen(self, down: bool = True, overlap: int | None = None) -> bool:
         """Down (or up) the height of the view, less OVERLAP per cent of it (the setting, if None), which stays
         in sight; one page at a time, past the end of the page, the next one (its top), as the wheel does.

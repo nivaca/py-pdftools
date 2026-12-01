@@ -1843,6 +1843,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 bar.setValue(bar.maximum())
             else:
                 super().wheelEvent(event)
+        elif self.scroll_by_pixels(event):  # (a touchpad: as far as the fingers moved)
+            event.accept()
         elif self.scroll_smoothly(event):  # (a turn of the wheel, animated: see scrolling.py)
             event.accept()
         else:

@@ -12,6 +12,8 @@ Debian package, the RPM, the wheel and the source, are on
   styled together; they stay chosen after a change.
 - The thumbnails are evenly spaced: each takes the height of its page, so
   that a landscape or narrow page no longer leaves a wider gap above it.
+- A touchpad scrolls exactly as far as the fingers move, evenly: it went
+  three times as far, in uneven jumps.
 
 ## 1.40.0 — 2026-12-01
 

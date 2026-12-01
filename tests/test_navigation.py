@@ -803,6 +803,28 @@ def test_scrolling_with_space_the_middle_button_and_the_wheel(window):
     window.a_spread.setChecked(False)
 
 
+def test_a_touchpad_scrolls_as_far_as_the_fingers(window):
+    """A touchpad (pixels, not turns of a wheel) scrolls exactly as far as the fingers moved, in even steps, both
+    ways: Qt scrolled it by its angle, three times as far and in uneven jumps."""
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtGui import QWheelEvent
+
+    canvas = window.canvas
+    bar = canvas.verticalScrollBar()
+    bar.setValue(0)
+    seen = []
+    for _ in range(6):
+        canvas.wheelEvent(QWheelEvent(QPointF(200, 200), QPointF(200, 200), QPoint(0, -4), QPoint(0, -12),
+                                      Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                                      Qt.ScrollPhase.ScrollUpdate, False))
+        seen.append(bar.value())
+    assert seen == [4, 8, 12, 16, 20, 24]
+    canvas.wheelEvent(QWheelEvent(QPointF(200, 200), QPointF(200, 200), QPoint(0, 10), QPoint(0, 30),
+                                  Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                                  Qt.ScrollPhase.ScrollUpdate, False))
+    assert bar.value() == 14
+
+
 def test_hiding_the_gaps_between_pages(window):
     canvas = window.canvas
     p = canvas.pages

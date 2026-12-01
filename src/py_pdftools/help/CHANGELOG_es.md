@@ -13,6 +13,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Las miniaturas quedan a la misma distancia unas de otras: cada una toma
   la altura de su página, y una página apaisada o estrecha ya no deja un
   hueco mayor encima.
+- Un panel táctil desplaza exactamente lo que se mueven los dedos, de
+  manera uniforme: iba tres veces más lejos, a saltos desiguales.
 
 ## 1.40.0 — 2026-12-01
 

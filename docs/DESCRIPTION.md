@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and forty-two stages.
+I explain how it was made, in a hundred and forty-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4306,6 +4306,19 @@ page's size (read once per document, as the pages are laid out), and the
 picture is drawn at its own size, with nothing around it. The gap between
 two thumbnails is then the same everywhere. With several columns the grid
 stays, as its rows must line up.
+
+143. A touchpad that follows the fingers
+----------------------------------------
+
+Scrolling with a touchpad still felt jagged, though the wheel had been made
+to glide. A touchpad sends its movement both as pixels and as an angle, as
+if it were a wheel, and the program left it to Qt, which scrolls by the
+angle: a twelfth of a turn makes a step of the bar, so that four pixels of
+the fingers moved the page eleven or twelve, three times as far, and the
+rounding made the steps uneven. The canvas now scrolls a touchpad by its
+pixels, exactly, up and down and across, and stops a turn of the wheel that
+is still gliding when the fingers take over. It is slower than before, as
+it should be: the page stays under the fingers.
 
 Testing
 -------
