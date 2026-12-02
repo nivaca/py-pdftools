@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publica una versión de py-pdftools en GitHub (con gh): la etiqueta vVERSION (la versión de
-pyproject.toml), firmada, con la rueda, el paquete fuente, un ZIP del código fuente, la AppImage, el paquete de Debian y el RPM firmado adjuntos (el RPM
+pyproject.toml), firmada, con la rueda, el paquete fuente, un ZIP del código fuente, la AppImage, el paquete de Debian,
+la extensión de Firefox firmada por Mozilla y el RPM firmado adjuntos (el RPM
 también va a Copr), cada uno con su firma (FILE.asc), con SHA256SUMS y su firma, y con la clave
 pública que los comprueba todos; y (--pypi) la rueda y el paquete fuente en PyPI.
 
@@ -8,7 +9,7 @@ Todo se firma con la clave del proyecto (SIGNING_KEY de packaging/build-rpm.sh),
 comprueba, con la clave pública que se publica, antes de publicar nada.
 
     uv run python tools/release.py [--notes TEXT | --notes-file FILE] [--no-rpm | --no-copr] [--pypi]
-                                   [--no-build] [--no-appimage] [--no-tests] [--redo]
+                                   [--no-build] [--no-appimage] [--no-firefox] [--no-tests] [--redo]
                                    [--dry-run] [--yes]
 
 Los instaladores de Windows y macOS no se publican: quien necesite uno lo hace en su sistema con
@@ -24,7 +25,10 @@ En orden, y cada paso solo si hace falta:
 3. hace la rueda y el paquete fuente (uv build), el ZIP del código
    fuente (git archive de HEAD), la AppImage (tools/bundle-appimage.py)
    y el paquete de Debian que sale de ella (tools/bundle-deb.py)
-   en build/release/, salvo con --no-build (entonces usa los que haya en
+   en build/release/, y, salvo con --no-firefox, la extensión de Firefox
+   (tools/bundle-firefox.py), que Mozilla firma (tools/amo.py: se manda a
+   addons.mozilla.org como versión sin listar, se espera la firma y se baja;
+   las claves de la API, del llavero), salvo con --no-build (entonces usa los que haya en
    build/release/); salvo con --no-rpm, también el RPM firmado en build/rpm/
    (packaging/build-rpm.sh --sign, que comprueba su firma; gpg pide la
    frase de contraseña); luego firma cada archivo (tools/sign_release.py: FILE.asc,
@@ -93,6 +97,9 @@ ZIP = f"{OUT}/py-pdftools-{VERSION}.zip"
 KEPT = ((SDIST, "py_pdftools-*.tar.gz"), (ZIP, "py-pdftools-*.zip"))
 APPIMAGE = f"{OUT}/py-pdftools-{VERSION}-x86_64.AppImage"
 DEB = f"{OUT}/py-pdftools_{VERSION}-1_amd64.deb"  # (hecho de la AppImage, va con ella)
+# La extensión de Firefox: sin firmar en build/firefox/, firmada por Mozilla la que se publica
+XPI_UNSIGNED = f"build/firefox/py-pdftools-firefox-{VERSION}.xpi"
+XPI = f"{OUT}/py-pdftools-firefox-{VERSION}.xpi"
 # La herramienta del repositorio APT de estos programas: el proyecto apt, junto a este (github.com/nivaca/apt)
 APT_TOOL = Path(__file__).resolve().parent.parent.parent / "apt" / "tools" / "apt_repo.py"
 SPEC = "packaging/py-pdftools.spec"
@@ -208,6 +215,12 @@ class Release:
         if not key or have != 0:
             sys.exit(f"release.py: the signing key {key or '(none pinned)'} is not in this machine's gpg "
                      "keyring; import it first (see packaging/RELEASING.md)")
+        # Las claves de addons.mozilla.org, antes de empezar: sin ellas la extensión no se firma
+        if not self.args.no_firefox and not self.args.no_build:
+            keys = subprocess.run([sys.executable, str(ROOT / "tools" / "amo.py"), "check-keys"], capture_output=True,
+                                  text=True)
+            if keys.returncode != 0:
+                sys.exit(f"release.py: {keys.stderr.strip().removeprefix('tools/amo.py: ')} (or --no-firefox)")
         if not (ROOT / PUBLIC_KEY).is_file():
             sys.exit(f"release.py: there is no {PUBLIC_KEY}, the public key published with the release")
         if init_version() != VERSION:
@@ -251,6 +264,11 @@ class Release:
             self.plan("Make the AppImage", "uv", "run", "python", "tools/bundle-appimage.py", "--output", OUT)
             self.plan("Make the Debian package", "uv", "run", "python", "tools/bundle-deb.py", "--appimage", APPIMAGE,
                       "--output", OUT)
+        if XPI in self.files:
+            self.plan("Pack the Firefox extension", "uv", "run", "python", "tools/bundle-firefox.py", "--output",
+                      XPI_UNSIGNED)
+            self.plan("Have Mozilla sign it (unlisted on addons.mozilla.org)", "uv", "run", "python", "tools/amo.py",
+                      "sign", XPI_UNSIGNED, "--output", XPI)
         if self.args.rpm:
             self.plan("Make the signed RPM", "packaging/build-rpm.sh", "--sign")
 
@@ -343,6 +361,8 @@ class Release:
         a = self.args
         a.rpm = not a.no_rpm  # (the signed RPM, always, unless --no-rpm)
         self.files = [WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE, DEB])
+        if not a.no_firefox:
+            self.files += [XPI]
         if a.rpm:
             self.files += [rpm()]
         self.files += [PUBLIC_KEY]
@@ -392,6 +412,9 @@ def main(argv=None):
     parser.add_argument("--no-build", action="store_true",
                         help="use the files in build/release/ (and build/rpm/) as they are")
     parser.add_argument("--no-appimage", action="store_true", help="without the AppImage (nor the Debian package)")
+    parser.add_argument("--no-firefox", action="store_true",
+                        help="without the Firefox extension (else signed by Mozilla, with the API keys of "
+                             "addons.mozilla.org in the keyring: see tools/amo.py)")
     parser.add_argument("--no-tests", action="store_true", help="don't run the tests first")
     parser.add_argument("--redo", action="store_true",
                         help=f"move {TAG} to HEAD if it is on another commit (here and on GitHub), and "

@@ -4640,10 +4640,22 @@ them for one user, where Firefox looks for them on Linux, macOS and
 Windows. Tests speak to the bridge as Firefox does, and check that the
 extension's ID, version and texts agree with the program.
 
+Firefox installs only what Mozilla has signed. Mozilla's own tool for that,
+web-ext, comes from npm; I wrote the few calls it makes instead, in
+`tools/amo.py`, with Python's library alone: a token signed with the API
+secret for each request, the `.xpi` sent as an unlisted version (signed,
+but not in the catalogue), a wait for the review, and the signed file
+downloaded, which must carry Mozilla's signature inside. The release
+script does it while it builds, before Copr and GitHub, so that a refusal
+stops the release before anything is published; the signed `.xpi` then
+gets my own signature and its line in `SHA256SUMS`, as every other file.
+The keys are kept in the desktop's keyring, never in a file. A test runs
+it all against a small server that answers as addons.mozilla.org does.
+
 Testing
 -------
 
-The program has 1,356 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,360 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

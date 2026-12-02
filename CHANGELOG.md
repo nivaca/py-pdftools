@@ -28,7 +28,8 @@ Debian package, the RPM, the wheel and the source, are on
   the path of a real PDF, scans it with ClamAV if Settings > Documents asks for it,
   and opens it in the window. The RPM and the .deb install the bridge for everyone;
   `py-pdftools firefox-bridge install` installs it for one user (AppImage, pip,
-  source).
+  source). Each release brings the extension signed by Mozilla (`tools/amo.py`,
+  unlisted on addons.mozilla.org).
 - File > Revert moved into File > This file, beside the other commands for the file.
 - Closing a window of tabs with its ✕ keeps all its documents to open again next
   time (Settings > General): only the last tab's was kept. Quit already kept them all.

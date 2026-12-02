@@ -29,7 +29,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   acepta la ruta de un PDF de verdad, lo examina con ClamAV si Configuración >
   Documentos lo pide, y lo abre en la ventana. El RPM y el .deb instalan el puente
   para todos; `py-pdftools firefox-bridge install` lo instala para un usuario
-  (AppImage, pip, código fuente).
+  (AppImage, pip, código fuente). Cada versión trae la extensión firmada por Mozilla
+  (`tools/amo.py`, sin listar en addons.mozilla.org).
 - Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
 - Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
   la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.
