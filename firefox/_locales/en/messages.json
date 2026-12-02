@@ -37,6 +37,12 @@
   "everyPdfHelp": {
     "message": "When a tab is about to show a PDF, py-pdftools opens it instead, and downloads it itself, with its progress. If the site asks to log in, Firefox downloads it, with your session, and gives it to py-pdftools. Private windows and PDFs inside pages are left to Firefox. To do this Firefox asks for permission to see the answers of every site: the extension only looks at whether they are PDFs."
   },
+  "leftToFirefox": {
+    "message": "Sites always left to Firefox"
+  },
+  "leftToFirefoxHelp": {
+    "message": "One per line. With the setting above, PDFs from these sites, or opened from their pages, are shown in Firefox, not in py-pdftools. A name counts for its subdomains too (example.org is also www.example.org); * stands for any part of a name, so *annas* is every site with \"annas\" in its name. A whole address may be pasted: only its site counts. The menu item and the button still open them in py-pdftools."
+  },
   "openedTitle": {
     "message": "Opened in py-pdftools"
   },

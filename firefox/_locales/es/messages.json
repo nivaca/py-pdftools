@@ -37,6 +37,12 @@
   "everyPdfHelp": {
     "message": "Cuando una pestaña va a mostrar un PDF, lo abre py-pdftools, que lo baja él mismo, con su avance. Si el sitio pide iniciar sesión, lo baja Firefox, con la sesión abierta, y se lo da a py-pdftools. Las ventanas privadas y los PDF dentro de las páginas quedan para Firefox. Para esto Firefox pide permiso para ver las respuestas de todos los sitios: la extensión solo mira si son PDF."
   },
+  "leftToFirefox": {
+    "message": "Sitios que siempre quedan para Firefox"
+  },
+  "leftToFirefoxHelp": {
+    "message": "Uno por línea. Con la opción de arriba, los PDF de estos sitios, o abiertos desde sus páginas, se ven en Firefox, no en py-pdftools. Un nombre vale también para sus subdominios (example.org es también www.example.org); * vale por cualquier parte de un nombre, así que *annas* es todo sitio con «annas» en su nombre. Se puede pegar una dirección entera: solo cuenta su sitio. El elemento del menú y el botón siguen abriéndolos en py-pdftools."
+  },
   "openedTitle": {
     "message": "Abierto en py-pdftools"
   },

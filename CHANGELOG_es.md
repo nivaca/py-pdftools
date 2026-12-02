@@ -4,6 +4,15 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.46.0 — 2026-12-02
+
+- La página de opciones de la extensión de Firefox tiene una lista de sitios que
+  siempre quedan para Firefox: con *Abrir todos los PDF en py-pdftools* activada,
+  un PDF de uno de ellos, o abierto desde una de sus páginas, se ve en Firefox.
+  Uno por línea; un nombre vale también para sus subdominios, y `*` vale por
+  cualquier parte de un nombre (`*annas*`). El elemento del menú y el botón los
+  siguen mandando a py-pdftools.
+
 ## 1.45.1 — 2026-12-02
 
 - La extensión de Firefox dice que en Android su mínimo es Firefox 142, el primero

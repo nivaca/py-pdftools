@@ -147,6 +147,8 @@ def test_the_extension_matches_the_program():
     pages = [manifest["options_ui"]["page"]] + [r for w in manifest["web_accessible_resources"] for r in w["resources"]]
     assert all((FIREFOX / page).is_file() for page in pages)
     assert "webRequest" not in manifest["permissions"] and "webRequestBlocking" in manifest["optional_permissions"]
+    # (la lista de sitios que quedan para Firefox se guarda en storage.local)
+    assert "storage" in manifest["permissions"]
     # (los manifiestos del RPM y del .deb nombran el mismo programa que el módulo)
     template = json.loads((ROOT / "packaging" / "firefox" / f"{bridge.NAME}.json.in").read_text())
     assert template == bridge.manifest("@HOST@")
@@ -228,6 +230,40 @@ console.log(JSON.stringify(cases.map(([url, headers]) => isPdf({url, responseHea
                           capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == [True, True, True, True, False, False, False]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="no node")
+def test_the_sites_left_to_firefox(tmp_path):
+    """isLeftToFirefox, in background.js: the list of the options page («*annas*», a domain, a whole address)."""
+    harness = tmp_path / "run.js"
+    harness.write_text("""
+const stub = () => new Proxy(function () {}, {get: (t, k) => k === "then" ? undefined : stub(),
+                                               apply: () => stub()});
+globalThis.browser = stub();
+const fs = require("fs");
+eval(fs.readFileSync(process.argv[2], "utf8") + "; globalThis.isLeftToFirefox = isLeftToFirefox;");
+const cases = JSON.parse(process.argv[3]);
+console.log(JSON.stringify(cases.map(([url, list]) => isLeftToFirefox(url, list))));
+""")
+    listed = "*annas*\n  Example.ORG \n# a note\n\nhttps://tug.org:443/TUGboat/x.pdf\nfiles.*.net"
+    cases = [
+        ["https://annas-archive.org/md5/x.pdf", listed],
+        ["https://www.example.org/a.pdf", listed],
+        ["https://example.org/a.pdf", listed],
+        ["https://tug.org/a.pdf", listed],
+        ["https://files.cdn.net/a.pdf", listed],
+        # (no son de la lista: otro dominio que acaba igual, el nombre en la ruta, la consulta)
+        ["https://notexample.org/a.pdf", listed],
+        ["https://arxiv.org/annas.pdf", listed],
+        ["https://arxiv.org/a.pdf?site=example.org", listed],
+        ["https://files.net/a.pdf", listed],
+        ["https://annas-archive.org/x.pdf", ""],
+        [None, listed],
+    ]
+    done = subprocess.run(["node", str(harness), str(FIREFOX / "background.js"), json.dumps(cases)],
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == [True, True, True, True, True, False, False, False, False, False, False]
 
 
 def test_the_window_keeps_the_options_of_python():

@@ -275,7 +275,8 @@ with your session, and gives it to py-pdftools. Either way it opens in the
 window already open, or in a new one. With *Open every PDF in py-pdftools*,
 on the extension's options page (Firefox's Add-ons > Open in py-pdftools >
 Options), every PDF a tab is about to show goes to py-pdftools in the same
-way, before Firefox downloads it. The extension,
+way, before Firefox downloads it, except those of the sites listed there
+(`*annas*`, `example.org`), which Firefox shows. The extension,
 `py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
 Firefox to install it. It needs the bridge, the small program Firefox gives
 the files to: the RPM and the .deb install it for everyone; with the

@@ -4,6 +4,14 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.46.0 — 2026-12-02
+
+- The options page of the Firefox extension has a list of sites always left to
+  Firefox: with *Open every PDF in py-pdftools* on, a PDF from one of them, or
+  opened from one of their pages, is shown in Firefox. One per line; a name
+  counts for its subdomains too, and `*` stands for any part of a name
+  (`*annas*`). The menu item and the button still send them to py-pdftools.
+
 ## 1.45.1 — 2026-12-02
 
 - The Firefox extension says Firefox for Android 142 is its minimum there, the

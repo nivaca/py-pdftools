@@ -479,7 +479,18 @@ si se abrió para el PDF. Su botón \menu{Verlo en Firefox} muestra ese PDF
 en Firefox, después de todo. Firefox pide permiso para ver las respuestas
 de todos los sitios al activar la opción (la extensión solo mira si son
 PDF), y lo retira al desactivarla. Las ventanas privadas y los PDF que se
-ven dentro de una página quedan para Firefox. La extensión,
+ven dentro de una página quedan para Firefox.
+
+Debajo, \menu{Sitios que siempre quedan para Firefox} reúne, uno por
+línea, los sitios cuyos PDF muestra Firefox aun con esa opción activada:
+un PDF de uno de ellos, o abierto desde una de sus páginas (una descarga
+que sirve otro sitio, un espejo), se queda en Firefox. Un nombre vale
+también para sus subdominios (\texttt{example.org} es también
+\texttt{www.example.org}); \texttt{*} vale por cualquier parte de un
+nombre, así que \texttt{*annas*} es todo sitio con «annas» en su nombre.
+Se puede pegar una dirección entera: solo cuenta su sitio. La lista se
+guarda a medida que se escribe. \menu{Abrir enlace en py-pdftools} y el
+botón siguen mandando esos PDF a py-pdftools. La extensión,
 \texttt{py-pdftools-firefox-}\emph{versión}\texttt{.xpi}, viene con cada
 versión publicada: abierta en Firefox, queda instalada.
 

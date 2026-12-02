@@ -467,7 +467,17 @@ came from, or closes if it was opened for the PDF. Its button
 Firefox asks for permission to see the answers of every site when the
 setting is turned on (the extension only looks at whether they are PDFs),
 and takes it back when it is turned off. Private windows and PDFs shown
-inside a page are left to Firefox. The
+inside a page are left to Firefox.
+
+Below it, \menu{Sites always left to Firefox} lists, one per line, the
+sites whose PDFs Firefox shows even with that setting on: a PDF from one
+of them, or opened from one of their pages (a download served by another
+site, a mirror), stays in Firefox. A name counts for its subdomains too
+(\texttt{example.org} is also \texttt{www.example.org}); \texttt{*}
+stands for any part of a name, so \texttt{*annas*} is every site with
+``annas'' in its name. A whole address may be pasted: only its site
+counts. The list is saved as it is typed. \menu{Open link in
+py-pdftools} and the button still send those PDFs to py-pdftools. The
 extension, \texttt{py-pdftools-firefox-}\emph{version}\texttt{.xpi}, comes
 with each release: opened in Firefox, it is installed.
 

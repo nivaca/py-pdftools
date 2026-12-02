@@ -4762,10 +4762,27 @@ for, as when a setting is chosen in Find a command, still comes first,
 and it is then the one seen last. A test opens the dialog at a tab, then
 again without one.
 
+165. Sites left to Firefox
+--------------------------
+
+With *Open every PDF in py-pdftools* on, I wanted some sites, such as
+Anna's Archive, to stay in Firefox. The options page got a list of sites, one per line, kept in
+the extension's own storage, which needs one more permission, *storage*,
+that Firefox grants without asking. A name counts for its subdomains, and
+`*` stands for any part of a name, so `*annas*` takes every site whose
+name has "annas" in it, whatever its ending; a whole address pasted there
+is cut down to its site. Such a site serves its files from mirrors under
+other names, so the check looks at the page the PDF was opened from too,
+not only at the PDF's own address. The background script reads the list
+when it wakes, before it looks at the first answer, and again when the
+list changes. The menu item and the button are asked for one PDF at a
+time, so they still send it to py-pdftools. A test runs the matching with
+node, with names that must match and names that only look alike.
+
 Testing
 -------
 
-The program has 1,370 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,371 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

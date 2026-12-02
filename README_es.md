@@ -281,8 +281,9 @@ Firefox, con la sesión abierta, y se lo da a py-pdftools. En los dos casos
 se abre en la ventana ya abierta, o en una nueva. Con *Abrir todos los PDF
 en py-pdftools*, en la página de opciones de la extensión (Complementos de
 Firefox > Abrir en py-pdftools > Opciones), cada PDF que una pestaña va a
-mostrar va a py-pdftools del mismo modo, antes de que Firefox lo baje. La
-extensión,
+mostrar va a py-pdftools del mismo modo, antes de que Firefox lo baje,
+salvo los de los sitios de la lista que hay allí (`*annas*`,
+`example.org`), que muestra Firefox. La extensión,
 `py-pdftools-firefox-VERSIÓN.xpi`, viene con cada versión publicada: se
 abre en Firefox para instalarla. Necesita el puente, el pequeño programa al
 que Firefox da los archivos: el RPM y el .deb lo instalan para todos; con la

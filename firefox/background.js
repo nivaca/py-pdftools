@@ -4,6 +4,7 @@
 // del archivo va al puente, que lo comprueba y lo abre.
 // Con la opción «Abrir todos los PDF en py-pdftools» (options.html, que pide los permisos opcionales), lo mismo
 // para cada PDF que una pestaña va a mostrar: se ve por las cabeceras de la respuesta, antes de que llegue el PDF.
+// Los sitios de su lista («*annas*», «example.org») quedan para Firefox.
 "use strict";
 
 const HOST = "py_pdftools";
@@ -148,6 +149,51 @@ function isPdf(details) {
   return named || new URL(details.url).pathname.toLowerCase().endsWith(".pdf");
 }
 
+// Los sitios que la opción deja a Firefox (options.html los guarda, uno por línea, en storage.local)
+let leftToFirefox = "";
+
+// One entry: a whole address is cut down to its host; * stands for any part of a name
+function sitePattern(entry) {
+  let text = entry.trim().toLowerCase();
+  if (!text || text.startsWith("#")) {
+    return null;
+  }
+  text = text.replace(/^[a-z][a-z0-9+.-]*:\/\//, "").split(/[\/?#]/)[0].replace(/:\d*$/, "");
+  if (!text) {
+    return null;
+  }
+  const escaped = text.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  // (sin comodines, el dominio y sus subdominios: «example.org» vale también para «www.example.org»)
+  return new RegExp(text.includes("*") ? `^${escaped}$` : `^(.+\\.)?${escaped}$`);
+}
+
+// Is this address on one of the sites of the list (the text of the setting, as saved)?
+function isLeftToFirefox(url, list) {
+  let host;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch (error) {
+    return false;
+  }
+  return String(list || "").split("\n").map(sitePattern).some((pattern) => pattern && pattern.test(host));
+}
+
+async function readList() {
+  try {
+    leftToFirefox = (await browser.storage.local.get({leftToFirefox: ""})).leftToFirefox || "";
+  } catch (error) {
+    leftToFirefox = "";  // (nothing saved can be read: no site is left out)
+  }
+}
+
+// (la primera lectura: el vigilante la espera, que Firefox puede despertar este script por un PDF)
+const listRead = readList();
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.leftToFirefox) {
+    leftToFirefox = changes.leftToFirefox.newValue || "";
+  }
+});
+
 function openedPage(url, by) {
   return browser.runtime.getURL("opened.html") + "?" + new URLSearchParams({url, by}).toString();
 }
@@ -158,6 +204,11 @@ async function watch(details) {
     return {};
   }
   if (shownInFirefox.delete(details.url)) {
+    return {};
+  }
+  await listRead;
+  // (un sitio de la lista, o una página suya que lo abrió, como las descargas de un espejo: lo muestra Firefox)
+  if (isLeftToFirefox(details.url, leftToFirefox) || isLeftToFirefox(details.originUrl, leftToFirefox)) {
     return {};
   }
   let answer;

@@ -7,11 +7,19 @@
   body { font: message-box; max-width: 40em; }
   label { font-weight: bold; }
   p { margin: 0.4em 0 0 1.8em; }
+  textarea { display: block; margin: 0.4em 0 0 1.8em; width: calc(100% - 1.8em); min-height: 7em;
+             font: inherit; }
+  #sites { margin-top: 1.2em; }
 </style>
 </head>
 <body>
 <label><input type="checkbox" id="every"> <span data-i18n="everyPdf"></span></label>
 <p data-i18n="everyPdfHelp"></p>
+<div id="sites">
+<label for="list" data-i18n="leftToFirefox"></label>
+<textarea id="list" spellcheck="false" placeholder="*annas*&#10;example.org"></textarea>
+<p data-i18n="leftToFirefoxHelp"></p>
+</div>
 <script src="i18n.js"></script>
 <script src="options.js"></script>
 </body>

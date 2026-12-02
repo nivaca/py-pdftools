@@ -29,7 +29,8 @@
     "downloads",
     "nativeMessaging",
     "notifications",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "optional_permissions": [
     "webRequest",
