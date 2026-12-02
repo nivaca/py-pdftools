@@ -4,13 +4,14 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.42.3 — 2026-12-02
 
 - Un documento con muchos enlaces se abre antes: los enlaces se leen con las
   funciones de MuPDF, y solo se buscan los destinos con nombre que usan (el
   manual, con 771 enlaces, leía sus anotaciones en 45 ms; ahora, en 20).
 
 ## 1.42.2 — 2026-12-01
+
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya no
   se mantiene al día.
 - tools/bundle-appimage.py prueba la AppImage nueva por su ruta completa: la
