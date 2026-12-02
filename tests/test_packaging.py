@@ -152,7 +152,8 @@ def test_the_appimage_starts_the_window_or_the_command_line(tmp_path):
 
 
 def test_keep_in_dist(tmp_path):
-    """dist/ keeps the newest source package and ZIP, in place of older ones; anything else there stays."""
+    """dist/ keeps the newest source package, ZIP and signed Firefox extension, in place of older ones; anything
+    else there stays; a release without the extension still keeps the rest."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("release", ROOT / "tools" / "release.py")
@@ -164,9 +165,13 @@ def test_keep_in_dist(tmp_path):
         (tmp_path / made).write_text("new")
     dist = tmp_path / "dist"
     dist.mkdir()
+    assert release.keep_in_dist(tmp_path) == 0 and not list(dist.glob("*.xpi"))  # (no extension made: fine)
+    (tmp_path / release.XPI).write_text("new")
+    (dist / "py-pdftools-firefox-0.0.1.xpi").write_text("old")
     (dist / "py_pdftools-0.0.1.tar.gz").write_text("old")
     (dist / "py-pdftools-0.0.1.zip").write_text("old")
     (dist / "py-pdftools-0.0.1-1.fc45.noarch.rpm").write_text("rpm")
     assert release.keep_in_dist(tmp_path) == 0
     names = sorted(p.name for p in dist.iterdir())
-    assert names == sorted(["py-pdftools-0.0.1-1.fc45.noarch.rpm", Path(release.SDIST).name, Path(release.ZIP).name])
+    assert names == sorted(["py-pdftools-0.0.1-1.fc45.noarch.rpm", Path(release.SDIST).name, Path(release.ZIP).name,
+                            Path(release.XPI).name])

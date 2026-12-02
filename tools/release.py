@@ -54,8 +54,8 @@ En orden, y cada paso solo si hace falta:
    archivo: con --redo, los que ya están allí se saltan, no se reemplazan.
 
 Hecha la publicación, aquí solo quedan, en dist/, el RPM (que packaging/build-rpm.sh copia allí y deja
-también en build/rpm/), el paquete fuente (.tar.gz) y el ZIP del código, cada uno en lugar de los de
-versiones anteriores; lo demás (la rueda, la AppImage, SHA256SUMS y todas las firmas) ya lo tienen GitHub
+también en build/rpm/), el paquete fuente (.tar.gz), el ZIP del código y la extensión de Firefox firmada (.xpi),
+cada uno en lugar de los de versiones anteriores; lo demás (la rueda, la AppImage, SHA256SUMS y todas las firmas) ya lo tienen GitHub
 y Zenodo. Al final se borran build/release/ y build/zenodo/, pues GitHub y Zenodo ya tienen lo que había en
 ellas.
 
@@ -100,6 +100,8 @@ DEB = f"{OUT}/py-pdftools_{VERSION}-1_amd64.deb"  # (hecho de la AppImage, va co
 # La extensión de Firefox: sin firmar en build/firefox/, firmada por Mozilla la que se publica
 XPI_UNSIGNED = f"build/firefox/py-pdftools-firefox-{VERSION}.xpi"
 XPI = f"{OUT}/py-pdftools-firefox-{VERSION}.xpi"
+# La extensión firmada también se guarda en dist/, la última: solo si la versión la hizo (no con --no-firefox)
+KEPT_IF_MADE = ((XPI, "py-pdftools-firefox-*.xpi"),)
 # La herramienta del repositorio APT de estos programas: el proyecto apt, junto a este (github.com/nivaca/apt)
 APT_TOOL = Path(__file__).resolve().parent.parent.parent / "apt" / "tools" / "apt_repo.py"
 SPEC = "packaging/py-pdftools.spec"
@@ -387,9 +389,9 @@ class Release:
         self.run_plan()
 
     def clean_up(self):
-        """Once all is published: dist/ keeps the RPM (copied by build-rpm.sh), the source package and the ZIP, the
-        newest of each; the rest of build/release/ is deleted, as it is on GitHub and on Zenodo."""
-        self.plan("Keep the source package and the ZIP in dist/, in place of older ones", sys.executable,
+        """Once all is published: dist/ keeps the RPM (copied by build-rpm.sh), the source package, the ZIP and the
+        .xpi, the newest of each; the rest of build/release/ is deleted, as it is on GitHub and on Zenodo."""
+        self.plan("Keep the source package, the ZIP and the .xpi in dist/, in place of older ones", sys.executable,
                   "tools/release.py", "--keep-in-dist")
         self.plan("Delete what was published from build/ (only the RPM stays there)", "rm", "-rf", OUT, "build/zenodo")
 
@@ -428,8 +430,8 @@ def main(argv=None):
                         help="(the upload to Zenodo is made always now, unless --no-zenodo: kept "
                              "for older scripts)")
     parser.add_argument("--keep-in-dist", action="store_true",
-                        help="only copy the source package and the ZIP of build/release/ to dist/, in place of "
-                             "older ones (the release does it at the end)")
+                        help="only copy the source package, the ZIP and the signed Firefox extension of "
+                             "build/release/ to dist/, in place of older ones (the release does it at the end)")
     parser.add_argument("-n", "--dry-run", action="store_true", help="only show the commands")
     parser.add_argument("-y", "--yes", action="store_true", help="don't ask before running them")
     args = parser.parse_args(argv)
@@ -441,13 +443,16 @@ def main(argv=None):
 
 
 def keep_in_dist(root: Path = ROOT) -> int:
-    """Copies the source package and the ZIP of build/release/ to dist/, deleting their older versions there. Copias,
-    no movimientos: la publicación los borra de build/release/ después, con todo lo demás."""
+    """Copies the source package, the ZIP and (if made) the signed Firefox extension of build/release/ to dist/,
+    deleting their older versions there. Copias, no movimientos: la publicación los borra de build/release/ después,
+    con todo lo demás."""
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    for made, pattern in KEPT:
+    for made, pattern in KEPT + KEPT_IF_MADE:
         source = root / made
         if not source.is_file():
+            if (made, pattern) in KEPT_IF_MADE:  # (una versión sin la extensión: --no-firefox)
+                continue
             print(f"release.py: there is no {made}", file=sys.stderr)
             return 1
         for old in dist.glob(pattern):

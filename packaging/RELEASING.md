@@ -30,8 +30,9 @@
    and checks it (`git tag -v`); pushes to GitHub (`origin`); and attaches
    the files to the release on GitHub. `--dry-run` only shows the commands.
    Everything but the RPM is made in `build/release/`, not in `dist/`, and
-   deleted at the end, once published: only the RPM is kept here, in
-   `build/rpm/` and its copy in `dist/`.
+   deleted at the end, once published: only the RPM (in `build/rpm/` and its
+   copy in `dist/`), the source package, the ZIP and the signed Firefox
+   extension (`.xpi`) are kept in `dist/`, the newest of each.
 
 3. The installers for Windows and macOS are not published: no release
    carries them since December 2026, and `tools/release.py` has no
@@ -58,7 +59,7 @@ Windows needs Inno Setup (`ISCC.exe`, found by itself or given with
 `--iscc`); the one for macOS (Apple Silicon only: PyMuPDF and pikepdf
 publish nothing for Intel Macs) needs `hdiutil` and `codesign`, which macOS
 has. They are written in `build/installers/`, or in the folder of `-o`
-(not in `dist/`, which keeps only the RPM, the ZIP and the `.tar.gz`).
+(not in `dist/`, which keeps only the RPM, the ZIP, the `.tar.gz` and the `.xpi`).
 `packaging/installer/check.py` runs with that Python before the installer
 is made and again once it is installed. `--stage-only` lays out the folder
 of an installer on any system, to look at it. They are signed by no one
