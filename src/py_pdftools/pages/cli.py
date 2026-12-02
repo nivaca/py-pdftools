@@ -20,7 +20,7 @@ from .files import open_pdf, read_list, save_pdf
 from ..core.interface import N_, ntr, tr
 from .labels import LabelError, pages_text, set_command
 
-# Las órdenes de etiquetas; en la línea de órdenes de py-pdftools van bajo 'labels' (labels show, labels set...).
+# Las órdenes de etiquetas; en la línea de comandos de py-pdftools van bajo 'labels' (labels show, labels set...).
 LABEL_COMMANDS = ("show", "set", "clear", "copy")
 COMMANDS = ("show", "set", "clear", "copy", "view", "header-footer", "watermark", "pages", "completion",
             "interface")
@@ -672,7 +672,7 @@ class OperationAction(argparse.Action):
         namespace.operations = ops
 
 
-# TODO: --duplicate y --replace no se prueban desde la línea de órdenes (ni sus errores de argumentos,
+# TODO: --duplicate y --replace no se prueban desde la línea de comandos (ni sus errores de argumentos,
 # como valores de más); solo --insert-blank tiene esa prueba en tests/pages.
 def make_operation(name: str, values: list[str], n: int, labels_choice: str, password: str):
     """An arrange.Operation from an option of 'pages' (NAME, its VALUES), on a document of N pages."""
@@ -888,7 +888,7 @@ def stamp_changes(a, kind: str) -> dict:
     changes = {}
     if kind == stamps.HEADER_FOOTER:
         for slot in headfoot.SLOTS:
-            # En la línea de órdenes un salto de línea se escribe \
+            # En la línea de comandos un salto de línea se escribe \
             # ; aquí pasa a ser un salto real.
             if getattr(a, slot) is not None:
                 changes[slot] = getattr(a, slot).replace("\\n", "\n")

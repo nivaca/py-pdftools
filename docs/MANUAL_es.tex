@@ -165,7 +165,7 @@ pone encabezados, pies de página y marcas de agua, los impone para la
 imprenta, los firma y comprueba sus firmas, los combina, los hace más
 pequeños, los protege con contraseñas y exporta sus páginas, sus imágenes y
 su texto. Tiene una ventana, \texttt{py-pdftools-gui}, y una línea de
-órdenes, \texttt{py-pdftools}, que hace casi todo lo mismo sin ventana,
+comandos, \texttt{py-pdftools}, que hace casi todo lo mismo sin ventana,
 sobre un archivo o sobre muchos.
 
 \index{pdf2iso}\index{anotaciones}\index{anotaciones!etiquetas}\index{anotaciones!categorias@categorías}\index{capas}\index{censura}\index{ocr@OCR}\index{etiquetas de pagina@etiquetas de página}\index{encabezados y pies de pagina@encabezados y pies de página}\index{marcas de agua}\index{imposicion@imposición}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
@@ -179,9 +179,9 @@ leen como antes: las etiquetas y categorías de las anotaciones, las capas
 de encabezados, pies y marcas de agua y la historia de una imposición
 conservaron sus nombres.
 
-\index{modos}\index{menus@menús!submenus@submenús}\index{copias mas pequenas@copias más pequeñas}\index{linea de ordenes@línea de órdenes}\index{macos y windows@macOS y Windows}%
+\index{modos}\index{menus@menús!submenus@submenús}\index{copias mas pequenas@copias más pequeñas}\index{linea de comandos@línea de comandos}\index{macos y windows@macOS y Windows}%
 Este manual explica primero la ventana, modo por modo; luego, el trabajo
-sobre archivos enteros, la configuración y la línea de órdenes. Los menús
+sobre archivos enteros, la configuración y la línea de comandos. Los menús
 van en cursiva, con sus submenús tras un \enquote{>}, así:
 \menu{Archivo\then Guardar una copia\then Con tamaño reducido}; las teclas, como
 \key{Ctrl+S}. En macOS, \key{Ctrl} es la tecla Comando. Las imágenes
@@ -310,12 +310,12 @@ $ sudo apt install ./py-pdftools_*_amd64.deb
 
 \subsection{La AppImage}
 
-\index{appimage@AppImage}\index{fedora (copr, rpm)@Fedora (Copr, RPM)}\index{pyhanko@pyHanko}\index{linea de ordenes@línea de órdenes}%
+\index{appimage@AppImage}\index{fedora (copr, rpm)@Fedora (Copr, RPM)}\index{pyhanko@pyHanko}\index{linea de comandos@línea de comandos}%
 La AppImage no necesita nada más: trae su propio Python, Qt y bibliotecas,
 pyHanko entre ellas, y funciona en cualquier Linux con glibc 2.34 o
 posterior (Ubuntu 22.04, Debian 12, Fedora 35 y posteriores). Basta con
 hacerla ejecutable y abrirla; con una orden tras su nombre, funciona como
-la línea de órdenes:
+la línea de comandos:
 
 \begin{verbatim}
 $ chmod +x py-pdftools-*-x86_64.AppImage
@@ -1049,7 +1049,7 @@ texto} lee un archivo así, en lugar de los marcadores que hay;
 que conserva su página conserva su lugar en ella y su estilo. Una línea
 equivocada se muestra con su número, y nada cambia.
 \texttt{py-pdftools bookmarks show} y \texttt{set} hacen lo mismo desde la
-línea de órdenes.
+línea de comandos.
 \index{marcadores!página de índice}\menu{Hacer con ellos una página de
 índice} pone al principio una página (o más) de índice: los marcadores,
 con sangría por nivel, puntos guía y la etiqueta de cada página (o su
@@ -1924,8 +1924,8 @@ arrastra su recuadro sobre la página (\key{Esc} desiste), y luego su
 nombre, sus opciones y la ayuda que muestra bajo el puntero. Cada uno es un
 paso que \menu{Deshacer} devuelve.
 
-\index{formularios}\index{formularios!linea de ordenes@línea de órdenes}\index{linea de ordenes@línea de órdenes}%
-La orden \texttt{py-pdftools form} hace lo mismo desde la línea de órdenes:
+\index{formularios}\index{formularios!linea de comandos@línea de comandos}\index{linea de comandos@línea de comandos}%
+La orden \texttt{py-pdftools form} hace lo mismo desde la línea de comandos:
 muestra los campos de un formulario, lo llena desde un archivo de datos,
 hace una tabla con los valores de muchos formularios llenos y lo aplana
 (sección~\ref{sec:cli}).
@@ -2121,7 +2121,7 @@ General\then Idiomas del OCR}.
 
 \shot{ocr_languages_es}{0.75}{Los idiomas del OCR.}
 
-\index{modos}\index{miniaturas}\index{ocr@OCR}\index{ocr@OCR!copia buscable}\index{linea de ordenes@línea de órdenes}%
+\index{modos}\index{miniaturas}\index{ocr@OCR}\index{ocr@OCR!copia buscable}\index{linea de comandos@línea de comandos}%
 \index{ocr@OCR!de una zona}%
 Una parte de una página mal leída, o en otro idioma (una cita griega en una
 página en español), se lee de nuevo con la herramienta Imagen de una zona:
@@ -2134,18 +2134,18 @@ escaneadas: una zona con texto propio se deja como está.
 \menu{OCR\then Con texto buscable (OCR)}
 escribe una copia con el texto leído, sin cambiar el documento abierto; en
 los demás modos, el clic derecho sobre las miniaturas lee las páginas
-elegidas. Desde la línea de órdenes:
+elegidas. Desde la línea de comandos:
 \texttt{py-pdftools ocr escaneo.pdf -l lat+spa --rotate --report}.
 
 \section{Foliar: etiquetas y páginas}
 \label{sec:foliate}
 
-\index{modos}\index{modos!foliar@Foliar}\index{etiquetas de pagina@etiquetas de página}\index{etiquetas de pagina@etiquetas de página!intervalos}\index{encabezados y pies de pagina@encabezados y pies de página}\index{marcas de agua}\index{linea de ordenes@línea de órdenes}%
+\index{modos}\index{modos!foliar@Foliar}\index{etiquetas de pagina@etiquetas de página}\index{etiquetas de pagina@etiquetas de página!intervalos}\index{encabezados y pies de pagina@encabezados y pies de página}\index{marcas de agua}\index{linea de comandos@línea de comandos}%
 El modo Foliar (figura~\ref{fig:pages_es}) trabaja sobre las páginas en
 conjunto: sus etiquetas, su orden, sus encabezados, pies y marcas de agua,
 y la forma en que se abre el documento. Su panel, a la derecha, tiene los
 intervalos de las etiquetas, la lista de las páginas con sus etiquetas y,
-abajo, la orden que haría las mismas etiquetas desde la línea de órdenes.
+abajo, la orden que haría las mismas etiquetas desde la línea de comandos.
 
 \shot{pages_es}{1}{El modo Foliar: la portada con la etiqueta \enquote{i},
   las demás desde 1.}
@@ -2251,7 +2251,7 @@ propios, con un patrón (el botón \menu{Insertar} pone sus campos):
 \texttt{\{first\}} y \texttt{\{last\}} sus páginas, \texttt{\{label\}} la
 etiqueta de su primera página, \texttt{\{bookmark\}} su marcador y
 \texttt{\{date\}} la fecha de hoy; \texttt{\{name\}-cap\{n\}-p\{label\}}
-da \texttt{Smith-cap03-p45.pdf} (en la línea de órdenes,
+da \texttt{Smith-cap03-p45.pdf} (en la línea de comandos,
 \texttt{-{}-split-names}). Si en la carpeta ya hay archivos de esos
 nombres, el programa pregunta si reemplazarlos, dar otro nombre a los
 nuevos (\texttt{nombre (2).pdf}) u omitir los que ya están; Archivo >
@@ -2372,7 +2372,7 @@ allá y escribe de nuevo las imágenes (un JPEG sigue siendo JPEG, una imagen
 ya en blanco y negro queda como está): la luz del papel se halla en cada
 parte de la página y se quita, así que una fotocopia gris, la sombra del
 lomo o de una mano quedan blancas; también puede quitar las motas. Medir e
-igualar son dos pasos del historial. Desde la línea de órdenes:
+igualar son dos pasos del historial. Desde la línea de comandos:
 \texttt{py-pdftools clean-scans ARCHIVO -o SALIDA --split --even}.
 
 \index{fotografias, separar@fotografías, separar}%
@@ -2405,7 +2405,7 @@ hace lo mismo (\texttt{-{}-panel}, \texttt{-{}-doc-title},
 
 \section{Índice de palabras}
 \label{sec:wordindex}
-\index{indice de palabras@índice de palabras}\index{etiquetas de pagina@etiquetas de página}\index{linea de ordenes@línea de órdenes}%
+\index{indice de palabras@índice de palabras}\index{etiquetas de pagina@etiquetas de página}\index{linea de comandos@línea de comandos}%
 \menu{Herramientas\then Índice de palabras} (figura~\ref{fig:word_index_es}),
 también un botón de la barra \menu{Herramientas}, viene
 de mi programa \texttt{pdf-word-finder}. Busca las palabras, frases o
@@ -2470,7 +2470,7 @@ veces y el contexto.
 
 La búsqueda se hace sobre el documento tal como está en la ventana, con sus
 etiquetas tal como las muestra el modo Foliar, guardadas o no. Desde la
-línea de órdenes hace lo mismo \texttt{py-pdftools find-words}
+línea de comandos hace lo mismo \texttt{py-pdftools find-words}
 (sección~\ref{sec:cli}).
 
 \subsection{Contar las palabras}
@@ -2515,11 +2515,11 @@ resultado como un archivo nuevo (también como PDF/A o PDF/X, con
 convierte el resultado en el documento, y \menu{Deshacer aplicación} o
 \key{Ctrl+Z} lo devuelven. \menu{Detener} para una orden larga.
 
-\index{formularios}\index{perfiles}\index{imposicion@imposición}\index{imposicion@imposición!linea de ordenes@línea de órdenes}\index{linea de ordenes@línea de órdenes}%
+\index{formularios}\index{perfiles}\index{imposicion@imposición}\index{imposicion@imposición!linea de comandos@línea de comandos}\index{linea de comandos@línea de comandos}%
 La configuración del formulario puede guardarse como perfiles; los
 marcados con \menu{Mostrar en el menú} aparecen en \menu{Imponer\then
-Perfiles}. \menu{Imponer\then Copiar línea de órdenes} copia la orden que
-hace lo mismo, para usarla en un script, y \menu{Ayuda de línea de órdenes
+Perfiles}. \menu{Imponer\then Copiar línea de comandos} copia la orden que
+hace lo mismo, para usarla en un script, y \menu{Ayuda de línea de comandos
 para esta orden} explica todas sus opciones. \menu{Mensajes} muestra lo que
 hicieron las órdenes, y \menu{Mostrar el documento original} lo muestra
 junto al resultado.
@@ -2709,7 +2709,7 @@ las esquinas de la imagen elegida: se arrastran a las de la página
 (empiezan donde se hallaron); \menu{Usar estas esquinas también para las
 imágenes siguientes} sirve para una serie tomada desde el mismo lugar, como
 en un soporte. (\texttt{py-pdftools from-images --straighten} desde la
-línea de órdenes.)
+línea de comandos.)
 
 \index{escaner@escáner}\index{escanear}%
 \menu{Archivo\then Nuevo\then PDF nuevo desde un escáner} escanea las
@@ -2771,7 +2771,7 @@ negro, luz desigual} lo halla en cada parte de la página, para una sombra
 en el pliegue o una esquina más oscura. Las fotografías, y las imágenes
 mostradas a menos de 150 ppp, quedan como están; también la imagen que no
 se haría más pequeña. (\texttt{py-pdftools reduce --level bitonal} o
-\texttt{bitonal-uneven} desde la línea de órdenes.)
+\texttt{bitonal-uneven} desde la línea de comandos.)
 
 \shot{reduce_es}{0.4}{Una copia más pequeña.}
 
@@ -2789,7 +2789,7 @@ papel; PNG lo guarda sin pérdida, y JPEG da un archivo más pequeño y sirve
 para páginas escaneadas y fotografías. Los marcadores, las etiquetas de
 página, los enlaces y las demás páginas quedan como estaban. Como la copia
 más pequeña, se hace del archivo tal como está guardado; una vez escrita,
-se abre en una pestaña nueva. En la línea de órdenes es
+se abre en una pestaña nueva. En la línea de comandos es
 \texttt{py-pdftools rasterize}.
 
 \shot{rasterize_es}{0.4}{Las páginas 2 y 3 como imágenes.}
@@ -2813,7 +2813,7 @@ se abre en una pestaña nueva. En la línea de órdenes es
 \item\index{tablas}sus tablas: \menu{Tablas (Markdown o CSV)} halla cada tabla de
   las páginas, con reglas o sin ellas, y las escribe todas en un archivo
   Markdown, o cada una en un archivo CSV, para una hoja de cálculo, en una
-  carpeta (elija CSV en el diálogo); desde la línea de órdenes,
+  carpeta (elija CSV en el diálogo); desde la línea de comandos,
   \texttt{py-pdftools export tables ARCHIVO -o SALIDA.md} (o una carpeta).
   Una sola tabla se copia con la herramienta Imagen de una zona: se
   enmarca, y \menu{Copiar la tabla que contiene} la pone en el
@@ -2921,7 +2921,7 @@ puede, como texto o en hexadecimal; \menu{Guardar los datos} los escribe en
 un archivo. La pestaña Estadísticas cuenta los objetos de cada clase
 (páginas, imágenes, fuentes, fuentes incrustadas, anotaciones,
 etiquetas\dots) y los bytes de sus flujos. Nada cambia. Desde la línea de
-órdenes, \texttt{py-pdftools audit ARCHIVO} escribe las estadísticas, y
+comandos, \texttt{py-pdftools audit ARCHIVO} escribe las estadísticas, y
 \texttt{--object N} un objeto.
 
 \index{imagenes@imágenes!resolución}%
@@ -2949,7 +2949,7 @@ rápido, cada uno un paso del historial: \menu{Poner el idioma},
 estructura}. \menu{Guardar el informe} lo escribe como una página web. No
 etiqueta un documento: uno sin etiquetas tiene que etiquetarse donde se
 hizo (en el procesador de textos, o en LaTeX con \texttt{tagging=on}).
-Desde la línea de órdenes, \texttt{py-pdftools accessibility ARCHIVO
+Desde la línea de comandos, \texttt{py-pdftools accessibility ARCHIVO
 --html INFORME}, que termina con el estado 1 si una regla se incumple.
 
 \subsection{PDF/A y PDF/X}
@@ -3414,10 +3414,10 @@ abierto.
 El idioma de la interfaz también se elige con
 \texttt{py-pdftools interface es} (o \texttt{en}).
 
-\section{La línea de órdenes}
+\section{La línea de comandos}
 \label{sec:cli}
 
-\index{modos}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{linea de ordenes@línea de órdenes}\index{linea de ordenes@línea de órdenes!opciones comunes}%
+\index{modos}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{linea de comandos@línea de comandos}\index{linea de comandos@línea de comandos!opciones comunes}%
 \texttt{py-pdftools} hace sin ventana casi todo lo que hace la ventana,
 sobre un archivo o sobre muchos, de modo que puede usarse en scripts.
 \texttt{py-pdftools ORDEN -h} explica cada orden y todas sus opciones. Las
@@ -3427,7 +3427,7 @@ cambian los archivos mismos (\texttt{-i}) o los escriben en una carpeta
 nada; \texttt{--conform} los guarda como PDF/A o PDF/X;
 \texttt{--password} abre archivos protegidos.
 
-\index{pdf2iso}\index{formularios}\index{ocr@OCR}\index{etiquetas de pagina@etiquetas de página}\index{paginas@páginas!dividir}\index{encabezados y pies de pagina@encabezados y pies de página}\index{numeracion bates@numeración Bates}\index{marcas de agua}\index{imposicion@imposición}\index{combinar archivos}\index{copias mas pequenas@copias más pequeñas}\index{exportar!paginas como imagenes@páginas como imágenes}\index{version de pdf@versión de PDF}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{idioma de la interfaz}\index{linea de ordenes@línea de órdenes!autocompletado}%
+\index{pdf2iso}\index{formularios}\index{ocr@OCR}\index{etiquetas de pagina@etiquetas de página}\index{paginas@páginas!dividir}\index{encabezados y pies de pagina@encabezados y pies de página}\index{numeracion bates@numeración Bates}\index{marcas de agua}\index{imposicion@imposición}\index{combinar archivos}\index{copias mas pequenas@copias más pequeñas}\index{exportar!paginas como imagenes@páginas como imágenes}\index{version de pdf@versión de PDF}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{idioma de la interfaz}\index{linea de comandos@línea de comandos!autocompletado}%
 \begin{longtable}{@{}lp{0.68\textwidth}@{}}
 \toprule
 Orden & Qué hace\\
@@ -3489,7 +3489,7 @@ lea \texttt{\$pagelabel}. Con la interfaz en español, la ayuda de las
 órdenes está en español, pero las órdenes y sus opciones se escriben
 siempre en inglés.
 
-\index{linea de ordenes@línea de órdenes!autocompletado}%
+\index{linea de comandos@línea de comandos!autocompletado}%
 \texttt{py-pdftools completion bash} (o \texttt{fish}, \texttt{zsh})
 escribe un script que completa las órdenes y opciones en el intérprete.
 

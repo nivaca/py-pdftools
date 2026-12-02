@@ -4313,7 +4313,7 @@ siguiente.</tr>
   </text>
   <text>
     <en>Command line copied</en>
-    <tr>Línea de órdenes copiada</tr>
+    <tr>Línea de comandos copiada</tr>
   </text>
   <text>
     <en>From page</en>
@@ -4337,11 +4337,11 @@ siguiente.</tr>
   </text>
   <text>
     <en>Command line:</en>
-    <tr>Línea de órdenes:</tr>
+    <tr>Línea de comandos:</tr>
   </text>
   <text>
     <en>Copy command line</en>
-    <tr>Copiar línea de órdenes</tr>
+    <tr>Copiar línea de comandos</tr>
   </text>
   <text>
     <en>Every page already starts a range</en>
@@ -7506,7 +7506,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>Command-line help for this command</en>
-    <tr>Ayuda de línea de órdenes para esta orden</tr>
+    <tr>Ayuda de línea de comandos para esta orden</tr>
   </text>
   <text>
     <en>Running {job_label}…</en>
@@ -8702,7 +8702,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>Each step is a command line without the input and output files.</en>
-    <tr>Cada paso es una línea de órdenes sin los archivos de entrada y salida.</tr>
+    <tr>Cada paso es una línea de comandos sin los archivos de entrada y salida.</tr>
   </text>
   <text>
     <en>Fields file (TOML). Column values are written as {Column Name}:</en>
@@ -9514,7 +9514,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>Edit PDF documents from the command line: their page labels, how they open, headers, footers and watermarks, the order of their pages, and their imposition for printing. The window (py-pdftools-gui) also annotates and redacts them.</en>
-    <tr>Edita documentos PDF desde la línea de órdenes: sus etiquetas de página, cómo se abren, los encabezados, los pies de página y las marcas de agua, el orden de sus páginas y su imposición para imprenta. La ventana (py-pdftools-gui) además los anota y los censura.</tr>
+    <tr>Edita documentos PDF desde la línea de comandos: sus etiquetas de página, cómo se abren, los encabezados, los pies de página y las marcas de agua, el orden de sus páginas y su imposición para imprenta. La ventana (py-pdftools-gui) además los anota y los censura.</tr>
   </text>
   <text>
     <en>Run '%(prog)s COMMAND -h' for help on a command.</en>

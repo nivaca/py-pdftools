@@ -12,7 +12,7 @@ reportlab, PySide6), de modo que corre en cualquier Linux reciente (glibc 2.34 o
 posterior: Ubuntu 22.04, Debian 12, Fedora 35 y posteriores) sin instalar nada.
 
     py-pdftools.AppImage [file.pdf]                 la ventana
-    py-pdftools.AppImage impose booklet book.pdf    una orden de la línea de órdenes
+    py-pdftools.AppImage impose booklet book.pdf    una orden de la línea de comandos
 
 Lo que necesita se descarga la primera vez y se guarda en la carpeta de caché del
 usuario (~/.cache/py-pdftools-build): el Python y appimagetool

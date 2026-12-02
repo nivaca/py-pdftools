@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Hace las páginas de manual de py-pdftools con la ayuda de su línea de órdenes:
+"""Hace las páginas de manual de py-pdftools con la ayuda de su línea de comandos:
 
     uv run python tools/manpage.py [--check]
 
 Escribe packaging/man/py-pdftools.1 (en inglés) y packaging/man/es/py-pdftools.1
 (en español), que instala el RPM. Cada una trae la ayuda del programa y la de
 cada orden, en los dos niveles (py-pdftools labels set, py-pdftools impose
-booklet), tal como la imprime la línea de órdenes; así el manual no puede decir
+booklet), tal como la imprime la línea de comandos; así el manual no puede decir
 nada que el programa no diga. --check solo dice si los archivos están al día
 (lo usan las pruebas). (Viene del de py-foliation.)
 """

@@ -1,5 +1,5 @@
 """Las páginas escaneadas limpias (pages/scans.py): enderezadas, recortadas al texto, los pliegos partidos por el
-lomo, el fondo igualado; en la ventana y desde la línea de órdenes."""
+lomo, el fondo igualado; en la ventana y desde la línea de comandos."""
 
 import io
 

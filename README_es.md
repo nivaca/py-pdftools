@@ -7,7 +7,7 @@ py-pdftools edita documentos PDF. Los anota, los censura, cambia sus
 etiquetas de página, sus encabezados, pies de página y marcas de agua y el
 orden de sus páginas, los impone para imprenta, lee el texto de sus
 páginas escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sola ventana y una sola línea de
-órdenes, lo que hacían por separado seis programas anteriores míos:
+comandos, lo que hacían por separado seis programas anteriores míos:
 
 * [py-annotate](https://github.com/nivaca/py-annotate): resaltados, notas,
   cuadros de texto, formas, dibujos y sellos, escritos como anotaciones PDF
@@ -30,7 +30,7 @@ páginas escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sol
   número impreso en ellas (sus etiquetas), en renglones listos para un
   índice.
 
-La ventana y la línea de órdenes están en español y en inglés. Funciona en
+La ventana y la línea de comandos están en español y en inglés. Funciona en
 Linux, Windows y macOS. Esta es la versión 1.42.0.
 
 El manual de usuario, con imágenes de la ventana y de sus diálogos, lo
@@ -93,7 +93,7 @@ Lo que cambió al reunirlos:
   copia censurada.
 * Los cambios del modo Foliar se hacen en el acto, y se ven, en lugar de
   esperar, como en py-foliation, a que se guarde el archivo.
-* Una sola línea de órdenes, con grupos: las etiquetas de py-foliation están
+* Una sola línea de comandos, con grupos: las etiquetas de py-foliation están
   en `labels`, y todas las órdenes de py-imposition en `impose`.
 * Una sola carpeta de configuración. La configuración de los programas
   anteriores no se lee; los códigos de censura de py-redact (`codes.xml`) y
@@ -104,7 +104,7 @@ Lo que cambió al reunirlos:
 Un quinto programa mío entró entero: [pdf2iso](https://github.com/nivaca/pdf2iso),
 que hace las copias como PDF/A y PDF/X. Ya no es un programa que haya que
 instalar aparte: la ventana, las órdenes con `--conform` y `py-pdftools
-pdf2iso`, que es la línea de órdenes del propio pdf2iso, usan el que trae
+pdf2iso`, que es la línea de comandos del propio pdf2iso, usan el que trae
 py-pdftools. Solo hace falta tener instalado Ghostscript, que hace la
 conversión.
 
@@ -244,7 +244,7 @@ administrador, y la configuración nunca se toca.
     $ git clone https://github.com/nivaca/py-pdftools.git
     $ cd py-pdftools
     $ uv run py-pdftools-gui [archivo.pdf]    la ventana
-    $ uv run py-pdftools --help               la línea de órdenes
+    $ uv run py-pdftools --help               la línea de comandos
 
 Las copias como PDF/A o PDF/X necesitan Ghostscript, que las hace (pdf2iso,
 que las prepara y las comprueba, es parte de py-pdftools: véase «De dónde
@@ -466,7 +466,7 @@ renglones listos para el índice de un libro (`Sharahzad 3, 5, 23, 34`), o
 en detalle, con cuántas veces y un fragmento del texto en torno a cada
 aparición; el resultado se copia o se guarda como texto o CSV. Antes se
 unen las palabras partidas por un guion a final de renglón, y pueden no
-distinguirse los acentos. Desde la línea de órdenes:
+distinguirse los acentos. Desde la línea de comandos:
 `py-pdftools find-words libro.pdf --words-file terminos.txt --txt indice.txt`.
 
 Censurar > Buscar texto cubierto busca texto que solo parece
@@ -494,7 +494,7 @@ y se ordenan arrastrándolos. Archivo > PDF nuevo a partir de imágenes hace
 un PDF de fotografías o escaneos, una página por cada una, tan grande como
 cada imagen o en papel con un margen, con las fotos de páginas enderezadas
 (sus esquinas halladas, o puestas a mano, sin la mesa alrededor), y puede
-abrirlo en el modo OCR para leer su texto. Desde la línea de órdenes: `py-pdftools combine a.pdf
+abrirlo en el modo OCR para leer su texto. Desde la línea de comandos: `py-pdftools combine a.pdf
 b.pdf:2-5 -o todo.pdf` y `py-pdftools from-images *.jpg -o escaneos.pdf
 --paper A4`. Archivo > PDF nuevo desde un escáner escanea las páginas él
 mismo (con scanimage, de SANE, en Linux y macOS), una a una o todo el
@@ -520,13 +520,13 @@ Revisar el archivo hace que qpdf revise la estructura del archivo, y guarda
 una copia reparada de uno dañado (la barra de estado lo avisa al abrirlo:
 MuPDF repara esos archivos sin decir nada); Herramientas > Inspeccionar el
 archivo muestra sus objetos como un árbol, con los datos de sus flujos, y
-cuántos hay de cada clase (`py-pdftools audit` desde la línea de órdenes);
+cuántos hay de cada clase (`py-pdftools audit` desde la línea de comandos);
 Herramientas > Revisar la accesibilidad lo revisa regla por regla para los
 lectores de pantalla (etiquetas, idioma, título, texto alternativo,
 títulos…), con arreglos rápidos y un informe (`py-pdftools accessibility`). Páginas > Ordenar páginas > Dividir corta un documento cada tantas
 páginas (una por página, con el nombre de su etiqueta), en páginas dadas,
 en sus marcadores (cada parte con el nombre de su marcador) o de modo que
-ninguna parte pase de un tamaño. Desde la línea de órdenes:
+ninguna parte pase de un tamaño. Desde la línea de comandos:
 `py-pdftools export pages | images | tables | text`, `py-pdftools pdf-version` (con `--linearize`), y
 `py-pdftools pages --split-bookmarks 1` o `--split-size 10`.
 
@@ -551,7 +551,7 @@ bytes. Archivo > Guardar una
 copia > Con las páginas como imágenes convierte algunas páginas, o todas, en
 imágenes de sí mismas: se ven igual, pero su texto ya no se puede buscar,
 copiar ni extraer (`py-pdftools rasterize` lo hace desde la línea de
-órdenes). La herramienta Enlace
+comandos). La herramienta Enlace
 (J, en la barra Notas y texto, y en Editar > Enlaces) dibuja un enlace a una página, una dirección u otro PDF, y
 un clic sobre un enlace lo cambia o lo quita; Editar > Enlaces hace enlaces
 de las direcciones del texto.
@@ -561,7 +561,7 @@ con un documento que lo tiene, o con clics en la página. Lo que piden casi
 todos los formularios se hace sin JavaScript: números y fechas comprobados
 y mostrados en su formato, sumas calculadas. El panel exporta e importa
 los valores (JSON, CSV, XFDF, FDF), y `py-pdftools form` muestra, rellena,
-tabula y aplana formularios desde la línea de órdenes. Archivo > Seguridad
+tabula y aplana formularios desde la línea de comandos. Archivo > Seguridad
 firma el documento con un ID digital, de forma visible o no (y
 crea un ID propio), y comprueba sus firmas: si cada una está intacta y es
 válida, quién firmó y si es de confianza, y qué cambió después.
@@ -590,7 +590,7 @@ puede leer, y descarga, actualiza o quita sus modelos más precisos
 eso hace falta internet, una vez). Para descargar varios a la vez, se
 marcan: los idiomas marcados forman una lista, que se muestra bajo la
 tabla, y Descargar los toma uno tras otro. En los otros modos, el menú de las
-miniaturas lee las páginas elegidas. Desde la línea de órdenes:
+miniaturas lee las páginas elegidas. Desde la línea de comandos:
 `py-pdftools ocr escaneo.pdf -l lat+spa --rotate --report`.
 
 Cada modo trabaja sobre sus propias anotaciones: en Anotar, los recuadros de
@@ -622,7 +622,7 @@ ventana. Vista previa ejecuta la orden y muestra el resultado; Guardar lo
 escribe como un archivo nuevo; Aplicar convierte el resultado en el
 documento (Deshacer lo revierte).
 
-La línea de órdenes
+La línea de comandos
 -------------------
 
     $ py-pdftools labels set libro.pdf 1:r 9:D -i     i, ii ... desde la página 1; 1, 2 ... desde la 9
@@ -700,7 +700,7 @@ nombres (`test_findbar`, `pages`) corren solo esos. `uv run pytest` las corre
 una tras otra, como antes.
 
 Hay 744 pruebas: las de los cuatro programas, y las de lo nuevo (la línea de
-órdenes entera, los modos de la ventana, los recuadros de censura, las
+comandos entera, los modos de la ventana, los recuadros de censura, las
 copias de trabajo, el OCR, la navegación, la seguridad, los menús y las
 barras de herramientas, la combinación de archivos, los PDF de imágenes,
 las copias más pequeñas, los enlaces, los formularios, las firmas, las

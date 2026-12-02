@@ -8,7 +8,7 @@ build/release/py-pdftools-VERSIÓN-x86_64.AppImage), que se desempaca: py-pdftoo
 casi todos los Ubuntu no tienen, así que el paquete lo trae, con Qt y las bibliotecas, como la AppImage. Instala:
 
     /opt/py-pdftools/                      los archivos de la AppImage: su Python, con py-pdftools dentro
-    /usr/bin/py-pdftools, py-pdftools-gui  la línea de órdenes y la ventana
+    /usr/bin/py-pdftools, py-pdftools-gui  la línea de comandos y la ventana
     /usr/share/applications, icons, man, metainfo, doc/py-pdftools/copyright
 
 Depende solo de las bibliotecas del sistema que Qt necesita (como la AppImage), y recomienda tesseract y

@@ -1,6 +1,6 @@
 """Las tablas de las páginas (pages/tables.py): halladas con y sin reglas, el texto de cada celda con sus
 espacios, copiadas como TSV y HTML desde la herramienta Imagen de una zona, y exportadas como Markdown, CSV y
-desde la línea de órdenes."""
+desde la línea de comandos."""
 
 from __future__ import annotations
 

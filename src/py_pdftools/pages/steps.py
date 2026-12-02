@@ -1,6 +1,6 @@
 """Una serie de pasos sobre muchos archivos (Herramientas > Aplicar pasos a varios archivos): por ejemplo, hacer
 imágenes de las páginas, leer el texto (OCR), poner un pie de página, una marca de agua, reducir el tamaño y pasar a PDF/A, en ese orden, a
-cada PDF de una lista. Cada paso es una orden de la línea de órdenes (py-pdftools rasterize, ocr,
+cada PDF de una lista. Cada paso es una orden de la línea de comandos (py-pdftools rasterize, ocr,
 header-footer, watermark, reduce, pdf2iso), ya probada por sí misma, que lee un archivo temporal y escribe el siguiente; el
 último se guarda en la carpeta elegida, con un sufijo, sin escribir nunca sobre los originales ni sobre un
 archivo que ya exista. Un archivo que falla en un paso no detiene los demás: se dice al final.
@@ -31,7 +31,7 @@ KINDS = {
     "watermark": (N_("Watermark"), {"text": "DRAFT", "opacity": 30}),
     "reduce": (N_("Reduced file size"), {"level": "medium"}),
     "pdfa": (N_("PDF/A or PDF/X"), {"standard": "a-2b"}),
-    # Los que no son órdenes de la línea de órdenes: funciones de la biblioteca, llamadas aquí (DIRECT)
+    # Los que no son órdenes de la línea de comandos: funciones de la biblioteca, llamadas aquí (DIRECT)
     "crop": (N_("Crop to the content"), {"margin": 3, "combined": True}),
     "colours": (N_("Grey, CMYK or RGB"), {"colours": "grey"}),
     "reading": (N_("Reading colours"), {"scheme": "white", "spare": False}),

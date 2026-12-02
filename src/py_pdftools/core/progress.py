@@ -1,7 +1,7 @@
 """Cuánto lleva un trabajo largo (combinar, reducir, rasterizar, exportar...): el trabajo llama a report(hechos,
 total, qué) en su bucle, sin cambiar lo que recibe; en el proceso aparte donde lo corre la ventana (ver
 gui/redact/background.py), cada aviso sube a ella, que muestra «3 de 40» y una barra. En otro sitio (la línea de
-órdenes, las pruebas) no hace nada."""
+comandos, las pruebas) no hace nada."""
 
 from __future__ import annotations
 

@@ -18,7 +18,7 @@
       pages (OCR).
     </p>
     <p xml:lang="es">
-      py-pdftools edita documentos PDF. Reúne, en una sola ventana y una sola línea de órdenes, lo
+      py-pdftools edita documentos PDF. Reúne, en una sola ventana y una sola línea de comandos, lo
       que hacían por separado cinco programas: las anotaciones, la censura, las etiquetas de página
       con los encabezados, los pies de página, las marcas de agua y el orden de las páginas, la
       imposición para imprenta y el texto de las páginas escaneadas (OCR).
@@ -37,7 +37,7 @@
       <li>Copies as PDF/A and PDF/X</li>
       <li xml:lang="es">Copias como PDF/A y PDF/X</li>
       <li>A window and a command line in English or Spanish</li>
-      <li xml:lang="es">Una ventana y una línea de órdenes en inglés o en español</li>
+      <li xml:lang="es">Una ventana y una línea de comandos en inglés o en español</li>
     </ul>
   </description>
   <launchable type="desktop-id">py-pdftools.desktop</launchable>

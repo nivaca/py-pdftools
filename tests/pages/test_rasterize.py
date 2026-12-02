@@ -1,7 +1,7 @@
 """Páginas convertidas en imágenes (pages/rasterize.py, Archivo > Guardar una copia > Con las páginas como
 imágenes, py-pdftools rasterize): el texto desaparece de las páginas elegidas y de los bytes del archivo, el
 aspecto no cambia (con el giro, la caja de recorte, las anotaciones y los campos), las demás páginas, los
-marcadores y los enlaces se quedan, la protección se mantiene; y la ventana y la línea de órdenes."""
+marcadores y los enlaces se quedan, la protección se mantiene; y la ventana y la línea de comandos."""
 
 from __future__ import annotations
 

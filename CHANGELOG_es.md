@@ -714,7 +714,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Archivo > Guardar una copia > Linealizada (vista web rápida) escribe el
   documento con su primera página al principio, para que un navegador lo
   muestre antes de haber descargado el archivo entero; se conservan su
-  versión y su protección. En la línea de órdenes: `py-pdftools pdf-version
+  versión y su protección. En la línea de comandos: `py-pdftools pdf-version
   ARCHIVO --linearize -o SALIDA` (también con `--set`), y `py-pdftools
   pdf-version ARCHIVO` dice qué archivos están linealizados.
 - `py-pdftools pdf-version` dice que no encuentra un archivo, en lugar de
@@ -1006,7 +1006,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   fuentes, anotaciones ni campos de formulario (estos dos, dibujados en la
   imagen). Los marcadores, las etiquetas, los enlaces, las demás páginas y
   la protección se mantienen. La copia se abre en una pestaña nueva. En la
-  línea de órdenes: `py-pdftools rasterize ARCHIVO -o SALIDA [--pages]
+  línea de comandos: `py-pdftools rasterize ARCHIVO -o SALIDA [--pages]
   [--dpi] [--format] [--quality] [--gray]`.
 - `tools/zenodo.py`: la descripción del depósito es ahora el README entero
   de la etiqueta, en HTML. El borrador recibe además el colaborador (el
@@ -1532,7 +1532,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   las páginas donde aparece cada una, por sus etiquetas, como líneas listas
   para el índice de un libro (`Sharahzad 3, 5, 23, 34`), o en detalle, con
   cuántas veces y el contexto; copia el resultado, o lo guarda como texto o
-  CSV. En la línea de órdenes: `py-pdftools find-words`, con las opciones de
+  CSV. En la línea de comandos: `py-pdftools find-words`, con las opciones de
   pdf-word-finder.
 - **El cuadro de la página y el cuadro del zoom**, antes fijos sobre las
   páginas, están en una barra de herramientas propia, Página y zoom, que
@@ -1579,7 +1579,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf), hechos con LaTeX a partir de
   `docs/MANUAL_en.tex` y `docs/MANUAL_es.tex`. Explica cómo instalar y
   arrancar el programa, la ventana, cada modo, el trabajo con archivos
-  enteros, los ajustes, la línea de órdenes y las teclas, con 34 imágenes de
+  enteros, los ajustes, la línea de comandos y las teclas, con 34 imágenes de
   la ventana y sus diálogos en cada idioma, que `tools/manual_images.py`
   vuelve a hacer cada vez que cambia la ventana.
 - Los README decían que el clic derecho sobre una barra de herramientas fija
@@ -1612,7 +1612,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Corregido: el clic derecho sobre una barra de herramientas fija todas las
   barras, no solo esa.
 - Corregido: la AppImage abría la ventana con las órdenes más nuevas de la
-  línea de órdenes (combine, export, form...).
+  línea de comandos (combine, export, form...).
 
 ## 1.5.0 — 2026-11-21
 
@@ -1809,7 +1809,7 @@ Sin etiqueta; sus cambios se publicaron con la 1.1.0.
   para corregirlas.
 - La copia con texto buscable usa el mismo motor, con varias páginas a
   la vez.
-- `py-pdftools ocr` hace lo mismo desde la línea de órdenes (`--lang`,
+- `py-pdftools ocr` hace lo mismo desde la línea de comandos (`--lang`,
   `--pages`, `--rotate`, `--report`, `--languages`, `--download`).
 - La indicación de cada modo aparece sobre las páginas unos segundos, y
   de nuevo con Help > Tips for this mode (Ayuda > Consejos de este modo,
@@ -1843,7 +1843,7 @@ Documentos grandes.
   conserva su propia disposición de la ventana, también en la sesión
   siguiente.
 - **pdf2iso viene incluido** (`core/pdf2iso.py`, de pdf2iso 2.1): las
-  copias PDF/A y PDF/X solo necesitan Ghostscript. La línea de órdenes
+  copias PDF/A y PDF/X solo necesitan Ghostscript. La línea de comandos
   tiene `py-pdftools pdf2iso`.
 - Correcciones: las partes que hacen `pages --split-every` y
   `--split-at` conservan la protección del original y obedecen a
@@ -1860,14 +1860,14 @@ Documentos grandes.
 ## 0.1.0 — 2026-11-19
 
 - Primera versión: py-annotate, py-redact, py-foliation y py-imposition
-  en una sola ventana y una sola línea de órdenes, en inglés y en
+  en una sola ventana y una sola línea de comandos, en inglés y en
   español.
 - La ventana tiene cuatro modos: Annotate, Redact (de py-redact), Pages
   (de py-foliation: etiquetas de página, encabezados y pies, marcas de
   agua, el orden de las páginas) e Impose (de py-imposition). Los cambios
   del documento mismo se hacen sobre una copia de trabajo y se deshacen
   junto con las anotaciones, en un solo historial.
-- La línea de órdenes, `py-pdftools`, tiene `labels`, `view`,
+- La línea de comandos, `py-pdftools`, tiene `labels`, `view`,
   `header-footer`, `watermark`, `pages` e `impose`.
 - Paquetes: una AppImage, un RPM firmado para Fedora (también en Copr,
   `nivaca/py-pdftools`) e instaladores para Linux, macOS y Windows.

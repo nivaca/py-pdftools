@@ -1,6 +1,6 @@
 """Los archivos que py-pdftools abre: los PDF; los libros electrónicos y otros documentos de páginas, que MuPDF (o
 ddjvu) convierte en PDF (core/ebooks.py); y los documentos que Pandoc convierte en PDF (core/pandoc.py). De esta
-lista salen el filtro del diálogo de abrir, lo que acepta la línea de órdenes y lo que se suelta en la ventana, y
+lista salen el filtro del diálogo de abrir, lo que acepta la línea de comandos y lo que se suelta en la ventana, y
 las asociaciones de «Abrir con» de cada sistema (el .desktop de Linux, el instalador de Windows, el Info.plist de
 macOS; tests/test_formats.py comprueba que coincidan)."""
 
