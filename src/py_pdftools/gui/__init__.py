@@ -1,4 +1,4 @@
-"""The window of py-pdftools (PySide6 / Qt 6). Start it with ``py-pdftools-gui [file.pdf]``."""
+"""The window of py-pdftools (PySide6 / Qt 6). Start it with ``py-pdftools-gui [file.pdf | https://…/file.pdf]``."""
 
 from __future__ import annotations
 
@@ -27,6 +27,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if argv and argv[0] in ("--help", "-h"):
         print("Usage: py-pdftools-gui [file.pdf]   (the command line: py-pdftools --help)\n"
+              "       py-pdftools-gui https://…/file.pdf\n"
+              "                                     (a PDF of the web: downloaded into the Downloads folder, scanned\n"
+              "                                      with ClamAV if Settings > Documents asks for it, and opened)\n"
               "       py-pdftools-gui --background  (in the tray, without a window: documents then open at once)\n"
               "       py-pdftools-gui --no-tray     (this time not in the background, whatever the settings say:\n"
               "                                      a program of its own, which ends with its last window)\n"
@@ -57,7 +60,10 @@ def main(argv: list[str] | None = None) -> int:
     from ..core.formats import openable
 
     # (los PDF, y los libros y documentos que se abren hechos PDF: core/formats.py)
-    files = [a for a in argv if openable(split_place(a)[0])]
+    from ..core.fetch import is_url
+
+    # (y las direcciones de la web: se bajan y se abren, como con Archivo > Abrir un PDF en línea)
+    files = [a for a in argv if is_url(a) or openable(split_place(a)[0])]
     # In the background (the setting): if the program runs already, it opens the files, at once, and this
     # start ends here, before Qt's widgets and the window are loaded.
     from . import instance
@@ -135,7 +141,12 @@ def main(argv: list[str] | None = None) -> int:
     if not files and _reopen():
         files = [f for f in session() if Path(f).is_file()]
     # Only the first PDF among the arguments is opened here (the others, each in a window of its own).
-    if files:
+    if files and is_url(files[0]):
+        # (después de mostrarse la ventana: la descarga muestra su avance sobre ella)
+        from PySide6.QtCore import QTimer
+
+        QTimer.singleShot(0, lambda url=files[0]: win.open_url(url))
+    elif files:
         path, place = split_place(files[0])
         win.open_path(Path(path), place)
     if _setting("tabs"):  # (the window as the first tab of a window of tabs: the others go there too)
@@ -187,9 +198,15 @@ _QUITTING = False  # (while Quit closes the windows: the session was saved befor
 def open_window(path=None):
     """A window (with the document at PATH, a path or 'book.pdf#page=3'): an empty one shown already takes
     it, else a new one."""
+    from ..core.fetch import is_url
     from .navigation import split_place
     from .window import _WINDOWS, MainWindow
 
+    # Una dirección de la web: una ventana vacía (o una pestaña), y en ella la descarga
+    if path is not None and is_url(str(path)):
+        win = open_window(None)
+        win.open_url(str(path))
+        return win
     if path is not None:
         # (un lugar de SyncTeX en un documento que ya está abierto: allí, sin abrirlo otra vez)
         file, place = split_place(str(path))

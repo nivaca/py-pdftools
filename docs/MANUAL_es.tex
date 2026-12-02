@@ -692,7 +692,34 @@ botón para ver cada cosa; una vez por sesión. De un archivo abierto desde
 una carpeta temporal (un adjunto de correo, las descargas del navegador en
 \texttt{/tmp}, un adjunto abierto de otro PDF) avisa el mismo aviso, con
 \menu{Guardar como\ldots}: esa carpeta puede vaciarse, y con ella lo hecho
-en el archivo. Una ventana sin documento muestra, si \menu{Configuración\then Documentos} lo
+en el archivo.
+
+\index{abrir!un PDF de la web}\index{ClamAV}\index{descargas}%
+\menu{Archivo\then Abrir un PDF en línea} pide la dirección web de un PDF
+(si el portapapeles tiene una, ya está puesta), lo baja a la carpeta de
+descargas y lo abre. Lo mismo pasa con una dirección dada en la línea de
+comandos (\texttt{py-pdftools-gui https://example.org/articulo.pdf}) y con
+un enlace arrastrado desde el navegador hasta la ventana. El archivo toma
+el nombre que le da el sitio, o la última parte de la dirección
+(\texttt{articulo (1).pdf} si ese nombre ya está), y recuerda de dónde
+vino, como hacen los navegadores. Solo se siguen \texttt{http} y
+\texttt{https}, también cuando el sitio manda la descarga a otra parte; se
+comprueban los certificados; no se baja nada de más de 2~GB; y lo que
+llega tiene que ser de verdad un PDF (o un libro de los que el programa
+abre): una página web en su lugar, que es lo que mandan casi todos los
+sitios que piden iniciar sesión, se rechaza y se borra, y el mensaje dice
+que se abra el PDF en el navegador y se guarde desde allí.
+\menu{Cancelar} detiene la descarga y quita lo que había llegado. Con
+\emph{Examinar con ClamAV los PDF de la web antes de abrirlos}
+(\menu{Configuración\then Documentos}, desactivado al principio), el
+archivo se examina con ClamAV una vez bajado (con \texttt{clamdscan} si el
+servicio de ClamAV corre, que es más rápido; si no, con \texttt{clamscan}):
+uno en que ClamAV halla una amenaza se borra sin abrirse, y uno que no se
+pudo examinar (sin ClamAV, o aún sin su base: en Fedora, \texttt{sudo dnf
+install clamav clamav-update} y luego \texttt{sudo freshclam}) se guarda
+pero no se abre.
+
+Una ventana sin documento muestra, si \menu{Configuración\then Documentos} lo
 pide (desactivado al principio: dibujar sus primeras páginas ocupaba al
 programa mientras arrancaba), los recientes, cada uno con la imagen de su
 primera página, su título y su autor y, si ya se leyó, la página en que
@@ -763,7 +790,7 @@ modos Foliar e Imponer. Esos cambios se hacen al instante sobre una copia
 de trabajo, y se ven, pero el archivo sigue igual hasta que se guarda.
 Guardar mantiene válidas las firmas de un documento firmado para lo que
 firmaron. \menu{Archivo\then Guardar como} (\key{Ctrl+Shift+S}) escribe una
-copia y sigue con ella. \menu{Archivo\then Revertir} (\key{F5}) vuelve al
+copia y sigue con ella. \menu{Archivo\then Este archivo\then Revertir} (\key{F5}) vuelve al
 documento como se guardó la última vez: su archivo se abre de nuevo, en la
 misma página, y todo lo cambiado desde entonces se descarta, tras preguntar
 si hay algo (no se puede deshacer).
@@ -3162,6 +3189,9 @@ Al pie de la pestaña se dice dónde se guarda la configuración
   (desactivado al principio) los pone, con su primera página, donde irían las
   páginas; sin él, una ventana vacía muestra solo los botones de lo que se
   puede hacer sin documento, y cómo abrir uno.
+  \emph{Examinar con ClamAV los PDF de la web antes de abrirlos}
+  (desactivado al principio): véase \menu{Archivo\then Abrir un PDF en
+  línea}, en \enquote{Abrir y guardar}.
 \item[Los diálogos de abrir y guardar empiezan en] la última carpeta usada
   o la carpeta del documento.
 \end{description}

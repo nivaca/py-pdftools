@@ -30,7 +30,9 @@ HEADINGS = {
            "files_text": "The configuration file, with the language of the interface, the settings and what the window "
                          "keeps of itself: "
                          "~/.config/py-pdftools/config.toml (or $PY_PDFTOOLS_CONFIG/config.toml).",
-           "window": "The window, which also annotates and redacts documents: py-pdftools-gui [file.pdf]."},
+           "window": "The window, which also annotates and redacts documents: py-pdftools-gui [file.pdf]; "
+                     "py-pdftools-gui https://example.org/paper.pdf downloads a PDF of the web into the Downloads "
+                     "folder and opens it."},
     "es": {"name": "NOMBRE", "synopsis": "SINOPSIS", "description": "DESCRIPCIÓN", "commands": "ÓRDENES",
            "files": "ARCHIVOS", "see": "VÉASE TAMBIÉN", "author": "AUTOR",
            "summary": "editar documentos PDF: etiquetas de página, encabezados, pies, marcas de agua, páginas "
@@ -38,7 +40,9 @@ HEADINGS = {
            "files_text": "El archivo de configuración, con el idioma de la interfaz, los ajustes y lo que la ventana "
                          "guarda de sí misma: "
                          "~/.config/py-pdftools/config.toml (o $PY_PDFTOOLS_CONFIG/config.toml).",
-           "window": "La ventana, que además anota y censura documentos: py-pdftools-gui [archivo.pdf]."},
+           "window": "La ventana, que además anota y censura documentos: py-pdftools-gui [archivo.pdf]; "
+                     "py-pdftools-gui https://example.org/articulo.pdf baja un PDF de la web a la carpeta de "
+                     "descargas y lo abre."},
 }
 
 

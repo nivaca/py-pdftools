@@ -941,6 +941,13 @@ class SettingsDialog(QDialog):
         self.start_screen.setToolTip(tr("Each with a picture of its first page, its title and its author; a click "
                                         "opens it"))
         form.addRow("", self.start_screen)
+        # (los PDF de la web, examinados con ClamAV antes de abrirse: core/virus.py)
+        self.scan_downloads = QCheckBox(tr("Scan PDFs from the web with ClamAV before opening them"))
+        self.scan_downloads.setChecked(bool(appearance.value("scan_downloads")))
+        self.scan_downloads.setToolTip(tr("File > Open online PDF: the file is scanned once downloaded; one that "
+                                          "ClamAV finds a threat in is deleted, and one that could not be scanned "
+                                          "is kept but not opened"))
+        form.addRow("", self.scan_downloads)
         self.dialogs = QComboBox()
         for key, name in (("last", N_("The last folder used")), ("document", N_("The folder of the document"))):
             self.dialogs.addItem(tr(name), key)
@@ -1161,7 +1168,7 @@ class SettingsDialog(QDialog):
                   "keep_offset": self.keep_offset.isChecked(),
                   "link_preview": self.link_preview.isChecked(), "text_order": self.text_order.currentData(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
-                  "start_screen": self.start_screen.isChecked(), "synctex_editor": self._synctex_value(),
+                  "start_screen": self.start_screen.isChecked(), "scan_downloads": self.scan_downloads.isChecked(), "synctex_editor": self._synctex_value(),
                   "ask_enabled": self.ask_enabled.isChecked(),
                   "ask_address": self.ask_address.currentText().strip(),
                   "ask_model": self.ask_model.currentText().strip()}

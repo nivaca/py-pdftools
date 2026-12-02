@@ -54,6 +54,8 @@ Suggests:       poppler-utils
 Suggests:       sane-backends
 Suggests:       sane-backends-drivers-scanners
 Suggests:       texlive-luatex
+# (File > Open online PDF can scan the download with ClamAV first: Settings > Documents)
+Suggests:       clamav
 
 %description
 py-pdftools edits PDF documents. It brings together, in one window and one

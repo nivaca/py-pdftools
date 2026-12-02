@@ -668,6 +668,30 @@ A file opened from a temporary folder (a mail attachment, the browser's
 downloads in \texttt{/tmp}, an attachment opened from another PDF) is
 warned of in the same notice, with \menu{Save as\ldots}: that folder may be
 emptied, and what was done with the file with it.
+
+\index{opening!a PDF of the web}\index{ClamAV}\index{downloads}%
+\menu{File\then Open online PDF} takes the web address of a PDF (the
+one in the clipboard, if it holds one, is already there), downloads it
+into the Downloads folder and opens it. The same happens with an address
+given on the command line (\texttt{py-pdftools-gui
+https://example.org/paper.pdf}) and with a link dragged from the browser
+onto the window. The file keeps the name the site gives it, or the last
+part of the address (\texttt{paper (1).pdf} if that name is taken), and
+remembers where it came from, as browsers do. Only \texttt{http} and
+\texttt{https} are followed, also when the site sends the download
+elsewhere; certificates are checked; nothing over 2~GB is downloaded; and
+what arrives must really be a PDF (or a book the program opens): a web
+page in its place, which is what most sites that ask to log in send, is
+refused and deleted, and the message says to open the PDF in the browser
+and save it there. \menu{Cancel} stops the download and removes what had
+come. With \emph{Scan PDFs from the web with ClamAV before opening them}
+(\menu{Settings\then Documents}, off at first), the file is scanned with
+ClamAV once downloaded (with \texttt{clamdscan} if ClamAV's service runs,
+which is quicker, else \texttt{clamscan}): one in which ClamAV finds a
+threat is deleted, not opened, and one that could not be scanned (no
+ClamAV, or no database yet: on Fedora, \texttt{sudo dnf install clamav
+clamav-update}, then \texttt{sudo freshclam}) is kept but not opened.
+
 A window with no
 document shows, if \menu{Settings\then Documents} asks for it (off at
 first: drawing their first pages kept the program busy as it started), the
@@ -736,7 +760,7 @@ yet applied), the form, and the changes of the modes Foliate and Impose.
 Those changes are made at once on a working copy, and shown, but the file
 stays as it was until it is saved. Saving keeps the signatures of a signed
 document valid for what they signed. \menu{File\then Save as}
-(\key{Ctrl+Shift+S}) writes a copy and goes on with it. \menu{File\then
+(\key{Ctrl+Shift+S}) writes a copy and goes on with it. \menu{File\then This file\then
 Revert} (\key{F5}) goes back to the document as it was last saved: its file
 is opened again, at the same page, and every change made since is
 dropped, after asking if there is any (this can't be undone).
@@ -2991,6 +3015,9 @@ section~\ref{sec:files-kept}).
   window with no document} (off at first) puts them, with their first
   pages, where the pages would be; without it, an empty window shows only
   the buttons of what can be done without a document, and how to open one.
+  \emph{Scan PDFs from the web with ClamAV before opening them} (off at
+  first): see \menu{File\then Open online PDF}, in \enquote{Opening and
+  saving}.
 \item[Open and save dialogs start in] the last folder used, or the
   folder of the document.
 \end{description}

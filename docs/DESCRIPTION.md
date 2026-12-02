@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty-five stages.
+I explain how it was made, in a hundred and fifty-six stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4536,10 +4536,49 @@ old way; before the change was kept, both ways read the 3,748 annotations
 of sixteen documents to the same results, and a test checks both on a
 document made with each kind of link.
 
+156. A PDF from the web
+-----------------------
+
+Articles are often found in the browser, and opening one in the program
+meant saving it, finding it and opening it. File > Open online PDF takes
+the address instead (the clipboard's, if it holds one), downloads the file
+into the Downloads folder and opens it; an address on the command line
+and a link dragged from the browser do the same. The download runs in a
+process of its own, with its progress and a Cancel button, written first
+to a temporary file beside the place it goes, so a download stopped
+halfway leaves nothing.
+
+A file from the web deserves less trust than one on the disk, so the
+download was made careful. Only http and https are accepted, and a
+redirection to anything else stops it: Python's urllib would follow one
+to ftp. Certificates are checked. Nothing over 2 GB is downloaded, also
+when the server didn't say the size, or lied. The name the server gives
+is cleaned of folders and of characters the file systems refuse, and a
+name already taken becomes "paper (1).pdf", as in browsers. The first
+bytes must be those of a PDF (or of a book the program opens): most sites
+that need a login answer with their login page, and that page, saved as
+a PDF, would only give a broken file and a confusing message, so it is
+refused and the message says to open the PDF in the browser. The address
+is kept with the file, in the same attribute browsers use.
+
+Then a setting, off at first, scans the file with ClamAV before it opens:
+with clamdscan if ClamAV's service runs (its database is already loaded,
+so it takes a moment), else with clamscan, which loads the database every
+time and takes some seconds. A file in which ClamAV finds a threat is
+deleted, not opened. A file that could not be scanned (ClamAV missing, or
+installed but without its database, as it is on Fedora until freshclam
+runs) is never taken as clean: it is kept, but not opened, and the
+message says why. A test downloads from a small server made for it every
+case above; another gives the real ClamAV, where it is installed, EICAR's
+test file, which every scanner is made to find.
+
+With this, File > Revert went into File > This file, as the File menu
+had its sixteen entries already.
+
 Testing
 -------
 
-The program has 1,334 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,345 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

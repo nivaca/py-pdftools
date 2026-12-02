@@ -6,6 +6,14 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- File > Open online PDF downloads a PDF from its web address into the Downloads
+  folder and opens it; so do an address on the command line
+  (`py-pdftools-gui https://…/paper.pdf`) and a link dragged from the browser. Only
+  http and https, certificates checked, at most 2 GB, and a web page sent in place
+  of the PDF (a login page) refused. A new setting (Settings > Documents, off at
+  first) scans the file with ClamAV before it opens: a threat is deleted, and a file
+  that could not be scanned is kept but not opened.
+- File > Revert moved into File > This file, beside the other commands for the file.
 - Closing a window of tabs with its ✕ keeps all its documents to open again next
   time (Settings > General): only the last tab's was kept. Quit already kept them all.
 

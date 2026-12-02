@@ -6,6 +6,15 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Archivo > Abrir un PDF en línea baja un PDF desde su dirección web a la carpeta de
+  descargas y lo abre; lo mismo hacen una dirección en la línea de comandos
+  (`py-pdftools-gui https://…/articulo.pdf`) y un enlace arrastrado desde el
+  navegador. Solo http y https, con los certificados comprobados, hasta 2 GB, y una
+  página web mandada en lugar del PDF (una de inicio de sesión) se rechaza. Una
+  opción nueva (Configuración > Documentos, desactivada al principio) examina el
+  archivo con ClamAV antes de abrirlo: una amenaza se borra, y un archivo que no se
+  pudo examinar se guarda pero no se abre.
+- Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
 - Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
   la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.
   Salir ya los guardaba todos.

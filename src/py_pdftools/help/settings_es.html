@@ -186,7 +186,12 @@ sentido, el editor llama a <code>py-pdftools-gui --synctex-forward LÍNEA:COLUMN
 <dt>Mostrar los archivos recientes en una ventana sin documento</dt>
 <dd>Una ventana sin documento muestra los recientes donde irían las páginas, cada uno con la imagen de su primera
 página, su título y su autor (de las propiedades del archivo); un clic lo abre, el clic derecho lo quita de la
-lista. <span class="usual">Al principio: activado.</span></dd>
+lista. <span class="usual">Al principio: desactivado.</span></dd>
+<dt>Examinar con ClamAV los PDF de la web antes de abrirlos</dt>
+<dd>Archivo &gt; Abrir un PDF en línea (y una dirección dada en la línea de comandos, o un enlace arrastrado desde el
+navegador): el archivo bajado se examina con ClamAV antes de abrirse. Uno en que ClamAV halla una amenaza se borra;
+uno que no se pudo examinar (sin ClamAV, o aún sin su base) se guarda en la carpeta de descargas, pero no se abre.
+<span class="usual">Al principio: desactivado.</span></dd>
 <dt>Los diálogos de abrir y guardar empiezan en</dt>
 <dd>La carpeta que muestran primero los diálogos de archivos: la última usada, o la del documento abierto.
 <span class="usual">Al principio: La última carpeta usada.</span></dd>

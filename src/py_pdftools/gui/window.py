@@ -303,6 +303,15 @@ def ask_dropped(parent, pdfs: list, number: int) -> str | None:
     return {tab: "tab", insert: "insert", combine: "combine"}.get(box.clickedButton())
 
 
+def downloads_folder() -> Path:
+    """Where a PDF of the web is saved (File > Open online PDF): the desktop's Downloads folder (XDG on Linux),
+    else ~/Downloads."""
+    from PySide6.QtCore import QStandardPaths
+
+    found = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
+    return Path(found) if found else Path.home() / "Downloads"
+
+
 def in_temporary_folder(path: Path) -> bool:
     """Whether PATH is in a folder that the system may empty: the temporary folder (/tmp, /var/tmp, that of Windows
     and macOS), or that of an attachment opened from a PDF (inside the temporary folder too)."""
@@ -631,6 +640,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         m = self.m_file = self.menuBar().addMenu(tr("&File"))
         m.setToolTipsVisible(True)
         self.a_open = self._action(m, tr("Open…"), self.open_dialog, QKeySequence.StandardKey.Open)
+        # (un PDF de la web: se baja a la carpeta de descargas y se abre; core/fetch.py)
+        self.a_open_url = self._action(m, tr("Open online PDF…"), lambda: self.open_url_dialog(),
+                                       tip=tr("Download a PDF from its web address into the Downloads folder, "
+                                              "and open it"))
         self.m_recent = m.addMenu(tr("Open recent"))
         self._recent_menu()
         self.a_scan = self._action(m, tr("New PDF from a scanner…"), lambda: self.scan_dialog(),
@@ -2248,6 +2261,67 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             _WINDOWS.remove(self)
 
     # ----------------------------------------------------------------- documents
+
+    def open_url_dialog(self):
+        """File > Open online PDF: the address asked for (the clipboard's, if it holds one), then open_url."""
+        from PySide6.QtWidgets import QApplication, QInputDialog
+
+        from ..core.fetch import is_url
+
+        clipboard = QApplication.clipboard()
+        held = clipboard.text().strip() if clipboard is not None else ""
+        url, ok = QInputDialog.getText(self, tr("Open online PDF"), tr("Web address of the PDF:"),
+                                       text=held if is_url(held) else "")
+        if ok and url.strip():
+            self.open_url(url.strip())
+
+    def open_url(self, url: str) -> bool:
+        """Download the PDF at URL (http or https) into the Downloads folder and open it here. Whether it opened."""
+        from ..core import fetch
+        from .redact import background
+
+        if not fetch.is_url(url):
+            QMessageBox.warning(self, tr("Open online PDF"), tr("That is not a web address: {url}", url=url))
+            return False
+        folder = downloads_folder()
+        try:
+            # (en un proceso aparte, con Cancelar: lo bajado a medias, un tmp….pdf, se quita)
+            path = background.run(self, tr("Downloading the PDF…"), fetch.download, url, str(folder), cancel=True,
+                                  made=str(folder / "download.pdf"))
+        except background.Cancelled:
+            return False
+        except fetch.FetchError as e:
+            QMessageBox.warning(self, tr("Open online PDF"), str(e))
+            return False
+        if config.get("scan_downloads") and not self._virus_checked(Path(path)):
+            return False
+        self.status(tr("Saved in {folder}", folder=str(folder)))
+        return self.open_path(Path(path))
+
+    def _virus_checked(self, path: Path) -> bool:
+        """PATH scanned with ClamAV (Settings > Documents): whether it may be opened. Infected, it is deleted;
+        not scanned (no ClamAV, or an error), it is kept but not opened."""
+        from ..core import virus
+        from .redact import background
+
+        try:
+            found = background.run(self, tr("Scanning with ClamAV…"), virus.scan, str(path), cancel=True)
+        except background.Cancelled:
+            QMessageBox.information(self, tr("Open online PDF"), tr("The scan was stopped: the file was not "
+                                                                   "opened. It is in {path}", path=str(path)))
+            return False
+        except virus.ScanError as e:
+            QMessageBox.warning(self, tr("Open online PDF"),
+                                tr("The file could not be scanned, so it was not opened. It is in {path}\n\n{error}",
+                                   path=str(path), error=e))
+            return False
+        if found is not None:
+            path.unlink(missing_ok=True)
+            QMessageBox.critical(self, tr("Open online PDF"),
+                                 tr("ClamAV found {threat} in the file: it was deleted, not opened.",
+                                    threat=found))
+            return False
+        return True
 
     def open_dialog(self):
         # (varios a la vez: el primero aquí, los demás en pestañas)
@@ -5779,6 +5853,15 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         # (las imágenes, solo con un documento abierto: van como sellos en la página)
         if any(self._openable(n) for n in names) or (self.doc is not None and any(_picture(n) for n in names)):
             event.acceptProposedAction()
+        elif self._web_links(event):  # (un enlace a un PDF, arrastrado desde el navegador)
+            event.acceptProposedAction()
+
+    @staticmethod
+    def _web_links(event) -> list[str]:
+        """The addresses of the web (http, https) among what is dragged."""
+        from ..core.fetch import is_url
+
+        return [u.toString() for u in event.mimeData().urls() if not u.isLocalFile() and is_url(u.toString())]
 
     def _page_at_drop(self, event) -> tuple[int, tuple | None]:
         """The page under the pointer of a drop (else the page in view), and the point on it (None if none)."""
@@ -5792,6 +5875,18 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
 
     def dropEvent(self, event):
         paths = [Path(u.toLocalFile()) for u in event.mimeData().urls() if u.isLocalFile()]
+        # Enlaces de la web, sin archivos: cada uno se baja y se abre (el primero aquí, si no hay documento)
+        links = [] if paths else self._web_links(event)
+        if links:
+            event.acceptProposedAction()
+            from . import open_window
+
+            for k, url in enumerate(links):
+                if k == 0 and self.doc is None:
+                    self.open_url(url)
+                else:
+                    open_window(url)
+            return
         pictures = [p for p in paths if _picture(p)]
         pdfs = [p for p in paths if p.suffix.lower() == ".pdf"]
         others = [p for p in paths if self._openable(p) and p not in pdfs]

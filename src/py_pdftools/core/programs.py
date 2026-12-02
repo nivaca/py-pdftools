@@ -30,6 +30,7 @@ PROGRAMS: dict[str, tuple[str, tuple[str, ...], str]] = {
     "scanimage": ("scanimage (SANE)", ("scanimage",), N_("scanning")),
     "synctex": ("synctex", ("synctex",), N_("going from the PDF to the LaTeX source")),
     "k2pdfopt": ("k2pdfopt", ("k2pdfopt",), N_("scanned books set again for small screens")),
+    "clamscan": ("ClamAV (clamscan)", ("clamscan",), N_("scanning PDFs from the web before they open")),
 }
 LATEX = ("lualatex", "xelatex", "pdflatex")
 

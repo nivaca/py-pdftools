@@ -79,7 +79,10 @@ def send(files: list[str]) -> bool:
         rest = arg[len(path):] if place else ""
         return str(Path(path).resolve()) + rest
 
-    message = json.dumps({"open": [absolute(f) for f in files]}).encode() + b"\n"
+    from ..core.fetch import is_url
+
+    # (una dirección de la web va tal cual: el programa que corre la baja)
+    message = json.dumps({"open": [f if is_url(f) else absolute(f) for f in files]}).encode() + b"\n"
     socket.write(message)
     if not socket.waitForBytesWritten(TIMEOUT_MS):
         return False

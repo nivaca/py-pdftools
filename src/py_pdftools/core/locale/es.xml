@@ -19344,4 +19344,120 @@ Should the saved PDF also contain the annotations?</en>
     <en>Open a document with File ▸ Open (Ctrl+O), or drop it here.</en>
     <tr>Abra un documento con Archivo ▸ Abrir (Ctrl+O), o suéltelo aquí.</tr>
   </text>
+  <text>
+    <en>ClamAV found {threat} in the file: it was deleted, not opened.</en>
+    <tr>ClamAV encontró {threat} en el archivo: se borró, no se abrió.</tr>
+  </text>
+  <text>
+    <en>ClamAV is not installed (on Fedora: sudo dnf install clamav clamav-update, then sudo freshclam)</en>
+    <tr>ClamAV no está instalado (en Fedora: sudo dnf install clamav clamav-update, y luego sudo freshclam)</tr>
+  </text>
+  <text>
+    <en>ClamAV took more than {seconds} s</en>
+    <tr>ClamAV tardó más de {seconds} s</tr>
+  </text>
+  <text>
+    <en>Download a PDF from its web address into the Downloads folder, and open it</en>
+    <tr>Bajar un PDF desde su dirección web a la carpeta de descargas, y abrirlo</tr>
+  </text>
+  <text>
+    <en>Downloading the PDF…</en>
+    <tr>Bajando el PDF…</tr>
+  </text>
+  <text>
+    <en>File &gt; Open online PDF: the file is scanned once downloaded; one that ClamAV finds a threat in is deleted, and one that could not be scanned is kept but not opened</en>
+    <tr>Archivo &gt; Abrir un PDF en línea: el archivo se examina una vez bajado; uno en que ClamAV halla una amenaza se borra, y uno que no se pudo examinar se guarda pero no se abre</tr>
+  </text>
+  <text>
+    <en>Open online PDF</en>
+    <tr>Abrir un PDF en línea</tr>
+  </text>
+  <text>
+    <en>Open online PDF…</en>
+    <tr>Abrir un PDF en línea…</tr>
+  </text>
+  <text>
+    <en>Saved in {folder}</en>
+    <tr>Guardado en {folder}</tr>
+  </text>
+  <text>
+    <en>Scan PDFs from the web with ClamAV before opening them</en>
+    <tr>Examinar con ClamAV los PDF de la web antes de abrirlos</tr>
+  </text>
+  <text>
+    <en>Scanning with ClamAV…</en>
+    <tr>Examinando con ClamAV…</tr>
+  </text>
+  <text>
+    <en>That is not a web address: {url}</en>
+    <tr>Eso no es una dirección web: {url}</tr>
+  </text>
+  <text>
+    <en>The address answered with an error: {code} {reason}</en>
+    <tr>La dirección respondió con un error: {code} {reason}</tr>
+  </text>
+  <text>
+    <en>The address could not be reached: {error}</en>
+    <tr>No se pudo llegar a la dirección: {error}</tr>
+  </text>
+  <text>
+    <en>The address doesn't give a PDF</en>
+    <tr>La dirección no da un PDF</tr>
+  </text>
+  <text>
+    <en>The address gives a web page, not a PDF (perhaps the site asks to log in first: then open the PDF in the browser and save it)</en>
+    <tr>La dirección da una página web, no un PDF (quizá el sitio pide iniciar sesión primero: entonces abra el PDF en el navegador y guárdelo)</tr>
+  </text>
+  <text>
+    <en>The address sent the download elsewhere: {url}</en>
+    <tr>La dirección mandó la descarga a otra parte: {url}</tr>
+  </text>
+  <text>
+    <en>The download stopped: {error}</en>
+    <tr>La descarga se detuvo: {error}</tr>
+  </text>
+  <text>
+    <en>The file could not be scanned, so it was not opened. It is in {path}
+
+{error}</en>
+    <tr>No se pudo examinar el archivo, así que no se abrió. Está en {path}
+
+{error}</tr>
+  </text>
+  <text>
+    <en>The file is larger than {size} GB: it was not downloaded</en>
+    <tr>El archivo pasa de {size} GB: no se bajó</tr>
+  </text>
+  <text>
+    <en>The scan was stopped: the file was not opened. It is in {path}</en>
+    <tr>Se detuvo el examen: el archivo no se abrió. Está en {path}</tr>
+  </text>
+  <text>
+    <en>Web address of the PDF:</en>
+    <tr>Dirección web del PDF:</tr>
+  </text>
+  <text>
+    <en>a threat</en>
+    <tr>una amenaza</tr>
+  </text>
+  <text>
+    <en>clamscan ended with {code}</en>
+    <tr>clamscan terminó con {code}</tr>
+  </text>
+  <text>
+    <en>larger than {size} GB</en>
+    <tr>pasa de {size} GB</tr>
+  </text>
+  <text>
+    <en>scanning PDFs from the web before they open</en>
+    <tr>examinar los PDF de la web antes de que se abran</tr>
+  </text>
+  <text>
+    <en>{done} KB</en>
+    <tr>{done} KB</tr>
+  </text>
+  <text>
+    <en>{done} of {total} KB</en>
+    <tr>{done} de {total} KB</tr>
+  </text>
 </interface>
