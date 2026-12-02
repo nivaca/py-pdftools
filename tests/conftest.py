@@ -49,6 +49,34 @@ def close_many_unasked(monkeypatch):
     monkeypatch.setattr(tabs, "_ask_close_many", lambda parent, count, quitting: (True, True))
 
 
+# Lo que Configuración > Rendimiento pone en efecto (gui/performance.py: apply) vive en los módulos, no en el archivo
+# de configuración de cada prueba: una prueba que lo aplica lo dejaba puesto para las siguientes del mismo proceso
+# (con la memoria «alta», test_large_documents fallaba después de test_settings_apply).
+_PERFORMANCE = (("canvas", "CACHE_BYTES"), ("canvas", "MAX_TILES"), ("canvas", "AHEAD"), ("canvas", "TRANSPARENT"),
+                ("window", "MAX_THUMBS"), ("window", "ALL_THUMBS"), ("window", "DISK_THUMBS"),
+                ("textselect", "TRANSPARENT"), ("scrolling", "SMOOTH"), ("scrolling", "WHEEL_SPEED"),
+                ("scrolling", "TOUCHPAD_SPEED"), ("scrolling", "SCROLL_MS"), ("performance", "ANTIALIAS"))
+
+
+@pytest.fixture(autouse=True)
+def performance_as_it_was():
+    """The values of Settings > Performance in effect before the test, put back after it."""
+    import importlib
+
+    modules = {name: importlib.import_module(f"py_pdftools.gui.{name}")
+               for name in ("canvas", "window", "textselect", "scrolling", "performance", "renderer")}
+    saved = {(m, a): getattr(modules[m], a) for m, a in _PERFORMANCE}
+    workers = dict(modules["renderer"].WORKERS)
+    yield
+    for (m, a), value in saved.items():
+        setattr(modules[m], a, value)
+    modules["renderer"].WORKERS.clear()
+    modules["renderer"].WORKERS.update(workers)
+    # (el suavizado de MuPDF está en el proceso, no en un módulo: se vuelve a poner como estaba)
+    if isinstance(saved[("performance", "ANTIALIAS")], tuple):
+        modules["performance"].set_antialias(saved[("performance", "ANTIALIAS")])
+
+
 @pytest.fixture(autouse=True)
 def own_config(tmp_path, monkeypatch):
     """A configuration folder of its own, so the tests don't read or change the user's."""
