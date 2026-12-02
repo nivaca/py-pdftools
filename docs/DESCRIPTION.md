@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty-two stages.
+I explain how it was made, in a hundred and fifty-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4500,6 +4500,12 @@ build. The order is now the other way: the files are made and signed, the
 source RPM goes to Copr and the script waits for its builds, and only if
 they pass are the tag made and pushed and the releases made, first on
 GitHub, then on Codeberg. The same order now holds in all my projects.
+
+153. «Línea de comandos»
+------------------------
+
+In Spanish, the command line is now «línea de comandos» everywhere, in the
+interface and in the documentation, never «línea de órdenes».
 
 Testing
 -------

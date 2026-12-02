@@ -5,6 +5,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.42.1 — 2026-12-01
+
+- En español, «línea de comandos» en lugar de «línea de órdenes», en la
+  interfaz y en la documentación.
+
 ## 1.42.0 — 2026-12-01
 
 - Un documento abierto en lugar de otro ya no oculta y muestra un instante

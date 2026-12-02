@@ -5,6 +5,11 @@ Debian package, the RPM, the wheel and the source, are on
 [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) and
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.42.1 — 2026-12-01
+
+- Spanish: «línea de comandos», not «línea de órdenes», for the command
+  line, in the interface and the documentation.
+
 ## 1.42.0 — 2026-12-01
 
 - A document opened in place of another no longer hides and shows the
