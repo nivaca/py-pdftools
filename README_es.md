@@ -118,9 +118,8 @@ apareció por el camino, está en [docs/DESCRIPCIÓN_es.md](docs/DESCRIPCIÓN_es
 Instalación
 -----------
 
-Cada versión está en las [publicaciones](https://github.com/nivaca/py-pdftools/releases),
-en GitHub y en [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases),
-con estos archivos:
+Cada versión está en las [publicaciones](https://github.com/nivaca/py-pdftools/releases)
+de GitHub, con estos archivos:
 
     py-pdftools-VERSIÓN.zip                 el código, con los instaladores
     py-pdftools-VERSIÓN-x86_64.AppImage     la AppImage (Linux)

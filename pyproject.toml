@@ -31,7 +31,6 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/nivaca/py-pdftools"
 Source = "https://github.com/nivaca/py-pdftools"
-Mirror = "https://codeberg.org/nivaca/py-pdftools"
 
 [project.scripts]
 py-pdftools = "py_pdftools.cli:main"

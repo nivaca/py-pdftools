@@ -2,8 +2,12 @@
 
 Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
-[Codeberg](https://codeberg.org/nivaca/py-pdftools/releases) y
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
+
+## Sin publicar
+
+- Las versiones se publican solo en GitHub; el repositorio de Codeberg ya no
+  se mantiene al día.
 
 ## 1.42.1 — 2026-12-01
 

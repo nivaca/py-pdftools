@@ -115,9 +115,8 @@ four were brought together, and what was found on the way, is told in
 Installation
 ------------
 
-Every version is in the [releases](https://github.com/nivaca/py-pdftools/releases),
-on GitHub and on [Codeberg](https://codeberg.org/nivaca/py-pdftools/releases),
-with these files:
+Every version is in the [releases](https://github.com/nivaca/py-pdftools/releases)
+on GitHub, with these files:
 
     py-pdftools-VERSION.zip                 the source, with the installers
     py-pdftools-VERSION-x86_64.AppImage     the AppImage (Linux)
