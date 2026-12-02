@@ -259,7 +259,10 @@ class TabHost(QMainWindow):
         index = tabs.tabBar().tabAt(pos)
         if index < 0:
             return
-        win = tabs.widget(index)
+        self.tab_menu(tabs, tabs.widget(index)).exec(tabs.tabBar().mapToGlobal(pos))
+
+    def tab_menu(self, tabs: QTabWidget, win) -> QMenu:
+        """The menu of WIN's tab (its right click)."""
         menu = QMenu(self)
         other = menu.addAction(tr("Move to other split view"), lambda: self.move_to_other_side(win))
         other.setEnabled(len(self.windows()) > 1)
@@ -267,12 +270,14 @@ class TabHost(QMainWindow):
         menu.addSeparator()
         # (la carpeta del documento, con él elegido: core/reveal.py)
         menu.addAction(tr("Open the folder it is in"), win.reveal_document).setEnabled(win.path is not None)
+        # El mismo Renombrar de Archivo > Este archivo (sin atajo de teclado)
+        menu.addAction(tr("Rename…"), lambda: win.rename_file()).setEnabled(win.path is not None)
         menu.addAction(tr("Close"), win.close)
         many = len(self.windows()) > 1
         menu.addAction(tr("Close the other tabs"), lambda: self.close_others(win)).setEnabled(many)
         menu.addAction(tr("Close the tabs to the right"), lambda: self.close_others(win, right_only=True)) \
             .setEnabled(tabs.indexOf(win) < tabs.count() - 1)
-        menu.exec(tabs.tabBar().mapToGlobal(pos))
+        return menu
 
     # ----------------------------------------------------------------- titles
 

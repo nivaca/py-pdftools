@@ -139,3 +139,19 @@ def test_tabs_show_what_is_not_saved(pdfs, monkeypatch):
     open_in_tab(pdfs[1], near=first)
     QApplication.processEvents()
     assert host.close_others(first) >= 1 and host.windows() == [first]
+
+
+def test_the_tab_menu_renames_its_file(pdfs, monkeypatch):
+    """Rename… in the menu of a tab: the same as File > This file > Rename (the name asked for)."""
+    from PySide6.QtWidgets import QInputDialog
+
+    from py_pdftools.gui.tabs import open_in_tab
+
+    first = open_in_tab(pdfs[0])
+    host = first.host
+    menu = host.tab_menu(host.side_of(first), first)
+    rename = next(a for a in menu.actions() if a.text() == "Rename…")
+    assert rename.isEnabled()
+    monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("First chapter", True)))
+    rename.trigger()
+    assert first.path.name == "First chapter.pdf" and not pdfs[0].exists()

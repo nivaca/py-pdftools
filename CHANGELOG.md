@@ -4,6 +4,11 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Rename… (File > This file > Rename) is also in the right-click menu of a
+  document's tab.
+
 ## 1.44.1 — 2026-12-02
 
 - The space behind the pages was light blue (#98acd4) in a window run with Qt
