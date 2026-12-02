@@ -330,6 +330,11 @@ def in_temporary_folder(path: Path) -> bool:
             continue
     return False
 
+
+# The page of Settings seen last, in this session (the dialog opens at it again)
+_SETTINGS_TAB = 0
+
+
 class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
@@ -4072,8 +4077,12 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
     def settings_dialog(self, tab: str = "", find: str = ""):
         """Settings; TAB: the name of the page to open it at (as its tab says it, translated); FIND: a setting to
         find there (the others dimmed)."""
+        global _SETTINGS_TAB
         dialog = SettingsDialog(self.prefs, self)
         tabs = dialog.pages_tabs
+        # Sin una página pedida, la última que se vio en esta sesión (en cualquier ventana; no se guarda)
+        if not tab and 0 <= _SETTINGS_TAB < tabs.count():
+            tabs.setCurrentIndex(_SETTINGS_TAB)
         for i in range(tabs.count()):
             if tab and tabs.tabText(i).replace("&", "") == tab:
                 tabs.setCurrentIndex(i)
@@ -4082,6 +4091,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         # (con Aceptar y con Aplicar: los ajustes, en efecto en esta ventana)
         dialog.on_apply = self._settings_applied
         done = dialog.exec() == QDialog.DialogCode.Accepted
+        _SETTINGS_TAB = tabs.currentIndex()
         if (done or dialog.applied) and dialog.language_changed:
             # (after the dialog: the windows are built again)
             QTimer.singleShot(0, lambda code=dialog.language.currentData(): self.change_language(code))

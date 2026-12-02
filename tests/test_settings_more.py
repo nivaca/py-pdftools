@@ -288,3 +288,31 @@ def test_tooltips_filter_later(window):
         assert appearance._NO_TIPS is not None
     finally:
         appearance.apply_tooltips(True)
+
+
+def test_settings_opens_at_the_page_seen_last(window, monkeypatch):
+    """In a session, Settings opens again at the page seen last; a page asked for (a setting found in Find a
+    command) still wins."""
+    from py_pdftools.gui import window as window_module
+
+    monkeypatch.setattr(window_module, "_SETTINGS_TAB", 0)
+    seen = []
+
+    def exec_(self, to=None):
+        seen.append(self.pages_tabs.currentIndex())
+        if to is not None:
+            self.pages_tabs.setCurrentIndex(to)
+        self.reject()
+        return 0
+
+    monkeypatch.setattr(SettingsDialog, "exec", lambda self: exec_(self, 3))
+    window.settings_dialog()
+    monkeypatch.setattr(SettingsDialog, "exec", lambda self: exec_(self))
+    window.settings_dialog()
+    assert seen == [0, 3]
+    d = SettingsDialog(window.prefs, window)
+    asked = d.pages_tabs.tabText(1).replace("&", "")
+    window.settings_dialog(asked)
+    assert seen[-1] == 1
+    window.settings_dialog()
+    assert seen[-1] == 1  # (the page asked for is the one seen last now)

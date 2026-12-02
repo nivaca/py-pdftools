@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and sixty-three stages.
+I explain how it was made, in a hundred and sixty-four stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4748,10 +4748,22 @@ that does. What is shown is what the file says, not what was checked.
 Tests read files that claim each standard in each way, and a PDF/A and a
 PDF/X made by the program's own conversion read as PDF/A-2b and PDF/X-4.
 
+164. Settings where it was left
+-------------------------------
+
+Settings always opened at its first tab, General, so going back to a
+setting of Annotations or of Rendering meant choosing the tab each time.
+Now it opens at the tab seen last, in any window, but only while the
+program runs: it is kept in the memory of the program, not in its
+settings, so each session starts at General, as I wanted. A tab asked
+for, as when a setting is chosen in Find a command, still comes first,
+and it is then the one seen last. A test opens the dialog at a tab, then
+again without one.
+
 Testing
 -------
 
-The program has 1,369 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,370 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

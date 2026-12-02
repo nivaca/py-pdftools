@@ -14,6 +14,8 @@ Debian package, the RPM, the wheel and the source, are on
   changes saved in it, annotations included, may make it no longer conform.
   Document properties shows the standards it claims (PDF/A-2b, PDF/X-4…), which
   it didn't.
+- Settings opens at the tab seen last since the program started (in any of its
+  windows), not always at General; a new session starts at General again.
 
 ## 1.44.1 — 2026-12-02
 

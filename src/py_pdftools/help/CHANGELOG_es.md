@@ -14,6 +14,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   los cambios que se guarden en él, también las anotaciones, pueden hacer que deje
   de cumplir lo que declara. Propiedades del documento muestra las normas que
   declara (PDF/A-2b, PDF/X-4…), que no mostraba.
+- Configuración se abre en la pestaña que se vio la última vez desde que arrancó
+  el programa (en cualquiera de sus ventanas), no siempre en General; una sesión
+  nueva empieza otra vez en General.
 
 ## 1.44.1 — 2026-12-02
 
