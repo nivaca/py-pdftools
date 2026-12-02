@@ -393,7 +393,9 @@ class Release:
         .xpi, the newest of each; the rest of build/release/ is deleted, as it is on GitHub and on Zenodo."""
         self.plan("Keep the source package, the ZIP and the .xpi in dist/, in place of older ones", sys.executable,
                   "tools/release.py", "--keep-in-dist")
-        self.plan("Delete what was published from build/ (only the RPM stays there)", "rm", "-rf", OUT, "build/zenodo")
+        # (también la extensión sin firmar de build/firefox/: la firmada queda en dist/, y nada se guarda dos veces)
+        self.plan("Delete what was published from build/ (only the RPM stays there)", "rm", "-rf", OUT, "build/zenodo",
+                  "build/firefox")
 
 
 def main(argv=None):

@@ -31,6 +31,10 @@ def build(output: Path | None = None) -> Path:
         raise SystemExit(f"firefox/manifest.json has version {manifest['version']}, the program {version()}")
     target = output or ROOT / "build" / "firefox" / f"py-pdftools-firefox-{version()}.xpi"
     target.parent.mkdir(parents=True, exist_ok=True)
+    # Solo la última: las de versiones anteriores, en la misma carpeta, se borran
+    for old in target.parent.glob("py-pdftools-firefox-*.xpi"):
+        if old != target:
+            old.unlink()
     files = sorted(p for p in SOURCE.rglob("*") if p.is_file() and not p.name.startswith("."))
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for path in files:
