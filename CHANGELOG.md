@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.44.0 — 2026-12-02
 
 - The Firefox extension hands the address of the PDF to py-pdftools, whose window
   downloads it, with its progress and Cancel, the checks of File > Open online PDF

@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.44.0 — 2026-12-02
 
 - La extensión de Firefox da la dirección del PDF a py-pdftools, cuya ventana lo
   baja, con su avance y Cancelar, las comprobaciones de Archivo > Abrir un PDF en
