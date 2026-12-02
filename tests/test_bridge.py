@@ -125,6 +125,10 @@ def test_the_extension_matches_the_program():
     manifest = json.loads((FIREFOX / "manifest.json").read_text())
     assert manifest["browser_specific_settings"]["gecko"]["id"] == bridge.EXTENSION
     assert manifest["version"] == __version__
+    # (data_collection_permissions: Firefox 140 on the desktop, 142 on Android, or AMO warns)
+    settings = manifest["browser_specific_settings"]
+    assert float(settings["gecko"]["strict_min_version"]) >= 140
+    assert float(settings["gecko_android"]["strict_min_version"]) >= 142
     for size in manifest["icons"].values():
         assert (FIREFOX / size).is_file()
     script = (FIREFOX / "background.js").read_text()

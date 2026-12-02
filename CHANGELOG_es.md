@@ -4,6 +4,13 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- La extensión de Firefox dice que en Android su mínimo es Firefox 142, el primero
+  que entiende su declaración de recogida de datos (addons.mozilla.org advertía con
+  140). En Android no hace nada, de todos modos: Firefox allí no tiene mensajería
+  nativa.
+
 ## 1.45.0 — 2026-12-02
 
 - Renombrar… (Archivo > Este archivo > Renombrar) está también en el menú

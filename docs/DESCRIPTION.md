@@ -4702,7 +4702,9 @@ Fusion, reads the window colour of the dark theme, but makes up its own
 takes the palette's dark colour only if it is darker than the window's,
 and the window's colour darkened otherwise. In the same days Mozilla's
 check of the extension warned that its declaration of data collection
-exists only since Firefox 140, so that is now the version it asks for.
+exists only since Firefox 140, so that is now the version it asks for;
+and, one version later, that on Android it exists only since 142, so
+the manifest gives Android a minimum of its own.
 And the dialog of a download said its count twice: the dialog adds "120
 of 800" to every report, and the download's report was "120 of 800 KB".
 A report that already begins with the count is now shown alone; and one

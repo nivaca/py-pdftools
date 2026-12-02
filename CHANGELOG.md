@@ -4,6 +4,13 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The Firefox extension says Firefox for Android 142 is its minimum there, the
+  first that knows its declaration of data collection (addons.mozilla.org warned
+  about 140). On Android it does nothing anyway: Firefox there has no native
+  messaging.
+
 ## 1.45.0 — 2026-12-02
 
 - Rename… (File > This file > Rename) is also in the right-click menu of a
