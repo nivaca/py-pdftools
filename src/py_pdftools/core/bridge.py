@@ -136,19 +136,20 @@ def web_address(message: dict) -> str:
 
 
 def answer_url(message: dict) -> dict:
-    """{"ok": true} if the window downloads it; {"ok": false, "fallback": true} if the site doesn't give the PDF
-    without the browser (Firefox then downloads it); else {"ok": false, "error": why}."""
+    """{"ok": true} if the window downloads it; {"ok": false, "fallback": true, "reason": "login" or "unreachable"}
+    if the site doesn't give the PDF without the browser, or can't be reached from here (Firefox then downloads it,
+    and says why); else {"ok": false, "error": why}."""
     from . import fetch
 
     try:
         url = web_address(message)
         if not fetch.probe(url):
-            return {"ok": False, "fallback": True}
+            return {"ok": False, "fallback": True, "reason": "login"}
         open_in_window(url)
     except BridgeError as e:
         return {"ok": False, "error": str(e)}
     except fetch.FetchError:  # (unreachable from here, perhaps not from the browser: let it try)
-        return {"ok": False, "fallback": True}
+        return {"ok": False, "fallback": True, "reason": "unreachable"}
     except OSError as e:
         return {"ok": False, "error": str(e)}
     return {"ok": True}

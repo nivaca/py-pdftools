@@ -4665,8 +4665,10 @@ session handed to another program. So the extension now sends the
 address, and the bridge asks the site for the first kilobyte only,
 without cookies. If that is a PDF, the window downloads it; if it is a
 login page, or the site can't be reached from there, the bridge answers
-so, and the extension downloads the file with Firefox, as before. A
-private window always leaves it to Firefox. A test serves both kinds of
+so, and the extension downloads the file with Firefox, as before, with a
+notice that says why: when it said nothing, a members' PDF of TUGboat,
+which answers 401 without the login only Firefox has, looked like a
+fault. A private window always leaves it to Firefox. A test serves both kinds of
 address to the bridge, and anything that is not a web address is still
 refused.
 

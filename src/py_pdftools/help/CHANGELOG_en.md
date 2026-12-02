@@ -11,7 +11,9 @@ Debian package, the RPM, the wheel and the source, are on
   and the ClamAV setting. Only when the site doesn't give the PDF without the
   browser (a login page; its first bytes are asked for, without cookies) does
   Firefox download it, with the site's cookies, as before; and always in a private
-  window.
+  window. A notice then says why Firefox downloads it: the site asks to log in
+  (a login page, or 401/403, as TUGboat's members' PDFs), or py-pdftools could not
+  reach it.
 
 ## 1.43.0 — 2026-12-02
 

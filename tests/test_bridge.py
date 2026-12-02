@@ -147,6 +147,12 @@ def test_an_address_the_window_downloads_or_firefox(pdf, monkeypatch):
 
     class Site(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
+            if self.path.startswith("/members/"):  # (as TUGboat's members' PDFs: HTTP authentication)
+                self.send_response(401)
+                self.send_header("WWW-Authenticate", 'Basic realm="members"')
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             body, kind = (data, "application/pdf") if self.path == "/paper.pdf" else (
                 b"<!DOCTYPE html><html>Log in</html>", "text/html")
             self.send_response(200)
@@ -165,8 +171,10 @@ def test_an_address_the_window_downloads_or_firefox(pdf, monkeypatch):
     monkeypatch.setattr(bridge, "open_in_window", opened.append)
     try:
         assert bridge.answer({"url": f"{site}/paper.pdf"}) == {"ok": True} and opened == [f"{site}/paper.pdf"]
-        assert bridge.answer({"url": f"{site}/article"}) == {"ok": False, "fallback": True}
-        assert bridge.answer({"url": "http://127.0.0.1:9/x.pdf"}) == {"ok": False, "fallback": True}
+        assert bridge.answer({"url": f"{site}/article"}) == {"ok": False, "fallback": True, "reason": "login"}
+        assert bridge.answer({"url": f"{site}/members/x.pdf"}) == {"ok": False, "fallback": True, "reason": "login"}
+        assert bridge.answer({"url": "http://127.0.0.1:9/x.pdf"}) == {"ok": False, "fallback": True,
+                                                                     "reason": "unreachable"}
         for wrong in ({"url": "file:///etc/passwd"}, {"url": "--help"}, {"url": 3}, {"url": f"{site}/a", "x": 1}):
             reply = bridge.answer(wrong)
             assert reply["ok"] is False and "fallback" not in reply, wrong

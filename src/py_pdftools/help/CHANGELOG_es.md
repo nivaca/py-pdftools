@@ -11,6 +11,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   línea y la opción de ClamAV. Solo cuando el sitio no da el PDF sin el navegador
   (una página de inicio de sesión; se piden sus primeros bytes, sin cookies) lo baja
   Firefox, con las cookies del sitio, como antes; y siempre en una ventana privada.
+  Un aviso dice entonces por qué lo baja Firefox: el sitio pide iniciar sesión (una
+  página de inicio, o 401/403, como los PDF de los socios de TUGboat), o py-pdftools
+  no pudo llegar a él.
 
 ## 1.43.0 — 2026-12-02
 

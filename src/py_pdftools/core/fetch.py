@@ -99,7 +99,8 @@ def _kind(head: bytes, name: str) -> str:
 
 def probe(url: str) -> bool:
     """Whether URL gives a PDF to anyone (no cookies, no login): its first bytes only are asked for (a range, which
-    a server may ignore: then reading stops after them). FetchError if it can't be reached."""
+    a server may ignore: then reading stops after them). False also when it asks to log in (401, 403); FetchError
+    if it can't be reached."""
     if not is_url(url):
         raise FetchError(tr("That is not a web address: {url}", url=url))
     request = urllib.request.Request(url, headers={"User-Agent": f"py-pdftools/{__version__}",
@@ -109,6 +110,8 @@ def probe(url: str) -> bool:
         with _opener().open(request, timeout=TIMEOUT) as answer:
             head = answer.read(HEAD)
     except urllib.error.HTTPError as e:
+        if e.code in (401, 403):  # (asks to log in: only the browser has the login)
+            return False
         raise FetchError(tr("The address answered with an error: {code} {reason}", code=e.code,
                             reason=e.reason)) from None
     except (urllib.error.URLError, OSError, ValueError) as e:

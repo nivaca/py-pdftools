@@ -49,6 +49,8 @@ async function openUrl(url, incognito) {
       if (!answer.fallback) {
         throw new Error(_("failed") + ": " + (answer.error || "?"));
       }
+      // (Firefox la baja: se dice por qué, para que no parezca un fallo)
+      notify(_(answer.reason === "unreachable" ? "byFirefoxUnreachable" : "byFirefoxLogin"));
     }
     const id = await browser.downloads.download({url, saveAs: false, conflictAction: "uniquify",
                                                  incognito: Boolean(incognito)});
