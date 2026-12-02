@@ -224,3 +224,14 @@ console.log(JSON.stringify(cases.map(([url, headers]) => isPdf({url, responseHea
                           capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == [True, True, True, True, False, False, False]
+
+
+def test_the_window_keeps_the_options_of_python():
+    """The RPM runs the bridge with python3 -sP: the window it starts keeps -sP, or Python would also read
+    ~/.local, where a PySide6 from pip --user can abort it (a shiboken6 of another version)."""
+    code = "from py_pdftools.core import bridge; print(bridge.window_command('x.pdf'))"
+    for options, expected in (([], []), (["-s"], ["-s"]), (["-sP"], ["-sP"])):
+        done = subprocess.run([sys.executable, *options, "-c", code], capture_output=True, text=True, timeout=60,
+                              cwd=ROOT)
+        assert done.returncode == 0, done.stderr
+        assert done.stdout.strip() == str([sys.executable, *expected, "-m", "py_pdftools.gui", "x.pdf"])

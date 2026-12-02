@@ -4709,10 +4709,20 @@ A report that already begins with the count is now shown alone; and one
 without a total, as a download whose size the site doesn't say, is
 shown too, where before the dialog said nothing.
 
+The RPM's bridge, the first time it really ran, made the window abort
+before it was drawn. The RPM starts Python with `-sP`, so that the
+packages I keep in `~/.local` with `pip install --user` stay out of it;
+the bridge kept the options, but started the window as plain `python3
+-m py_pdftools.gui`, and that Python took the system's PySide6 6.11 and
+the shiboken6 6.12 of `~/.local`, which can't work together. Every
+Python the program starts now carries the options of the one running it
+(`programs.python`), and a test starts the bridge with `-sP` and looks
+at the window's command.
+
 Testing
 -------
 
-The program has 1,365 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,366 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

@@ -107,7 +107,10 @@ def window_command(path: Path | str) -> list[str]:
     appimage = os.environ.get("APPIMAGE")
     if appimage and Path(appimage).is_file():
         return [appimage, str(path)]
-    return [sys.executable, "-m", "py_pdftools.gui", str(path)]
+    # (con las opciones de este Python: el RPM corre el puente con -sP, y sin -s la ventana leería ~/.local)
+    from .programs import python
+
+    return python() + ["-m", "py_pdftools.gui", str(path)]
 
 
 def open_in_window(path: Path | str) -> None:
@@ -211,7 +214,10 @@ def _launcher_text() -> tuple[str, str]:
     if appimage:
         # (la AppImage se monta en otra carpeta cada vez: se nombra el archivo, no la carpeta)
         return "firefox-host", f'#!/bin/sh\nexec "{appimage}" --firefox-host "$@"\n'
-    return "firefox-host", f'#!/bin/sh\nexec "{sys.executable}" -m py_pdftools.core.bridge "$@"\n'
+    from .programs import python
+
+    command = " ".join(f'"{part}"' for part in python())
+    return "firefox-host", f'#!/bin/sh\nexec {command} -m py_pdftools.core.bridge "$@"\n'
 
 
 def _program_folder() -> Path:

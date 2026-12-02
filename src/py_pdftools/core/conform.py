@@ -78,7 +78,9 @@ def configured() -> str:
 
 def builtin() -> list[str]:
     """How to run the pdf2iso of py-pdftools: with this program's own Python, which has pikepdf."""
-    return [sys.executable, "-m", "py_pdftools.core.pdf2iso"]
+    from .programs import python
+
+    return python() + ["-m", "py_pdftools.core.pdf2iso"]
 
 
 def find(path: str = "") -> Path | None:

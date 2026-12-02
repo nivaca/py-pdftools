@@ -16,6 +16,11 @@ Debian package, the RPM, the wheel and the source, are on
 - The dialog of a download showed the count twice ("120 of 800" and "120 of 800
   KB"): now once, in KB. A download whose size the site doesn't say shows how many
   KB have come, which it didn't show at all.
+- A PDF sent from Firefox could abort the window at once, with PySide6 installed by
+  `pip install --user`: the RPM runs Python with `-sP`, which keeps `~/.local` out,
+  but the bridge started the window without them, so Qt's parts came from two
+  versions. Every Python the program starts (the window from the bridge, PDF/A,
+  imposition, the start at login) now keeps the options of the one running.
 
 ## 1.44.0 — 2026-12-02
 

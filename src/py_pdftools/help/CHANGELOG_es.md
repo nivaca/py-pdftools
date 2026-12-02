@@ -16,6 +16,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - El diálogo de una descarga mostraba la cuenta dos veces («120 de 800» y «120 de
   800 KB»): ahora una, en KB. Una descarga cuyo tamaño el sitio no dice muestra
   cuántos KB han llegado, que no mostraba en absoluto.
+- Un PDF mandado desde Firefox podía hacer abortar la ventana en el acto, con un
+  PySide6 instalado con `pip install --user`: el RPM corre Python con `-sP`, que deja
+  fuera `~/.local`, pero el puente arrancaba la ventana sin ellas, y las piezas de Qt
+  venían de dos versiones. Todo Python que el programa arranca (la ventana desde el
+  puente, PDF/A, la imposición, el arranque al iniciar sesión) conserva ahora las
+  opciones del que corre.
 
 ## 1.44.0 — 2026-12-02
 

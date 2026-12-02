@@ -34,7 +34,10 @@ def command() -> list[str]:
     python = Path(sys.executable)
     if os.name == "nt" and (python.parent / "pythonw.exe").is_file():
         python = python.parent / "pythonw.exe"  # (sin una consola que se quede abierta)
-    return [str(python), "-m", "py_pdftools.gui"]
+    # (las opciones de este Python, como -s del RPM, se conservan)
+    from ..core.programs import python as started
+
+    return [str(python)] + started()[1:] + ["-m", "py_pdftools.gui"]
 
 
 def startup_cmd() -> Path:

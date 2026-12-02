@@ -93,3 +93,15 @@ def forget() -> None:
         backends._pdftoppm.cache_clear()
     except AttributeError:
         pass
+
+
+def python() -> list[str]:
+    """This Python, with the options it was started with that keep other packages out: the RPM runs python3 -sP,
+    and a Python started from it without -s also reads ~/.local, where a PySide6 from pip --user may be (a
+    shiboken6 6.12 beside the system's PySide6 6.11 aborts at once)."""
+    # Las opciones que importan para lo que se importa: -I lo incluye todo; si no, -s, -P y -E una a una
+    if sys.flags.isolated:
+        return [sys.executable, "-I"]
+    options = "".join(flag for flag, on in (("s", sys.flags.no_user_site), ("P", sys.flags.safe_path),
+                                            ("E", sys.flags.ignore_environment)) if on)
+    return [sys.executable] + ([f"-{options}"] if options else [])

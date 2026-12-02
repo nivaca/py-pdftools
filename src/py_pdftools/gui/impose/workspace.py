@@ -15,7 +15,6 @@ import json
 import re
 import shlex
 import shutil
-import sys
 import tempfile
 from pathlib import Path
 
@@ -89,7 +88,9 @@ def warning_prefix() -> str:
 def python_command() -> list[str]:
     """How to start the command line of imposition in a child process."""
     # Se usa el mismo intérprete que corre la ventana, así el proceso hijo ve el mismo entorno y los mismos paquetes.
-    return [sys.executable, "-m", "py_pdftools", "impose"]
+    from ...core.programs import python
+
+    return python() + ["-m", "py_pdftools", "impose"]
 
 
 # =========================================================================== process runner
