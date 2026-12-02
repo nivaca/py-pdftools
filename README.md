@@ -261,6 +261,30 @@ Digital signatures need pyHanko: the AppImage and the installers bring it;
 elsewhere, `pip install 'py-pdftools[signatures]'`. Fedora doesn't package
 it: with the RPM, `python3 -m pip install --user pyhanko` installs it in
 your own packages, where the program looks for it.
+File > Open online PDF can scan what it downloads with ClamAV first
+(Settings > Documents): on Fedora, `clamav` and `clamav-update` (the RPM
+suggests them), then `sudo freshclam` once.
+
+### Opening PDFs from Firefox
+
+The extension "Open in py-pdftools" adds to Firefox an item for links,
+*Open link in py-pdftools*, and a button that opens the PDF shown in the
+tab. Firefox downloads the file itself (so a site where you are logged in
+works as it does in the browser) and gives it to py-pdftools, which opens
+it, or to the window already open. The extension,
+`py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
+Firefox to install it. It needs the bridge, the small program Firefox gives
+the files to: the RPM and the .deb install it for everyone; with the
+AppImage, pip or the source, run once
+
+    $ py-pdftools firefox-bridge install
+
+(`py-pdftools.AppImage firefox-bridge install` with the AppImage, and
+`firefox-bridge status` to see whether Firefox finds it). The bridge takes
+only the path of a file that really is a PDF, and scans it with ClamAV
+first if Settings > Documents asks for it. Firefox installed as a Snap or a
+Flatpak can't start programs outside its box, so the bridge works only with
+Firefox from the distribution's packages or from Mozilla.
 
 The window
 ----------

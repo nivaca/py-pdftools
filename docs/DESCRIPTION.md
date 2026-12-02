@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty-seven stages.
+I explain how it was made, in a hundred and fifty-eight stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4608,10 +4608,42 @@ only if it is empty, and the list shows the best 80. It opens in some
 5 ms after the first time. Escape did not close it: the window's own
 Escape, Deselect all, took the key first, so the palette now claims it.
 
+158. A bridge from Firefox
+--------------------------
+
+I thought of a whole PDF editor as a Firefox extension, and left it:
+Firefox already shows PDFs, fills their forms and annotates them, and an
+extension can't run what py-pdftools stands on (tesseract, Ghostscript,
+pyHanko, LaTeX, Pandoc). What was worth making was a way from the browser
+to the program. The extension "Open in py-pdftools" (`firefox/`, some
+hundred lines of JavaScript) adds an item to the menu of links and a
+button for the PDF shown in the tab. It does not fetch the file itself:
+it asks Firefox to download it, with the site's cookies, so that a PDF
+behind a login, which File > Open online PDF can't reach, arrives as in
+the browser. Then Firefox's native messaging gives the file's path to the
+bridge (`core/bridge.py`), a program Firefox starts and talks to through
+its standard input and output, four bytes of length and a JSON message.
+
+The bridge is the part that must be careful, since anything Firefox runs
+can start it. Its manifest allows one extension only, by its ID. It takes
+one kind of message, the absolute path of a file, and the file must begin
+as a PDF does: never a command, never an option, never a page of the web.
+Its first version also took any document the program opens, and a test
+that gave it a text file started a window, as Pandoc reads text: since
+then, only a PDF. With the ClamAV setting it scans the file as Open online
+PDF does. It starts the window apart from itself, with its output closed
+(that output is the pipe of the messages), so that the window that is
+open takes the file; the AppImage is started by its own file, as its
+mount ends with the bridge. The RPM and the .deb install the bridge and
+its manifest for every user; `py-pdftools firefox-bridge install` writes
+them for one user, where Firefox looks for them on Linux, macOS and
+Windows. Tests speak to the bridge as Firefox does, and check that the
+extension's ID, version and texts agree with the program.
+
 Testing
 -------
 
-The program has 1,349 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,356 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

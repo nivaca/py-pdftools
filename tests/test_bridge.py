@@ -1,0 +1,137 @@
+"""El puente con Firefox (core/bridge.py, cli/bridge.py, firefox/): los mensajes de la mensajería nativa, lo que se
+acepta (solo la ruta de un PDF que existe), el examen con ClamAV, el manifiesto que se instala y se quita, y la
+extensión, de acuerdo con el programa (su ID, su versión, sus textos en los dos idiomas)."""
+
+from __future__ import annotations
+
+import io
+import json
+import os
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+import pymupdf
+import pytest
+
+from py_pdftools import __version__
+from py_pdftools.core import bridge
+
+ROOT = Path(__file__).resolve().parent.parent
+FIREFOX = ROOT / "firefox"
+
+
+def framed(message) -> bytes:
+    data = json.dumps(message).encode()
+    return struct.pack("=I", len(data)) + data
+
+
+def answers(raw: bytes) -> list[dict]:
+    out, stream = [], io.BytesIO(raw)
+    while (size := stream.read(4)):
+        out.append(json.loads(stream.read(struct.unpack("=I", size)[0])))
+    return out
+
+
+@pytest.fixture
+def pdf(tmp_path) -> Path:
+    path = tmp_path / "paper.pdf"
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(path)
+    return path
+
+
+def test_only_the_path_of_a_pdf(pdf, tmp_path):
+    assert bridge.checked({"open": str(pdf)}) == pdf
+    page = tmp_path / "login.pdf"
+    page.write_text("<!DOCTYPE html><html>Log in</html>")
+    for wrong in ({"open": str(page)}, {"open": "paper.pdf"}, {"open": "--help"}, {"open": str(tmp_path)},
+                  {"open": str(tmp_path / "none.pdf")}, {"open": 3}, {"run": "rm -rf ~"},
+                  {"open": str(pdf), "also": "x"}, {}):
+        with pytest.raises(bridge.BridgeError):
+            bridge.checked(wrong)
+
+
+def test_the_host_answers_each_message(pdf, tmp_path, monkeypatch):
+    opened = []
+    monkeypatch.setattr(bridge, "open_in_window", opened.append)
+    out = io.BytesIO()
+    assert bridge.host(io.BytesIO(framed({"open": str(pdf)}) + framed({"open": "x"})), out) == 0
+    first, second = answers(out.getvalue())
+    assert first == {"ok": True} and opened == [pdf]
+    assert second["ok"] is False and second["error"]
+    # (un mensaje que dice ser enorme no se lee)
+    out = io.BytesIO()
+    assert bridge.host(io.BytesIO(struct.pack("=I", 1 << 30)), out) == 1 and answers(out.getvalue())[0]["ok"] is False
+
+
+def test_as_firefox_runs_it(tmp_path):
+    """python -m py_pdftools.core.bridge MANIFEST EXTENSION, a message on its input: a file that is not a PDF is
+    refused (nothing is opened)."""
+    other = tmp_path / "notes.txt"
+    other.write_text("not a PDF")
+    env = {**os.environ, "PY_PDFTOOLS_CONFIG": str(tmp_path / "config"),
+           "PY_PDFTOOLS_SOCKET": str(tmp_path / "socket"), "XDG_CONFIG_HOME": str(tmp_path / "xdg")}
+    done = subprocess.run([sys.executable, "-m", "py_pdftools.core.bridge", "manifest.json", bridge.EXTENSION],
+                          input=framed({"open": str(other)}), capture_output=True, env=env, timeout=60)
+    assert done.returncode == 0
+    (reply,) = answers(done.stdout)
+    assert reply["ok"] is False and "notes.txt" in reply["error"]
+
+
+def test_scanned_first_when_the_settings_ask(pdf, monkeypatch):
+    from py_pdftools.core import config, virus
+
+    opened = []
+    monkeypatch.setattr(bridge, "open_in_window", opened.append)
+    config.set("scan_downloads", True)
+    monkeypatch.setattr(virus, "scan", lambda path: "Pdf.Exploit.Test-1")
+    reply = bridge.answer({"open": str(pdf)})
+    assert not reply["ok"] and "Pdf.Exploit.Test-1" in reply["error"] and not pdf.exists() and not opened
+
+
+def test_the_window_command(pdf, monkeypatch, tmp_path):
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    assert bridge.window_command(pdf) == [sys.executable, "-m", "py_pdftools.gui", str(pdf)]
+    image = tmp_path / "py-pdftools.AppImage"
+    image.write_bytes(b"")
+    monkeypatch.setenv("APPIMAGE", str(image))
+    assert bridge.window_command(pdf) == [str(image), str(pdf)]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the user's folders of Linux and macOS")
+def test_install_and_uninstall(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    monkeypatch.setattr(bridge, "SYSTEM_FOLDERS", ())
+    from py_pdftools.cli import bridge as bridge_cli
+
+    assert bridge_cli.main(["status"]) == 1
+    target = bridge.install()
+    found = json.loads(target.read_text())
+    assert found["name"] == bridge.NAME and found["allowed_extensions"] == [bridge.EXTENSION]
+    program = Path(found["path"])
+    assert program.is_file() and os.access(program, os.X_OK) and "py_pdftools.core.bridge" in program.read_text()
+    assert bridge.installed() == [target] and bridge_cli.main(["status"]) == 0
+    assert set(bridge.uninstall()) == {target, program} and bridge.installed() == []
+
+
+def test_the_extension_matches_the_program():
+    manifest = json.loads((FIREFOX / "manifest.json").read_text())
+    assert manifest["browser_specific_settings"]["gecko"]["id"] == bridge.EXTENSION
+    assert manifest["version"] == __version__
+    for size in manifest["icons"].values():
+        assert (FIREFOX / size).is_file()
+    script = (FIREFOX / "background.js").read_text()
+    assert f'const HOST = "{bridge.NAME}";' in script
+    english, spanish = (json.loads((FIREFOX / "_locales" / lang / "messages.json").read_text())
+                        for lang in ("en", "es"))
+    assert set(english) == set(spanish)
+    used = {word.split('"')[0] for word in script.split('_("')[1:]}
+    assert used <= set(english) and {"name", "description", "openPage"} <= set(english)
+    # (los manifiestos del RPM y del .deb nombran el mismo programa que el módulo)
+    template = json.loads((ROOT / "packaging" / "firefox" / f"{bridge.NAME}.json.in").read_text())
+    assert template == bridge.manifest("@HOST@")

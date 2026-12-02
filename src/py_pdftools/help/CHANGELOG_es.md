@@ -22,6 +22,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
   primera apertura tardaba unos 200 ms; ahora, unos 30). Además se guarda de una vez
   a otra y no se vuelven a llenar los menús ya llenos: entonces se abre en unos 5 ms.
   Escape la cierra (el Escape de la ventana, Deseleccionar todo, se llevaba la tecla).
+- Una extensión de Firefox, «Abrir en py-pdftools» (`firefox/`, empaquetada por
+  `tools/bundle-firefox.py`): *Abrir el enlace en py-pdftools* en el menú de los
+  enlaces, y un botón para el PDF que muestra la pestaña. Firefox baja el archivo,
+  con las cookies del sitio, y lo da por su mensajería nativa al puente, que solo
+  acepta la ruta de un PDF de verdad, lo examina con ClamAV si Configuración >
+  Documentos lo pide, y lo abre en la ventana. El RPM y el .deb instalan el puente
+  para todos; `py-pdftools firefox-bridge install` lo instala para un usuario
+  (AppImage, pip, código fuente).
 - Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
 - Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
   la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.

@@ -1,0 +1,9 @@
+{
+  "name": {"message": "Open in py-pdftools"},
+  "description": {"message": "Opens PDFs from Firefox in py-pdftools, the PDF program installed on this computer: a link to a PDF from its menu, or the PDF shown in the tab with the button."},
+  "openLink": {"message": "Open link in py-pdftools"},
+  "openPage": {"message": "Open this PDF in py-pdftools"},
+  "failed": {"message": "py-pdftools could not open it"},
+  "noBridge": {"message": "py-pdftools was not found. Install py-pdftools (the RPM or the .deb do the rest), or run: py-pdftools firefox-bridge install"},
+  "downloadFailed": {"message": "The download stopped: $ERROR$", "placeholders": {"error": {"content": "$1"}}}
+}

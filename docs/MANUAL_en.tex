@@ -440,6 +440,34 @@ opens one. The application made by the installer,
 Finder for PDFs (\menu{Open With}), and a document opened from the Finder,
 or dropped on the icon in the Dock, goes to the program already running.
 
+\subsection{Opening PDFs from Firefox}
+
+\index{Firefox}\index{opening!from Firefox}%
+The extension \enquote{Open in py-pdftools} adds to Firefox
+\menu{Open link in py-pdftools}, in the menu of every link, and a button
+that opens the PDF shown in the tab. Firefox downloads the file itself,
+into its own downloads folder and with the site's cookies, so a PDF behind
+a login comes as it does in the browser; then it gives the file to
+py-pdftools, which opens it in the window already open, or starts. The
+extension, \texttt{py-pdftools-firefox-}\emph{version}\texttt{.xpi}, comes
+with each release: opened in Firefox, it is installed.
+
+It needs the bridge, the small program Firefox gives the files to. The
+RPM and the \texttt{.deb} install it for everyone. With the AppImage, pip
+or the source, it is installed for one user with
+\texttt{py-pdftools firefox-bridge install} (with the AppImage,
+\texttt{py-pdftools.AppImage firefox-bridge install}, again if the
+AppImage is moved); \texttt{firefox-bridge status} says where Firefox
+finds it, and \texttt{firefox-bridge uninstall} takes it away. The bridge
+takes only the path of a file whose first bytes are those of a PDF, never
+anything else, and, if \menu{Settings\then Documents} asks for it, scans
+it with ClamAV first, as \menu{File\then Open online PDF} does: a threat
+is deleted, and Firefox says why it was not opened. A file that was not a
+PDF (a site's login page, most often) is removed from Firefox's downloads.
+Firefox installed as a Snap or a Flatpak can't start programs outside its
+box: the bridge works with Firefox from the distribution's packages or
+from Mozilla.
+
 \section{The window}
 \label{sec:window}
 

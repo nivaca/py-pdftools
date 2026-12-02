@@ -1,0 +1,9 @@
+{
+  "name": "py_pdftools",
+  "description": "py-pdftools: open PDFs from Firefox",
+  "path": "@HOST@",
+  "type": "stdio",
+  "allowed_extensions": [
+    "py-pdftools-bridge@nivaca.github.io"
+  ]
+}

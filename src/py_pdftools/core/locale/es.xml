@@ -19484,4 +19484,68 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>{mode} mode</en>
     <tr>modo {mode}</tr>
   </text>
+  <text>
+    <en>Firefox finds no bridge: run '{prog} install'</en>
+    <tr>Firefox no halla ningún puente: ejecute '{prog} install'</tr>
+  </text>
+  <text>
+    <en>Firefox's extension can now give PDFs to py-pdftools (the manifest: {path})</en>
+    <tr>La extensión de Firefox ya puede dar los PDF a py-pdftools (el manifiesto: {path})</tr>
+  </text>
+  <text>
+    <en>Not the path of a file: {path}</en>
+    <tr>No es la ruta de un archivo: {path}</tr>
+  </text>
+  <text>
+    <en>Nothing to remove for this user</en>
+    <tr>Nada que quitar para este usuario</tr>
+  </text>
+  <text>
+    <en>Removed {path}</en>
+    <tr>Se quitó {path}</tr>
+  </text>
+  <text>
+    <en>The bridge with Firefox's extension 'Open in py-pdftools': the program Firefox gives the PDFs to. The RPM and the .deb install it for everyone; with the AppImage, pip or the source, install it for yourself.</en>
+    <tr>El puente con la extensión de Firefox «Abrir en py-pdftools»: el programa al que Firefox da los PDF. El RPM y el .deb lo instalan para todos; con la AppImage, pip o el código fuente, instálelo para usted.</tr>
+  </text>
+  <text>
+    <en>The file is larger than {size} GB</en>
+    <tr>El archivo pasa de {size} GB</tr>
+  </text>
+  <text>
+    <en>The message asks for nothing this program does</en>
+    <tr>El mensaje no pide nada que este programa haga</tr>
+  </text>
+  <text>
+    <en>The message is not JSON</en>
+    <tr>El mensaje no es JSON</tr>
+  </text>
+  <text>
+    <en>The message is too long</en>
+    <tr>El mensaje es demasiado largo</tr>
+  </text>
+  <text>
+    <en>There is no such file: {path}</en>
+    <tr>No existe el archivo: {path}</tr>
+  </text>
+  <text>
+    <en>let Firefox's extension 'Open in py-pdftools' give PDFs to the window</en>
+    <tr>dejar que la extensión de Firefox «Abrir en py-pdftools» dé los PDF a la ventana</tr>
+  </text>
+  <text>
+    <en>let Firefox's extension give PDFs to this py-pdftools (for this user)</en>
+    <tr>dejar que la extensión de Firefox dé los PDF a este py-pdftools (para este usuario)</tr>
+  </text>
+  <text>
+    <en>take that away again</en>
+    <tr>quitarlo otra vez</tr>
+  </text>
+  <text>
+    <en>where Firefox finds the bridge, if it does</en>
+    <tr>dónde halla Firefox el puente, si lo halla</tr>
+  </text>
+  <text>
+    <en>{name} is not a PDF</en>
+    <tr>{name} no es un PDF</tr>
+  </text>
 </interface>

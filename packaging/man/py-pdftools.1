@@ -47,6 +47,8 @@ positional arguments:
                        and back
     find-words         on which (labelled) pages each word, phrase or
                        pattern appears: an index
+    firefox-bridge     let Firefox's extension 'Open in py-pdftools' give
+                       PDFs to the window
     completion         print the completion script of a shell
     interface          show or choose the language of the interface
 
@@ -3325,6 +3327,45 @@ options:
 
 For instance: py-pdftools find-words book.pdf amor "re:virtu(s|tem|tis)"
 --ignore-accents --context
+.fi
+.SS firefox-bridge
+.nf
+usage: py-pdftools firefox-bridge [-h] COMMAND ...
+
+The bridge with Firefox's extension 'Open in py-pdftools': the program
+Firefox gives the PDFs to. The RPM and the .deb install it for everyone;
+with the AppImage, pip or the source, install it for yourself.
+
+positional arguments:
+  COMMAND
+    install    let Firefox's extension give PDFs to this py-pdftools (for
+               this user)
+    uninstall  take that away again
+    status     where Firefox finds the bridge, if it does
+
+options:
+  -h, --help   show this help message and exit
+.fi
+.SS firefox-bridge install
+.nf
+usage: py-pdftools firefox-bridge install [-h]
+
+options:
+  -h, --help  show this help message and exit
+.fi
+.SS firefox-bridge uninstall
+.nf
+usage: py-pdftools firefox-bridge uninstall [-h]
+
+options:
+  -h, --help  show this help message and exit
+.fi
+.SS firefox-bridge status
+.nf
+usage: py-pdftools firefox-bridge status [-h]
+
+options:
+  -h, --help  show this help message and exit
 .fi
 .SS completion
 .nf

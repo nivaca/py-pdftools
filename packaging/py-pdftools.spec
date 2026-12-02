@@ -39,6 +39,8 @@ Requires:       python3-pyside6
 # (for copies as PDF/A and PDF/X: Ghostscript makes them, for the pdf2iso py-pdftools includes)
 Recommends:     ghostscript
 Requires:       hicolor-icon-theme
+# (owns the folder where Firefox finds the host of the extension 'Open in py-pdftools')
+Requires:       mozilla-filesystem
 # (for OCR: the tesseract program, and its English; the other languages as needed)
 Recommends:     tesseract
 Recommends:     tesseract-langpack-eng
@@ -91,6 +93,14 @@ install -Dpm 0644 packaging/io.github.nivaca.py-pdftools.metainfo.xml \
     %{buildroot}%{_metainfodir}/io.github.nivaca.py-pdftools.metainfo.xml
 install -Dpm 0644 packaging/man/py-pdftools.1 %{buildroot}%{_mandir}/man1/py-pdftools.1
 install -Dpm 0644 packaging/man/es/py-pdftools.1 %{buildroot}%{_mandir}/es/man1/py-pdftools.1
+# The host Firefox runs for the extension 'Open in py-pdftools' (core/bridge.py), for every user: /usr/lib,
+# not lib64, as the package is noarch (Firefox reads both)
+install -d %{buildroot}%{_libexecdir}/py-pdftools %{buildroot}%{_prefix}/lib/mozilla/native-messaging-hosts
+printf '#!/bin/sh\nexec %{python3} -sP -m py_pdftools.core.bridge "$@"\n' \
+    > %{buildroot}%{_libexecdir}/py-pdftools/firefox-host
+chmod 0755 %{buildroot}%{_libexecdir}/py-pdftools/firefox-host
+sed 's|@HOST@|%{_libexecdir}/py-pdftools/firefox-host|' packaging/firefox/py_pdftools.json.in \
+    > %{buildroot}%{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/py-pdftools.desktop
@@ -115,6 +125,8 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_metainfodir}/io.github.nivaca.py-pdftools.metainfo.xml
 %{_mandir}/man1/py-pdftools.1*
 %lang(es) %{_mandir}/es/man1/py-pdftools.1*
+%{_libexecdir}/py-pdftools/
+%{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
 * Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.42.3-1

@@ -155,6 +155,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub._name_parser_map["find-words"] = findwords_cli.build_parser(f"{PROG} find-words")
     sub._choices_actions.append(sub._ChoicesPseudoAction(
         "find-words", (), tr("on which (labelled) pages each word, phrase or pattern appears: an index")))
+    from . import bridge as bridge_cli
+
+    sub._name_parser_map["firefox-bridge"] = bridge_cli.build_parser(f"{PROG} firefox-bridge")
+    sub._choices_actions.append(sub._ChoicesPseudoAction(
+        "firefox-bridge", (), tr("let Firefox's extension 'Open in py-pdftools' give PDFs to the window")))
     _graft(sub, pages, OWN)
     return parser
 
@@ -207,6 +212,10 @@ def main(argv: list[str] | None = None) -> int:
         from . import combine as combine_cli
 
         return combine_cli.main_rasterize(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} rasterize")
+    if first and first[1] == "firefox-bridge":
+        from . import bridge as bridge_cli
+
+        return bridge_cli.main(argv[:first[0]] + argv[first[0] + 1:], prog=f"{PROG} firefox-bridge")
     if first and first[1] == "bookmarks":
         from . import bookmarks as bookmarks_cli
 

@@ -85,6 +85,8 @@ unset PYTHONPATH PYTHONHOME PYTHONSTARTUP VIRTUAL_ENV
 FIRST="${1:-}"
 case "$FIRST" in
     "" | --background) exec "$PYTHON" -m py_pdftools.gui "$@" ;;
+    #  (Firefox's extension, through the launcher that 'firefox-bridge install' writes: see core/bridge.py)
+    --firefox-host) shift; exec "$PYTHON" -m py_pdftools.core.bridge "$@" ;;
     -h | --help | --version | -V | --interface) exec "$PYTHON" -m py_pdftools "$@" ;;
 esac
 if [ -e "$FIRST" ] || [ -e "${FIRST%%#*}" ]; then

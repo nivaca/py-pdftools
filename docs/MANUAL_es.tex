@@ -452,6 +452,34 @@ abierta, abre una. La aplicación que hace el instalador,
 para los PDF (\menu{Abrir con}), y un documento abierto desde el Finder, o
 soltado en el icono del Dock, va al programa que ya está funcionando.
 
+\subsection{Abrir PDF desde Firefox}
+
+\index{Firefox}\index{abrir!desde Firefox}%
+La extensión «Abrir en py-pdftools» añade a Firefox \menu{Abrir el enlace
+en py-pdftools}, en el menú de cada enlace, y un botón que abre el PDF que
+muestra la pestaña. Firefox baja el archivo él mismo, a su carpeta de
+descargas y con las cookies del sitio, así que un PDF tras un inicio de
+sesión llega como en el navegador; luego le da el archivo a py-pdftools,
+que lo abre en la ventana ya abierta, o arranca. La extensión,
+\texttt{py-pdftools-firefox-}\emph{versión}\texttt{.xpi}, viene con cada
+versión publicada: abierta en Firefox, queda instalada.
+
+Necesita el puente, el pequeño programa al que Firefox da los archivos. El
+RPM y el \texttt{.deb} lo instalan para todos. Con la AppImage, pip o el
+código fuente, se instala para un usuario con \texttt{py-pdftools
+firefox-bridge install} (con la AppImage, \texttt{py-pdftools.AppImage
+firefox-bridge install}, otra vez si la AppImage se mueve);
+\texttt{firefox-bridge status} dice dónde lo halla Firefox, y
+\texttt{firefox-bridge uninstall} lo quita. El puente solo acepta la ruta
+de un archivo cuyos primeros bytes sean los de un PDF, nunca otra cosa, y,
+si \menu{Configuración\then Documentos} lo pide, lo examina antes con
+ClamAV, como \menu{Archivo\then Abrir un PDF en línea}: una amenaza se
+borra, y Firefox dice por qué no se abrió. Un archivo que no era un PDF (la
+página de inicio de sesión de un sitio, casi siempre) se quita de las
+descargas de Firefox. Un Firefox instalado como Snap o Flatpak no puede
+arrancar programas fuera de su caja: el puente funciona con el Firefox de
+los paquetes de la distribución o el de Mozilla.
+
 \section{La ventana}
 \label{sec:window}
 

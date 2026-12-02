@@ -267,6 +267,30 @@ Las firmas digitales necesitan pyHanko: la AppImage y los instaladores lo
 traen; en otro caso, `pip install 'py-pdftools[signatures]'`. Fedora no lo
 empaqueta: con el RPM, `python3 -m pip install --user pyhanko` lo instala
 en los paquetes propios, donde el programa lo busca.
+Archivo > Abrir un PDF en línea puede examinar con ClamAV lo que baja antes
+de abrirlo (Configuración > Documentos): en Fedora, `clamav` y
+`clamav-update` (el RPM los sugiere), y luego `sudo freshclam` una vez.
+
+### Abrir PDF desde Firefox
+
+La extensión «Abrir en py-pdftools» añade a Firefox una entrada para los
+enlaces, *Abrir el enlace en py-pdftools*, y un botón que abre el PDF que
+muestra la pestaña. Firefox baja el archivo él mismo (así que un sitio en
+que se ha iniciado sesión funciona como en el navegador) y se lo da a
+py-pdftools, que lo abre, o a la ventana ya abierta. La extensión,
+`py-pdftools-firefox-VERSIÓN.xpi`, viene con cada versión publicada: se
+abre en Firefox para instalarla. Necesita el puente, el pequeño programa al
+que Firefox da los archivos: el RPM y el .deb lo instalan para todos; con la
+AppImage, pip o el código fuente, se ejecuta una vez
+
+    $ py-pdftools firefox-bridge install
+
+(`py-pdftools.AppImage firefox-bridge install` con la AppImage, y
+`firefox-bridge status` para ver si Firefox lo halla). El puente solo acepta
+la ruta de un archivo que sea de verdad un PDF, y lo examina antes con ClamAV
+si Configuración > Documentos lo pide. Un Firefox instalado como Snap o
+Flatpak no puede arrancar programas fuera de su caja, así que el puente solo
+funciona con el Firefox de los paquetes de la distribución o el de Mozilla.
 
 La ventana
 ----------

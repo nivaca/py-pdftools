@@ -21,6 +21,14 @@ Debian package, the RPM, the wheel and the source, are on
   runs (its first opening took some 200 ms, now some 30). It is also kept from one
   opening to the next, and menus already filled are not filled again: it then opens
   in some 5 ms. Escape closes it (the window's Escape, Deselect all, took the key).
+- A Firefox extension, "Open in py-pdftools" (`firefox/`, packed by
+  `tools/bundle-firefox.py`): *Open link in py-pdftools* in the menu of links, and a
+  button for the PDF shown in the tab. Firefox downloads the file, with the site's
+  cookies, and gives it through its native messaging to the bridge, which takes only
+  the path of a real PDF, scans it with ClamAV if Settings > Documents asks for it,
+  and opens it in the window. The RPM and the .deb install the bridge for everyone;
+  `py-pdftools firefox-bridge install` installs it for one user (AppImage, pip,
+  source).
 - File > Revert moved into File > This file, beside the other commands for the file.
 - Closing a window of tabs with its ✕ keeps all its documents to open again next
   time (Settings > General): only the last tab's was kept. Quit already kept them all.

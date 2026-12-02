@@ -1,0 +1,9 @@
+{
+  "name": {"message": "Abrir en py-pdftools"},
+  "description": {"message": "Abre en py-pdftools, el programa de PDF instalado en este equipo, los PDF de Firefox: un enlace a un PDF desde su menú, o el PDF que muestra la pestaña con el botón."},
+  "openLink": {"message": "Abrir el enlace en py-pdftools"},
+  "openPage": {"message": "Abrir este PDF en py-pdftools"},
+  "failed": {"message": "py-pdftools no pudo abrirlo"},
+  "noBridge": {"message": "No se halló py-pdftools. Instale py-pdftools (el RPM o el .deb hacen lo demás), o ejecute: py-pdftools firefox-bridge install"},
+  "downloadFailed": {"message": "La descarga se detuvo: $ERROR$", "placeholders": {"error": {"content": "$1"}}}
+}
