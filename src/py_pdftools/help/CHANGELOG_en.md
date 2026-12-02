@@ -14,6 +14,11 @@ Debian package, the RPM, the wheel and the source, are on
   first) scans the file with ClamAV before it opens: a threat is deleted, and a file
   that could not be scanned is kept but not opened. An address downloaded before
   offers its copy in the Downloads folder: open it, or download it again.
+- Help > Find a command finds the commands of every mode, not only those of the
+  mode in use; one of another mode says which, and choosing it switches to that mode
+  and runs it there. The palette also opens and finds sooner: what each command is
+  found by is made once, not at every key, and the list of settings is kept between
+  runs (its first opening took some 200 ms, now some 40).
 - File > Revert moved into File > This file, beside the other commands for the file.
 - Closing a window of tabs with its ✕ keeps all its documents to open again next
   time (Settings > General): only the last tab's was kept. Quit already kept them all.

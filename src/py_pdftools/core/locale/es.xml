@@ -19476,4 +19476,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
 
 ¿Abrir esa copia, o bajarlo otra vez (el que está en línea puede haber cambiado)?</tr>
   </text>
+  <text>
+    <en>Switches to the {mode} mode first</en>
+    <tr>Pasa primero al modo {mode}</tr>
+  </text>
+  <text>
+    <en>{mode} mode</en>
+    <tr>modo {mode}</tr>
+  </text>
 </interface>

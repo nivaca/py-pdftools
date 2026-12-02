@@ -15,6 +15,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   archivo con ClamAV antes de abrirlo: una amenaza se borra, y un archivo que no se
   pudo examinar se guarda pero no se abre. Una dirección ya bajada antes ofrece su
   copia de la carpeta de descargas: abrirla, o bajarla otra vez.
+- Ayuda > Buscar una orden halla las órdenes de todos los modos, no solo las del modo
+  en uso; una de otro modo dice cuál, y elegirla pasa a ese modo y la ejecuta allí. La
+  paleta también se abre y busca antes: lo que encuentra cada orden se prepara una
+  vez, no a cada tecla, y la lista de los ajustes se guarda entre una vez y otra (su
+  primera apertura tardaba unos 200 ms; ahora, unos 40).
 - Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
 - Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
   la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.
