@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.45.0 — 2026-12-02
 
 - Renombrar… (Archivo > Este archivo > Renombrar) está también en el menú
   contextual de la pestaña de un documento.

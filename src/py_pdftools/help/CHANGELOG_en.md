@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.45.0 — 2026-12-02
 
 - Rename… (File > This file > Rename) is also in the right-click menu of a
   document's tab.

@@ -1,4 +1,4 @@
-# py-pdftools 1.44.1: descripción
+# py-pdftools 1.45.0: descripción
 
 ## Análisis
 

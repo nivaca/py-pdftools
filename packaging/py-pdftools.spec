@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.44.1
+Version:        1.45.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -129,6 +129,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.45.0-1
+- PDF/A and PDF/X said on opening and in Document properties; Rename in the
+  tab menu; Settings opens at the tab seen last
+
 * Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.44.1-1
 - The space behind the pages no longer light blue with Qt from pip; the Firefox
   extension needs Firefox 140
