@@ -4,10 +4,11 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
-
+## 1.42.2 — 2026-12-01
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
+- tools/bundle-appimage.py tries the new AppImage by its full path: the try runs
+  from another folder, where the relative path of `--output` was not found.
 
 ## 1.42.1 — 2026-12-01
 
