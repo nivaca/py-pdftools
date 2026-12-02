@@ -189,3 +189,48 @@ def test_the_command_line_takes_an_address(monkeypatch):
     monkeypatch.setattr(QApplication.instance(), "exec", lambda: (QApplication.processEvents(), 0)[1])
     assert gui.main(["--no-tray", "https://example.org/paper.pdf"]) == 0
     assert asked == ["https://example.org/paper.pdf"]
+
+
+def test_a_copy_downloaded_before_is_found(site, tmp_path):
+    """By the address asked for, the newest copy; nothing for another address, or for a file without attributes."""
+    assert fetch.already(f"{site}/paper.pdf", str(tmp_path)) is None
+    fetch.download(f"{site}/paper.pdf", str(tmp_path))
+    try:
+        os.getxattr(tmp_path / "paper.pdf", fetch.ASKED)
+    except OSError:
+        pytest.skip("this file system keeps no attributes")
+    newer = fetch.download(f"{site}/paper.pdf", str(tmp_path))
+    os.utime(newer, (2_000_000_000, 2_000_000_000))
+    assert fetch.already(f"{site}/paper.pdf", str(tmp_path)) == tmp_path / "paper (1).pdf"
+    assert fetch.already(f"{site}/get", str(tmp_path)) is None
+    (tmp_path / "plain.pdf").write_bytes(pdf_bytes())
+    assert fetch.already(f"{site}/plain.pdf", str(tmp_path)) is None
+
+
+def test_the_window_offers_the_copy(site, tmp_path, monkeypatch):
+    tmp_path = tmp_path / "Downloads"
+    tmp_path.mkdir()
+    """Open the copy (no download), download again (a second file), or cancel (nothing)."""
+    from py_pdftools.gui import window as window_module
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setattr(window_module, "downloads_folder", lambda: tmp_path)
+    first = fetch.download(f"{site}/paper.pdf", str(tmp_path))
+    try:
+        os.getxattr(first, fetch.ASKED)
+    except OSError:
+        pytest.skip("this file system keeps no attributes")
+    answers = []
+    monkeypatch.setattr(MainWindow, "_ask_downloaded", lambda self, copy: answers.pop(0))
+    w = MainWindow()
+    try:
+        answers.append(None)
+        assert not w.open_url(f"{site}/paper.pdf") and w.path is None
+        answers.append("open")
+        assert w.open_url(f"{site}/paper.pdf") and w.path == tmp_path / "paper.pdf"
+        assert sorted(p.name for p in tmp_path.iterdir()) == ["paper.pdf"]
+        answers.append("again")
+        assert w.open_url(f"{site}/paper.pdf") and w.path == tmp_path / "paper (1).pdf"
+    finally:
+        w.close()

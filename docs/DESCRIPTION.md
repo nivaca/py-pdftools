@@ -4559,7 +4559,12 @@ bytes must be those of a PDF (or of a book the program opens): most sites
 that need a login answer with their login page, and that page, saved as
 a PDF, would only give a broken file and a confusing message, so it is
 refused and the message says to open the PDF in the browser. The address
-is kept with the file, in the same attribute browsers use.
+is kept with the file, in the same attribute browsers use, and beside it
+the address asked for, which a redirection may have changed. These make
+the only cache: an address downloaded before finds its newest copy in the
+Downloads folder, and the program offers to open it or to download it
+again. I wanted no hidden folder of copies, which would grow without
+anyone seeing it; a file in Downloads is seen, and deleted, as any other.
 
 Then a setting, off at first, scans the file with ClamAV before it opens:
 with clamdscan if ClamAV's service runs (its database is already loaded,
@@ -4578,7 +4583,7 @@ had its sixteen entries already.
 Testing
 -------
 
-The program has 1,345 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,347 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

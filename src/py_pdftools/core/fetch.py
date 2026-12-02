@@ -22,6 +22,9 @@ TIMEOUT = 60  # seconds without an answer from the server
 CHUNK = 1 << 16
 # (los primeros bytes de un PDF pueden llevar basura antes de %PDF: la norma admite 1024)
 HEAD = 1024
+# (la dirección pedida, que puede no ser la final tras una redirección: con ella se halla una copia ya bajada)
+ASKED = "user.py-pdftools.url"
+ORIGIN = "user.xdg.origin.url"  # where it came from, as browsers keep it
 LIMIT = 2 << 30  # bytes: more than this is not downloaded (a server that never ends would fill the disk)
 
 
@@ -155,8 +158,33 @@ def download(url: str, folder: str) -> str:
     target = unique(folder_path, name)
     os.replace(part, target)
     # De dónde vino, como lo guardan los navegadores (un atributo del archivo; donde no se puede, nada)
-    try:
-        os.setxattr(target, "user.xdg.origin.url", answer.geturl().encode())
-    except (AttributeError, OSError):
-        pass
+    for key, value in ((ORIGIN, answer.geturl()), (ASKED, url)):
+        try:
+            os.setxattr(target, key, value.encode())
+        except (AttributeError, OSError):
+            pass
     return str(target)
+
+
+def already(url: str, folder: str) -> Path | None:
+    """The newest file in FOLDER downloaded from URL (the address asked for, or the one it ended at), by the
+    attributes download leaves; None if there is none, or the file system keeps no attributes."""
+    if not hasattr(os, "getxattr"):
+        return None
+    wanted = url.strip().encode()
+    found = []
+    try:
+        entries = list(os.scandir(folder))
+    except OSError:
+        return None
+    for entry in entries:
+        if not entry.is_file() or entry.name.startswith("tmp"):  # (tmp…: a download still under way)
+            continue
+        for key in (ASKED, ORIGIN):
+            try:
+                if os.getxattr(entry.path, key) == wanted:
+                    found.append((entry.stat().st_mtime, Path(entry.path)))
+                    break
+            except OSError:
+                continue
+    return max(found)[1] if found else None

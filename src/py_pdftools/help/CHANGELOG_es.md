@@ -13,7 +13,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   página web mandada en lugar del PDF (una de inicio de sesión) se rechaza. Una
   opción nueva (Configuración > Documentos, desactivada al principio) examina el
   archivo con ClamAV antes de abrirlo: una amenaza se borra, y un archivo que no se
-  pudo examinar se guarda pero no se abre.
+  pudo examinar se guarda pero no se abre. Una dirección ya bajada antes ofrece su
+  copia de la carpeta de descargas: abrirla, o bajarla otra vez.
 - Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
 - Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
   la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.

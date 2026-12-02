@@ -2284,6 +2284,16 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             QMessageBox.warning(self, tr("Open online PDF"), tr("That is not a web address: {url}", url=url))
             return False
         folder = downloads_folder()
+        # Ya bajado antes: abrir esa copia, o bajarlo otra vez (en línea pudo cambiar)
+        copy = fetch.already(url, str(folder))
+        if copy is not None:
+            choice = self._ask_downloaded(copy)
+            if choice is None:
+                return False
+            if choice == "open":
+                if config.get("scan_downloads") and not self._virus_checked(copy):
+                    return False
+                return self.open_path(copy)
         try:
             # (en un proceso aparte, con Cancelar: lo bajado a medias, un tmp….pdf, se quita)
             path = background.run(self, tr("Downloading the PDF…"), fetch.download, url, str(folder), cancel=True,
@@ -2297,6 +2307,19 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             return False
         self.status(tr("Saved in {folder}", folder=str(folder)))
         return self.open_path(Path(path))
+
+    def _ask_downloaded(self, copy: Path) -> str | None:
+        """'open' (the copy downloaded before), 'again' (download it again), or None (cancelled)."""
+        box = QMessageBox(QMessageBox.Icon.Question, tr("Open online PDF"),
+                          tr("This PDF was downloaded before: {path}\n\nOpen that copy, or download it again "
+                             "(the one online may have changed)?", path=str(copy)),
+                          QMessageBox.StandardButton.Cancel, self)
+        opened = box.addButton(tr("Open the copy"), QMessageBox.ButtonRole.AcceptRole)
+        again = box.addButton(tr("Download again"), QMessageBox.ButtonRole.ActionRole)
+        box.setDefaultButton(opened)
+        box.exec()
+        clicked = box.clickedButton()
+        return "open" if clicked == opened else "again" if clicked == again else None
 
     def _virus_checked(self, path: Path) -> bool:
         """PATH scanned with ClamAV (Settings > Documents): whether it may be opened. Infected, it is deleted;

@@ -702,7 +702,10 @@ comandos (\texttt{py-pdftools-gui https://example.org/articulo.pdf}) y con
 un enlace arrastrado desde el navegador hasta la ventana. El archivo toma
 el nombre que le da el sitio, o la última parte de la dirección
 (\texttt{articulo (1).pdf} si ese nombre ya está), y recuerda de dónde
-vino, como hacen los navegadores. Solo se siguen \texttt{http} y
+vino, como hacen los navegadores. No hay otra caché: una dirección ya
+bajada antes ofrece esa copia, si sigue en la carpeta de descargas, para
+abrirla enseguida o bajarla otra vez (la que está en línea puede haber
+cambiado). Solo se siguen \texttt{http} y
 \texttt{https}, también cuando el sitio manda la descarga a otra parte; se
 comprueban los certificados; no se baja nada de más de 2~GB; y lo que
 llega tiene que ser de verdad un PDF (o un libro de los que el programa

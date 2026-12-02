@@ -19460,4 +19460,20 @@ Should the saved PDF also contain the annotations?</en>
     <en>{done} of {total} KB</en>
     <tr>{done} de {total} KB</tr>
   </text>
+  <text>
+    <en>Download again</en>
+    <tr>Bajarlo otra vez</tr>
+  </text>
+  <text>
+    <en>Open the copy</en>
+    <tr>Abrir la copia</tr>
+  </text>
+  <text>
+    <en>This PDF was downloaded before: {path}
+
+Open that copy, or download it again (the one online may have changed)?</en>
+    <tr>Este PDF ya se bajó antes: {path}
+
+¿Abrir esa copia, o bajarlo otra vez (el que está en línea puede haber cambiado)?</tr>
+  </text>
 </interface>

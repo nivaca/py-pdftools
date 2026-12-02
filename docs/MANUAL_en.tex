@@ -677,7 +677,10 @@ given on the command line (\texttt{py-pdftools-gui
 https://example.org/paper.pdf}) and with a link dragged from the browser
 onto the window. The file keeps the name the site gives it, or the last
 part of the address (\texttt{paper (1).pdf} if that name is taken), and
-remembers where it came from, as browsers do. Only \texttt{http} and
+remembers where it came from, as browsers do. There is no other cache:
+an address downloaded before offers that copy, if it is still in the
+Downloads folder, to open it at once or to download it again (the one
+online may have changed). Only \texttt{http} and
 \texttt{https} are followed, also when the site sends the download
 elsewhere; certificates are checked; nothing over 2~GB is downloaded; and
 what arrives must really be a PDF (or a book the program opens): a web

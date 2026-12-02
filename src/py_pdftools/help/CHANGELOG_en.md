@@ -12,7 +12,8 @@ Debian package, the RPM, the wheel and the source, are on
   http and https, certificates checked, at most 2 GB, and a web page sent in place
   of the PDF (a login page) refused. A new setting (Settings > Documents, off at
   first) scans the file with ClamAV before it opens: a threat is deleted, and a file
-  that could not be scanned is kept but not opened.
+  that could not be scanned is kept but not opened. An address downloaded before
+  offers its copy in the Downloads folder: open it, or download it again.
 - File > Revert moved into File > This file, beside the other commands for the file.
 - Closing a window of tabs with its ✕ keeps all its documents to open again next
   time (Settings > General): only the last tab's was kept. Quit already kept them all.
