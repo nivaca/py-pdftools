@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.44.1 — 2026-12-02
 
 - The space behind the pages was light blue (#98acd4) in a window run with Qt
   from pip (a source copy, `pip install`, or the bridge of Firefox installed from
