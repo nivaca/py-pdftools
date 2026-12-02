@@ -2131,8 +2131,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.close_snapshots()  # (kept: they come back with the document)
         from . import _QUITTING, save_session
 
-        # The last window closed (not by Quit, which saved them all): its document is the session to reopen.
-        if not _QUITTING and not any(w is not self and w.is_open() for w in _WINDOWS):
+        # The last window closed (not by Quit, which saved them all; nor as a tab of a window of tabs that is closing,
+        # which saved all its tabs): its document is the session to reopen.
+        closing_host = self.host is not None and getattr(self.host, "session_saved", False)
+        if not _QUITTING and not closing_host and not any(w is not self and w.is_open() for w in _WINDOWS):
             save_session([self.path])
         # Removes the temporary folder of the working copies; unsaved changes of the document itself go with it.
         self.drop_work()

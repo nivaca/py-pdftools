@@ -68,6 +68,7 @@ class TabHost(QMainWindow):
         super().__init__()
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.closing = False
+        self.session_saved = False  # (while it closes, it saved its tabs as the session: see closeEvent)
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.sides: list[QTabWidget] = [self._side(), self._side()]
         self.sides[1].hide()  # (until a tab is put there: the split view)
@@ -310,6 +311,16 @@ class TabHost(QMainWindow):
         if not _QUITTING and not may_close_many(self, self.windows()):
             event.ignore()
             return
+        # Si no queda otra ventana abierta, los documentos de todas sus pestañas son la sesión que se abrirá otra vez
+        # (cada pestaña, al cerrarse, guardaba solo el suyo: la última dejaba uno). Quit ya la guardó.
+        if not _QUITTING:
+            from . import save_session
+            from .window import _WINDOWS
+
+            mine = self.windows()
+            if not any(w.is_open() for w in _WINDOWS if w not in mine):
+                save_session([w.path for w in mine if w.path is not None])
+                self.session_saved = True
         # Cada pestaña se cierra como una ventana (y pregunta por lo que no se guardó); si una se queda, todo se queda.
         self.closing = True
         try:
@@ -319,6 +330,7 @@ class TabHost(QMainWindow):
                     return
         finally:
             self.closing = False
+            self.session_saved = False  # (a tab that stayed: the window stays, and the next close saves again)
         if self in _HOSTS:
             _HOSTS.remove(self)
         super().closeEvent(event)

@@ -347,6 +347,32 @@ def test_the_last_session_opened_again(book, tmp_path, monkeypatch):
     assert gui.session() == [str(book)]
 
 
+def test_closing_a_window_of_tabs_keeps_all_its_documents(book, tmp_path):
+    """The window of tabs closed with its ✕ (not Quit): all its documents are the session, not only the last tab's."""
+    import shutil
+
+    from py_pdftools import gui
+    from py_pdftools.gui.tabs import host_for_new_tab
+    from py_pdftools.gui.window import _WINDOWS, MainWindow
+
+    QApplication.instance() or QApplication([])
+    for w in [w for w in _WINDOWS if w.is_open()]:
+        w.close()
+    other = tmp_path / "other.pdf"
+    shutil.copy(book, other)
+    first, second = MainWindow(), MainWindow()
+    _WINDOWS.extend([first, second])
+    assert first.open_path(book) and second.open_path(other)
+    host = host_for_new_tab(first)
+    host.add(second)
+    host.show()
+    QApplication.processEvents()
+    assert set(host.windows()) == {first, second}
+    gui.save_session([])
+    host.close()
+    assert sorted(gui.session()) == sorted([str(book), str(other)])
+
+
 def test_two_pages_side_by_side(window):
     canvas = window.canvas
     window.a_spread.setChecked(True)

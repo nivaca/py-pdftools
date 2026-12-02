@@ -4,6 +4,11 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Closing a window of tabs with its ✕ keeps all its documents to open again next
+  time (Settings > General): only the last tab's was kept. Quit already kept them all.
+
 ## 1.42.3 — 2026-12-02
 
 - A document with many links opens sooner: the links are read with MuPDF's own

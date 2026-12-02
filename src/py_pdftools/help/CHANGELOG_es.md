@@ -4,6 +4,12 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
+  la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.
+  Salir ya los guardaba todos.
+
 ## 1.42.3 — 2026-12-02
 
 - Un documento con muchos enlaces se abre antes: los enlaces se leen con las
