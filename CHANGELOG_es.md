@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.45.1 — 2026-12-02
 
 - La extensión de Firefox dice que en Android su mínimo es Firefox 142, el primero
   que entiende su declaración de recogida de datos (addons.mozilla.org advertía con

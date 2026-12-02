@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.45.1 — 2026-12-02
 
 - The Firefox extension says Firefox for Android 142 is its minimum there, the
   first that knows its declaration of data collection (addons.mozilla.org warned
