@@ -3681,10 +3681,19 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         if signed:
             parts.append(ntr("{count} digital signature", "{count} digital signatures", signed))
             actions.append((tr("Validate…"), lambda: self.signatures_dialog()))
-        if not parts and not warning:
+        # Un PDF/A o PDF/X lo dice: guardar cambios en él (también anotaciones) puede hacer que deje de cumplirlo
+        from ..core.docinfo import standards
+
+        claimed = standards(self.doc)
+        standard = ""
+        if claimed:
+            standard = tr("It says it follows {standards}: changes saved in it, annotations included, may make it "
+                          "no longer conform.", standards=", ".join(claimed))
+            actions.append((tr("Properties"), lambda: self.document_properties()))
+        if not parts and not warning and not standard:
             return False
         text = tr("This document has {things}.", things=", ".join(parts)) if parts else ""
-        self.notify((warning + " " + text).strip(), actions)
+        self.notify(" ".join(t for t in (warning, standard, text) if t), actions)
         return True
 
     def notify(self, text: str, actions=(), error: bool = False) -> None:

@@ -140,6 +140,69 @@ def licence(xmp: str) -> str:
     return " · ".join(found)
 
 
+# Los espacios de nombres XMP de las normas ISO que un PDF declara seguir
+NS_PDFA = "http://www.aiim.org/pdfa/ns/id/"
+NS_PDFX = "http://www.npes.org/pdfx/ns/id/"
+NS_PDFUA = "http://www.aiim.org/pdfua/ns/id/"
+NS_PDFE = "http://www.aiim.org/pdfe/ns/id/"
+
+
+def _xmp_values(xmp: str) -> dict[tuple[str, str], str]:
+    """{(namespace, name): value} of the simple properties of XMP, written as elements or as attributes."""
+    import xml.etree.ElementTree as ET
+
+    found: dict[tuple[str, str], str] = {}
+    try:
+        root = ET.fromstring(xmp.encode("utf-8"))
+    except ET.ParseError:
+        return found
+    for el in root.iter():
+        # (rdf:Description pdfaid:part="2"..., o <pdfaid:part>2</pdfaid:part>)
+        for key, value in el.attrib.items():
+            if key.startswith("{"):
+                ns, name = key[1:].split("}", 1)
+                found.setdefault((ns, name), value.strip())
+        if el.tag.startswith("{") and (el.text or "").strip() and not len(el):
+            ns, name = el.tag[1:].split("}", 1)
+            found.setdefault((ns, name), el.text.strip())
+    return found
+
+
+def standards(doc: pymupdf.Document) -> list[str]:
+    """The ISO standards DOC says it follows, as their names: PDF/A-2b, PDF/X-4, PDF/UA-1, PDF/E-1. Said, not
+    checked: a file can claim one and not conform."""
+    if not doc.is_pdf:
+        return []
+    try:
+        xmp = doc.get_xml_metadata() or ""
+    except (RuntimeError, ValueError):
+        xmp = ""
+    values = _xmp_values(xmp) if xmp.strip() else {}
+    found = []
+    part = values.get((NS_PDFA, "part"), "")
+    if part:
+        # (PDF/A-4 puede no llevar nivel: e o f, o ninguno)
+        found.append(f"PDF/A-{part}{values.get((NS_PDFA, 'conformance'), '').lower()}")
+    # PDF/X: en el XMP, o (PDF/X-1a, X-3) solo en el diccionario Info del archivo
+    pdfx = values.get((NS_PDFX, "GTS_PDFXVersion"), "")
+    if not pdfx:
+        try:
+            kind, xref = doc.xref_get_key(-1, "Info")
+            if kind == "xref":
+                kind, value = doc.xref_get_key(int(xref.split()[0]), "GTS_PDFXVersion")
+                if kind == "string":
+                    pdfx = value.strip()
+        except (RuntimeError, ValueError):
+            pass
+    if pdfx:
+        found.append(pdfx)
+    if values.get((NS_PDFUA, "part")):
+        found.append(f"PDF/UA-{values[(NS_PDFUA, 'part')]}")
+    if values.get((NS_PDFE, "ISO_PDFEVersion")):
+        found.append(values[(NS_PDFE, "ISO_PDFEVersion")])
+    return found
+
+
 def _catalog_has(doc: pymupdf.Document, key: str) -> str:
     """The value of KEY in the catalog of DOC ('' if it hasn't it)."""
     kind, value = doc.xref_get_key(doc.pdf_catalog(), key)
@@ -174,6 +237,9 @@ def properties(doc: pymupdf.Document, path: str | Path | None = None) -> list[tu
             pass
     items.append((FILE, N_("PDF version"), (meta.get("format") or "").replace("PDF ", "")))
     pdf = doc.is_pdf
+    if pdf:
+        # (lo que el archivo dice seguir, no lo comprobado: Herramientas > Comprobar el archivo, o la conversión)
+        items.append((FILE, N_("Standards it claims"), ", ".join(standards(doc)) or tr("None")))
     items.append((FILE, N_("Linearized (fast web view)"), yes if pdf and doc.is_fast_webaccess else no))
     items.append((CONTENTS, N_("Pages"), str(doc.page_count)))
     if doc.page_count:

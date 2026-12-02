@@ -59,3 +59,32 @@ def test_a_file_in_a_temporary_folder(tmp_path, monkeypatch):
         assert "temporary folder" in w.notice.text.text() and "Save as…" in [b.text() for b in w.notice.buttons]
     finally:
         w.close()
+
+
+def test_a_pdf_a_says_so(tmp_path, monkeypatch):
+    """A PDF/A opened says so, with a button to Document properties."""
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    path = tmp_path / "archive.pdf"
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.set_xml_metadata('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
+                         'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" '
+                         'xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" pdfaid:part="2" pdfaid:conformance="B"/>'
+                         '</rdf:RDF></x:xmpmeta>')
+    doc.save(path)
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    shown = []
+    w.document_properties = lambda: shown.append(True)
+    w.resize(900, 700)
+    w.show()
+    try:
+        assert w.open_path(path)
+        assert "It says it follows PDF/A-2b" in w.notice.text.text()
+        {b.text(): b for b in w.notice.buttons}["Properties"].click()
+        assert shown == [True]
+    finally:
+        w.close()

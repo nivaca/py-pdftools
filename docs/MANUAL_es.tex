@@ -741,7 +741,12 @@ botón para ver cada cosa; una vez por sesión. De un archivo abierto desde
 una carpeta temporal (un adjunto de correo, las descargas del navegador en
 \texttt{/tmp}, un adjunto abierto de otro PDF) avisa el mismo aviso, con
 \menu{Guardar como\ldots}: esa carpeta puede vaciarse, y con ella lo hecho
-en el archivo.
+en el archivo. \index{PDF/A}\index{PDF/X}%
+Un documento que dice seguir PDF/A, PDF/X, PDF/UA o PDF/E (en sus
+metadatos) lo dice en el mismo aviso, con \menu{Propiedades}: los cambios
+que se guarden en él, también las anotaciones, pueden hacer que deje de
+cumplir lo que declara, y las entradas PDF/A y PDF/X de
+\menu{Archivo\then Guardar una copia} hacen una copia que sí lo cumple.
 
 \index{abrir!un PDF de la web}\index{ClamAV}\index{descargas}%
 \menu{Archivo\then Abrir un PDF en línea} pide la dirección web de un PDF
@@ -967,8 +972,9 @@ Tiene también:
 \item[Propiedades del documento] muestra qué es el documento: su título, autor,
   asunto, palabras clave y fechas, el programa que lo hizo, la licencia que
   declara (un artículo de un repositorio abierto la dice ahí), su archivo
-  (nombre, carpeta, tamaño, versión de PDF, si está linealizado para la
-  vista web rápida), su contenido (páginas, tamaño de página, con su nombre,
+  (nombre, carpeta, tamaño, versión de PDF, las normas que declara seguir,
+  como PDF/A-2b o PDF/X-4, y si está linealizado para la vista web
+  rápida), su contenido (páginas, tamaño de página, con su nombre,
   A4 o US Letter, y, si las páginas difieren, cada tamaño con cuántas
   páginas lo tienen; si está
   etiquetado, si tiene formulario, capas, archivos adjuntos, firmas,

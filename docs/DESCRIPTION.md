@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and sixty-two stages.
+I explain how it was made, in a hundred and sixty-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4730,10 +4730,28 @@ menus down. It is now also in the menu of the document's tab, beside
 "Open the folder it is in", without a key of its own; a test renames a
 file from there.
 
+163. PDF/A and PDF/X said
+-------------------------
+
+The program could make a PDF/A or a PDF/X, but opening one, nothing said
+what it was, not even Document properties. A file claims a standard in
+its XMP metadata: pdfaid:part and pdfaid:conformance for PDF/A (2 and B
+make PDF/A-2b; PDF/A-4 may have no level), pdfxid:GTS_PDFXVersion for
+PDF/X, pdfuaid:part for PDF/UA, pdfe for PDF/E; older PDF/X files put
+GTS_PDFXVersion only in the document information. Some write these as
+attributes, others as elements, so both are read. Document properties
+now has a row for them, and the notice shown when a document opens says
+it, with a button to the properties: what matters there is that saving
+changes in such a file, annotations included, may make it no longer
+conform, and the PDF/A and PDF/X entries of File > Save a copy make one
+that does. What is shown is what the file says, not what was checked.
+Tests read files that claim each standard in each way, and a PDF/A and a
+PDF/X made by the program's own conversion read as PDF/A-2b and PDF/X-4.
+
 Testing
 -------
 
-The program has 1,367 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,369 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

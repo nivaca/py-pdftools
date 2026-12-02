@@ -8,6 +8,12 @@ Debian package, the RPM, the wheel and the source, are on
 
 - Rename… (File > This file > Rename) is also in the right-click menu of a
   document's tab.
+- A document that says it follows PDF/A, PDF/X, PDF/UA or PDF/E (in its XMP
+  metadata, or, for older PDF/X, in its document information) says so when it
+  opens, in the notice over the pages, with a button to Document properties:
+  changes saved in it, annotations included, may make it no longer conform.
+  Document properties shows the standards it claims (PDF/A-2b, PDF/X-4…), which
+  it didn't.
 
 ## 1.44.1 — 2026-12-02
 

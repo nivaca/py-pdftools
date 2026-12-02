@@ -716,7 +716,12 @@ so when it opens, in a notice with a button to see each; once a session.
 A file opened from a temporary folder (a mail attachment, the browser's
 downloads in \texttt{/tmp}, an attachment opened from another PDF) is
 warned of in the same notice, with \menu{Save as\ldots}: that folder may be
-emptied, and what was done with the file with it.
+emptied, and what was done with the file with it. \index{PDF/A}\index{PDF/X}%
+A document that says it follows PDF/A, PDF/X, PDF/UA or PDF/E (in its
+metadata) is said to be so in the same notice, with \menu{Properties}:
+changes saved in it, annotations included, may make it no longer conform,
+and the PDF/A and PDF/X entries of \menu{File\then Save a copy} make a
+copy that does.
 
 \index{opening!a PDF of the web}\index{ClamAV}\index{downloads}%
 \menu{File\then Open online PDF} takes the web address of a PDF (the
@@ -932,7 +937,8 @@ PDF version, PDF/A and PDF/X\ldots), \menu{Export}, \menu{Import} and
 \item[Document properties] shows what the document is: its title, author,
   subject, keywords and dates, the program that made it, the licence it
   declares (an article of an open repository says it there), its file (name,
-  folder, size, PDF version, whether it is linearized for fast web view),
+  folder, size, PDF version, the standards it claims to follow, as PDF/A-2b
+  or PDF/X-4, and whether it is linearized for fast web view),
   its contents (pages, page size, named as A4 or US Letter, and, when the
   pages differ, each size with how many pages have it; whether it is tagged, has a form, layers,
   attached files, signatures, bookmarks), its encryption and what it

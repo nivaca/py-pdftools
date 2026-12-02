@@ -19548,4 +19548,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>{name} is not a PDF</en>
     <tr>{name} no es un PDF</tr>
   </text>
+  <text>
+    <en>It says it follows {standards}: changes saved in it, annotations included, may make it no longer conform.</en>
+    <tr>Dice seguir {standards}: los cambios que se guarden en él, también las anotaciones, pueden hacer que deje de cumplir lo que declara.</tr>
+  </text>
+  <text>
+    <en>Standards it claims</en>
+    <tr>Normas que declara</tr>
+  </text>
 </interface>

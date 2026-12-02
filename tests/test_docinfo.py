@@ -65,3 +65,42 @@ def test_the_dialog(tmp_path):
     d.close()
     w.drop_work()
     w.close()
+
+
+def claiming(path, xmp: str = "", info_pdfx: str = ""):
+    """A PDF whose XMP is XMP, and whose Info has GTS_PDFXVersion INFO_PDFX (as PDF/X-1a files have it)."""
+    doc = pymupdf.open()
+    doc.new_page()
+    if xmp:
+        doc.set_xml_metadata(xmp)
+    if info_pdfx:
+        doc.set_metadata({"title": "x"})
+        _, info = doc.xref_get_key(-1, "Info")
+        doc.xref_set_key(int(info.split()[0]), "GTS_PDFXVersion", pymupdf.get_pdf_str(info_pdfx))
+    doc.save(path)
+    return pymupdf.open(path)
+
+
+def xmp(body: str) -> str:
+    return ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+            + body + "</rdf:RDF></x:xmpmeta>")
+
+
+def test_the_standards_it_claims(tmp_path):
+    """PDF/A (as attributes, or as elements), PDF/X (in the XMP or only in Info), PDF/UA; none in a plain PDF."""
+    attributes = xmp('<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" '
+                     'pdfaid:part="2" pdfaid:conformance="B"/>')
+    elements = xmp('<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" '
+                   'xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/"><pdfaid:part>3</pdfaid:part>'
+                   '<pdfaid:conformance>A</pdfaid:conformance><pdfuaid:part>1</pdfuaid:part></rdf:Description>')
+    pdfx = xmp('<rdf:Description rdf:about="" xmlns:pdfxid="http://www.npes.org/pdfx/ns/id/" '
+               'pdfxid:GTS_PDFXVersion="PDF/X-4"/>')
+    assert docinfo.standards(claiming(tmp_path / "a.pdf", attributes)) == ["PDF/A-2b"]
+    assert docinfo.standards(claiming(tmp_path / "b.pdf", elements)) == ["PDF/A-3a", "PDF/UA-1"]
+    assert docinfo.standards(claiming(tmp_path / "c.pdf", pdfx)) == ["PDF/X-4"]
+    assert docinfo.standards(claiming(tmp_path / "d.pdf", info_pdfx="PDF/X-1a:2001")) == ["PDF/X-1a:2001"]
+    plain = claiming(tmp_path / "e.pdf")
+    assert docinfo.standards(plain) == []
+    rows = {label: value for _, label, value in docinfo.properties(claiming(tmp_path / "f.pdf", attributes))}
+    assert rows["Standards it claims"] == "PDF/A-2b"
+    assert {label: value for _, label, value in docinfo.properties(plain)}["Standards it claims"] == "None"

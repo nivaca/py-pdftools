@@ -8,6 +8,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 - Renombrar… (Archivo > Este archivo > Renombrar) está también en el menú
   contextual de la pestaña de un documento.
+- Un documento que dice seguir PDF/A, PDF/X, PDF/UA o PDF/E (en sus metadatos
+  XMP o, en los PDF/X antiguos, en su información de documento) lo dice al
+  abrirse, en el aviso sobre las páginas, con un botón a Propiedades del documento:
+  los cambios que se guarden en él, también las anotaciones, pueden hacer que deje
+  de cumplir lo que declara. Propiedades del documento muestra las normas que
+  declara (PDF/A-2b, PDF/X-4…), que no mostraba.
 
 ## 1.44.1 — 2026-12-02
 
