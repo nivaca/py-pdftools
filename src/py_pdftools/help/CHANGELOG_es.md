@@ -14,6 +14,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Un aviso dice entonces por qué lo baja Firefox: el sitio pide iniciar sesión (una
   página de inicio, o 401/403, como los PDF de los socios de TUGboat), o py-pdftools
   no pudo llegar a él.
+- Una opción de la extensión de Firefox, *Abrir todos los PDF en py-pdftools* (en su
+  página de opciones, desactivada al principio): cuando una pestaña va a mostrar un
+  PDF, lo abre py-pdftools, antes de que Firefox baje nada, y la pestaña vuelve a la
+  página de la que venía (o se cierra, si se abrió para el PDF). Firefox pide el
+  permiso que hace falta solo al activar la opción. Las ventanas privadas y los PDF
+  dentro de las páginas quedan para Firefox. La extensión pide ahora Firefox 128.
 
 ## 1.43.0 — 2026-12-02
 

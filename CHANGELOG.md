@@ -14,6 +14,12 @@ Debian package, the RPM, the wheel and the source, are on
   window. A notice then says why Firefox downloads it: the site asks to log in
   (a login page, or 401/403, as TUGboat's members' PDFs), or py-pdftools could not
   reach it.
+- A setting of the Firefox extension, *Open every PDF in py-pdftools* (its
+  options page, off at first): when a tab is about to show a PDF, py-pdftools
+  opens it instead, before Firefox downloads anything, and the tab goes back to
+  the page it came from (or closes, if it was opened for the PDF). Firefox asks
+  for the permission it needs only when the setting is turned on. Private windows
+  and PDFs inside pages are left to Firefox. The extension now needs Firefox 128.
 
 ## 1.43.0 — 2026-12-02
 

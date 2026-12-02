@@ -30,5 +30,26 @@
   },
   "byFirefoxUnreachable": {
     "message": "Lo baja Firefox: py-pdftools no pudo llegar al sitio. Abre el archivo cuando esté completo."
+  },
+  "everyPdf": {
+    "message": "Abrir todos los PDF en py-pdftools"
+  },
+  "everyPdfHelp": {
+    "message": "Cuando una pestaña va a mostrar un PDF, lo abre py-pdftools, que lo baja él mismo, con su avance. Si el sitio pide iniciar sesión, lo baja Firefox, con la sesión abierta, y se lo da a py-pdftools. Las ventanas privadas y los PDF dentro de las páginas quedan para Firefox. Para esto Firefox pide permiso para ver las respuestas de todos los sitios: la extensión solo mira si son PDF."
+  },
+  "openedTitle": {
+    "message": "Abierto en py-pdftools"
+  },
+  "openedByWindow": {
+    "message": "py-pdftools baja este PDF y lo abre. Esta pestaña vuelve atrás en un momento."
+  },
+  "openedByFirefox": {
+    "message": "El sitio pide iniciar sesión, así que Firefox baja este PDF, con la sesión abierta; py-pdftools lo abre cuando esté completo. Esta pestaña vuelve atrás en un momento."
+  },
+  "showInFirefox": {
+    "message": "Verlo en Firefox"
+  },
+  "goBack": {
+    "message": "Volver ya"
   }
 }

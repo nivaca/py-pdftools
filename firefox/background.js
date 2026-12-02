@@ -2,6 +2,8 @@
 // puente de py-pdftools (py_pdftools/core/bridge.py). Si el sitio da el PDF a cualquiera, lo baja la ventana de
 // py-pdftools, con su avance; si no (pide iniciar sesión), lo baja Firefox, con las cookies del sitio, y la ruta
 // del archivo va al puente, que lo comprueba y lo abre.
+// Con la opción «Abrir todos los PDF en py-pdftools» (options.html, que pide los permisos opcionales), lo mismo
+// para cada PDF que una pestaña va a mostrar: se ve por las cabeceras de la respuesta, antes de que llegue el PDF.
 "use strict";
 
 const HOST = "py_pdftools";
@@ -26,8 +28,9 @@ function notify(text) {
                                 message: text});
 }
 
-// Un archivo local va tal cual; lo demás, bajado primero
-async function openUrl(url, incognito) {
+// Un archivo local va tal cual; lo demás, bajado primero. ANSWER: lo que el puente ya respondió por esta dirección
+// (el vigilante de los PDF ya preguntó), y entonces no se avisa: la página «Abierto» lo dice.
+async function openUrl(url, incognito, answer) {
   try {
     if (!url) {
       return;
@@ -41,8 +44,8 @@ async function openUrl(url, incognito) {
       return;
     }
     // First py-pdftools itself (its window shows the download); Firefox only if the site needs the browser
-    if (!incognito) {
-      const answer = await ask({url});
+    if (!incognito && !answer) {
+      answer = await ask({url});
       if (answer.ok) {
         return;
       }
@@ -117,3 +120,94 @@ async function send(path) {
     throw error;
   }
 }
+
+// --- Todos los PDF (la opción) ---
+
+const NEEDED = {permissions: ["webRequest", "webRequestBlocking"], origins: ["<all_urls>"]};
+// Addresses to show in Firefox once ("Show it in Firefox instead" on the page opened.html)
+const shownInFirefox = new Set();
+let watching = false;
+
+// Content-Type, or a file named .pdf sent as anything binary
+function isPdf(details) {
+  const header = (name) => {
+    const found = (details.responseHeaders || []).find((h) => h.name.toLowerCase() === name);
+    return found ? (found.value || "") : "";
+  };
+  const kind = header("content-type").split(";")[0].trim().toLowerCase();
+  if (kind === "application/pdf" || kind === "application/x-pdf") {
+    return true;
+  }
+  if (!["", "application/octet-stream", "binary/octet-stream", "application/download",
+        "application/force-download", "application/x-download"].includes(kind)) {
+    return false;
+  }
+  // (el nombre: el de Content-Disposition, o el final de la dirección)
+  const disposition = header("content-disposition").toLowerCase();
+  const named = /filename\*?=[^;]*\.pdf["']?\s*(;|$)/.test(disposition);
+  return named || new URL(details.url).pathname.toLowerCase().endsWith(".pdf");
+}
+
+function openedPage(url, by) {
+  return browser.runtime.getURL("opened.html") + "?" + new URLSearchParams({url, by}).toString();
+}
+
+// Una pestaña va a mostrar una respuesta: si es un PDF, se lo queda py-pdftools
+async function watch(details) {
+  if (details.method !== "GET" || details.incognito || details.statusCode !== 200 || !isPdf(details)) {
+    return {};
+  }
+  if (shownInFirefox.delete(details.url)) {
+    return {};
+  }
+  let answer;
+  try {
+    answer = await ask({url: details.url});
+  } catch (error) {
+    return {};  // (py-pdftools not installed: Firefox shows it, as without the extension)
+  }
+  if (answer.ok) {
+    return {redirectUrl: openedPage(details.url, "window")};
+  }
+  if (!answer.fallback) {
+    return {};
+  }
+  // (pide iniciar sesión: lo baja Firefox, con la sesión, y se lo da a py-pdftools)
+  openUrl(details.url, false, answer);
+  return {redirectUrl: openedPage(details.url, "firefox")};
+}
+
+// El vigilante, si la opción da los permisos (sin ellos, browser.webRequest no existe)
+function arm() {
+  if (watching || !browser.webRequest) {
+    return watching;
+  }
+  browser.webRequest.onHeadersReceived.addListener(watch, {urls: ["<all_urls>"], types: ["main_frame"]},
+                                                   ["blocking", "responseHeaders"]);
+  watching = true;
+  return true;
+}
+
+arm();  // (at once: Firefox wakes the background script for it)
+
+browser.permissions.onAdded.addListener(async () => {
+  if (await browser.permissions.contains(NEEDED) && !arm()) {
+    browser.runtime.reload();  // (the API not there yet in this page)
+  }
+});
+
+browser.permissions.onRemoved.addListener(() => {
+  if (watching && browser.webRequest) {
+    browser.webRequest.onHeadersReceived.removeListener(watch);
+  }
+  watching = false;
+});
+
+// From opened.html: show this address in Firefox once
+browser.runtime.onMessage.addListener((message) => {
+  if (message && typeof message.showInFirefox === "string") {
+    shownInFirefox.add(message.showInFirefox);
+    return Promise.resolve(true);
+  }
+  return undefined;
+});

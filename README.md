@@ -272,7 +272,10 @@ The extension "Open in py-pdftools" adds to Firefox an item for links,
 tab. py-pdftools downloads the PDF itself, showing its progress, if the
 site gives it to anyone; if the site asks to log in, Firefox downloads it,
 with your session, and gives it to py-pdftools. Either way it opens in the
-window already open, or in a new one. The extension,
+window already open, or in a new one. With *Open every PDF in py-pdftools*,
+on the extension's options page (Firefox's Add-ons > Open in py-pdftools >
+Options), every PDF a tab is about to show goes to py-pdftools in the same
+way, before Firefox downloads it. The extension,
 `py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
 Firefox to install it. It needs the bridge, the small program Firefox gives
 the files to: the RPM and the .deb install it for everyone; with the

@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty-nine stages.
+I explain how it was made, in a hundred and sixty stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4672,10 +4672,29 @@ fault. A private window always leaves it to Firefox. A test serves both kinds of
 address to the bridge, and anything that is not a web address is still
 refused.
 
+160. Every PDF
+--------------
+
+I wanted the PDFs Firefox meets on its own to go to py-pdftools too, not
+only those sent from the menu. Firefox's list of applications for PDF
+files offers programs, not extensions, and a program chosen there gets
+the file only after Firefox has downloaded all of it. So the extension
+got an options page with one setting, *Open every PDF in py-pdftools*.
+It watches the answers that tabs receive, and when the headers say PDF
+(by the type, or by a name ending in .pdf when the type says only
+binary), the address goes to the bridge before the body arrives, and
+the tab is sent to a small page of the extension that says so and goes
+back. Seeing the answers of every site is a large permission; it is
+optional, asked for only when the setting is turned on and given back
+when it is turned off, which in the version of the manifest the
+extension uses needs Firefox 128. The bridge's first question to the
+site now waits twenty seconds at most, since the tab waits for it. A
+test runs the check of the headers with node.
+
 Testing
 -------
 
-The program has 1,362 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,363 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

@@ -19,6 +19,8 @@ from . import progress
 from .interface import tr
 
 TIMEOUT = 60  # seconds without an answer from the server
+# (para probe: la pestaña de Firefox espera la respuesta, así que menos)
+PROBE_TIMEOUT = 20
 CHUNK = 1 << 16
 # (los primeros bytes de un PDF pueden llevar basura antes de %PDF: la norma admite 1024)
 HEAD = 1024
@@ -107,7 +109,7 @@ def probe(url: str) -> bool:
                                                    "Accept": "application/pdf, */*;q=0.5",
                                                    "Range": f"bytes=0-{HEAD - 1}"})
     try:
-        with _opener().open(request, timeout=TIMEOUT) as answer:
+        with _opener().open(request, timeout=PROBE_TIMEOUT) as answer:
             head = answer.read(HEAD)
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):  # (asks to log in: only the browser has the login)

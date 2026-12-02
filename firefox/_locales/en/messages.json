@@ -30,5 +30,26 @@
   },
   "byFirefoxUnreachable": {
     "message": "Downloaded by Firefox: py-pdftools could not reach the site. It opens the file when it is complete."
+  },
+  "everyPdf": {
+    "message": "Open every PDF in py-pdftools"
+  },
+  "everyPdfHelp": {
+    "message": "When a tab is about to show a PDF, py-pdftools opens it instead, and downloads it itself, with its progress. If the site asks to log in, Firefox downloads it, with your session, and gives it to py-pdftools. Private windows and PDFs inside pages are left to Firefox. To do this Firefox asks for permission to see the answers of every site: the extension only looks at whether they are PDFs."
+  },
+  "openedTitle": {
+    "message": "Opened in py-pdftools"
+  },
+  "openedByWindow": {
+    "message": "py-pdftools downloads this PDF and opens it. This tab goes back in a moment."
+  },
+  "openedByFirefox": {
+    "message": "The site asks to log in, so Firefox downloads this PDF, with your session; py-pdftools opens it when it is complete. This tab goes back in a moment."
+  },
+  "showInFirefox": {
+    "message": "Show it in Firefox instead"
+  },
+  "goBack": {
+    "message": "Go back now"
   }
 }

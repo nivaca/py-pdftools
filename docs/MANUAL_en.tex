@@ -454,7 +454,20 @@ file itself, with the site's cookies, so a PDF behind a login comes as it
 does in the browser, and gives it to py-pdftools, with a notice that says
 why (the site asks to log in, or py-pdftools could not reach it); in a
 private window, Firefox always downloads it. Either way it opens in the window already
-open, or py-pdftools starts. The
+open, or py-pdftools starts.
+
+The extension's options page (in Firefox, \menu{Add-ons and themes},
+then \menu{Open in py-pdftools} and \menu{Options}) has one setting,
+\menu{Open every PDF in py-pdftools}, off at first. With it, every PDF a
+tab is about to show goes to py-pdftools in the same way, as soon as the
+site's answer says it is a PDF and before Firefox downloads it; the tab
+shows ``Opened in py-pdftools'' for a moment and goes back to the page it
+came from, or closes if it was opened for the PDF. Its button
+\menu{Show it in Firefox instead} shows that PDF in Firefox after all.
+Firefox asks for permission to see the answers of every site when the
+setting is turned on (the extension only looks at whether they are PDFs),
+and takes it back when it is turned off. Private windows and PDFs shown
+inside a page are left to Firefox. The
 extension, \texttt{py-pdftools-firefox-}\emph{version}\texttt{.xpi}, comes
 with each release: opened in Firefox, it is installed.
 

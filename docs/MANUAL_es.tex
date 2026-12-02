@@ -466,7 +466,20 @@ las cookies del sitio, así que un PDF tras un inicio de sesión llega como
 en el navegador, y se lo da a py-pdftools, con un aviso que dice por qué
 (el sitio pide iniciar sesión, o py-pdftools no pudo llegar a él); en una
 ventana privada, siempre lo baja Firefox. En los dos casos se abre en la ventana ya abierta, o
-arranca py-pdftools. La extensión,
+arranca py-pdftools.
+
+La página de opciones de la extensión (en Firefox, \menu{Complementos y
+temas}, luego \menu{Abrir en py-pdftools} y \menu{Opciones}) tiene una
+opción, \menu{Abrir todos los PDF en py-pdftools}, desactivada al
+principio. Con ella, cada PDF que una pestaña va a mostrar va a
+py-pdftools del mismo modo, en cuanto la respuesta del sitio dice que es
+un PDF y antes de que Firefox lo baje; la pestaña muestra «Abierto en
+py-pdftools» un momento y vuelve a la página de la que venía, o se cierra
+si se abrió para el PDF. Su botón \menu{Verlo en Firefox} muestra ese PDF
+en Firefox, después de todo. Firefox pide permiso para ver las respuestas
+de todos los sitios al activar la opción (la extensión solo mira si son
+PDF), y lo retira al desactivarla. Las ventanas privadas y los PDF que se
+ven dentro de una página quedan para Firefox. La extensión,
 \texttt{py-pdftools-firefox-}\emph{versión}\texttt{.xpi}, viene con cada
 versión publicada: abierta en Firefox, queda instalada.
 

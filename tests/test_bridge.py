@@ -7,6 +7,8 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -130,8 +132,17 @@ def test_the_extension_matches_the_program():
     english, spanish = (json.loads((FIREFOX / "_locales" / lang / "messages.json").read_text())
                         for lang in ("en", "es"))
     assert set(english) == set(spanish)
-    used = {word.split('"')[0] for word in script.split('_("')[1:]}
-    assert used <= set(english) and {"name", "description", "openPage"} <= set(english)
+    # (los textos que usan los scripts y las páginas, todos en los dos idiomas)
+    used = set()
+    for path in FIREFOX.glob("*.js"):
+        used |= {word.split('"')[0] for word in path.read_text().split('_("')[1:]}
+    for path in FIREFOX.glob("*.html"):
+        used |= set(re.findall(r'data-i18n="([^"]+)"', path.read_text()))
+    assert used <= set(english) and {"name", "description", "openPage", "everyPdf"} <= used | set(english)
+    # Las páginas que nombra el manifiesto están ahí; los permisos de «todos los PDF», solo opcionales
+    pages = [manifest["options_ui"]["page"]] + [r for w in manifest["web_accessible_resources"] for r in w["resources"]]
+    assert all((FIREFOX / page).is_file() for page in pages)
+    assert "webRequest" not in manifest["permissions"] and "webRequestBlocking" in manifest["optional_permissions"]
     # (los manifiestos del RPM y del .deb nombran el mismo programa que el módulo)
     template = json.loads((ROOT / "packaging" / "firefox" / f"{bridge.NAME}.json.in").read_text())
     assert template == bridge.manifest("@HOST@")
@@ -182,3 +193,34 @@ def test_an_address_the_window_downloads_or_firefox(pdf, monkeypatch):
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="no node")
+def test_which_answers_are_pdfs(tmp_path):
+    """isPdf, in background.js (the option "Open every PDF"), run by node with a stand-in browser object."""
+    harness = tmp_path / "run.js"
+    harness.write_text("""
+const stub = () => new Proxy(function () {}, {get: (t, k) => k === "then" ? undefined : stub(),
+                                               apply: () => stub()});
+globalThis.browser = stub();
+const fs = require("fs");
+eval(fs.readFileSync(process.argv[2], "utf8") + "; globalThis.isPdf = isPdf;");
+const cases = JSON.parse(process.argv[3]);
+console.log(JSON.stringify(cases.map(([url, headers]) => isPdf({url, responseHeaders: Object.entries(headers)
+    .map(([name, value]) => ({name, value}))}))));
+""")
+    cases = [
+        ["https://a.org/x", {"Content-Type": "application/pdf"}],
+        ["https://a.org/x", {"content-type": "application/pdf; charset=binary"}],
+        ["https://a.org/paper.PDF", {"Content-Type": "application/octet-stream"}],
+        ["https://a.org/get?id=3", {"Content-Type": "application/octet-stream",
+                                    "Content-Disposition": 'attachment; filename="tb147.pdf"'}],
+        ["https://a.org/page.pdf", {"Content-Type": "text/html"}],
+        ["https://a.org/get?id=3", {"Content-Type": "application/octet-stream"}],
+        ["https://a.org/x", {"Content-Type": "application/octet-stream",
+                             "Content-Disposition": 'attachment; filename="notes.pdf.zip"'}],
+    ]
+    done = subprocess.run(["node", str(harness), str(FIREFOX / "background.js"), json.dumps(cases)],
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == [True, True, True, True, False, False, False]

@@ -9,15 +9,55 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "py-pdftools-bridge@nivaca.github.io",
-      "strict_min_version": "115.0",
-      "data_collection_permissions": {"required": ["none"]}
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
-  "icons": {"48": "icons/py-pdftools-48.png", "96": "icons/py-pdftools-96.png"},
-  "permissions": ["menus", "downloads", "nativeMessaging", "notifications", "activeTab"],
-  "background": {"scripts": ["background.js"]},
+  "icons": {
+    "48": "icons/py-pdftools-48.png",
+    "96": "icons/py-pdftools-96.png"
+  },
+  "permissions": [
+    "menus",
+    "downloads",
+    "nativeMessaging",
+    "notifications",
+    "activeTab"
+  ],
+  "optional_permissions": [
+    "webRequest",
+    "webRequestBlocking"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
   "action": {
     "default_title": "__MSG_openPage__",
-    "default_icon": {"16": "icons/py-pdftools-16.png", "32": "icons/py-pdftools-32.png"}
-  }
+    "default_icon": {
+      "16": "icons/py-pdftools-16.png",
+      "32": "icons/py-pdftools-32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "opened.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
 }
