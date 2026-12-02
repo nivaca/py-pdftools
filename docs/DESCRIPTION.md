@@ -4703,6 +4703,11 @@ takes the palette's dark colour only if it is darker than the window's,
 and the window's colour darkened otherwise. In the same days Mozilla's
 check of the extension warned that its declaration of data collection
 exists only since Firefox 140, so that is now the version it asks for.
+And the dialog of a download said its count twice: the dialog adds "120
+of 800" to every report, and the download's report was "120 of 800 KB".
+A report that already begins with the count is now shown alone; and one
+without a total, as a download whose size the site doesn't say, is
+shown too, where before the dialog said nothing.
 
 Testing
 -------

@@ -136,7 +136,11 @@ def _leftovers(made) -> set:
 
 def counted(text: str, done: int, total: int, what: str = "") -> str:
     """TEXT with how far the work is: «3 of 40», and the part being done, if known."""
-    lines = [text, tr("{done} of {total}", done=done, total=total)]
+    count = tr("{done} of {total}", done=done, total=total)
+    # (un aviso que ya trae la cuenta, como «120 of 800 KB» de una descarga, no la repite)
+    if what.startswith(count):
+        return f"{text}\n{what}"
+    lines = [text, count]
     if what:
         lines.append(what)
     return "\n".join(lines)
@@ -181,6 +185,8 @@ def _wait(parent, text: str, done, receive, stop, news=lambda: None):
                 dialog.setMaximum(total)
                 dialog.setValue(min(count, total))
                 dialog.setLabelText(counted(text, count, total, what))
+            elif what:  # (sin total, como una descarga sin tamaño: la barra va y viene, y se dice cuánto lleva)
+                dialog.setLabelText(f"{text}\n{what}")
     # (los avisos que llegaron con el final: el trabajo pudo terminar entre dos miradas)
     news()
     timer.stop()

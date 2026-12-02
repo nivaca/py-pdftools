@@ -13,6 +13,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   que el de la ventana deja el sitio al de la ventana, oscurecido.
 - La extensión de Firefox pide Firefox 140, el primero que entiende su declaración
   de recogida de datos (addons.mozilla.org advertía con 128).
+- El diálogo de una descarga mostraba la cuenta dos veces («120 de 800» y «120 de
+  800 KB»): ahora una, en KB. Una descarga cuyo tamaño el sitio no dice muestra
+  cuántos KB han llegado, que no mostraba en absoluto.
 
 ## 1.44.0 — 2026-12-02
 

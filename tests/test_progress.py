@@ -32,6 +32,8 @@ def test_reports_reach_whoever_listens_not_too_often():
     progress.report(3, 3, "c.pdf")  # (the last one always goes)
     assert heard == [(1, 3, "a.pdf"), (3, 3, "c.pdf")]
     assert background.counted("Combining…", 3, 40, "b.pdf") == "Combining…\n3 of 40\nb.pdf"
+    # (a download says its own count, in KB: shown once, not twice)
+    assert background.counted("Downloading…", 120, 800, "120 of 800 KB") == "Downloading…\n120 of 800 KB"
 
 
 def test_a_work_in_its_process_reports_to_the_dialog(monkeypatch):

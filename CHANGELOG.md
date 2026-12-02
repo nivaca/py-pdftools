@@ -13,6 +13,9 @@ Debian package, the RPM, the wheel and the source, are on
   window's colour, darkened.
 - The Firefox extension needs Firefox 140, the first that knows its declaration
   of data collection (addons.mozilla.org warned about 128).
+- The dialog of a download showed the count twice ("120 of 800" and "120 of 800
+  KB"): now once, in KB. A download whose size the site doesn't say shows how many
+  KB have come, which it didn't show at all.
 
 ## 1.44.0 — 2026-12-02
 
