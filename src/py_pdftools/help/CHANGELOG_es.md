@@ -4,6 +4,14 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- La extensión de Firefox da la dirección del PDF a py-pdftools, cuya ventana lo
+  baja, con su avance y Cancelar, las comprobaciones de Archivo > Abrir un PDF en
+  línea y la opción de ClamAV. Solo cuando el sitio no da el PDF sin el navegador
+  (una página de inicio de sesión; se piden sus primeros bytes, sin cookies) lo baja
+  Firefox, con las cookies del sitio, como antes; y siempre en una ventana privada.
+
 ## 1.43.0 — 2026-12-02
 
 - Archivo > Abrir un PDF en línea baja un PDF desde su dirección web a la carpeta de

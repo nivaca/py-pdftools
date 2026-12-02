@@ -457,10 +457,15 @@ soltado en el icono del Dock, va al programa que ya está funcionando.
 \index{Firefox}\index{abrir!desde Firefox}%
 La extensión «Abrir en py-pdftools» añade a Firefox \menu{Abrir el enlace
 en py-pdftools}, en el menú de cada enlace, y un botón que abre el PDF que
-muestra la pestaña. Firefox baja el archivo él mismo, a su carpeta de
-descargas y con las cookies del sitio, así que un PDF tras un inicio de
-sesión llega como en el navegador; luego le da el archivo a py-pdftools,
-que lo abre en la ventana ya abierta, o arranca. La extensión,
+muestra la pestaña. La dirección va a py-pdftools, que le pide al sitio
+los primeros bytes del archivo, sin cookies: si son de un PDF, la ventana
+lo baja, como \menu{Archivo\then Abrir un PDF en línea}, con su avance,
+\menu{Cancelar} y sus comprobaciones. Si no (un sitio que pide iniciar
+sesión manda su página de inicio), Firefox baja el archivo él mismo, con
+las cookies del sitio, así que un PDF tras un inicio de sesión llega como
+en el navegador, y se lo da a py-pdftools; en una ventana privada, siempre
+lo baja Firefox. En los dos casos se abre en la ventana ya abierta, o
+arranca py-pdftools. La extensión,
 \texttt{py-pdftools-firefox-}\emph{versión}\texttt{.xpi}, viene con cada
 versión publicada: abierta en Firefox, queda instalada.
 

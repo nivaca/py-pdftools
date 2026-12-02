@@ -275,9 +275,10 @@ de abrirlo (Configuración > Documentos): en Fedora, `clamav` y
 
 La extensión «Abrir en py-pdftools» añade a Firefox una entrada para los
 enlaces, *Abrir el enlace en py-pdftools*, y un botón que abre el PDF que
-muestra la pestaña. Firefox baja el archivo él mismo (así que un sitio en
-que se ha iniciado sesión funciona como en el navegador) y se lo da a
-py-pdftools, que lo abre, o a la ventana ya abierta. La extensión,
+muestra la pestaña. py-pdftools baja el PDF él mismo, con su avance, si el
+sitio se lo da a cualquiera; si el sitio pide iniciar sesión, lo baja
+Firefox, con la sesión abierta, y se lo da a py-pdftools. En los dos casos
+se abre en la ventana ya abierta, o en una nueva. La extensión,
 `py-pdftools-firefox-VERSIÓN.xpi`, viene con cada versión publicada: se
 abre en Firefox para instalarla. Necesita el puente, el pequeño programa al
 que Firefox da los archivos: el RPM y el .deb lo instalan para todos; con la

@@ -4,6 +4,15 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The Firefox extension hands the address of the PDF to py-pdftools, whose window
+  downloads it, with its progress and Cancel, the checks of File > Open online PDF
+  and the ClamAV setting. Only when the site doesn't give the PDF without the
+  browser (a login page; its first bytes are asked for, without cookies) does
+  Firefox download it, with the site's cookies, as before; and always in a private
+  window.
+
 ## 1.43.0 — 2026-12-02
 
 - File > Open online PDF downloads a PDF from its web address into the Downloads

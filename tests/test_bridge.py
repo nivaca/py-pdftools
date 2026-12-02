@@ -135,3 +135,42 @@ def test_the_extension_matches_the_program():
     # (los manifiestos del RPM y del .deb nombran el mismo programa que el módulo)
     template = json.loads((ROOT / "packaging" / "firefox" / f"{bridge.NAME}.json.in").read_text())
     assert template == bridge.manifest("@HOST@")
+
+
+def test_an_address_the_window_downloads_or_firefox(pdf, monkeypatch):
+    """{"url": …}: a PDF anyone can get goes to the window (which downloads it); a login page, or a site not
+    reached from here, is left to Firefox (fallback); anything that isn't a web address is refused."""
+    import http.server
+    import threading
+
+    data = pdf.read_bytes()
+
+    class Site(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body, kind = (data, "application/pdf") if self.path == "/paper.pdf" else (
+                b"<!DOCTYPE html><html>Log in</html>", "text/html")
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    site = f"http://127.0.0.1:{server.server_address[1]}"
+    opened = []
+    monkeypatch.setattr(bridge, "open_in_window", opened.append)
+    try:
+        assert bridge.answer({"url": f"{site}/paper.pdf"}) == {"ok": True} and opened == [f"{site}/paper.pdf"]
+        assert bridge.answer({"url": f"{site}/article"}) == {"ok": False, "fallback": True}
+        assert bridge.answer({"url": "http://127.0.0.1:9/x.pdf"}) == {"ok": False, "fallback": True}
+        for wrong in ({"url": "file:///etc/passwd"}, {"url": "--help"}, {"url": 3}, {"url": f"{site}/a", "x": 1}):
+            reply = bridge.answer(wrong)
+            assert reply["ok"] is False and "fallback" not in reply, wrong
+        assert len(opened) == 1
+    finally:
+        server.shutdown()
+        server.server_close()

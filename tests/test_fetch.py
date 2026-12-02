@@ -234,3 +234,9 @@ def test_the_window_offers_the_copy(site, tmp_path, monkeypatch):
         assert w.open_url(f"{site}/paper.pdf") and w.path == tmp_path / "paper (1).pdf"
     finally:
         w.close()
+
+
+def test_probe_asks_only_the_beginning(site):
+    assert fetch.probe(f"{site}/paper.pdf") and not fetch.probe(f"{site}/login")
+    with pytest.raises(fetch.FetchError):
+        fetch.probe("file:///etc/passwd")

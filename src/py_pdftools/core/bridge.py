@@ -1,7 +1,9 @@
 """El puente con Firefox: el programa al que la extensión «Abrir en py-pdftools» (carpeta firefox/) manda, por la
 mensajería nativa de Firefox, la ruta de un PDF que el navegador ya bajó. Firefox lo arranca, le escribe un mensaje
 (cuatro bytes de largo y un JSON) y lee la respuesta. Solo acepta la ruta de un archivo que existe y es de verdad un
-PDF, por sus primeros bytes; nunca una orden. Lo examina con ClamAV si Configuración > Documentos lo
+PDF, por sus primeros bytes; nunca una orden. O la dirección de un PDF de la web: si el sitio lo da a cualquiera (se
+piden solo sus primeros bytes, sin cookies), lo baja la ventana, con su avance; si no (una página de inicio de
+sesión, casi siempre), la respuesta lo dice, y la extensión lo baja con Firefox, con las cookies del sitio. Lo examina con ClamAV si Configuración > Documentos lo
 pide, como los PDF de Archivo > Abrir un PDF en línea, y lo da a la ventana (al programa que ya corre, si lo hay).
 
 También escribe y quita el manifiesto que le dice a Firefox dónde está este programa, para quien no instaló el RPM o
@@ -99,18 +101,18 @@ def _scanned(path: Path) -> None:
         raise BridgeError(tr("ClamAV found {threat} in the file: it was deleted, not opened.", threat=found))
 
 
-def window_command(path: Path) -> list[str]:
-    """How the window is started with PATH: the AppImage by its own file (its mount ends with this program), else
-    this same Python."""
+def window_command(path: Path | str) -> list[str]:
+    """How the window is started with PATH (a file, or a web address): the AppImage by its own file (its mount ends
+    with this program), else this same Python."""
     appimage = os.environ.get("APPIMAGE")
     if appimage and Path(appimage).is_file():
         return [appimage, str(path)]
     return [sys.executable, "-m", "py_pdftools.gui", str(path)]
 
 
-def open_in_window(path: Path) -> None:
-    """The window with PATH, apart from this program (which Firefox ends once it answers): the one running takes
-    it, else a new one starts."""
+def open_in_window(path: Path | str) -> None:
+    """The window with PATH (a file, or a web address it downloads), apart from this program (which Firefox ends
+    once it answers): the one running takes it, else a new one starts."""
     options: dict = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
     if os.name == "nt":
         options["creationflags"] = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
@@ -120,8 +122,42 @@ def open_in_window(path: Path) -> None:
     subprocess.Popen(window_command(path), **options)  # noqa: S603
 
 
+def web_address(message: dict) -> str:
+    """The web address MESSAGE gives ({"url": "https://…"}), checked: BridgeError if it is anything else."""
+    from .fetch import is_url
+
+    url = message.get("url")
+    if set(message) != {"url"} or not isinstance(url, str) or len(url) > 8192 or not is_url(url):
+        raise BridgeError(tr("The message asks for nothing this program does"))
+    # (una dirección que empieza por - no llega: is_url pide http o https, pero se comprueba igual)
+    if url.startswith("-"):
+        raise BridgeError(tr("The message asks for nothing this program does"))
+    return url
+
+
+def answer_url(message: dict) -> dict:
+    """{"ok": true} if the window downloads it; {"ok": false, "fallback": true} if the site doesn't give the PDF
+    without the browser (Firefox then downloads it); else {"ok": false, "error": why}."""
+    from . import fetch
+
+    try:
+        url = web_address(message)
+        if not fetch.probe(url):
+            return {"ok": False, "fallback": True}
+        open_in_window(url)
+    except BridgeError as e:
+        return {"ok": False, "error": str(e)}
+    except fetch.FetchError:  # (unreachable from here, perhaps not from the browser: let it try)
+        return {"ok": False, "fallback": True}
+    except OSError as e:
+        return {"ok": False, "error": str(e)}
+    return {"ok": True}
+
+
 def answer(message: dict) -> dict:
-    """What to answer MESSAGE: {"ok": true}, or {"ok": false, "error": why}."""
+    """What to answer MESSAGE: {"ok": true}, or {"ok": false, "error": why} (see answer_url for an address)."""
+    if "url" in message:
+        return answer_url(message)
     try:
         path = checked(message)
         _scanned(path)

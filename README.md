@@ -269,9 +269,10 @@ suggests them), then `sudo freshclam` once.
 
 The extension "Open in py-pdftools" adds to Firefox an item for links,
 *Open link in py-pdftools*, and a button that opens the PDF shown in the
-tab. Firefox downloads the file itself (so a site where you are logged in
-works as it does in the browser) and gives it to py-pdftools, which opens
-it, or to the window already open. The extension,
+tab. py-pdftools downloads the PDF itself, showing its progress, if the
+site gives it to anyone; if the site asks to log in, Firefox downloads it,
+with your session, and gives it to py-pdftools. Either way it opens in the
+window already open, or in a new one. The extension,
 `py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
 Firefox to install it. It needs the bridge, the small program Firefox gives
 the files to: the RPM and the .deb install it for everyone; with the

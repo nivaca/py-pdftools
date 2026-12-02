@@ -445,10 +445,15 @@ or dropped on the icon in the Dock, goes to the program already running.
 \index{Firefox}\index{opening!from Firefox}%
 The extension \enquote{Open in py-pdftools} adds to Firefox
 \menu{Open link in py-pdftools}, in the menu of every link, and a button
-that opens the PDF shown in the tab. Firefox downloads the file itself,
-into its own downloads folder and with the site's cookies, so a PDF behind
-a login comes as it does in the browser; then it gives the file to
-py-pdftools, which opens it in the window already open, or starts. The
+that opens the PDF shown in the tab. The address goes to py-pdftools,
+which asks the site for the first bytes of the file, without cookies: if
+they are a PDF, the window downloads it, as \menu{File\then Open online
+PDF} does, with its progress, \menu{Cancel} and its checks. If they are not
+(a site that asks to log in sends its login page), Firefox downloads the
+file itself, with the site's cookies, so a PDF behind a login comes as it
+does in the browser, and gives it to py-pdftools; in a private window,
+Firefox always downloads it. Either way it opens in the window already
+open, or py-pdftools starts. The
 extension, \texttt{py-pdftools-firefox-}\emph{version}\texttt{.xpi}, comes
 with each release: opened in Firefox, it is installed.
 

@@ -1,6 +1,7 @@
-// «Abrir en py-pdftools»: el PDF de un enlace, o el de la pestaña, lo baja Firefox (con las cookies del sitio,
-// así que también los que piden iniciar sesión) y su ruta va, por la mensajería nativa, al puente de py-pdftools
-// (py_pdftools/core/bridge.py), que lo comprueba y lo abre en la ventana.
+// «Abrir en py-pdftools»: la dirección del PDF de un enlace, o del de la pestaña, va por la mensajería nativa al
+// puente de py-pdftools (py_pdftools/core/bridge.py). Si el sitio da el PDF a cualquiera, lo baja la ventana de
+// py-pdftools, con su avance; si no (pide iniciar sesión), lo baja Firefox, con las cookies del sitio, y la ruta
+// del archivo va al puente, que lo comprueba y lo abre.
 "use strict";
 
 const HOST = "py_pdftools";
@@ -38,6 +39,16 @@ async function openUrl(url, incognito) {
     }
     if (address.protocol !== "http:" && address.protocol !== "https:") {
       return;
+    }
+    // First py-pdftools itself (its window shows the download); Firefox only if the site needs the browser
+    if (!incognito) {
+      const answer = await ask({url});
+      if (answer.ok) {
+        return;
+      }
+      if (!answer.fallback) {
+        throw new Error(_("failed") + ": " + (answer.error || "?"));
+      }
     }
     const id = await browser.downloads.download({url, saveAs: false, conflictAction: "uniquify",
                                                  incognito: Boolean(incognito)});
@@ -86,15 +97,19 @@ function finished(id) {
   });
 }
 
-// La ruta al puente; su respuesta dice si se abrió
-async function send(path) {
-  let answer;
+// Un mensaje al puente, y su respuesta ({ok}, o {ok: false, error} o {ok: false, fallback})
+async function ask(message) {
   try {
-    answer = await browser.runtime.sendNativeMessage(HOST, {open: path});
+    return (await browser.runtime.sendNativeMessage(HOST, message)) || {ok: false, error: "?"};
   } catch (error) {
     throw new Error(_("noBridge"));
   }
-  if (!answer || !answer.ok) {
+}
+
+// La ruta al puente; su respuesta dice si se abrió
+async function send(path) {
+  const answer = await ask({open: path});
+  if (!answer.ok) {
     const error = new Error(_("failed") + ": " + ((answer && answer.error) || "?"));
     error.fromBridge = true;
     throw error;
