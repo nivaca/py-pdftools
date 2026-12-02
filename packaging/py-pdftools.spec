@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.42.3
+Version:        1.43.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -129,6 +129,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.43.0-1
+- Open online PDF (with a ClamAV setting), a Firefox extension, Find a command
+  in every mode and faster
+
 * Wed Dec 02 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.42.3-1
 - The links read faster, with MuPDF's own calls
 

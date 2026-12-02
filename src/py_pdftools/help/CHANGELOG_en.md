@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.43.0 — 2026-12-02
 
 - File > Open online PDF downloads a PDF from its web address into the Downloads
   folder and opens it; so do an address on the command line

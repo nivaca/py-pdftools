@@ -1,3 +1,3 @@
 """py-pdftools: edit PDF documents."""
 
-__version__ = "1.42.3"
+__version__ = "1.43.0"

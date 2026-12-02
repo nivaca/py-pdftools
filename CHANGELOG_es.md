@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.43.0 — 2026-12-02
 
 - Archivo > Abrir un PDF en línea baja un PDF desde su dirección web a la carpeta de
   descargas y lo abre; lo mismo hacen una dirección en la línea de comandos
