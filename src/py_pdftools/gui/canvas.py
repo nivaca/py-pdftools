@@ -24,7 +24,7 @@ from collections.abc import Callable
 import pymupdf
 from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSizeF, Qt, QTimer, Signal
 from PySide6.QtGui import (
-    QBrush, QColor, QCursor, QImage, QKeySequence, QPainter, QPainterPath, QPen, QPixmap, QPointingDevice,
+    QBrush, QColor, QCursor, QImage, QKeySequence, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPointingDevice,
     QTextCursor, QTextOption, QTransform,
 )
 from PySide6.QtWidgets import (
@@ -211,6 +211,16 @@ def angle_end(start: QPointF, end: QPointF, step: float = 15.0) -> QPointF:
     angle = math.radians(round(math.degrees(math.atan2(dy, dx)) / step) * step)
     return QPointF(start.x() + length * math.cos(angle), start.y() + length * math.sin(angle))
 
+
+def backdrop(palette: QPalette) -> QColor:
+    """The colour behind the pages: the palette's dark one, if it is darker than the window's. Qt from pip (no KDE
+    style there: Fusion) reads the window colour of the desktop's scheme but makes up its own dark one, a light blue
+    (#98acd4) beside a dark window: then the window's colour, darkened, is used."""
+    window, dark = palette.color(QPalette.ColorRole.Window), palette.color(QPalette.ColorRole.Dark)
+    if dark.lightness() < window.lightness():
+        return dark
+    # (con un tema oscuro, más oscuro aún; con uno claro, el gris de siempre)
+    return window.darker(140) if window.lightness() < 128 else window.darker(125)
 
 class CommentSign(QGraphicsItem):
     """A small speech balloon with two lines of writing, in the colour of its annotation, beside the annotation's top
@@ -799,7 +809,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # táctil llega siempre, como gesto nativo: viewportEvent)
         self.viewport().grabGesture(Qt.GestureType.PinchGesture)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setBackgroundBrush(self.palette().dark())
+        self.setBackgroundBrush(backdrop(self.palette()))
         self.setAlignment(Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop)
         # (an OpenGL surface is drawn whole each time: partial updates of it cost more than they save)
         self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.FullViewportUpdate if self.gpu
@@ -1428,7 +1438,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
     def changeEvent(self, event):
         # El fondo detrás de las páginas sigue al tema (claro u oscuro), también si cambia con la ventana abierta
         if event.type() == QEvent.Type.PaletteChange:
-            self.setBackgroundBrush(self.palette().dark())
+            self.setBackgroundBrush(backdrop(self.palette()))
         super().changeEvent(event)
 
     # ----------------------------------------------------------------- rendering

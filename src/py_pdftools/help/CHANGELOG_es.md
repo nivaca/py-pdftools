@@ -4,6 +4,16 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- El espacio detrás de las páginas era azul claro (#98acd4) en una ventana con el
+  Qt de pip (una copia del código fuente, `pip install`, o el puente de Firefox
+  instalado desde una) junto a un tema oscuro de KDE: ese Qt no tiene el estilo de
+  KDE e inventa su propio color oscuro. Ahora un color oscuro que no es más oscuro
+  que el de la ventana deja el sitio al de la ventana, oscurecido.
+- La extensión de Firefox pide Firefox 140, el primero que entiende su declaración
+  de recogida de datos (addons.mozilla.org advertía con 128).
+
 ## 1.44.0 — 2026-12-02
 
 - La extensión de Firefox da la dirección del PDF a py-pdftools, cuya ventana lo

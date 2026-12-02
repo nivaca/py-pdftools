@@ -4,6 +4,16 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The space behind the pages was light blue (#98acd4) in a window run with Qt
+  from pip (a source copy, `pip install`, or the bridge of Firefox installed from
+  one) beside a dark KDE theme: that Qt has no KDE style and makes up its own dark
+  colour. Now a dark colour that isn't darker than the window gives way to the
+  window's colour, darkened.
+- The Firefox extension needs Firefox 140, the first that knows its declaration
+  of data collection (addons.mozilla.org warned about 128).
+
 ## 1.44.0 — 2026-12-02
 
 - The Firefox extension hands the address of the PDF to py-pdftools, whose window
