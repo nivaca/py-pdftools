@@ -1049,6 +1049,55 @@ class _Targets:
         self.doc = doc
         self._pages: dict[int, int] | None = None  # (the object of each page -> its number)
         self._names: dict | None = None  # (the named destinations)
+        self._raw = None  # (the document for MuPDF's own calls, and the names they use: see link)
+        self._found: dict[str, int | None] = {}  # (a named destination looked up already -> its page)
+
+    # Cada enlace leído con las funciones de MuPDF: su diccionario una sola vez, y cada destino con nombre buscado
+    # en el árbol de nombres solo cuando un enlace lo usa (no todos de una vez). En el manual, de 771 enlaces, unas
+    # tres veces más rápido que con xref_get_key, y con el mismo resultado (comprobado en 3748 enlaces).
+    def link(self, xref: int) -> tuple[tuple[float, float, float, float], str]:
+        """The rectangle of the link XREF (in the PDF's space) and what it goes to, to show (see of). Raises if
+        MuPDF's own calls can't read it: then the slower way is used (see _others)."""
+        from pymupdf import mupdf
+
+        if self._raw is None:
+            names = {n: mupdf.pdf_new_name(n) for n in ("Rect", "A", "S", "URI", "D", "Dest")}
+            self._raw = (pymupdf._as_pdf_document(self.doc), names)
+        pdf, n = self._raw
+        obj = mupdf.pdf_load_object(pdf, xref)
+        box = mupdf.pdf_dict_get(obj, n["Rect"])
+        rect = tuple(mupdf.pdf_to_real(mupdf.pdf_array_get(box, i)) for i in range(4))
+        action = mupdf.pdf_dict_get(obj, n["A"])
+        if mupdf.pdf_is_dict(action):
+            kind = mupdf.pdf_to_name(mupdf.pdf_dict_get(action, n["S"]))
+            if kind == "URI":
+                return rect, mupdf.pdf_to_text_string(mupdf.pdf_dict_get(action, n["URI"]))
+            page = self._page(mupdf.pdf_dict_get(action, n["D"])) if kind == "GoTo" else None
+        else:  # (no action: the link has its destination itself, /Dest)
+            page = self._page(mupdf.pdf_dict_get(obj, n["Dest"]))
+        return rect, tr("Page {page}", page=page + 1) if page is not None else ""
+
+    def _page(self, dest, depth: int = 0) -> int | None:
+        """The page (0-based) of the destination DEST (an object of MuPDF): an array, a dictionary with /D, or a
+        name or a string looked up in the document's names."""
+        from pymupdf import mupdf
+
+        if depth > 3 or dest is None:
+            return None
+        if mupdf.pdf_is_dict(dest):
+            return self._page(mupdf.pdf_dict_get(dest, self._raw[1]["D"]), depth + 1)
+        if mupdf.pdf_is_array(dest):  # [12 0 R /XYZ 72 720 0]: the page is an object, not a number
+            first = mupdf.pdf_array_get(dest, 0)
+            if not mupdf.pdf_is_indirect(first):
+                return None
+            number = mupdf.pdf_lookup_page_number(self._raw[0], first)
+            return number if number >= 0 else None
+        if mupdf.pdf_is_name(dest) or mupdf.pdf_is_string(dest):
+            key = mupdf.pdf_to_name(dest) if mupdf.pdf_is_name(dest) else mupdf.pdf_to_text_string(dest)
+            if key not in self._found:
+                self._found[key] = self._page(mupdf.pdf_lookup_dest(self._raw[0], dest), depth + 1)
+            return self._found[key]
+        return None
 
     def page_of(self, xref: int) -> int | None:
         """The number (0-based) of the page of the object XREF, if it is one."""
@@ -1113,10 +1162,14 @@ def _others(doc: pymupdf.Document, page: pymupdf.Page, items: list | None = None
             if kind == pymupdf.PDF_ANNOT_LINK:
                 if shown is None:
                     shown = page.transformation_matrix * page.rotation_matrix
-                x0, y0, x1, y1 = (float(v) for v in doc.xref_get_key(xref, "Rect")[1].strip("[]").split())
+                try:
+                    (x0, y0, x1, y1), goes = targets.link(xref)
+                except Exception:  # (lo que las funciones de MuPDF no leen: por xref_get_key, como antes)
+                    x0, y0, x1, y1 = (float(v) for v in doc.xref_get_key(xref, "Rect")[1].strip("[]").split())
+                    goes = targets.of(xref)
                 r = (pymupdf.Rect(x0, y0, x1, y1) * shown).normalize()
                 out.append(Annotation(OTHER, page.number, (_r(r.x0), _r(r.y0), _r(r.x1), _r(r.y1)), "#808080",
-                                      contents=targets.of(xref), locked=True, other="Link", xref=xref))
+                                      contents=goes, locked=True, other="Link", xref=xref))
                 continue
             other = doc.xref_get_key(xref, "Subtype")[1].lstrip("/")
             annot = page.load_annot(xref)

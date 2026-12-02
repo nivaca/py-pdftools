@@ -4,6 +4,12 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- A document with many links opens sooner: the links are read with MuPDF's own
+  calls, and only the named destinations they use are looked up (the manual,
+  with 771 links, read its annotations in 20 ms instead of 45).
+
 ## 1.42.2 — 2026-12-01
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.

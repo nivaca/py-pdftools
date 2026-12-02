@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and fifty-four stages.
+I explain how it was made, in a hundred and fifty-five stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -4518,6 +4518,23 @@ GitHub instead. The same release found a fault in the script that makes
 the AppImage: it tries the AppImage once made, from another folder, and
 gave it the relative path of `--output`, which wasn't found there; it
 uses the full path now.
+
+155. The links, read faster
+---------------------------
+
+Opening the manual still spent some 45 ms reading its annotations, before
+anything was shown, and almost all of it went to its 771 links: each was
+read with three or four calls to PyMuPDF's xref_get_key, and the first link
+that used a named destination had every named destination of the document
+resolved in Python, 224 of them, 11 ms. The links are now read with MuPDF's
+own calls, through PyMuPDF's lower layer: the link's dictionary once, its
+rectangle and its action from there, and a named destination looked up in
+the document's name tree only when a link uses it, then remembered. The
+manual's annotations are read in 20 ms. That layer of PyMuPDF changes more
+between versions than the rest, so anything it fails to read is read the
+old way; before the change was kept, both ways read the 3,748 annotations
+of sixteen documents to the same results, and a test checks both on a
+document made with each kind of link.
 
 Testing
 -------
