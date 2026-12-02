@@ -18,7 +18,9 @@ Debian package, the RPM, the wheel and the source, are on
   mode in use; one of another mode says which, and choosing it switches to that mode
   and runs it there. The palette also opens and finds sooner: what each command is
   found by is made once, not at every key, and the list of settings is kept between
-  runs (its first opening took some 200 ms, now some 40).
+  runs (its first opening took some 200 ms, now some 30). It is also kept from one
+  opening to the next, and menus already filled are not filled again: it then opens
+  in some 5 ms. Escape closes it (the window's Escape, Deselect all, took the key).
 - File > Revert moved into File > This file, beside the other commands for the file.
 - Closing a window of tabs with its ✕ keeps all its documents to open again next
   time (Settings > General): only the last tab's was kept. Quit already kept them all.

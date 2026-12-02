@@ -96,3 +96,33 @@ def test_commands_of_every_mode(tmp_path, monkeypatch):
         assert palette.open_palette(w) is chosen and ran and w.mode == mode
     finally:
         w.close()
+
+
+def test_escape_closes_and_the_palette_is_kept(tmp_path, monkeypatch):
+    """Escape closes it (the window's own Escape, Deselect all, doesn't take it); the next opening shows the same
+    palette again, emptied."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from py_pdftools.gui import palette
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    w = MainWindow()
+    try:
+        seen = []
+
+        def escape(self):
+            self.box.setText("zoom")
+            seen.append(self)
+            self.show()
+            QTest.keyClick(self.box, Qt.Key.Key_Escape)
+            return self.result()
+
+        monkeypatch.setattr(palette.Palette, "exec", escape)
+        assert palette.open_palette(w) is None and not seen[0].isVisible()
+        assert palette.open_palette(w) is None and seen[1] is seen[0]
+        assert seen[0].box.text() == "zoom" and seen[0].list.count()  # (emptied at the opening, then typed)
+    finally:
+        w.close()

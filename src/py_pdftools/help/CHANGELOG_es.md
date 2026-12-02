@@ -19,7 +19,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   en uso; una de otro modo dice cuál, y elegirla pasa a ese modo y la ejecuta allí. La
   paleta también se abre y busca antes: lo que encuentra cada orden se prepara una
   vez, no a cada tecla, y la lista de los ajustes se guarda entre una vez y otra (su
-  primera apertura tardaba unos 200 ms; ahora, unos 40).
+  primera apertura tardaba unos 200 ms; ahora, unos 30). Además se guarda de una vez
+  a otra y no se vuelven a llenar los menús ya llenos: entonces se abre en unos 5 ms.
+  Escape la cierra (el Escape de la ventana, Deseleccionar todo, se llevaba la tecla).
 - Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
 - Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
   la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.

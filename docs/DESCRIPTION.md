@@ -4600,10 +4600,18 @@ kept in the cache, one file for each language, made again when the dialog's
 code or the translations change. The palette opens in some 40 ms the first
 time (200 before) and 15 after, and a key takes one or two.
 
+That was still slow in use. The palette was a new window at every
+opening, and every menu that fills itself when shown was filled again,
+"Save a copy" alone 12 ms; and the list made up to 400 rows at every key.
+Now each window keeps its palette and shows it again, a menu is filled
+only if it is empty, and the list shows the best 80. It opens in some
+5 ms after the first time. Escape did not close it: the window's own
+Escape, Deselect all, took the key first, so the palette now claims it.
+
 Testing
 -------
 
-The program has 1,348 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,349 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

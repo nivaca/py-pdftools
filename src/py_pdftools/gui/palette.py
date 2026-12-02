@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from ..core.interface import tr
 
 ACTION = Qt.ItemDataRole.UserRole
-SHOWN = 400  # (as many as the list shows: more would only slow it)
+SHOWN = 80  # (the best ones only: nobody reads further, and each row costs at every key)
 
 
 @functools.lru_cache(maxsize=8192)  # (each command's words, plain once: then each key typed only compares)
@@ -111,8 +111,10 @@ def commands(window, everything: bool = False, owners: dict[int, str] | None = N
             owners[id(act)] = owner
 
     def walk(menu: QMenu, path: list[str], owner: str | None):
-        # (un menú que se rellena al abrirse se rellena ahora, para que sus acciones estén)
-        menu.aboutToShow.emit()
+        # (un menú que se rellena al abrirse se rellena ahora, si está vacío: rellenar los ya llenos costaba
+        # hasta 12 ms cada uno, a cada apertura)
+        if menu.isEmpty():
+            menu.aboutToShow.emit()
         for act in menu.actions():
             if act.isSeparator() or id(act) in seen:
                 continue
@@ -277,16 +279,10 @@ class Palette(QDialog):
     def __init__(self, window):
         super().__init__(window, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         self.window = window
-        self.owners: dict[int, str] = {}  # (las órdenes de otro modo: {id: ese modo})
-        self.found = commands(window, everything=True, owners=self.owners)
-        # (los ajustes, solo al escribir algo: la lista de entrada sigue siendo la de las órdenes)
-        try:
-            self.settings = setting_commands(window, self)
-        except Exception:  # noqa: BLE001 (without them the palette still works)
-            self.settings = []
-        self.recent = recent_commands(window)
-        # Lo que encuentra cada orden, sin acentos ni mayúsculas, hecho una vez (no a cada tecla)
-        self.words = {id(a): _plain(words_of(window, p, a)) for p, a in self.found + self.settings}
+        self.owners: dict[int, str] = {}
+        self.found: list[tuple[str, QAction]] = []
+        self.settings: list[tuple[str, QAction]] = []
+        self.words: dict[tuple[int, str], str] = {}  # ((id, path): its words, plain), kept from one opening to the next
         self.chosen: QAction | None = None
         self.chosen_mode: str | None = None
         self.box = QLineEdit()
@@ -301,18 +297,41 @@ class Palette(QDialog):
         blank.fill(Qt.GlobalColor.transparent)
         self.blank = QIcon(blank)
         self.list.setAccessibleName(tr("Commands"))
-        self.list.itemActivated.connect(lambda item: self.run(item))
-        self.list.itemClicked.connect(lambda item: self.run(item))
+        # (métodos, no lambdas: la paleta vive con la ventana, y una lambda que la guarda falla al salir)
+        self.list.itemActivated.connect(self.run)
+        self.list.itemClicked.connect(self.run)
         lay = QVBoxLayout(self)
         lay.setContentsMargins(6, 6, 6, 6)
         lay.addWidget(self.box)
         lay.addWidget(self.list)
+        self.refresh()
+
+    def refresh(self):
+        """The commands as they are now (the mode, what can be used), the box emptied: at each opening. The words
+        of each command are made only the first time it is seen."""
+        window = self.window
+        self.owners = {}  # (las órdenes de otro modo: {id: ese modo})
+        self.found = commands(window, everything=True, owners=self.owners)
+        # (los ajustes, una vez: no cambian mientras la ventana vive)
+        if not self.settings:
+            try:
+                self.settings = setting_commands(window, self)
+            except Exception:  # noqa: BLE001 (without them the palette still works)
+                self.settings = []
+        self.recent = recent_commands(window)
+        for path, act in self.found + self.settings:
+            if (id(act), path) not in self.words:
+                self.words[(id(act), path)] = _plain(words_of(window, path, act))
+        self.chosen = self.chosen_mode = None
+        self.box.blockSignals(True)
+        self.box.clear()
+        self.box.blockSignals(False)
         self.fill("")
 
     def fill(self, query: str):
         self.list.clear()
         found = self.found + (self.settings if query.strip() else [])
-        hits = matching(found, query, lambda p, a: self.words[id(a)], self.recent, self.owners)[:SHOWN]
+        hits = matching(found, query, lambda p, a: self.words[(id(a), p)], self.recent, self.owners)[:SHOWN]
         # (sin redibujar a cada fila: la lista se muestra una vez llena)
         self.list.setUpdatesEnabled(False)
         for path, act in hits:
@@ -344,9 +363,16 @@ class Palette(QDialog):
         return act.text().replace("&", "") if act is not None else key
 
     def eventFilter(self, obj, event) -> bool:
+        # Escape es de la paleta: si no, el atajo de la ventana (Deseleccionar todo, Escape) se lo llevaba
+        if event.type() == QEvent.Type.ShortcutOverride and event.key() == Qt.Key.Key_Escape:
+            event.accept()
+            return True
         # Las flechas, Re Pág y Av Pág mueven la elección de la lista sin sacar el cursor de la casilla.
         if obj is self.box and event.type() == QEvent.Type.KeyPress:
             key = event.key()
+            if key == Qt.Key.Key_Escape:
+                self.reject()
+                return True
             if key in (Qt.Key.Key_Down, Qt.Key.Key_Up, Qt.Key.Key_PageDown, Qt.Key.Key_PageUp):
                 self.list.event(event)
                 return True
@@ -378,8 +404,14 @@ class Palette(QDialog):
 
 
 def open_palette(window) -> QAction | None:
-    """The palette, over WINDOW; the action chosen in it, run (and returned), or None."""
-    palette = Palette(window)
+    """The palette, over WINDOW; the action chosen in it, run (and returned), or None. One palette for each window,
+    shown again each time (making its window anew each time was most of the wait)."""
+    palette = window.__dict__.get("_palette")
+    if palette is None:
+        palette = window._palette = Palette(window)
+        palette.list.installEventFilter(palette)  # (Escape on the list too)
+    else:
+        palette.refresh()
     palette.place()
     palette.box.setFocus()
     if palette.exec() and palette.chosen is not None:
