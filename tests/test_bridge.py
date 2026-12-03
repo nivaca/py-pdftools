@@ -103,6 +103,21 @@ def test_the_window_command(pdf, monkeypatch, tmp_path):
     assert bridge.window_command(pdf) == [str(image), str(pdf)]
 
 
+@pytest.mark.skipif(os.name == "nt", reason="the launcher of Linux and macOS")
+def test_the_launcher_of_a_flatpak(tmp_path, monkeypatch):
+    """In a Flatpak, Firefox runs the launcher outside the box: it goes in with flatpak run, with its Python."""
+    from py_pdftools.core import programs
+
+    info = tmp_path / ".flatpak-info"
+    info.write_text("[Application]\n")
+    monkeypatch.setattr(programs, "FLATPAK_INFO", str(info))
+    monkeypatch.setattr(programs.sys, "platform", "linux")
+    monkeypatch.setenv("FLATPAK_ID", "io.github.nivaca.py-pdftools")
+    name, text = bridge._launcher_text()
+    assert name == "firefox-host"
+    assert 'exec flatpak run --command=python3 io.github.nivaca.py-pdftools -m py_pdftools.core.bridge "$@"' in text
+
+
 @pytest.mark.skipif(os.name == "nt", reason="the user's folders of Linux and macOS")
 def test_install_and_uninstall(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))

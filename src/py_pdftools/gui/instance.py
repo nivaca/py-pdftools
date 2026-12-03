@@ -35,6 +35,11 @@ def server_name() -> str:
     if os.environ.get("PY_PDFTOOLS_SOCKET"):
         return os.environ["PY_PDFTOOLS_SOCKET"]
     runtime = os.environ.get("XDG_RUNTIME_DIR")
+    # (in a Flatpak each instance has its own runtime folder: only app/ID is shared by all of them)
+    from ..core.programs import flatpak
+
+    if runtime and flatpak():
+        runtime = str(Path(runtime) / "app" / flatpak())
     if runtime and Path(runtime).is_dir() and len(str(Path(runtime) / "py-pdftools.socket")) <= MAX_PATH:
         return str(Path(runtime) / "py-pdftools.socket")
     try:

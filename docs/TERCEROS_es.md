@@ -224,5 +224,7 @@ Sirven para hacer py-pdftools, no los usa al ejecutarse.
 | [qpdf](https://github.com/qpdf/qpdf), las utilidades de [Poppler](https://poppler.freedesktop.org) | Apache-2.0; GPL-2.0-or-later | Comprobaciones en las pruebas |
 | [python-appimage](https://github.com/niess/python-appimage) | GPL-3.0 | El Python de la AppImage |
 | [appimagetool](https://github.com/AppImage/appimagetool), [type2-runtime](https://github.com/AppImage/type2-runtime) | MIT | Hacer la AppImage |
+| [Flatpak](https://flatpak.org), [flatpak-builder](https://github.com/flatpak/flatpak-builder) | LGPL-2.1-or-later | Hacer el Flatpak |
+| [Freedesktop SDK](https://freedesktop-sdk.io) (org.freedesktop.Platform 26.08) | MIT y las licencias de sus partes | El runtime bajo el Flatpak, con su Python |
 | RPM, rpmdevtools, Fedora Copr | GPL-2.0-or-later | El paquete de Fedora |
 | [Xvfb](https://www.x.org) | MIT | Una pantalla para las pruebas de la ventana |

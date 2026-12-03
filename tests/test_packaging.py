@@ -42,7 +42,7 @@ def test_desktop_file():
 
 def test_scripts_parse():
     assert subprocess.run(["bash", "-n", str(ROOT / "packaging/build-rpm.sh")]).returncode == 0
-    for tool in ("release.py", "bundle-appimage.py", "bundle-deb.py"):
+    for tool in ("release.py", "bundle-appimage.py", "bundle-deb.py", "bundle-flatpak.py"):
         compile((ROOT / "tools" / tool).read_text(), tool, "exec")
 
 
@@ -175,3 +175,38 @@ def test_keep_in_dist(tmp_path):
     names = sorted(p.name for p in dist.iterdir())
     assert names == sorted(["py-pdftools-0.0.1-1.fc45.noarch.rpm", Path(release.SDIST).name, Path(release.ZIP).name,
                             Path(release.XPI).name])
+
+
+def test_the_flatpak_starts_the_window_or_the_command_line(tmp_path):
+    """The command of the Flatpak does what the AppImage's AppRun does; its manifest names the files it installs."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("bundle_flatpak", ROOT / "tools" / "bundle-flatpak.py")
+    bundle = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(bundle)
+    # (un python3 de mentira, primero en el PATH: dice qué módulo se le pidió)
+    (tmp_path / "bin").mkdir()
+    fake = tmp_path / "bin" / "python3"
+    fake.write_text('#!/bin/bash\necho "$2"\n')
+    fake.chmod(0o755)
+    launcher = tmp_path / "py-pdftools-run"
+    launcher.write_text(bundle.LAUNCHER)
+    launcher.chmod(0o755)
+    book = tmp_path / "book.pdf"
+    book.write_bytes(b"%PDF-1.4\n")
+
+    def module(*args):
+        return subprocess.run([str(launcher), *args], capture_output=True, text=True, check=True,
+                              env={"PATH": f"{tmp_path / 'bin'}:/usr/bin:/bin"}).stdout.strip()
+
+    assert module() == module(str(book)) == module(f"{book}#page=3") == module("--background") == "py_pdftools.gui"
+    assert module("--firefox-host", "x") == "py_pdftools.core.bridge"
+    for command in ("impose", "combine", "ocr", "--help", "--version"):
+        assert module(command, "x") == "py_pdftools", command
+    # Manifest: the app id is the metainfo's, and every file it takes from the tree is there
+    made = bundle.manifest(tmp_path / "py_pdftools-0-py3-none-any.whl", launcher)
+    assert made["app-id"] == bundle.APP_ID and (ROOT / "packaging" / f"{bundle.APP_ID}.metainfo.xml").is_file()
+    assert f"<id>{bundle.APP_ID}</id>" in (ROOT / "packaging" / f"{bundle.APP_ID}.metainfo.xml").read_text()
+    for source in made["modules"][0]["sources"][1:]:
+        assert Path(source["path"]).exists(), source
+    assert made["command"] == "py-pdftools-run" and "--share=network" in made["finish-args"]

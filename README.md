@@ -120,6 +120,7 @@ on GitHub, with these files:
 
     py-pdftools-VERSION.zip                 the source, with the installers
     py-pdftools-VERSION-x86_64.AppImage     the AppImage (Linux)
+    py-pdftools-VERSION-x86_64.flatpak      the Flatpak (Linux)
     py-pdftools_VERSION-1_amd64.deb         the Debian and Ubuntu package
     py-pdftools-VERSION-1.fc45.noarch.rpm   the Fedora package, signed
     py_pdftools-VERSION.tar.gz              the source package, for Python
@@ -210,6 +211,20 @@ Qt and libraries, and runs with glibc 2.34 or later (Ubuntu 22.04, Debian
     $ ./py-pdftools-*-x86_64.AppImage [file.pdf]                 the window
     $ ./py-pdftools-*-x86_64.AppImage impose booklet book.pdf    a command
 
+**Flatpak (any Linux).** One file with the program, Qt and its libraries,
+on the Freedesktop runtime 26.08 (which has Python 3.14); Flatpak downloads
+the runtime from Flathub the first time, if it isn't there. A new version is
+installed in the same way, over the old one:
+
+    $ flatpak install --user py-pdftools-*-x86_64.flatpak
+    $ flatpak run io.github.nivaca.py-pdftools [file.pdf]                 the window
+    $ flatpak run io.github.nivaca.py-pdftools impose booklet book.pdf    a command
+
+In its box it reaches the home folder, removable drives, the network and
+the printers, but not the programs installed outside it (LaTeX, Pandoc,
+Tesseract, Ghostscript, Poppler, DjVuLibre, scanimage, ClamAV): what needs
+them works with the RPM, the .deb or the AppImage.
+
 **With the installers (Linux, macOS, Windows).** They need Python 3.14 or
 later. From the folder of the source:
 
@@ -284,7 +299,9 @@ AppImage, pip or the source, run once
 
     $ py-pdftools firefox-bridge install
 
-(`py-pdftools.AppImage firefox-bridge install` with the AppImage, and
+(`py-pdftools.AppImage firefox-bridge install` with the AppImage,
+`flatpak run io.github.nivaca.py-pdftools firefox-bridge install` with the
+Flatpak, and
 `firefox-bridge status` to see whether Firefox finds it). The bridge takes
 only the path of a file that really is a PDF, and scans it with ClamAV
 first if Settings > Documents asks for it. Firefox installed as a Snap or a
@@ -672,7 +689,7 @@ each with what to do, and a report that can be copied.
 Help > Check for updates asks GitHub for the latest release (only
 then: the program never asks by itself, and sends nothing about the user)
 and, if there is a newer one, says how to install it for the way this copy
-was installed (`dnf upgrade` for the RPM, the new `.deb` or AppImage, the
+was installed (`dnf upgrade` for the RPM, the new `.deb`, AppImage or Flatpak, the
 installers again, `git pull`, or the wheel with pip), with a button that
 opens the page of the release.
 

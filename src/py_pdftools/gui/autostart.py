@@ -24,8 +24,13 @@ def _windows() -> bool:
 
 
 def command() -> list[str]:
-    """What starts the window: the AppImage that runs now (if it is one), the command py-pdftools-gui, or this
-    Python with the module."""
+    """What starts the window: the Flatpak or the AppImage that runs now (if it is one), the command
+    py-pdftools-gui, or this Python with the module."""
+    from ..core.programs import flatpak, flatpak_run
+
+    # Desde la sesión, fuera de la caja: flatpak run
+    if flatpak():
+        return flatpak_run()
     if os.environ.get("APPIMAGE"):
         return [os.environ["APPIMAGE"]]
     found = shutil.which("py-pdftools-gui")

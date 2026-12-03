@@ -100,8 +100,24 @@ def test_installation_from_source(tmp_path, monkeypatch):
     assert updates.installation(tmp_path / "src" / "py_pdftools") == "source"
 
 
+def test_installation_in_a_flatpak(tmp_path, monkeypatch):
+    """In the box of a Flatpak (/.flatpak-info there, FLATPAK_ID set): 'flatpak', wherever the package is."""
+    from py_pdftools.core import programs
+
+    info = tmp_path / ".flatpak-info"
+    info.write_text("[Application]\n")
+    monkeypatch.setattr(programs, "FLATPAK_INFO", str(info))
+    monkeypatch.setattr(programs.sys, "platform", "linux")
+    monkeypatch.setenv("FLATPAK_ID", "io.github.nivaca.py-pdftools")
+    assert updates.installation(Path("/app/lib/python3.14/site-packages/py_pdftools")) == "flatpak"
+    assert "flatpak install --user py-pdftools-9.1.0-x86_64.flatpak" in updates.how_to_update("flatpak", "9.1.0")
+    # (sin el archivo, no es un Flatpak aunque la variable esté)
+    info.unlink()
+    assert updates.installation(Path("/usr/lib/python3.14/site-packages/py_pdftools")) == "rpm"
+
+
 def test_how_to_update_says_the_file():
-    for kind in ("deb", "appimage", "installer", "pip"):
+    for kind in ("deb", "appimage", "flatpak", "installer", "pip"):
         assert "9.1.0" in updates.how_to_update(kind, "9.1.0")
     assert "dnf upgrade" in updates.how_to_update("rpm", "9.1.0")
     assert "git pull" in updates.how_to_update("source", "9.1.0")

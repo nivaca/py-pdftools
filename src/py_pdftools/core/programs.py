@@ -95,6 +95,22 @@ def forget() -> None:
         pass
 
 
+# (Flatpak pone este archivo en cada caja, y FLATPAK_ID en el entorno)
+FLATPAK_INFO = "/.flatpak-info"
+
+
+def flatpak() -> str:
+    """The id of the Flatpak this program runs in ('' outside one)."""
+    if sys.platform.startswith("linux") and os.path.isfile(FLATPAK_INFO):
+        return os.environ.get("FLATPAK_ID", "")
+    return ""
+
+
+def flatpak_run(command: str = "") -> list[str]:
+    """How the host starts this Flatpak: flatpak run, with another of its commands if COMMAND is given."""
+    return ["flatpak", "run"] + ([f"--command={command}"] if command else []) + [flatpak()]
+
+
 def python() -> list[str]:
     """This Python, with the options it was started with that keep other packages out: the RPM runs python3 -sP,
     and a Python started from it without -s also reads ~/.local, where a PySide6 from pip --user may be (a

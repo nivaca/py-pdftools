@@ -4,6 +4,21 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Cada versión publicada trae también un Flatpak,
+  `py-pdftools-VERSIÓN-x86_64.flatpak`: un solo archivo, que se instala con
+  `flatpak install --user`, sobre el runtime de Freedesktop 26.08 (Flatpak lo
+  baja de Flathub si no está), y se abre con `flatpak run
+  io.github.nivaca.py-pdftools`, la ventana o, con una orden, la línea de
+  comandos. Desde su caja no llega a los programas instalados fuera de ella
+  (LaTeX, Pandoc, Tesseract, Ghostscript...).
+- En el Flatpak, Buscar actualizaciones dice cómo instalar el nuevo; el
+  arranque con la sesión y el puente de la extensión de Firefox pasan por
+  `flatpak run`; y sus ventanas comparten una sola instancia, como en lo demás.
+- El icono del programa en SVG empieza por el dibujo, no por un comentario,
+  que hacía que las herramientas de AppStream lo tomaran por otra cosa.
+
 ## 1.46.0 — 2026-12-02
 
 - La página de opciones de la extensión de Firefox tiene una lista de sitios que

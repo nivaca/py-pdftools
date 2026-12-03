@@ -234,6 +234,16 @@ def test_start_with_the_session(app, tmp_path, monkeypatch):
         autostart.enable(False)
         assert not path.exists()
     if sys.platform.startswith("linux"):
+        # (en un Flatpak, la sesión lo arranca con flatpak run)
+        from py_pdftools.core import programs
+
+        info = tmp_path / ".flatpak-info"
+        info.write_text("[Application]\n")
+        monkeypatch.setattr(programs, "FLATPAK_INFO", str(info))
+        monkeypatch.setenv("FLATPAK_ID", "io.github.nivaca.py-pdftools")
+        assert "Exec=flatpak run io.github.nivaca.py-pdftools --background" in autostart.enable(True).read_text()
+        autostart.enable(False)
+        monkeypatch.setattr(programs, "FLATPAK_INFO", str(tmp_path / "none"))
         monkeypatch.setenv("APPIMAGE", "/opt/My Apps/py-pdftools.AppImage")
         assert "Exec='/opt/My Apps/py-pdftools.AppImage' --background" in autostart.enable(True).read_text()
         autostart.enable(False)

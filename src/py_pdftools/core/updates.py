@@ -68,10 +68,15 @@ def latest(timeout: float = 15) -> Release:
 
 
 def installation(package: Path | None = None) -> str:
-    """How the copy running was installed: 'appimage', 'deb', 'rpm', 'installer' (install/install.sh or
+    """How the copy running was installed: 'flatpak', 'appimage', 'deb', 'rpm', 'installer' (install/install.sh or
     install.bat), 'source' (a clone run with uv) or 'pip'. PACKAGE: the folder of py_pdftools (this one)."""
+    from .programs import flatpak
+
     package = (package or Path(__file__).resolve().parent.parent).resolve()
     text = package.as_posix()
+    # (dentro de la caja de un Flatpak, el programa está en /app)
+    if flatpak():
+        return "flatpak"
     # El .deb lleva los archivos de la AppImage en /opt/py-pdftools: se mira antes que la AppImage.
     if text.startswith("/opt/py-pdftools/"):
         return "deb"
@@ -95,6 +100,9 @@ def how_to_update(kind: str, version: str) -> str:
     if kind == "deb":
         return tr("Download its package (py-pdftools_{version}-1_amd64.deb) from the page of the release, and "
                   "install it: sudo apt install ./py-pdftools_{version}-1_amd64.deb", version=version)
+    if kind == "flatpak":
+        return tr("Download its Flatpak (py-pdftools-{version}-x86_64.flatpak) from the page of the release, and "
+                  "install it: flatpak install --user py-pdftools-{version}-x86_64.flatpak", version=version)
     if kind == "appimage":
         return tr("Download its AppImage (py-pdftools-{version}-x86_64.AppImage) from the page of the release, "
                   "make it executable, and use it in place of this one", version=version)

@@ -203,6 +203,8 @@ page), with these files:
 \begin{itemize}
 \item \texttt{py-pdftools-VERSION-x86\_64.AppImage}: the AppImage, for any
   Linux;
+\item \texttt{py-pdftools-VERSION-x86\_64.flatpak}: the Flatpak, for any
+  Linux;
 \item \texttt{py-pdftools\_VERSION-1\_amd64.deb}: the package for Debian and
   Ubuntu;
 \item \texttt{py-pdftools-VERSION-1.fc45.noarch.rpm}: the Fedora package,
@@ -317,6 +319,27 @@ $ chmod +x py-pdftools-*-x86_64.AppImage
 $ ./py-pdftools-*-x86_64.AppImage book.pdf
 $ ./py-pdftools-*-x86_64.AppImage impose booklet book.pdf
 \end{verbatim}
+
+\subsection{The Flatpak}
+
+\index{flatpak@Flatpak}\index{command line}%
+The Flatpak is one file with the program, Qt and its libraries, pyHanko
+among them, on the Freedesktop runtime 26.08, which has Python 3.14;
+Flatpak downloads the runtime from Flathub the first time, if it isn't
+there. A new version is installed in the same way, over the old one. With
+a command after its name, it works as the command line:
+
+\begin{verbatim}
+$ flatpak install --user py-pdftools-*-x86_64.flatpak
+$ flatpak run io.github.nivaca.py-pdftools book.pdf
+$ flatpak run io.github.nivaca.py-pdftools impose booklet book.pdf
+\end{verbatim}
+
+\noindent In its box it reaches the home folder, removable drives, the
+network and the printers, but not the programs installed outside it
+(LaTeX, Pandoc, Tesseract, Ghostscript, Poppler, DjVuLibre,
+\texttt{scanimage}, ClamAV): what needs them works with the RPM, the
+\texttt{.deb} or the AppImage.
 
 \subsection{The installers (Linux, macOS, Windows)}
 \label{sec:installers}
@@ -486,7 +509,8 @@ RPM and the \texttt{.deb} install it for everyone. With the AppImage, pip
 or the source, it is installed for one user with
 \texttt{py-pdftools firefox-bridge install} (with the AppImage,
 \texttt{py-pdftools.AppImage firefox-bridge install}, again if the
-AppImage is moved); \texttt{firefox-bridge status} says where Firefox
+AppImage is moved; with the Flatpak, \texttt{flatpak run
+io.github.nivaca.py-pdftools firefox-bridge install}); \texttt{firefox-bridge status} says where Firefox
 finds it, and \texttt{firefox-bridge uninstall} takes it away. The bridge
 takes only the path of a file whose first bytes are those of a PDF, never
 anything else, and, if \menu{Settings\then Documents} asks for it, scans
@@ -3036,8 +3060,8 @@ version of py-pdftools. It asks only then: the program never does it by
 itself, and the question carries nothing about you or your computer. If
 there is a newer version, it says how to install it, which depends on how
 this copy was installed: with the package of Fedora, \texttt{sudo dnf
-upgrade py-pdftools}; with the package of Debian or Ubuntu, or the
-AppImage, the new one, downloaded from the page of the release; with the
+upgrade py-pdftools}; with the package of Debian or Ubuntu, the
+AppImage or the Flatpak, the new one, downloaded from the page of the release; with the
 installers, the source of the new version, and its installer run again;
 from a clone of the source, \texttt{git pull}. \menu{Open the page of the
 release} opens that page in the browser, with every file of the version.

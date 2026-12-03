@@ -204,6 +204,8 @@ página), con estos archivos:
 \begin{itemize}
 \item \texttt{py-pdftools-VERSIÓN-x86\_64.AppImage}: la AppImage, para
   cualquier Linux;
+\item \texttt{py-pdftools-VERSIÓN-x86\_64.flatpak}: el Flatpak, para
+  cualquier Linux;
 \item \texttt{py-pdftools\_VERSIÓN-1\_amd64.deb}: el paquete para Debian y
   Ubuntu;
 \item \texttt{py-pdftools-VERSIÓN-1.fc45.noarch.rpm}: el paquete de
@@ -321,6 +323,27 @@ $ chmod +x py-pdftools-*-x86_64.AppImage
 $ ./py-pdftools-*-x86_64.AppImage libro.pdf
 $ ./py-pdftools-*-x86_64.AppImage impose booklet libro.pdf
 \end{verbatim}
+
+\subsection{El Flatpak}
+
+\index{flatpak@Flatpak}\index{linea de comandos@línea de comandos}%
+El Flatpak es un solo archivo con el programa, Qt y sus bibliotecas,
+pyHanko entre ellas, sobre el runtime de Freedesktop 26.08, que trae
+Python 3.14; Flatpak baja el runtime de Flathub la primera vez, si no
+está. Una versión nueva se instala del mismo modo, sobre la anterior. Con
+una orden tras su nombre, funciona como la línea de comandos:
+
+\begin{verbatim}
+$ flatpak install --user py-pdftools-*-x86_64.flatpak
+$ flatpak run io.github.nivaca.py-pdftools libro.pdf
+$ flatpak run io.github.nivaca.py-pdftools impose booklet libro.pdf
+\end{verbatim}
+
+\noindent Desde su caja llega a la carpeta personal, a las unidades
+extraíbles, a la red y a las impresoras, pero no a los programas
+instalados fuera de ella (LaTeX, Pandoc, Tesseract, Ghostscript, Poppler,
+DjVuLibre, \texttt{scanimage}, ClamAV): lo que los necesita funciona con
+el RPM, el \texttt{.deb} o la AppImage.
 
 \subsection{Los instaladores (Linux, macOS, Windows)}
 \label{sec:installers}
@@ -498,7 +521,9 @@ Necesita el puente, el pequeño programa al que Firefox da los archivos. El
 RPM y el \texttt{.deb} lo instalan para todos. Con la AppImage, pip o el
 código fuente, se instala para un usuario con \texttt{py-pdftools
 firefox-bridge install} (con la AppImage, \texttt{py-pdftools.AppImage
-firefox-bridge install}, otra vez si la AppImage se mueve);
+firefox-bridge install}, otra vez si la AppImage se mueve; con el
+Flatpak, \texttt{flatpak run io.github.nivaca.py-pdftools firefox-bridge
+install});
 \texttt{firefox-bridge status} dice dónde lo halla Firefox, y
 \texttt{firefox-bridge uninstall} lo quita. El puente solo acepta la ruta
 de un archivo cuyos primeros bytes sean los de un PDF, nunca otra cosa, y,
@@ -3204,8 +3229,8 @@ idioma de la interfaz.
 lo hace por sí solo, y la pregunta no lleva nada de usted ni de su
 computador. Si hay una versión más nueva, dice cómo instalarla, lo que
 depende de cómo se instaló esta copia: con el paquete de Fedora,
-\texttt{sudo dnf upgrade py-pdftools}; con el paquete de Debian o Ubuntu, o
-la AppImage, el nuevo, descargado de la página de la versión; con los
+\texttt{sudo dnf upgrade py-pdftools}; con el paquete de Debian o Ubuntu,
+la AppImage o el Flatpak, el nuevo, descargado de la página de la versión; con los
 instaladores, el código fuente de la versión nueva, y su instalador
 ejecutado otra vez; desde una copia clonada del código, \texttt{git pull}.
 \menu{Abrir la página de la versión} abre esa página en el navegador, con

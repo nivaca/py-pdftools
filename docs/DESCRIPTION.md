@@ -4779,10 +4779,41 @@ list changes. The menu item and the button are asked for one PDF at a
 time, so they still send it to py-pdftools. A test runs the matching with
 node, with names that must match and names that only look alike.
 
+166. A Flatpak
+--------------
+
+I wanted a Flatpak beside the AppImage. Flatpak puts a program on a runtime, and the
+Freedesktop runtime 26.08 is the first with Python 3.14 (25.08 has 3.13),
+so the package needs no Python of its own: `tools/bundle-flatpak.py`
+writes the manifest from the version and the wheel just made, and
+flatpak-builder installs the wheel and its dependencies from PyPI into
+`/app`, leaves out the parts of PySide6 the program doesn't use, as the
+AppImage does, and makes one file, a bundle, which knows where to find
+its runtime on Flathub. Flathub itself builds without the network, so
+this is a bundle of my own, signed and published with the rest, not a
+program of Flathub's catalogue.
+
+Three things stopped the first builds. The icons went one folder too
+high. The metadata named the old names of the desktop file and the icon,
+which the Flatpak takes from its id. And AppStream's tools could not read
+the icon in SVG, because a comment came before the picture: the comment
+is now inside it, which is right for the RPM too. The bundle was then
+installed in a separate Flatpak installation, which fetched the runtime
+from Flathub, and its command line and its window were tried there.
+
+Inside its box the program has to know where it runs: the update check
+says how to install a new Flatpak, starting with the session goes
+through `flatpak run`, the Firefox bridge enters the box the same way,
+and the socket that keeps one instance lives in the folder the box
+shares with the other instances of the same program, since each one has
+a runtime folder of its own. Programs installed outside the box, such as
+LaTeX, Tesseract or Ghostscript, are out of its reach; I left them so
+rather than open the box to the whole system.
+
 Testing
 -------
 
-The program has 1,371 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,374 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

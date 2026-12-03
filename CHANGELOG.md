@@ -4,6 +4,20 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Each release has a Flatpak too, `py-pdftools-VERSION-x86_64.flatpak`: one
+  file, installed with `flatpak install --user`, on the Freedesktop runtime
+  26.08 (Flatpak downloads it from Flathub if it isn't there), and run with
+  `flatpak run io.github.nivaca.py-pdftools`, the window or, with a command,
+  the command line. In its box it doesn't reach the programs installed outside
+  it (LaTeX, Pandoc, Tesseract, Ghostscript...).
+- In the Flatpak, Check for updates says how to install the new one; starting
+  with the session and the bridge of the Firefox extension go through
+  `flatpak run`; and its windows share one instance, as elsewhere.
+- The program's icon in SVG begins with the picture, not with a comment, which
+  made AppStream's tools take it for something else.
+
 ## 1.46.0 — 2026-12-02
 
 - The options page of the Firefox extension has a list of sites always left to

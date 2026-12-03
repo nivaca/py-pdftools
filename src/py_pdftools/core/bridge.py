@@ -211,6 +211,12 @@ def _launcher_text() -> tuple[str, str]:
     appimage = os.environ.get("APPIMAGE")
     if os.name == "nt":
         return "firefox-host.bat", f'@echo off\r\n"{sys.executable}" -m py_pdftools.core.bridge %*\r\n'
+    from .programs import flatpak, flatpak_run
+
+    if flatpak():
+        # Firefox lo corre fuera de la caja: entra con flatpak run, con el Python del Flatpak
+        command = " ".join(flatpak_run("python3"))
+        return "firefox-host", f'#!/bin/sh\nexec {command} -m py_pdftools.core.bridge "$@"\n'
     if appimage:
         # (la AppImage se monta en otra carpeta cada vez: se nombra el archivo, no la carpeta)
         return "firefox-host", f'#!/bin/sh\nexec "{appimage}" --firefox-host "$@"\n'

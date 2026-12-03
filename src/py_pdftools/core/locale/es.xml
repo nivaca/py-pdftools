@@ -19556,4 +19556,8 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Standards it claims</en>
     <tr>Normas que declara</tr>
   </text>
+  <text>
+    <en>Download its Flatpak (py-pdftools-{version}-x86_64.flatpak) from the page of the release, and install it: flatpak install --user py-pdftools-{version}-x86_64.flatpak</en>
+    <tr>Descargue su Flatpak (py-pdftools-{version}-x86_64.flatpak) de la página de la versión, e instálelo: flatpak install --user py-pdftools-{version}-x86_64.flatpak</tr>
+  </text>
 </interface>
