@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.47.0 — 2026-12-03
 
 - Cada versión publicada trae también un Flatpak,
   `py-pdftools-VERSIÓN-x86_64.flatpak`: un solo archivo, que se instala con
