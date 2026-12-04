@@ -253,7 +253,18 @@ def test_the_insert_mark_snaps_to_the_letters(window):
     mouse(w, QEvent.Type.MouseButtonRelease, 0, point)
     a = w.annotations[-1]
     assert a.kind == "caret" and abs((a.rect[0] + a.rect[2]) / 2 - edge) < 0.05
-    assert abs((a.rect[1] + a.rect[3]) / 2 - bottom) < 0.05
+    # (its tip, the top of its box, on the baseline of the line: the origin of its letters)
+    base = 100  # (the second line of the page, written at y = 60 + 40)
+    assert abs(a.rect[1] - base) < 0.05 and a.rect[1] < bottom
+    # (and it stays there: neither dragged nor moved with the arrows)
+    index = len(w.annotations) - 1
+    w.set_tool("select")
+    w.pick([index], False)
+    tip = QPointF((a.rect[0] + a.rect[2]) / 2, a.rect[1] + 10)
+    drag(w, 0, tip, 0, tip + QPointF(30, 20))
+    w.nudge(5, 5)
+    assert w.annotations[index].rect == a.rect
+    w.set_tool("caret")
     mouse(w, QEvent.Type.MouseButtonPress, 0, QPointF(300, 250))
     mouse(w, QEvent.Type.MouseButtonRelease, 0, QPointF(300, 250))
     assert abs((w.annotations[-1].rect[0] + w.annotations[-1].rect[2]) / 2 - 300) < 0.05

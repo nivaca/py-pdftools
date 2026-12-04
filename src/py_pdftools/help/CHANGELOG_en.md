@@ -32,6 +32,10 @@ Debian package, the RPM, the wheel and the source, are on
   selected. The insert-text mark of a replacement goes to the new end.
 - A click of Insert text on text puts its mark at the edge between letters
   nearest to the click, at the foot of the line.
+- The insert-text mark (of Insert text, Replace text, and the menu of the
+  text selected) has its tip exactly on the baseline of the line, at the
+  edge between letters, and it can't be dragged or moved with the arrows,
+  as the marks over text can't.
 
 ## 1.47.0 — 2026-12-03
 

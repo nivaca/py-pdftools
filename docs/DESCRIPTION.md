@@ -4898,6 +4898,17 @@ the line; here it goes to the edge between letters nearest to the click
 page not turned and in text written from left to right; away from the text,
 it stays where it was clicked.
 
+Looked at closely, the mark was still off: centred on the bottom of the
+word's box, which goes down to the descenders, its tip sat inside the line
+and its foot below it. A caret is drawn with its tip at the middle of the
+top of its box (MuPDF draws it so, and so does the window), so that top now
+goes on the baseline itself, the origin of the letters, which their reading
+keeps for each word; the mark hangs below the line and points up between the
+two letters. The marks of Replace text and of the menu of the text selected
+go the same way, after the last letter. And an insert-text mark, like the
+marks over text, no longer moves with the mouse or the arrows: it belongs to
+its place in the text.
+
 Testing
 -------
 

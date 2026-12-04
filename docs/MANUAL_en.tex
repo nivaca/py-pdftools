@@ -1525,7 +1525,7 @@ Area highlight & \key{Shift+H} & Highlights a region: a picture, a table, a scan
 Underline & \key{U} & Underlines the text dragged over.\\
 Strikethrough & \key{S} & Strikes out the text dragged over.\\
 Squiggly underline & \key{Q} & Underlines it with a wavy line.\\
-Insert text & \key{I} & Marks where text should be inserted, and writes it; on text, the mark goes to the edge between letters nearest to the click, at the foot of the line.\\
+Insert text & \key{I} & Marks where text should be inserted, and writes it; on text, the tip of the mark goes to the edge between letters nearest to the click, exactly on the line the letters stand on; it stays there.\\
 Replace text & \key{Shift+I} & Strikes out the text dragged over and writes the new one at its end.\\
 Note & \key{N} & A note, shown as an icon, with its text in the panel; dragged, the box is its pop-up window.\\
 Text box & \key{T} & A box with text, dragged or clicked.\\
@@ -1575,7 +1575,10 @@ status stay, and it is one step to undo; \key{Escape} leaves it as it was.
 With the mark selected and text selected too, the right click on the text
 offers the same (\menu{Mark it with the annotation selected, instead of
 its text}). The text must be on the mark's own page. The strikeout of a
-replacement takes its insert-text mark to its new end. The text of the mark, in the
+replacement takes its insert-text mark to its new end. An insert-text
+mark, like the marks over text, can't be dragged or moved with the arrows:
+it belongs to the place in the text it points at (to put it elsewhere,
+delete it and click again). The text of the mark, in the
 panel and when copied, is then only the letters marked.
 
 \index{tools!hand@Hand}\index{annotations}\index{annotations!stamp}\index{annotations!check mark}\index{signature, handwritten}\index{tools!properties}%

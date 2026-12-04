@@ -3432,11 +3432,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         group = uuid.uuid4().hex[:12]
         struck = dataclasses.replace(self.new_annotation("strikeout", page, annots.union(rects), quads=tuple(rects)),
                                      intent="StrikeOutTextEdit", group=group)
-        # La marca de inserción va al final de la última línea tachada, centrada en su borde inferior.
-        x, bottom = rects[-1][2], rects[-1][3]
-        w, h = annots.CARET_SIZE
-        caret = dataclasses.replace(self.new_annotation("caret", page, (x - w / 2, bottom - h / 2, x + w / 2,
-                                                                         bottom + h / 2)),
+        caret = dataclasses.replace(self.new_annotation("caret", page, self._caret_after(page, rects)),
                                     intent="Replace", group=group, contents=text or "")
         self._replacing = struck
         if text is None:
@@ -3554,8 +3550,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.change(annotations, [])
 
     def _movable(self) -> list[int]:
-        # Las marcas sobre texto no se mueven: van atadas a las letras que marcan.
-        return [i for i in self.selected if self.annotations[i].kind not in MARKUP and not self.annotations[i].locked]
+        # Las marcas sobre texto (y las de inserción) no se mueven: van atadas a las letras que marcan.
+        return [i for i in self.selected if self.annotations[i].kind not in annots.ON_TEXT
+                and not self.annotations[i].locked]
 
     def nudge(self, dx: float, dy: float):
         """The selected annotations moved by (DX, DY) points, kept on their pages."""
@@ -3854,7 +3851,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         for a in _CLIPBOARD:
             # On the same page, copies go 10 points apart so as not to hide the originals; marks on text stay put.
             shift = (10.0 if a.page == self.page else 0.0) if offset is None else offset
-            if a.kind in MARKUP:
+            if a.kind in annots.ON_TEXT:
                 shift = 0.0
             # (copies of a group make a group of their own)
             group = renamed.setdefault(a.group, uuid.uuid4().hex[:12]) if a.group else ""
@@ -4928,11 +4925,21 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             return False
         page, rects = chosen
         self.canvas.clear_text_selection()
-        # Centrada en el borde inferior de la última línea, al final, como la de un reemplazo
-        x, bottom = rects[-1][2], rects[-1][3]
-        w, h = annots.CARET_SIZE
-        self.add_drawn(self.new_annotation("caret", page, (x - w / 2, bottom - h / 2, x + w / 2, bottom + h / 2)))
+        self.add_drawn(self.new_annotation("caret", page, self._caret_after(page, rects)))
         return True
+
+    def _caret_after(self, page: int, rects: list[Rect]) -> Rect:
+        """The rectangle of an insert-text mark at the end of the lines RECTS of PAGE: its tip on the baseline,
+        after the last letter (see canvas._caret_spot); where that can't be told, centred on the bottom edge."""
+        from PySide6.QtCore import QPointF
+
+        x0, y0, x1, y1 = rects[-1]
+        w, h = annots.CARET_SIZE
+        spot = self.canvas._caret_spot(page, QPointF(x1 - 0.2, (y0 + y1) / 2))
+        if spot is not None:
+            x, top = spot
+            return round(x - w / 2, 2), round(top, 2), round(x + w / 2, 2), round(top + h, 2)
+        return x1 - w / 2, y1 - h / 2, x1 + w / 2, y1 + h / 2
 
     def remark(self, index: int, page: int, rects: list[Rect]) -> bool:
         """The mark over text at INDEX, made to cover the lines RECTS of PAGE instead (its own page), its colour,
@@ -4947,13 +4954,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         annotations = list(self.annotations)
         annotations[index] = dataclasses.replace(a, rect=annots.union(rects), quads=tuple(rects))
         if a.group and a.intent == "StrikeOutTextEdit":
-            # (la marca de inserción del mismo grupo, centrada otra vez en el final de la última línea)
-            x, bottom = rects[-1][2], rects[-1][3]
+            # (la marca de inserción del mismo grupo, otra vez al final de la última línea)
             for j, b in enumerate(annotations):
                 if j != index and b.group == a.group and b.kind == "caret" and not b.locked:
-                    w, h = b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]
-                    annotations[j] = dataclasses.replace(b, rect=(round(x - w / 2, 2), round(bottom - h / 2, 2),
-                                                                  round(x + w / 2, 2), round(bottom + h / 2, 2)))
+                    annotations[j] = dataclasses.replace(b, rect=self._caret_after(page, rects))
         self.change(annotations, [index])
         return True
 

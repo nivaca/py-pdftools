@@ -62,6 +62,13 @@ class TextSelectMixin:
         turn = self.doc[number].rotation_matrix
         return [tuple((pymupdf.Rect(r) * turn).normalize()) for r in found[1]]
 
+    def baseline(self, number: int, index: int) -> float | None:
+        """The height of the baseline of the word INDEX of page NUMBER (on a page not turned); None if unknown."""
+        words = self.word_texts(number)
+        if self.doc is None or self.doc[number].rotation or self.word_letters(number, index) is None:
+            return None
+        return self._letters[number][1][word_key(*words[index][:4])][2]
+
     def letter_edge(self, number: int, index: int, point: QPointF) -> int | None:
         """The edge between letters of the word INDEX of page NUMBER nearest to POINT (0: before its first
         letter); None if its letters can't be told."""

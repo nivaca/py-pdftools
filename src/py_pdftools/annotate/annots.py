@@ -78,6 +78,7 @@ NAMES = {"highlight": N_("Highlight"), "underline": N_("Underline"), "strikeout"
          "marker": N_("Freehand highlight"), "stamp": N_("Stamp"), "redact": N_("Redaction box")}
 MARKUP = ("highlight", "underline", "strikeout", "squiggly")  # (over text: neither moved nor resized)
 FIXED = ("note", "caret")  # (of a size of their own: moved, not resized)
+ON_TEXT = MARKUP + ("caret",)  # (tied to the letters they mark: neither moved nor resized)
 TEXTUAL = ("freetext", "callout")  # (with a font)
 FILLED = ("freetext", "callout", "area", "rect", "ellipse", "polygon", "cloud")  # (those with a fill)
 STROKED = ("freetext", "callout", "rect", "ellipse", "polygon", "cloud", "line", "arrow", "polyline", "ink",
@@ -1804,7 +1805,7 @@ def page_letters(page: pymupdf.Page) -> list[tuple[Rect, str]]:
     """The letters of the words of PAGE, each with its rectangle as the page is shown, in the file's order."""
     turn = page.rotation_matrix
     out = []
-    for text, boxes in pdfdoc.word_letters(page).values():
+    for text, boxes, _base in pdfdoc.word_letters(page).values():
         for letter, box in zip(text, boxes):
             r = (pymupdf.Rect(box) * turn).normalize()
             out.append(((r.x0, r.y0, r.x1, r.y1), letter))

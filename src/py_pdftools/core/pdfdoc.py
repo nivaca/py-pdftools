@@ -118,9 +118,9 @@ def word_key(x0: float, y0: float, x1: float, y1: float) -> Rect:
     return round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)
 
 
-def word_letters(page: pymupdf.Page) -> dict[Rect, tuple[str, list[Rect]]]:
+def word_letters(page: pymupdf.Page) -> dict[Rect, tuple[str, list[Rect], float]]:
     """The letters of the words of PAGE: {the key of a word (word_key): (its text, the rectangles of its
-    letters, in order, as the file has them)}. The words are cut as get_text('words') cuts them (at the
+    letters, in order, as the file has them, and the height of its baseline, that of its first letter)}. The words are cut as get_text('words') cuts them (at the
     spaces of a line, with the same flags), and a word's rectangle is the union of its letters'; so each
     word of get_text('words') finds its own here (where one doesn't, or its text differs, it is marked
     whole)."""
@@ -131,7 +131,8 @@ def word_letters(page: pymupdf.Page) -> dict[Rect, tuple[str, list[Rect]]]:
         r = pymupdf.Rect(chars[0]["bbox"])
         for c in chars[1:]:
             r |= c["bbox"]
-        out[word_key(*r)] = ("".join(c["c"] for c in chars), [tuple(c["bbox"]) for c in chars])
+        out[word_key(*r)] = ("".join(c["c"] for c in chars), [tuple(c["bbox"]) for c in chars],
+                             chars[0]["origin"][1])
 
     for block in raw.get("blocks", []):
         for line in block.get("lines", []):

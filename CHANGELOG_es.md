@@ -34,6 +34,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   un reemplazo va al nuevo final.
 - Un clic de Insertar texto sobre el texto pone su marca en el borde entre
   letras más cercano al clic, al pie de la línea.
+- La marca de inserción (de Insertar texto, Reemplazar texto y el menú del
+  texto seleccionado) tiene la punta justo sobre la línea de base, en el
+  borde entre letras, y no se arrastra ni se mueve con las flechas, como
+  las marcas sobre texto.
 
 ## 1.47.0 — 2026-12-03
 

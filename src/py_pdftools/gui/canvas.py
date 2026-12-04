@@ -44,7 +44,7 @@ from .scrolling import MAX_ZOOM, MIN_ZOOM, ScrollingMixin
 from .textselect import TEXT_SELECT, TextSelectMixin
 from ..core.pdfdoc import nearest_edge
 from ..annotate.annots import (
-    CARET_SIZE, DRAWN, MARKUP, NOTE_SIZE, RESIZABLE, TEXTUAL, VERTICES, Annotation, Rect, nearest_word,
+    CARET_SIZE, DRAWN, MARKUP, NOTE_SIZE, ON_TEXT, RESIZABLE, TEXTUAL, VERTICES, Annotation, Rect, nearest_word,
 )
 from ..core.interface import tr
 from .paint import _font, paint, qrect
@@ -357,7 +357,7 @@ class AnnotItem(QGraphicsItem):
         return []
 
     def movable(self) -> bool:
-        return self.annot.kind not in MARKUP and not self.annot.locked
+        return self.annot.kind not in ON_TEXT and not self.annot.locked
 
     def hit(self, point: QPointF, grip: float) -> str | None:
         """What dragging at POINT does: None (it isn't there), '' (moves it), some of
@@ -3116,7 +3116,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         a: Annotation = drag["original"]
         page = drag["page"]
         edges = drag["edges"]
-        if a.kind in MARKUP or a.locked:  # (they belong to their text, or are locked)
+        if a.kind in ON_TEXT or a.locked:  # (they belong to their text, or are locked)
             return None
         if edges.startswith("v"):
             # Dragging a point moves only that point; the rest of the shape stays where it is.
@@ -3371,8 +3371,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         w, h = (NOTE_SIZE, NOTE_SIZE) if self.mode in ("note", "attachment") else \
             annots.shown_size(self.doc[n].rotation if self.doc is not None else 0, CARET_SIZE)
         snapped = self._caret_spot(n, start) if self.mode == "caret" else None
-        if snapped is not None:  # (sobre el texto: en el borde entre letras más cercano, al pie de la línea)
-            x, y = snapped[0] - w / 2, snapped[1] - h / 2
+        if snapped is not None:  # (sobre el texto: la punta en el borde entre letras más cercano, en la línea)
+            x, y = snapped[0] - w / 2, snapped[1]
         elif self.mode == "caret":  # (the caret's point where the click was)
             x, y = start.x() - w / 2, start.y() - h
         else:
@@ -3383,8 +3383,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self.drawn.emit(dataclasses.replace(made, popup=popup) if popup else made)
 
     def _caret_spot(self, number: int, point: QPointF) -> tuple[float, float] | None:
-        """Where an insert-text mark clicked at POINT goes, if it is on text (of a page not turned, written
-        across): the edge between letters nearest to it, on the bottom of its line; else None."""
+        """Where the tip of an insert-text mark clicked at POINT goes, if it is on text (of a page not turned,
+        written across): the edge between letters nearest to it, on the baseline of its line (else on the
+        bottom of the word); else None."""
         if self.doc is None or self.doc[number].rotation or not self.near_text(number, point):
             return None
         found = self.page_words(number)
@@ -3392,6 +3393,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         if i is None:
             return None
         x0, y0, x1, y1 = found[i][0]
+        base = self.baseline(number, i)
+        y1 = base if base is not None and y0 < base <= y1 + 0.01 else y1
         letters = self.word_letters(number, i)
         if not letters or any(b[1] > a[3] or b[0] < a[0] - 0.5 for a, b in zip(letters, letters[1:])):
             # (sin letras, o no escritas de izquierda a derecha: el borde más cercano de la palabra)
