@@ -339,7 +339,8 @@ def _plates(path: Path | str, folder: Path, dpi: int, password: str,
     """The separations of the pages NUMBERS (from 1) of the PDF at PATH, drawn by Ghostscript in FOLDER:
     {page: {plate name: TIFF}}. Each page in a run of its own (several at once): what Ghostscript drew
     before a page changes it, a few pixels at the edges of its letters (its cache of glyphs)."""
-    from concurrent.futures import ThreadPoolExecutor
+    # (del submódulo: con Python 3.15 de Fedora, concurrent.futures daba a veces un 'lazy_import' sin resolver)
+    from concurrent.futures.thread import ThreadPoolExecutor
 
     gs = shutil.which("gs") or shutil.which("gswin64c")
 

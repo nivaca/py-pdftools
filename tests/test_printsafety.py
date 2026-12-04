@@ -416,8 +416,15 @@ def test_a_duplicated_form_field_stays_in_the_form(window, tmp_path):
     assert window.arrange_pages(arrange.Duplicate(pages=(1,)), ask=False) and window.save()
     with pikepdf.open(path) as pdf:
         fields = {str(f.T): f for f in pdf.Root.AcroForm.Fields}
-        assert sorted(fields) == ["Name", "Preflight", "Preflight 2"] and len(pdf.pages) == 2
-        assert len(fields["Name"].Kids) == 2 and "/V" not in fields["Preflight 2"]
+        assert {"Name", "Preflight", "Preflight 2"} <= set(fields) and len(pdf.pages) == 2
+        # (PyMuPDF 1.28.6 makes Name a field with a kid widget: the copy, its second kid; 1.28.2, as Fedora 45
+        # has it, a field that is its own widget: the copy, a field "Name 2", with its text)
+        if "Name 2" in fields:
+            assert sorted(fields) == ["Name", "Name 2", "Preflight", "Preflight 2"]
+            assert str(fields["Name 2"].V) == "Ana"
+        else:
+            assert sorted(fields) == ["Name", "Preflight", "Preflight 2"] and len(fields["Name"].Kids) == 2
+        assert "/V" not in fields["Preflight 2"]
         reachable = _reachable(pdf)
         assert all(a.objgen in reachable for p in pdf.pages for a in p.obj.Annots)
     if shutil.which("qpdf"):
