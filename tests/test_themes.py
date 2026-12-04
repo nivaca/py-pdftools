@@ -81,6 +81,27 @@ def test_installed_icon_themes(icon_themes):
     assert appearance.installed_icon_themes() == [("Fake", "Fake icons")]
 
 
+def test_a_theme_without_icons_of_actions(icon_themes, tmp_path):
+    """A theme whose folders of actions are empty (as ePapirus-Dark, left half removed by a later Papirus) is
+    neither offered nor used; one that inherits its icons from a theme installed is."""
+    for name, inherits in (("Empty", "Missing"), ("Child", "Fake")):
+        folder = tmp_path / name
+        (folder / "actions" / "16").mkdir(parents=True)
+        (folder / "index.theme").write_text(f"[Icon Theme]\nName={name} icons\nInherits={inherits},hicolor\n"
+                                            "Directories=actions/16\n\n[actions/16]\nSize=16\nContext=Actions\n")
+    assert appearance.installed_icon_themes() == [("Child", "Child icons"), ("Fake", "Fake icons")]
+    assert not appearance.has_action_icons("Empty") and appearance.has_action_icons("Child")
+    QApplication.instance() or QApplication([])
+    config.set("icons", "Empty")
+    appearance.apply_icons(None)
+    assert QIcon.themeName() != "Empty"
+    # (tampoco como variante oscura de un tema claro)
+    (tmp_path / "Child-Dark").mkdir()
+    (tmp_path / "Child-Dark" / "index.theme").write_text("[Icon Theme]\nName=Child dark\nInherits=Missing\n"
+                                                        "Directories=actions/16\n")
+    assert appearance.icon_theme("Child", True) == "Child"
+
+
 def test_the_theme_or_the_programs_own(icon_themes):
     """An icon of the program is the theme's while the theme has it; the program's own with the setting 'own',
     or in a theme without it; the same icon follows each change, without being made again."""

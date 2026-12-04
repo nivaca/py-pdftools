@@ -4810,10 +4810,25 @@ a runtime folder of its own. Programs installed outside the box, such as
 LaTeX, Tesseract or Ghostscript, are out of its reach; I left them so
 rather than open the box to the whole system.
 
+167. A dark theme that wasn't
+-----------------------------
+
+With the icon theme ePapirus-Dark, the toolbars of a dark window had
+dark icons. The theme on my computer had no icons left of its own:
+Papirus removed ePapirus and ePapirus-Dark in 2025, and the newer Papirus
+installed over them left their folders of actions empty, with the other
+folders linked to the light Papirus and an inherited theme, elementary,
+that isn't installed. The program offered every theme whose index names
+a folder of actions. It now looks in those folders, and in those of the
+themes a theme inherits (not hicolor's), and offers, uses or takes as a
+dark variant only a theme where it finds at least one icon. A test makes
+an empty theme and one that inherits its icons, and a dark variant that
+has none.
+
 Testing
 -------
 
-The program has 1,374 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,375 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

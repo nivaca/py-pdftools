@@ -4,6 +4,15 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Un tema de iconos cuyas carpetas de iconos de acciones están vacías, sin un
+  tema heredado que las tenga, ya no se ofrece en Configuración > Apariencia ni
+  en Ver > Iconos, ni se usa, ni se toma como variante oscura de un tema claro:
+  un tema así le daba a una interfaz oscura los iconos claros a los que enlaza.
+  ePapirus-Dark es uno, tal como lo deja un Papirus posterior (Papirus quitó
+  ePapirus en 2025): elija Papirus-Dark.
+
 ## 1.47.0 — 2026-12-03
 
 - Cada versión publicada trae también un Flatpak,

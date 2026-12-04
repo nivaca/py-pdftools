@@ -4,6 +4,15 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- An icon theme whose folders of icons for actions are empty, with no theme it
+  inherits that has them, is no longer offered in Settings > Appearance and
+  View > Icons, nor used, nor taken as the dark variant of a light theme: such
+  a theme gave a dark interface the light icons it links to. ePapirus-Dark is
+  one, as a later Papirus leaves it (Papirus removed ePapirus in 2025): choose
+  Papirus-Dark.
+
 ## 1.47.0 — 2026-12-03
 
 - Each release has a Flatpak too, `py-pdftools-VERSION-x86_64.flatpak`: one

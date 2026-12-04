@@ -186,6 +186,51 @@ def _icon_theme_exists(name: str) -> bool:
     return False
 
 
+def _read_index(folder: pathlib.Path):
+    """The section [Icon Theme] of FOLDER/index.theme (None if it can't be read)."""
+    import configparser
+
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        parser.read_string((folder / "index.theme").read_text(encoding="utf-8", errors="replace"))
+        return parser["Icon Theme"]
+    except (configparser.Error, KeyError, OSError):
+        return None
+
+
+def has_action_icons(name: str) -> bool:
+    """Whether the icon theme NAME has icons of actions, its own or of a theme it inherits that is installed
+    (not hicolor's). A theme can name folders of actions that are empty: ePapirus-Dark, removed by Papirus in
+    2025, was left by a later Papirus with empty folders and links to the light Papirus."""
+    from PySide6.QtGui import QIcon
+
+    seen, todo = set(), [name]
+    while todo:
+        theme = todo.pop(0)
+        if not theme or theme in seen or theme.lower() == "hicolor":
+            continue
+        seen.add(theme)
+        for root in QIcon.themeSearchPaths():
+            if root.startswith(":"):
+                continue
+            folder = pathlib.Path(root, theme)
+            about = _read_index(folder) if (folder / "index.theme").is_file() else None
+            if about is None:
+                continue
+            # (cada carpeta de acciones que nombra: basta un icono en una de ellas)
+            for sub in about.get("Directories", "").split(","):
+                sub = sub.strip()
+                if "actions" not in sub.lower():
+                    continue
+                try:
+                    if any(entry.is_file() for entry in (folder / sub).iterdir()):
+                        return True
+                except OSError:
+                    continue
+            todo += [t.strip() for t in about.get("Inherits", "").split(",")]
+    return False
+
+
 def icon_theme(name: str, dark: bool) -> str:
     """The variant of the icon theme NAME for a DARK interface (or a light one), if it is installed: breeze
     and breeze-dark, Papirus-Light and Papirus-Dark... else NAME itself."""
@@ -200,7 +245,8 @@ def icon_theme(name: str, dark: bool) -> str:
     if now_dark == dark:
         return name
     wanted = [base + "-Dark", base + "-dark"] if dark else [base, base + "-Light", base + "-light"]
-    return next((n for n in wanted if _icon_theme_exists(n)), name)
+    # (una variante sin iconos de acciones no sirve: se queda el tema mismo)
+    return next((n for n in wanted if _icon_theme_exists(n) and has_action_icons(n)), name)
 
 
 # Estilos nativos que no siguen la paleta del programa (dibujan con los colores del sistema): con un tema del
@@ -313,8 +359,6 @@ ICON_CHOICES = {"system": N_("As the desktop"), "own": N_("The program's own")} 
 def installed_icon_themes() -> list[tuple[str, str]]:
     """The icon themes installed, that have icons of actions (not those of cursors, nor hicolor, which every
     theme falls back to): (their folder's name, the name they give themselves), in the order of the names."""
-    import configparser
-
     from PySide6.QtGui import QIcon
 
     found: dict[str, str] = {}
@@ -329,14 +373,14 @@ def installed_icon_themes() -> list[tuple[str, str]]:
             index = pathlib.Path(folder, theme, "index.theme")
             if theme in found or theme.lower() in ("hicolor", "locolor", "default") or not index.is_file():
                 continue
-            parser = configparser.ConfigParser(interpolation=None, strict=False)
-            try:
-                parser.read_string(index.read_text(encoding="utf-8", errors="replace"))
-                about = parser["Icon Theme"]
-            except (configparser.Error, KeyError, OSError):
+            about = _read_index(index.parent)
+            if about is None:
                 continue
             # (un tema de cursores no tiene carpetas de iconos; uno oculto no se ofrece)
             if "actions" not in about.get("Directories", "").lower() or about.get("Hidden", "").lower() == "true":
+                continue
+            # (ni uno cuyas carpetas de acciones están vacías, sin un tema heredado que las tenga)
+            if not has_action_icons(theme):
                 continue
             found[theme] = about.get("Name", theme) or theme
     return sorted(found.items(), key=lambda item: (item[1].casefold(), item[0]))
@@ -360,7 +404,8 @@ def apply_icons(dark: bool | None = ...):
         dark = (theme in DARK_THEMES) if theme in PALETTES else None
     choice = value("icons") or "system"
     own_icons.OWN_ONLY = choice == "own"
-    if choice not in ICON_CHOICES and _icon_theme_exists(choice):
+    # (a theme without icons of actions, as one left half removed, isn't used: the desktop's is)
+    if choice not in ICON_CHOICES and _icon_theme_exists(choice) and has_action_icons(choice):
         QIcon.setThemeName(choice)
     elif _SYSTEM_ICONS:
         QIcon.setThemeName(icon_theme(_SYSTEM_ICONS, dark) if dark is not None else _SYSTEM_ICONS)

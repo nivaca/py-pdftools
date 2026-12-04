@@ -141,8 +141,10 @@ def test_icon_theme_variants(tmp_path, monkeypatch):
 
     for name in ("breeze", "breeze-dark", "Papirus-Colors", "Papirus-Colors-Dark", "Papirus-Light", "Papirus-Dark",
                  "Adwaita"):
-        (tmp_path / name).mkdir()
-        (tmp_path / name / "index.theme").write_text("[Icon Theme]\n")
+        # (con un icono de acciones: una variante sin ninguno no se toma)
+        (tmp_path / name / "actions" / "16").mkdir(parents=True)
+        (tmp_path / name / "actions" / "16" / "edit-copy.svg").write_text("<svg/>")
+        (tmp_path / name / "index.theme").write_text("[Icon Theme]\nDirectories=actions/16\n")
     monkeypatch.setattr(QIcon, "themeSearchPaths", staticmethod(lambda: [str(tmp_path), ":/icons"]))
     assert appearance.icon_theme("breeze", dark=True) == "breeze-dark"
     assert appearance.icon_theme("breeze-dark", dark=False) == "breeze"
