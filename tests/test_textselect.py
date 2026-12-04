@@ -187,3 +187,52 @@ def test_an_area_highlighted_with_highlight(window):
     assert abs(a.rect[0] - 250) < 1 and abs(a.rect[3] - 220) < 1
     drag(w, 0, side(w, 0, "alpha"), 0, side(w, 0, "beta", True))
     assert w.annotations[-1].kind == "highlight" and w.marked_text(w.annotations[-1]) == "alpha beta"
+
+
+def test_other_text_marked_instead(window):
+    """A mark over text made to cover other text: from its menu (the next text selected, then the tool of
+    before) or from the menu of the text selected; its colour and comment stay; Escape leaves it as it was."""
+    import dataclasses
+
+    w = window
+    w.set_tool("underline")
+    drag(w, 0, side(w, 0, "alpha"), 0, side(w, 0, "beta", True))
+    w.replace(0, dataclasses.replace(w.annotations[0], contents="a note", color="#123456"))
+    w.pick([0], False)
+    w.start_remark()
+    assert w.canvas.mode == "selecttext"
+    drag(w, 0, side(w, 0, "delta"), 0, side(w, 0, "zeta", True))
+    w._remark_now()  # (as the timer would, the mouse let go)
+    a = w.annotations[0]
+    assert len(w.annotations) == 1 and w.marked_text(a) == "delta epsilon zeta"
+    assert (a.contents, a.color, a.kind) == ("a note", "#123456", "underline") and w.canvas.mode == "underline"
+    w.undo()
+    assert w.marked_text(w.annotations[0]) == "alpha beta"
+    # (desde el menú del texto: con la marca seleccionada)
+    w.set_tool("selecttext")
+    w.pick([0], False)
+    drag(w, 0, side(w, 0, "eta"), 0, side(w, 0, "iota", True))
+    assert w.remark_with_selected_text() and w.marked_text(w.annotations[0]) == "eta theta iota"
+    # (Escape: as it was, and the tool of before)
+    w.set_tool("underline")
+    w.pick([0], False)
+    w.start_remark()
+    w.escape_step()
+    assert w.canvas.mode == "underline" and not w._remarking
+
+
+def test_a_replacement_marked_elsewhere(window):
+    """The strikeout of a replacement made to cover other text: its insert-text mark goes to the new end."""
+    w = window
+    w.set_tool("selecttext")
+    drag(w, 0, side(w, 0, "alpha"), 0, side(w, 0, "alpha", True))
+    page, rects = w._one_page_selected()
+    w.replace_text(page, rects, text="omega")
+    struck = next(i for i, a in enumerate(w.annotations) if a.kind == "strikeout")
+    w.canvas.clear_text_selection()
+    drag(w, 0, side(w, 0, "gamma"), 0, side(w, 0, "gamma", True))
+    w.pick([struck], False)
+    assert w.remark_with_selected_text()
+    caret = next(a for a in w.annotations if a.kind == "caret")
+    end = next(v for v in w.doc[0].get_text("words") if v[4] == "gamma")[2]
+    assert abs((caret.rect[0] + caret.rect[2]) / 2 - end) < 1 and caret.contents == "omega"

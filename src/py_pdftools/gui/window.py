@@ -3342,6 +3342,12 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
     def escape_step(self):
         """Escape (Edit > Deselect all): the selection cleared; with nothing selected, the tool that makes
         annotations left for Select."""
+        waiting = getattr(self, "_remarking", None)
+        if waiting:  # (la marca que esperaba su texto nuevo queda como estaba, y vuelve la herramienta de antes)
+            self._remarking = None
+            if waiting[1] in self.tool_actions and waiting[1] != "selecttext":
+                self.set_tool(waiting[1])
+            return
         if self.selected:
             self.pick([], False)
         else:
@@ -3478,7 +3484,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                 self.tool_actions[before].setChecked(True)
             if done:
                 return
-        # Cambiar de herramienta cierra el texto que se esté escribiendo en el lienzo.
+        # Cambiar de herramienta cierra el texto que se esté escribiendo en el lienzo, y olvida la marca que
+        # esperaba su texto nuevo (start_remark)
+        self._remarking = None
         self.canvas.commit_text()
         self.canvas.set_mode(tool)
         self.tool_actions[tool].setChecked(True)
@@ -3496,6 +3504,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         "selecttext": N_("Drag over the text to select it; Alt and a drag take a column; a double click takes a "
                          "word, a triple click a line."),
         "hand": N_("Drag the pages to move them; with any tool, Space held gives the Hand for a moment."),
+        "highlight": N_("Drag over the text to highlight it, from letter to letter; Alt and a drag take a column; "
+                        "a drag away from the text highlights a box."),
         "note": N_("Click where the note goes; drag a box to set the size of its window."),
         "redact": N_("Drag over text to mark it for redaction; elsewhere, or with Ctrl, a box is drawn."),
         "rect": N_("Drag to draw; Shift makes it square, Ctrl draws it from its centre."),
@@ -4398,6 +4408,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                 for kind in MARKUP:
                     act = change.addAction(tool_name(kind), lambda k=kind: self._change_selected(kind=k))
                     act.setEnabled(any(a.kind != kind for a in chosen))
+            if self._remark_target() is not None:
+                act = menu.addAction(tr("Mark other text instead…"), self.start_remark)
+                act.setToolTip(tr("Select the text it is to mark: its colour, comment and replies stay"))
+                act.setEnabled(self.canvas.editable)
             if len(chosen) == 1 and chosen[0].kind in MARKUP:
                 text = self.marked_text(chosen[0])
                 if text:
@@ -4796,6 +4810,13 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         return count
 
     def _text_selection_changed(self):
+        if getattr(self, "_remarking", None) and self.canvas.text_sel:
+            # Una marca espera su texto nuevo: se le da cuando se suelte el ratón
+            if "_remark_timer" not in self.__dict__:
+                self._remark_timer = QTimer(self, singleShot=True, interval=250)
+                self._remark_timer.timeout.connect(self._remark_now)
+            self._remark_timer.start()
+            return
         self.a_copy.setEnabled(bool(self.canvas.text_sel) or bool(self.selected))
         self.a_copy_unwrapped.setEnabled(bool(self.canvas.text_sel))
         bar = self.__dict__.get("selection_bar")
@@ -4834,6 +4855,11 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                 ("replace", "replace", tr("Replace it…"), self.replace_selected_text),
                 ("caret", "caret", tr("Insert text after it…"), self.insert_after_selected_text)):
             action = menu.addAction(self.tool_actions[tool].icon(), text, method)
+            action.setEnabled(one_page)
+        # (con una sola marca sobre texto seleccionada: que marque este texto en lugar del suyo)
+        if self._remark_target() is not None:
+            action = menu.addAction(tr("Mark it with the annotation selected, instead of its text"),
+                                    self.remark_with_selected_text)
             action.setEnabled(one_page)
         menu.addAction(tr("Mark for redaction"), self.redact_selected_text)
         menu.addSeparator()
@@ -4907,6 +4933,83 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         w, h = annots.CARET_SIZE
         self.add_drawn(self.new_annotation("caret", page, (x - w / 2, bottom - h / 2, x + w / 2, bottom + h / 2)))
         return True
+
+    def remark(self, index: int, page: int, rects: list[Rect]) -> bool:
+        """The mark over text at INDEX, made to cover the lines RECTS of PAGE instead (its own page), its colour,
+        comment, replies and the rest kept; the insert-text mark of a replacement goes to the new end."""
+        a = self.annotations[index]
+        if a.kind not in MARKUP or a.locked or not rects:
+            return False
+        if page != a.page:
+            self.status(tr("The text selected is on another page: select it on page {page}",
+                           page=self.label_of(a.page)), error=True)
+            return False
+        annotations = list(self.annotations)
+        annotations[index] = dataclasses.replace(a, rect=annots.union(rects), quads=tuple(rects))
+        if a.group and a.intent == "StrikeOutTextEdit":
+            # (la marca de inserción del mismo grupo, centrada otra vez en el final de la última línea)
+            x, bottom = rects[-1][2], rects[-1][3]
+            for j, b in enumerate(annotations):
+                if j != index and b.group == a.group and b.kind == "caret" and not b.locked:
+                    w, h = b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]
+                    annotations[j] = dataclasses.replace(b, rect=(round(x - w / 2, 2), round(bottom - h / 2, 2),
+                                                                  round(x + w / 2, 2), round(bottom + h / 2, 2)))
+        self.change(annotations, [index])
+        return True
+
+    def _remark_target(self) -> int | None:
+        """The mark over text selected alone (not locked), whose text can be changed for the text selected; with
+        the rest of its group, if it has one (the strikeout of a replacement is selected with its mark)."""
+        marks = [i for i in self.selected if i < len(self.annotations) and self.annotations[i].kind in MARKUP]
+        if len(marks) != 1 or self.annotations[marks[0]].locked:
+            return None
+        a = self.annotations[marks[0]]
+        if any(i != marks[0] and (not a.group or self.annotations[i].group != a.group) for i in self.selected):
+            return None
+        return marks[0]
+
+    def remark_with_selected_text(self) -> bool:
+        """The text selected, marked by the mark selected instead of what it marked."""
+        i = self._remark_target()
+        chosen = self._one_page_selected()
+        if i is None or chosen is None:
+            return False
+        self._remarking = None
+        page, rects = chosen
+        if not self.remark(i, page, rects):
+            return False
+        self.canvas.clear_text_selection()
+        return True
+
+    def start_remark(self):
+        """From the menu of a mark over text: the next text selected (with Select text) is what it marks; then
+        back to the tool of before."""
+        i = self._remark_target()
+        if i is None:
+            return
+        before = self.canvas.mode
+        self.set_tool("selecttext")  # (it forgets a mark waiting: so the mark is kept after it)
+        self._remarking = (self.annotations[i], before)
+        self.status(tr("Select the text it is to mark; Escape leaves it as it is"))
+
+    def _remark_now(self):
+        """The text selected while a mark waits for its new text (see start_remark): once the mouse is let go."""
+        waiting = getattr(self, "_remarking", None)
+        if not waiting or not self.canvas.text_sel:
+            return
+        if QApplication.mouseButtons() != Qt.MouseButton.NoButton:
+            self._remark_timer.start()  # (todavía se arrastra)
+            return
+        mark, before = waiting
+        # (la misma anotación, si sigue ahí; si se borró o cambió entretanto, nada)
+        index = next((i for i, a in enumerate(self.annotations) if a is mark), None)
+        self._remarking = None
+        chosen = self._one_page_selected()
+        if index is None or chosen is None or not self.remark(index, *chosen):
+            return
+        self.canvas.clear_text_selection()
+        if before in self.tool_actions and before != "selecttext":
+            self.set_tool(before)
 
     def redact_selected_text(self) -> bool:
         """Boxes of redaction over the text selected."""

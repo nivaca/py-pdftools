@@ -4839,8 +4839,8 @@ does) and insert text after it. These three work on one page only, as a mark
 belongs to one page; across pages their buttons hide. The toolbar also got
 the squiggly underline, which was only in the menu.
 
-169. Letter by letter
----------------------
+169. Letter by letter, columns and boxes
+---------------------------------------
 
 The text was selected and marked by whole words: the drag went from the word
 nearest to where it began to the one nearest to where it ended. A reader who
@@ -4875,10 +4875,26 @@ was meant. Now Highlight does both, deciding by where the drag starts
 pointer tells which: the bar of text or a cross. The box is an area
 highlight with the transparency of that tool and the colour of Highlight.
 
+170. Marks that change their text
+---------------------------------
+
+A mark on the wrong words could only be deleted and made again, and its
+comment and replies went with it. PDFCraft has an item in the menu of a
+mark, Mark the selected text instead, and I took the idea in two forms. The
+menu of a mark over text has Mark other text instead…: it switches to Select
+text, and the next text selected, once the mouse is let go, becomes what the
+mark covers; then the tool of before comes back (Escape gives it up). And
+when a mark is selected and text too, the menu of the text offers to mark it
+with that mark. The mark keeps everything but its boxes, in one step of the
+history; it must stay on its own page, where the PDF keeps it. The strikeout
+of a replacement is selected with its insert-text mark, so both count as
+one; when the strikeout moves, the insert-text mark goes to its new end,
+which PDFCraft leaves where it was.
+
 Testing
 -------
 
-The program has 1,379 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,381 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

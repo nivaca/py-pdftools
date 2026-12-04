@@ -25,6 +25,11 @@ Debian package, the RPM, the wheel and the source, are on
   rectangle, line by line, as Select text selects one.
 - With Highlight, a drag that starts away from the text draws an area
   highlight, in Highlight's colour; the pointer is a cross there.
+- A mark over text can be made to cover other text, keeping its colour,
+  comment, replies and status: Mark other text instead… in its right click
+  (then select the text; Escape leaves it as it was), or, with the mark
+  selected, Mark it with the annotation selected in the menu of the text
+  selected. The insert-text mark of a replacement goes to the new end.
 
 ## 1.47.0 — 2026-12-03
 

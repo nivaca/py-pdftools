@@ -19588,4 +19588,28 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>The text selected goes over more than one page: select it on one page</en>
     <tr>El texto seleccionado pasa de una página a otra: selecciónelo en una sola</tr>
   </text>
+  <text>
+    <en>Drag over the text to highlight it, from letter to letter; Alt and a drag take a column; a drag away from the text highlights a box.</en>
+    <tr>Arrastre sobre el texto para resaltarlo, de una letra a otra; Alt y un arrastre toman una columna; un arrastre lejos del texto resalta un recuadro.</tr>
+  </text>
+  <text>
+    <en>Mark it with the annotation selected, instead of its text</en>
+    <tr>Marcarlo con la anotación seleccionada, en lugar de su texto</tr>
+  </text>
+  <text>
+    <en>Mark other text instead…</en>
+    <tr>Marcar otro texto en su lugar…</tr>
+  </text>
+  <text>
+    <en>Select the text it is to mark: its colour, comment and replies stay</en>
+    <tr>Seleccione el texto que ha de marcar: su color, su comentario y sus respuestas se conservan</tr>
+  </text>
+  <text>
+    <en>Select the text it is to mark; Escape leaves it as it is</en>
+    <tr>Seleccione el texto que ha de marcar; Escape la deja como está</tr>
+  </text>
+  <text>
+    <en>The text selected is on another page: select it on page {page}</en>
+    <tr>El texto seleccionado está en otra página: selecciónelo en la página {page}</tr>
+  </text>
 </interface>

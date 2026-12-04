@@ -26,6 +26,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   selecciona una.
 - Con Resaltado, un arrastre que empieza lejos del texto dibuja un resaltado
   de zona, con el color del resaltado; allí el puntero es una cruz.
+- Una marca sobre texto puede pasar a cubrir otro texto, con su color, su
+  comentario, sus respuestas y su estado: Marcar otro texto en su lugar… en
+  su clic derecho (y luego se selecciona el texto; Escape la deja como
+  estaba), o, con la marca seleccionada, Marcarlo con la anotación
+  seleccionada en el menú del texto seleccionado. La marca de inserción de
+  un reemplazo va al nuevo final.
 
 ## 1.47.0 — 2026-12-03
 
