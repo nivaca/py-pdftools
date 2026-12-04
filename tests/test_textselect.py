@@ -236,3 +236,24 @@ def test_a_replacement_marked_elsewhere(window):
     caret = next(a for a in w.annotations if a.kind == "caret")
     end = next(v for v in w.doc[0].get_text("words") if v[4] == "gamma")[2]
     assert abs((caret.rect[0] + caret.rect[2]) / 2 - end) < 1 and caret.contents == "omega"
+
+
+def test_the_insert_mark_snaps_to_the_letters(window):
+    """A click of Insert text on text puts the mark at the edge between letters nearest to it, on the bottom of
+    the line; away from the text, where it was clicked."""
+    w = window
+    w.prefs = w.prefs.with_style("caret", __import__("dataclasses").replace(w.prefs.style("caret"), show=""))
+    w.set_tool("caret")
+    i = next(i for i, v in enumerate(w.canvas.word_texts(0)) if v[4] == "epsilon")
+    letters = w.canvas.word_letters(0, i)
+    bottom = w.canvas.page_words(0)[i][0][3]
+    edge = (letters[2][2] + letters[3][0]) / 2
+    point = QPointF(edge + 0.8, (letters[2][1] + letters[2][3]) / 2)
+    mouse(w, QEvent.Type.MouseButtonPress, 0, point)
+    mouse(w, QEvent.Type.MouseButtonRelease, 0, point)
+    a = w.annotations[-1]
+    assert a.kind == "caret" and abs((a.rect[0] + a.rect[2]) / 2 - edge) < 0.05
+    assert abs((a.rect[1] + a.rect[3]) / 2 - bottom) < 0.05
+    mouse(w, QEvent.Type.MouseButtonPress, 0, QPointF(300, 250))
+    mouse(w, QEvent.Type.MouseButtonRelease, 0, QPointF(300, 250))
+    assert abs((w.annotations[-1].rect[0] + w.annotations[-1].rect[2]) / 2 - 300) < 0.05

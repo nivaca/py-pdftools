@@ -30,6 +30,8 @@ Debian package, the RPM, the wheel and the source, are on
   (then select the text; Escape leaves it as it was), or, with the mark
   selected, Mark it with the annotation selected in the menu of the text
   selected. The insert-text mark of a replacement goes to the new end.
+- A click of Insert text on text puts its mark at the edge between letters
+  nearest to the click, at the foot of the line.
 
 ## 1.47.0 — 2026-12-03
 

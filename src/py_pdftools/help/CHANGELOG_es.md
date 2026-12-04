@@ -32,6 +32,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   estaba), o, con la marca seleccionada, Marcarlo con la anotación
   seleccionada en el menú del texto seleccionado. La marca de inserción de
   un reemplazo va al nuevo final.
+- Un clic de Insertar texto sobre el texto pone su marca en el borde entre
+  letras más cercano al clic, al pie de la línea.
 
 ## 1.47.0 — 2026-12-03
 

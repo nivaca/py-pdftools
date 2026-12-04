@@ -42,6 +42,7 @@ from .caret import CaretMixin
 from .readingbar import MAX_LINES as MAX_BAR_LINES, ReadingBarMixin
 from .scrolling import MAX_ZOOM, MIN_ZOOM, ScrollingMixin
 from .textselect import TEXT_SELECT, TextSelectMixin
+from ..core.pdfdoc import nearest_edge
 from ..annotate.annots import (
     CARET_SIZE, DRAWN, MARKUP, NOTE_SIZE, RESIZABLE, TEXTUAL, VERTICES, Annotation, Rect, nearest_word,
 )
@@ -3369,7 +3370,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # La marca de inserción gira con la página: shown_size da su tamaño tal como se ve si está rotada.
         w, h = (NOTE_SIZE, NOTE_SIZE) if self.mode in ("note", "attachment") else \
             annots.shown_size(self.doc[n].rotation if self.doc is not None else 0, CARET_SIZE)
-        if self.mode == "caret":  # (the caret's point where the click was)
+        snapped = self._caret_spot(n, start) if self.mode == "caret" else None
+        if snapped is not None:  # (sobre el texto: en el borde entre letras más cercano, al pie de la línea)
+            x, y = snapped[0] - w / 2, snapped[1] - h / 2
+        elif self.mode == "caret":  # (the caret's point where the click was)
             x, y = start.x() - w / 2, start.y() - h
         else:
             x, y = start.x(), start.y()
@@ -3377,6 +3381,25 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         y = max(min(y, bounds.bottom() - h), bounds.top())
         made = self._new(self.mode, n, (round(x, 2), round(y, 2), round(x + w, 2), round(y + h, 2)))
         self.drawn.emit(dataclasses.replace(made, popup=popup) if popup else made)
+
+    def _caret_spot(self, number: int, point: QPointF) -> tuple[float, float] | None:
+        """Where an insert-text mark clicked at POINT goes, if it is on text (of a page not turned, written
+        across): the edge between letters nearest to it, on the bottom of its line; else None."""
+        if self.doc is None or self.doc[number].rotation or not self.near_text(number, point):
+            return None
+        found = self.page_words(number)
+        i = nearest_word(found, point.x(), point.y())
+        if i is None:
+            return None
+        x0, y0, x1, y1 = found[i][0]
+        letters = self.word_letters(number, i)
+        if not letters or any(b[1] > a[3] or b[0] < a[0] - 0.5 for a, b in zip(letters, letters[1:])):
+            # (sin letras, o no escritas de izquierda a derecha: el borde más cercano de la palabra)
+            return (x0 if abs(point.x() - x0) <= abs(point.x() - x1) else x1), y1
+        k = nearest_edge(letters, point.x(), point.y())
+        x = letters[0][0] if k == 0 else letters[-1][2] if k == len(letters) else \
+            (letters[k - 1][2] + letters[k][0]) / 2
+        return x, y1
 
     def page_scale(self, number: int) -> float:
         """How much larger than paper page NUMBER is (annots.page_scale): new annotations are made larger on it."""
