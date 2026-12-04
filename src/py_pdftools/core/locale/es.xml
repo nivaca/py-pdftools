@@ -19612,4 +19612,112 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>The text selected is on another page: select it on page {page}</en>
     <tr>El texto seleccionado está en otra página: selecciónelo en la página {page}</tr>
   </text>
+  <text>
+    <en>A file for print</en>
+    <tr>Un archivo para imprenta</tr>
+  </text>
+  <text>
+    <en>A file for print ({signs}): its annotations are kept beside it, in a file of their own, so that the PDF is not changed; what changes the content of its pages asks first.</en>
+    <tr>Un archivo para imprenta ({signs}): sus anotaciones se guardan a su lado, en un archivo aparte, para que el PDF no cambie; lo que cambia el contenido de sus páginas pregunta antes.</tr>
+  </text>
+  <text>
+    <en>Adding a picture</en>
+    <tr>Añadir una imagen</tr>
+  </text>
+  <text>
+    <en>Adding text</en>
+    <tr>Añadir texto</tr>
+  </text>
+  <text>
+    <en>Adding the text read by OCR</en>
+    <tr>Añadir el texto leído por OCR</tr>
+  </text>
+  <text>
+    <en>Also those with spot colours or bleed</en>
+    <tr>También los que tienen tintas planas o sangrado</tr>
+  </text>
+  <text>
+    <en>Change it</en>
+    <tr>Cambiarlo</tr>
+  </text>
+  <text>
+    <en>Changing its text</en>
+    <tr>Cambiar su texto</tr>
+  </text>
+  <text>
+    <en>Cleaning scanned pages</en>
+    <tr>Limpiar páginas escaneadas</tr>
+  </text>
+  <text>
+    <en>Files for print:</en>
+    <tr>Archivos para imprenta:</tr>
+  </text>
+  <text>
+    <en>Flattening the annotations</en>
+    <tr>Aplanar las anotaciones</tr>
+  </text>
+  <text>
+    <en>In a file for print, the annotations are kept in a separate file, so that the PDF is not changed, and what changes the content of its pages asks first. Spot colours and bleed are also in many books from publishers</en>
+    <tr>En un archivo para imprenta, las anotaciones se guardan en un archivo aparte, para que el PDF no cambie, y lo que cambia el contenido de sus páginas pregunta antes. Muchos libros de editorial también tienen tintas planas y sangrado</tr>
+  </text>
+  <text>
+    <en>Moving, resizing, deleting or recolouring its objects</en>
+    <tr>Mover, redimensionar, borrar o cambiar de color sus objetos</tr>
+  </text>
+  <text>
+    <en>Putting another PDF under or over its pages</en>
+    <tr>Poner otro PDF debajo o encima de sus páginas</tr>
+  </text>
+  <text>
+    <en>Removing what is outside the crop</en>
+    <tr>Quitar lo que queda fuera del recorte</tr>
+  </text>
+  <text>
+    <en>Replacing a picture</en>
+    <tr>Reemplazar una imagen</tr>
+  </text>
+  <text>
+    <en>Stamping its pages</en>
+    <tr>Estampar sus páginas</tr>
+  </text>
+  <text>
+    <en>Those that say they are PDF/X</en>
+    <tr>Los que dicen ser PDF/X</tr>
+  </text>
+  <text>
+    <en>Treat it as an ordinary file</en>
+    <tr>Tratarlo como un archivo cualquiera</tr>
+  </text>
+  <text>
+    <en>Treated as an ordinary file</en>
+    <tr>Tratado como un archivo cualquiera</tr>
+  </text>
+  <text>
+    <en>a PDF/X output intent</en>
+    <tr>un perfil de salida de PDF/X</tr>
+  </text>
+  <text>
+    <en>bleed and trim boxes</en>
+    <tr>cajas de sangrado y de corte</tr>
+  </text>
+  <text>
+    <en>it says it is PDF/X</en>
+    <tr>dice ser PDF/X</tr>
+  </text>
+  <text>
+    <en>spot colours</en>
+    <tr>tintas planas</tr>
+  </text>
+  <text>
+    <en>{file} is a file for print ({signs}).</en>
+    <tr>{file} es un archivo para imprenta ({signs}).</tr>
+  </text>
+  <text>
+    <en>{what} changes the content of its pages: the file would no longer be the one approved for press, nor conform to PDF/X. Save a copy first (File &gt; Save as…) to keep this one as it is. Change it all the same?</en>
+    <tr>{what} cambia el contenido de sus páginas: el archivo dejaría de ser el aprobado para imprenta, y de cumplir PDF/X. Guarde antes una copia (Archivo &gt; Guardar como…) para conservar este tal como está. ¿Cambiarlo de todos modos?</tr>
+  </text>
+  <text>
+    <en>Cropping its pages</en>
+    <tr>Recortar sus páginas</tr>
+  </text>
 </interface>

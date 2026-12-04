@@ -75,6 +75,9 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # "file", see gui/storing.py)
             "annot_storage": "pdf",
             "hide_notes": True,  # (hide_notes: those files hidden, .NAME.pdf.pdfnotes: see annotate/sidecar.py)
+            # (press_files: which files count as files for print, their annotations apart and their pages asked
+            # about: "pdfx", "all" (spot colours, bleed too) or "off"; see gui/pressing.py)
+            "press_files": "pdfx",
             "command_keys": None,  # (command_keys: the keys of the menus' commands changed: gui/commandkeys.py)
             "key_profile": "usual",
             "open_mode": "read",  # (open_mode: the mode a document opens in: read, or last (the one in use))  # (key_profile: the keys started from in Settings > Shortcuts: gui/keyprofiles.py)

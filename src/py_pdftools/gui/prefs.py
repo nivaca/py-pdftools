@@ -990,6 +990,17 @@ class SettingsDialog(QDialog):
         self.hide_notes.setToolTip(tr("Name them .NAME.pdf.pdfnotes, which Linux and macOS hide, and mark them "
                                       "hidden on Windows; a file already saved changes at its next save"))
         form.addRow("", self.hide_notes)
+        # Los archivos para imprenta: cuáles cuentan (gui/pressing.py)
+        from .pressing import PRESS_MODES, press_mode
+
+        self.press_files = QComboBox()
+        for key, name in PRESS_MODES.items():
+            self.press_files.addItem(tr(name), key)
+        self.press_files.setCurrentIndex(max(0, self.press_files.findData(press_mode())))
+        self.press_files.setToolTip(tr("In a file for print, the annotations are kept in a separate file, so that "
+                                       "the PDF is not changed, and what changes the content of its pages asks "
+                                       "first. Spot colours and bleed are also in many books from publishers"))
+        form.addRow(tr("Files for print:"), self.press_files)
         # La ortografía de lo escrito en las anotaciones (core/spelling.py; sin enchant, desactivada)
         from ..core import spelling
 
@@ -1067,6 +1078,10 @@ class SettingsDialog(QDialog):
                 config.set("annot_storage", "file" if self.apart_default.isChecked() else "pdf")
             if self.hide_notes.isChecked() != bool(config.get("hide_notes")):
                 config.set("hide_notes", self.hide_notes.isChecked())
+            from .pressing import press_mode
+
+            if self.press_files.currentData() != press_mode():
+                config.set("press_files", self.press_files.currentData())
         except (OSError, config.ConfigError) as e:
             QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
         win = self._apart_window

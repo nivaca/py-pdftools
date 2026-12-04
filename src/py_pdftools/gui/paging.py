@@ -774,7 +774,7 @@ class PagesMixin:
         def apply(pdf):
             change.apply(pdf, headfoot.document_of(pdf, path, current))
 
-        return self.transform(apply, message=message)
+        return self.transform(apply, message=message, content=tr("Stamping its pages"))
 
     def add_stamp(self, settings, keep: bool = False, replaces: int | None = None) -> bool:
         """Add SETTINGS (a header and footer, or a watermark) to the pages (a step of the history)."""
@@ -894,7 +894,8 @@ class PagesMixin:
 
         name = options["other"].name
         return self.transform(apply, message=tr("{name} under the pages", name=name) if options["under"]
-                              else tr("{name} over the pages", name=name))
+                              else tr("{name} over the pages", name=name),
+                              content=tr("Putting another PDF under or over its pages"))
 
     def ask_clean_scans(self, chosen: int):
         from .scans_dialog import ScansDialog
@@ -969,7 +970,8 @@ class PagesMixin:
             def change(pdf):
                 scans.apply(pdf, doc, found)
 
-            done = self.transform(change, message=tr("Scanned pages cleaned: {what}", what=scans.describe(found)))
+            done = self.transform(change, message=tr("Scanned pages cleaned: {what}", what=scans.describe(found)),
+                                  content=tr("Cleaning scanned pages"))
         if done and options.even:
             # (las páginas, ya partidas: las de antes y sus mitades)
             added = sorted({p.page for p in found if len(p.boxes) > 1})
@@ -980,7 +982,7 @@ class PagesMixin:
             def evened(doc):
                 counts[:] = scans.clean_images(doc, [n for n in cleaned if n < doc.page_count], options.specks)
 
-            done = self.edit_document(evened, message=tr("Background made even"))
+            done = self.edit_document(evened, message=tr("Background made even"), content=tr("Cleaning scanned pages"))
             if done:
                 self.status(ntr("{count} picture made even", "{count} pictures made even", counts[0]))
         return done
@@ -1026,7 +1028,8 @@ class PagesMixin:
                 crop.remove_outside(doc, boxes)
 
             count = sum(1 for b in boxes.values() if b is not None)
-            return self.edit_document(cut, message=ntr("{count} page cropped, what was outside removed",
+            return self.edit_document(cut, content=tr("Removing what is outside the crop"),
+                                      message=ntr("{count} page cropped, what was outside removed",
                                                        "{count} pages cropped, what was outside removed", count))
         # (a las coordenadas del PDF antes de cambiar nada: las calcula PyMuPDF con la página como se ve ahora)
         in_pdf = {n: crop.pdf_box(self.doc[n], b) if b is not None else None for n, b in boxes.items()}
@@ -1037,7 +1040,8 @@ class PagesMixin:
 
         message = tr("The pages are whole again") if how == "reset" else \
             ntr("{count} page cropped", "{count} pages cropped", sum(1 for b in in_pdf.values() if b is not None))
-        return self.transform(apply, message=message)
+        # (en un archivo para imprenta, recortar puede quitar el sangrado: también pregunta)
+        return self.transform(apply, message=message, content=tr("Cropping its pages"))
 
     def page_sorter(self) -> bool:
         """View > Page sorter: every page, large, to put in order, turn, duplicate or delete; what is done there

@@ -4,6 +4,19 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Files for print: one that says it is PDF/X, or has a PDF/X output intent,
+  keeps its annotations in a separate file, so that the PDF is not changed,
+  and what changes the content of its pages (text, pictures, objects,
+  stamps, another PDF under or over, cleaning scans, cropping, OCR,
+  flattening) asks first, once for the document. A notice says so on
+  opening, with a button to treat it as an ordinary file; Settings >
+  Annotations > Files for print can also count files with spot colours or
+  bleed, or none.
+- A PDF whose Info dictionary MuPDF can't read no longer stops the notice
+  shown on opening it.
+
 ## 1.48.0 — 2026-12-04
 
 - An icon theme whose folders of icons for actions are empty, with no theme it

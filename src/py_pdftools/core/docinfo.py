@@ -175,7 +175,7 @@ def standards(doc: pymupdf.Document) -> list[str]:
         return []
     try:
         xmp = doc.get_xml_metadata() or ""
-    except (RuntimeError, ValueError):
+    except (RuntimeError, ValueError, pymupdf.mupdf.FzErrorBase):
         xmp = ""
     values = _xmp_values(xmp) if xmp.strip() else {}
     found = []
@@ -192,7 +192,7 @@ def standards(doc: pymupdf.Document) -> list[str]:
                 kind, value = doc.xref_get_key(int(xref.split()[0]), "GTS_PDFXVersion")
                 if kind == "string":
                     pdfx = value.strip()
-        except (RuntimeError, ValueError):
+        except (RuntimeError, ValueError, pymupdf.mupdf.FzErrorBase):  # (an Info that MuPDF can't read)
             pass
     if pdfx:
         found.append(pdfx)

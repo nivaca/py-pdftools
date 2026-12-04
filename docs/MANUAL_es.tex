@@ -950,6 +950,33 @@ aparte. \menu{Guardar como} copia el PDF y escribe un archivo aparte junto
 a la copia. \menu{Archivo\then Guardar una copia\then Con las anotaciones
 en el PDF} hace una copia con ellas escritas dentro, para dársela a otro.
 
+\subsubsection*{Archivos para imprenta}
+
+\index{archivos para imprenta}\index{PDF/X}\index{anotaciones!en un archivo aparte}%
+Un archivo que dice ser PDF/X, o tiene un perfil de salida de PDF/X, se
+toma por un archivo para imprenta: uno aprobado para la prensa, que ha de
+llegar al impresor tal como está. Un aviso lo dice al abrirlo, y el
+programa hace entonces dos cosas. Sus anotaciones se guardan en un archivo
+aparte, como arriba, para que el PDF quede como estaba, byte a byte; y lo
+que cambia el contenido de sus páginas (cambiar o añadir texto, añadir o
+reemplazar una imagen, mover, redimensionar, borrar o cambiar de color sus
+objetos, encabezados, pies y marcas de agua, otro PDF debajo o encima de
+las páginas, limpiar páginas escaneadas, quitar lo que queda fuera de un
+recorte, recortar, que puede quitar el sangrado, OCR, aplanar
+anotaciones) pregunta antes, una vez por documento,
+y sugiere guardar antes una copia. Lo que deja el contenido de las páginas
+como está no pregunta: mover, girar, insertar o borrar páginas,
+marcadores, rótulos de página, enlaces. Las copias (más pequeñas, en gris, con otros colores, censuradas,
+como PDF/A o PDF/X) son archivos nuevos, y dejan este en paz.
+
+El botón \menu{Tratarlo como un archivo cualquiera} del aviso quita
+ambas cosas, por esta vez. \menu{Configuración\then Anotaciones\then
+Archivos para imprenta} elige cuáles cuentan: los que dicen ser PDF/X (al
+principio); también los que tienen tintas planas o cajas de sangrado y de
+corte menores que la página, que se buscan en segundo plano una vez
+mostrado el documento (muchos libros de editorial también las tienen, así
+que no es la primera opción); o ninguno.
+
 \index{archivos!nombres}%
 Cuando el nombre del archivo no dice nada (\texttt{download (3).pdf},
 \texttt{1-s2.0-S0010482518-main.pdf}), \menu{Guardar como}, las copias
@@ -3345,6 +3372,10 @@ Dónde se guardan las anotaciones (véase la sección~\ref{sec:apart}):
 \item[Ocultar los archivos aparte de anotaciones] con un punto delante
   del nombre, y marcados como ocultos en Windows (activado al principio);
   un archivo ya guardado toma el nombre nuevo en su siguiente guardado.
+\item[Archivos para imprenta] en cuáles se guardan las anotaciones
+  aparte y se pregunta antes de cambiar sus páginas: los que dicen ser
+  PDF/X (al principio), también los que tienen tintas planas o sangrado, o
+  ninguno (sección~\ref{sec:apart}).
 \item[Ortografía, Diccionario] las palabras mal escritas se subrayan con
   una línea ondulada roja en lo que se escribe: el comentario del panel
   Anotaciones, el texto de las notas, los cuadros de texto y las llamadas

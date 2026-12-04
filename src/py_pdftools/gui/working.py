@@ -170,11 +170,12 @@ class WorkingMixin:
         if message:
             self.status(message)
 
-    def transform(self, change, *args, page: int | None = None, message: str = "") -> bool:
+    def transform(self, change, *args, page: int | None = None, message: str = "", content: str = "") -> bool:
         """Change the document itself with CHANGE(pdf, *ARGS) (a pikepdf.Pdf, changed in place), as a
         step of the history: see the module. PAGE: the page to show then (else the one shown).
-        MESSAGE: for the status bar. Returns whether it was done."""
-        if self.path is None:
+        MESSAGE: for the status bar. CONTENT: what the change does to the content of the pages, if it changes
+        it (in a file for print, asked first: see pressing.py). Returns whether it was done."""
+        if self.path is None or content and not self.press_ok(content):
             return False
         # Lo que esté a medio escribir (texto en el lienzo, comentario en el panel) entra antes de la instantánea.
         self.canvas.commit_text()
@@ -208,11 +209,12 @@ class WorkingMixin:
         self._step(before, found, message, self.page)
         return True
 
-    def edit_document(self, edit, message: str = "") -> bool:
+    def edit_document(self, edit, message: str = "", content: str = "") -> bool:
         """Change the document itself with EDIT(doc) (a pymupdf.Document, changed in place), as a step of the
         history: a change that leaves its pages and annotations as they are (its page labels). Quicker than
-        transform: it is made while the annotations are written, and they are not read again."""
-        if self.path is None:
+        transform: it is made while the annotations are written, and they are not read again. CONTENT: see
+        transform."""
+        if self.path is None or content and not self.press_ok(content):
             return False
         self.canvas.commit_text()
         self.keep_comment()

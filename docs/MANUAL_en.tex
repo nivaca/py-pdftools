@@ -917,6 +917,33 @@ PDF and writes a separate file beside the copy. \menu{File\then Save a
 copy\then With the annotations in the PDF} makes a copy with them written
 in it, to give to someone else.
 
+\subsubsection*{Files for print}
+
+\index{files for print}\index{PDF/X}\index{annotations!in a separate file}%
+A file that says it is PDF/X, or has a PDF/X output intent, is taken for a
+file for print: one approved for press, which must reach the printer as it
+is. A notice says so when it opens, and the program then does two things.
+Its annotations are kept in a separate file, as above, so that the PDF
+stays as it was, byte for byte; and what changes the content of its pages
+(changing or adding text, adding or replacing a picture, moving, resizing,
+deleting or recolouring its objects, headers, footers and watermarks,
+another PDF under or over the pages, cleaning scanned pages, removing what
+is outside a crop, cropping, which may cut away the bleed, OCR, flattening
+annotations) asks first, once for the
+document, and suggests saving a copy before. What leaves the content of the
+pages as it is doesn't ask: moving, turning, inserting or deleting pages,
+bookmarks, page labels, links.
+Copies (smaller, in grey, recoloured, redacted, as PDF/A or PDF/X) are new
+files, and leave this one alone.
+
+The button \menu{Treat it as an ordinary file} of the notice lifts both,
+for this time. \menu{Settings\then Annotations\then Files for print}
+chooses which files count: those that say they are PDF/X (at first); also
+those with spot colours or bleed and trim boxes smaller than the page,
+which are looked for in the background once the document is shown (many
+books from publishers have them too, so it isn't the first choice); or
+none.
+
 \index{files!names}%
 When the name of the file says nothing (\texttt{download (3).pdf},
 \texttt{1-s2.0-S0010482518-main.pdf}), \menu{Save as}, the copies the
@@ -3169,6 +3196,10 @@ Where the annotations are saved (see section~\ref{sec:apart}):
 \item[Hide the separate files of annotations] with a dot in front of
   their name, and marked hidden on Windows (on at first); a file already
   saved takes the new name at its next save.
+\item[Files for print] which files have their annotations kept apart and
+  ask before their pages change: those that say they are PDF/X (at
+  first), also those with spot colours or bleed, or none
+  (section~\ref{sec:apart}).
 \item[Spelling, Dictionary] misspelt words are underlined with a wavy red
   line in what you write: the comment in the panel Annotations, the
   text of notes, text boxes and callouts on the page, and the fields of

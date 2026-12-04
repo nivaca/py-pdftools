@@ -4,6 +4,19 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Archivos para imprenta: uno que dice ser PDF/X, o tiene un perfil de salida
+  de PDF/X, guarda sus anotaciones en un archivo aparte, para que el PDF no
+  cambie, y lo que cambia el contenido de sus páginas (texto, imágenes,
+  objetos, sellos, otro PDF debajo o encima, limpiar escaneos, recortar,
+  OCR, aplanar) pregunta antes, una vez por documento. Un aviso lo dice al
+  abrirlo, con un botón para tratarlo como un archivo cualquiera;
+  Configuración > Anotaciones > Archivos para imprenta puede contar también
+  los que tienen tintas planas o sangrado, o ninguno.
+- Un PDF cuyo diccionario Info MuPDF no puede leer ya no detiene el aviso que
+  se muestra al abrirlo.
+
 ## 1.48.0 — 2026-12-04
 
 - Un tema de iconos cuyas carpetas de iconos de acciones están vacías, sin un

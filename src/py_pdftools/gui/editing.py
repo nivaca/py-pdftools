@@ -241,7 +241,8 @@ class EditPdfMixin:
             po.set_contents(pdf, page, done.data)
             result.append(done)
 
-        if not self.transform(edit, page=page, message=tr("Text changed")) or not result:
+        if not self.transform(edit, page=page, message=tr("Text changed"), content=tr("Changing its text")) \
+                or not result:
             return False
         done = result[0]
         if not text.strip():
@@ -268,7 +269,7 @@ class EditPdfMixin:
                 doc, page, block, chosen["text"], chosen["size"], chosen["colour"], chosen["family"] or None,
                 chosen["align"], chosen["bold"], chosen["italic"]))
 
-        if not self.edit_document(edit, message=tr("Text changed")):
+        if not self.edit_document(edit, message=tr("Text changed"), content=tr("Changing its text")):
             return False
         if not chosen["text"].strip():
             self.status(tr("The text was taken away"))
@@ -293,7 +294,7 @@ class EditPdfMixin:
             contentedit.add_text(doc, page, rect, chosen["text"], chosen["size"], chosen["colour"],
                                  chosen["family"] or "sans-serif", chosen["align"], chosen["bold"], chosen["italic"])
 
-        if not self.edit_document(edit, message=tr("Text added")):
+        if not self.edit_document(edit, message=tr("Text added"), content=tr("Adding text")):
             return False
         self.status(tr("The text was added"))
         return True
@@ -329,7 +330,7 @@ class EditPdfMixin:
                 raise
 
         try:
-            done = self.edit_document(edit, message=tr("Picture added"))
+            done = self.edit_document(edit, message=tr("Picture added"), content=tr("Adding a picture"))
         except contentedit.EditError:
             done = False
         if problem:

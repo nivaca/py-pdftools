@@ -72,7 +72,8 @@ class ObjectsMixin:
             po.set_contents(pdf, page, editor.write())
 
         try:
-            done = self.transform(edit, page=page, message=message)
+            done = self.transform(edit, page=page, message=message,
+                                  content=tr("Moving, resizing, deleting or recolouring its objects"))
         except po.ObjectError:
             done = False
         if problem:
@@ -296,7 +297,7 @@ class ObjectsMixin:
         def edit(doc):
             doc[page].replace_image(obj.xref, filename=str(path))
 
-        done = self.edit_document(edit, message=tr("Picture replaced"))
+        done = self.edit_document(edit, message=tr("Picture replaced"), content=tr("Replacing a picture"))
         if done:
             self.canvas.objects_tool.clear()
         return done

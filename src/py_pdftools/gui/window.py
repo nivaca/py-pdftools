@@ -63,6 +63,7 @@ from .paging import PagesMixin
 from .redacting import RedactMixin
 from .working import DocState, WorkingMixin
 from .storing import StorageMixin
+from .pressing import PressMixin
 from .finder import FindDialog
 from .listing import AnnotationModel, Panel
 from .paint import paint
@@ -337,7 +338,7 @@ _SETTINGS_TAB = 0
 
 class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
-                 HistoryMixin, NavigationMixin, WatchMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
+                 HistoryMixin, NavigationMixin, WatchMixin, PressMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
     _asked = False  # (Close document asked about the changes already, before its empty window came: see there)
 
@@ -2479,6 +2480,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             return False
         # Las del archivo aparte, si el documento lo tiene, en lugar de las del PDF (véase storing.py).
         found = self._read_apart(path, found)
+        # (un archivo para imprenta: sus anotaciones aparte, y preguntas antes de cambiar sus páginas: pressing.py)
+        self.check_press(path)
         self.settings.setValue("last_dir", str(path.parent))
         self.add_recent(path)
         self.annotations, self.saved = list(found), list(found)
@@ -3699,7 +3702,10 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
 
         claimed = standards(self.doc)
         standard = ""
-        if claimed:
+        if self.press:  # (a file for print: what the window does with it, and a way out)
+            standard = self.press_text()
+            actions.append((tr("Treat it as an ordinary file"), self.press_off))
+        elif claimed:
             standard = tr("It says it follows {standards}: changes saved in it, annotations included, may make it "
                           "no longer conform.", standards=", ".join(claimed))
             actions.append((tr("Properties"), lambda: self.document_properties()))

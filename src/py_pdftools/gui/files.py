@@ -955,6 +955,8 @@ class FilesMixin:
                         + ntr("{count} annotation flattened", "{count} annotations flattened", count))
             return True
         # In the document itself: a change of the document, on a working copy, as a step of the history.
+        if not self.press_ok(tr("Flattening the annotations")):
+            return False
         before = self._state()
         target = self._new_work()
         try:

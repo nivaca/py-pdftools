@@ -4931,10 +4931,45 @@ setting already in a configuration file keeps its value. The tests that had
 taken the old defaults for granted now set what they need, or check the new
 ones.
 
+172. Files for print
+--------------------
+
+I work with files approved for press too, and I wanted to be sure that
+annotating one could not change it. I checked first what saving does. The
+annotations go at the end of the file, after its last byte, and the bytes
+before stay as they were; moving or turning pages writes the file again with
+pikepdf, but a test file with a spot colour, CMYK, overprint, trim and bleed
+boxes and a PDF/X output intent came out with all of them identical, its
+page content byte for byte. The danger lies elsewhere: an annotation on the
+page breaks PDF/X, and some tools rewrite the content of the pages (editing
+text, objects, stamps, OCR, flattening, removing what is outside a crop), or
+cut away the bleed (a crop).
+
+So a file for print is now treated as one. It is recognised by what it says
+of itself: PDF/X in its metadata, or a PDF/X output intent in its catalogue;
+both are read at once. Spot colours and bleed boxes are signs too, but
+weaker: of 300 PDFs of my own, mostly books and articles, 25 had one or the
+other and nothing more, most of them books from publishers, and looking for
+spot colours goes through every object of the file, up to half a second in a
+large one. Those are looked for only if Settings asks, in another thread,
+with the file opened again apart (a document of PyMuPDF is not shared
+between threads). In a file for print the annotations are kept in the
+separate file of stage 114, so the PDF stays byte for byte as it was;
+and the two functions through which every change of the document itself
+goes, transform and edit_document, take what the change does to the content
+of the pages, and ask before it, once for the document. OCR asks before
+reading, not after the wait. A notice says all this when the file opens,
+with a button to treat it as an ordinary file.
+
+The survey of those 300 files found a fault of its own: a PDF whose Info
+dictionary MuPDF can't read raised an error that the check of the standards
+a file claims didn't catch, and the notice of the opening stopped there. It
+catches MuPDF's own errors now.
+
 Testing
 -------
 
-The program has 1,383 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,388 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

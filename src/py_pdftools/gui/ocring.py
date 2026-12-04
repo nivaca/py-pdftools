@@ -183,6 +183,9 @@ class OcrMixin:
         the text."""
         from .ocr_dialog import ReviewDialog
 
+        # (en un archivo para imprenta se pregunta antes de leer, no después de esperar la lectura)
+        if not self.press_ok(tr("Adding the text read by OCR")):
+            return False
         results = self.recognise(pages, language, rotate, doubtful, again, force)
         if results is None:
             return False
@@ -243,7 +246,7 @@ class OcrMixin:
 
         turned = sum(1 for r in results if r.rotate)
         message = ntr("Text recognised on {count} page", "Text recognised on {count} pages", len(results))
-        done = self.edit_document(edit, message=message)
+        done = self.edit_document(edit, message=message, content=tr("Adding the text read by OCR"))
         if done:
             words = ntr("{count} word", "{count} words", written[0])
             extra = ", " + ntr("{count} page turned", "{count} pages turned", turned) if turned else ""
@@ -284,6 +287,8 @@ class OcrMixin:
         if self.doc is None or not ocr.available():
             self.status(tr("tesseract is not installed: there is no OCR"), error=True)
             return False
+        if not self.press_ok(tr("Adding the text read by OCR")):
+            return False
         if not ocr.invisible_only(self.doc[page], rect):
             self.status(tr("The area has text of its own, not read by OCR: there is nothing to read again"),
                         error=True)
@@ -313,7 +318,7 @@ class OcrMixin:
             ocr.clear_area(doc[page], rect)
             written[0] = ocr.write_words(doc[page], result, corrections)
 
-        done = self.edit_document(edit, message=tr("The area read again"))
+        done = self.edit_document(edit, message=tr("The area read again"), content=tr("Adding the text read by OCR"))
         if done:
             self.status(ntr("The area read again: {count} word", "The area read again: {count} words", written[0]))
         return done
