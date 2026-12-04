@@ -100,6 +100,17 @@ def text_rects(found: list[Word], first: int, last: int, pad: float = 0.0,
             for x0, y0, x1, y1 in lines.values()]
 
 
+def words_rects(found: list[Word], indices: list[int]) -> list[Rect]:
+    """The rectangles that cover the words INDICES of FOUND (not one after the other: a column): one for each
+    line, of the words of it taken."""
+    lines: dict[tuple[int, int], list[float]] = {}
+    for i in indices:
+        (x0, y0, x1, y1), block, line = found[i][0], found[i][1], found[i][2]
+        r = lines.setdefault((block, line), [x0, y0, x1, y1])
+        r[0], r[1], r[2], r[3] = min(r[0], x0), min(r[1], y0), max(r[2], x1), max(r[3], y1)
+    return [tuple(round(v, 2) for v in r) for r in lines.values()]
+
+
 # --------------------------------------------------------------------- letters
 
 def word_key(x0: float, y0: float, x1: float, y1: float) -> Rect:

@@ -2064,8 +2064,14 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         self._words[number] = boxes
         self._word_texts[number] = [tuple(w) for w in found]
 
-    def _text_selection(self, number: int, start: QPointF, end: QPointF) -> list[Rect]:
+    def _text_selection(self, number: int, start: QPointF, end: QPointF, column: bool = False) -> list[Rect]:
         found = self.page_words(number)
+        if column:  # (las palabras que toca el rectángulo, línea por línea)
+            from ..core.pdfdoc import words_rects
+
+            area = QRectF(start, end).normalized()
+            return words_rects(found, [i for i, (r, *_) in enumerate(found)
+                                       if area.intersects(QRectF(r[0], r[1], r[2] - r[0], r[3] - r[1]))])
         # El texto va de la palabra más cercana al inicio del arrastre a la más cercana al final, en el orden de
         # lectura, y dentro de ellas desde la letra más cercana (ver textselect.range_rects).
         a = nearest_word(found, start.x(), start.y())
@@ -2733,7 +2739,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         redact_text = self.mode == "redact" and item is None and not add and self.near_text(n, point)
         if self.mode in TEXT_TOOLS and (item is None or item.annot.kind in MARKUP or shift) or redact_text:
             # (over a mark, dragging marks text too; a click selects the mark)
-            self._drag = {"kind": "text", "page": page, "start": point, "marks": [], "candidate": item}
+            # (Alt: a column, the words inside the rectangle dragged, as with Select text)
+            self._drag = {"kind": "text", "page": page, "start": point, "marks": [], "candidate": item,
+                          "column": bool(event.modifiers() & Qt.KeyboardModifier.AltModifier)}
             if item is None:
                 self.picked.emit([], False)
             if not self.page_words(n) and item is None:
@@ -2959,7 +2967,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         kind = drag["kind"]
         n = page.number
         if kind == "text":
-            self._show_text(self._text_selection(n, drag["start"], point))
+            self._show_text(self._text_selection(n, drag["start"], point, drag.get("column", False)))
         elif kind == "erase":
             self._erase_at(point)
         elif kind in ("band", "zoomarea", "snapshot", "linkarea", "signarea", "fieldarea", "addtext"):
@@ -3200,7 +3208,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 self.centerOn(page.mapToScene(point))
             return
         if kind == "text":
-            rects = self._text_selection(n, drag["start"], point) if moved else []
+            rects = self._text_selection(n, drag["start"], point, drag.get("column", False)) if moved else []
             for item in drag["marks"]:
                 self.scene().removeItem(item)
             if rects:

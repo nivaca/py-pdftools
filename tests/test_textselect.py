@@ -160,3 +160,14 @@ def test_part_of_a_word(window):
     point = QPointF((eps[2][0] + eps[2][2]) / 2 + 0.2, y)
     drag(w, 0, point, 0, point + QPointF(0.1, 0))
     assert canvas.text_sel is None and canvas.selected_text() == ""
+
+
+def test_a_column_marked(window):
+    """Alt+drag with a markup tool: the words inside the rectangle, line by line, as with Select text."""
+    w = window
+    w.set_tool("highlight")
+    start, end = at(w, 0, "alpha"), at(w, 0, "eta")
+    drag(w, 0, QPointF(start.x() - 5, start.y() - 5), 0, QPointF(end.x() + 5, end.y() + 5),
+         Qt.KeyboardModifier.AltModifier)
+    a = w.annotations[-1]
+    assert a.kind == "highlight" and len(a.quads) == 3 and w.marked_text(a) == "alpha delta eta"

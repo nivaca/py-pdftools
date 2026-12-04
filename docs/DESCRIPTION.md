@@ -4860,10 +4860,16 @@ same problem in reverse: a word counted when its middle was under the mark.
 Now a word the mark covers only in part gives the letters under it, and the
 letters of the page are read only for such a word.
 
+Select text already chose a column with Alt; the tools that mark text
+didn't, though a column of a table is what one often wants to highlight.
+PDFCraft lets its markup tools do it, and now these do too: with Alt held,
+the drag marks the words the rectangle touches, one box for each line, in
+one mark.
+
 Testing
 -------
 
-The program has 1,377 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,378 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

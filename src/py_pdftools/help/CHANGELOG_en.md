@@ -21,6 +21,8 @@ Debian package, the RPM, the wheel and the source, are on
   between letters nearest to the pointer, so a part of a word can be
   marked; the text of such a mark (in the panel, copied, exported) is only
   the letters marked.
+- Alt+drag with a tool that marks text marks a column: the words inside the
+  rectangle, line by line, as Select text selects one.
 
 ## 1.47.0 — 2026-12-03
 

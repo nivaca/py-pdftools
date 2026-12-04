@@ -21,6 +21,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   empieza y termina en los bordes entre letras más cercanos al puntero, así
   que puede marcarse una parte de una palabra; el texto de una marca así (en
   el panel, copiado, exportado) es solo el de las letras marcadas.
+- Alt+arrastrar con una herramienta que marca texto marca una columna: las
+  palabras dentro del rectángulo, línea por línea, como Seleccionar texto
+  selecciona una.
 
 ## 1.47.0 — 2026-12-03
 

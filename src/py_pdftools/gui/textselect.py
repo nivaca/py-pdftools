@@ -174,13 +174,9 @@ class TextSelectMixin:
                 last = ends[1] if ends[1][0] == n else (n, indices[-1], None)
                 out[n] = self.range_rects(n, self.page_words(n), first, last)
                 continue
-            found = self.page_words(n)
-            lines: dict[tuple, list[float]] = {}
-            for i in indices:
-                (x0, y0, x1, y1), block, line = found[i]
-                r = lines.setdefault((block, line), [x0, y0, x1, y1])
-                r[0], r[1], r[2], r[3] = min(r[0], x0), min(r[1], y0), max(r[2], x1), max(r[3], y1)
-            out[n] = [tuple(round(v, 2) for v in r) for r in lines.values()]
+            from ..core.pdfdoc import words_rects
+
+            out[n] = words_rects(self.page_words(n), indices)
         return out
 
     # ----------------------------------------------------------------- changing it
