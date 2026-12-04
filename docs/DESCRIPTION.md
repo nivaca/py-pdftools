@@ -4891,6 +4891,13 @@ of a replacement is selected with its insert-text mark, so both count as
 one; when the strikeout moves, the insert-text mark goes to its new end,
 which PDFCraft leaves where it was.
 
+The mark of Insert text went where the click was, a little above or beside
+where the words meet. PDFCraft snaps it to the nearer edge of a glyph, on
+the line; here it goes to the edge between letters nearest to the click
+(with the letters read for the selection), at the foot of the line, on a
+page not turned and in text written from left to right; away from the text,
+it stays where it was clicked.
+
 Testing
 -------
 
