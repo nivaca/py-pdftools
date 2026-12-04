@@ -704,7 +704,7 @@ long as its slowest file (some twenty seconds, instead of over a minute).
 `-v` shows each file as it ends, and names (`test_findbar`, `pages`) run only
 those. `uv run pytest` runs them one after the other, as before.
 
-There are 744 tests: those of the four programs, and those of what is new
+There are 1,412 tests: those of the four programs, and those of what is new
 (the command line as a whole, the modes of the window, the redaction boxes,
 the working copies, OCR, navigation, security, the menus and toolbars,
 combining files and PDFs of pictures, smaller copies, links, forms,
@@ -714,6 +714,37 @@ windows are drawn on an X server of their own (Xvfb), if it is installed,
 else offscreen; `PY_PDFTOOLS_TEST_DISPLAY=offscreen` or `=screen` (to
 watch them on the desktop) choose otherwise. See
 [docs/DESCRIPTION.md](docs/DESCRIPTION.md) for how the program was made.
+
+### Files for print
+
+`tools/printcheck.py` checks that the program leaves a file for print whole:
+
+    $ uv run python tools/printcheck.py BEFORE.pdf AFTER.pdf
+    $ uv run python tools/printcheck.py --corpus FOLDER --report report.txt
+
+With two files, it says everything that differs between them: page by page,
+the content (decoded, so that other compression doesn't count), the fonts,
+pictures, colour spaces, overprint settings, patterns and shadings, the five
+boxes and the turn; of the document, the output intents, the XMP metadata,
+the Info dictionary, the tags and the catalogue. It also compares every page
+drawn in CMYK, pixel by pixel, and, if Ghostscript is installed, every plate
+(CMYK and each spot colour), where a lost overprint shows; and, if qpdf is
+installed, that the new file is not less sound than the old.
+
+With `--corpus`, it copies each PDF of the folder to a temporary one and, in
+a window of the program with no screen and settings of its own, does to the
+copy what should leave its content as it is: opening and closing it,
+annotating it (apart and in the PDF), turning, moving, deleting,
+duplicating, reversing and inserting pages, adding a bookmark, each saved as
+the menus save it; then compares the copy with the original. The originals
+are never written, and nothing leaves the computer. `--max-pages` (10) limits
+the pages compared in each file, `--only` the actions, `--limit` the files.
+`tests/test_printsafety.py` does the same with a PDF/X-4 made for it, and
+checks that each kind of damage a press would mind is caught.
+
+It doesn't say whether a file conforms to PDF/X: that is the work of a
+preflight program. Before a file goes to press, keep its SHA-256
+(`sha256sum`): if the file sent doesn't match it, something changed it.
 
 Code signing policy
 -------------------

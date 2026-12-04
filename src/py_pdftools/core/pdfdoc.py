@@ -54,9 +54,74 @@ def open_pdf(path: Path, password: str, error: type[Exception], password_error: 
 
 def kept_encryption(doc: pymupdf.Document) -> int:
     """How DOC is to be saved: protected as it is (with its passwords and permissions), if it is; else not.
-    (needs_pass alone misses a file with only a permissions password, which opens without asking.)"""
+    (needs_pass alone misses a file with only a permissions password, which opens without asking.) It is
+    called just before DOC is saved whole, and readies it: an Info dictionary MuPDF can't read is mended (see
+    mend_info); and, kept encrypted, its empty streams are filled (see fill_empty_streams)."""
+    mend_info(doc)
     encrypted = doc.needs_pass or bool((doc.metadata or {}).get("encryption"))
+    if encrypted:
+        fill_empty_streams(doc)
     return pymupdf.PDF_ENCRYPT_KEEP if encrypted else pymupdf.PDF_ENCRYPT_NONE
+
+
+def mend_info(doc: pymupdf.Document) -> bool:
+    """The Info dictionary of DOC as qpdf reads it, if MuPDF can't read it (a name with a space in it, as some
+    publishers' tools write: /Spr-embedder version): saved whole, MuPDF left it out, and with it the title,
+    the dates, GTS_PDFXVersion and Trapped. qpdf mends it and keeps every value. Returns whether it did."""
+    try:
+        kind, value = doc.xref_get_key(-1, "Info")
+        if kind != "xref":
+            return False
+        xref = int(value.split()[0])
+        doc.xref_object(xref)
+        return False  # (MuPDF lo lee: nada que hacer)
+    except (RuntimeError, ValueError, IndexError, pymupdf.mupdf.FzErrorBase):
+        pass
+    if not doc.name:
+        return False
+    import pikepdf
+
+    # El archivo de DOC, abierto por qpdf; uno con contraseña de apertura se deja como está (no se conoce aquí)
+    try:
+        with pikepdf.open(doc.name) as pdf:
+            info = pdf.trailer.get("/Info")
+            if not isinstance(info, pikepdf.Dictionary):
+                return False
+            # (los bytes de más de 127, en octal: MuPDF pasaría el texto a UTF-8. qpdf escribe con # los de los
+            # nombres, así que solo quedan dentro de las cadenas, donde \ooo vale)
+            text = "".join(chr(c) if c < 128 else f"\\{c:03o}" for c in info.unparse(resolved=True))
+        doc.update_object(xref, text)
+    except (pikepdf.PdfError, OSError, RuntimeError, ValueError, pymupdf.mupdf.FzErrorBase):
+        return False
+    return True
+
+
+def fill_empty_streams(doc: pymupdf.Document) -> int:
+    """A space in each empty stream of DOC (the content of a page or of a form; not an attached file, which
+    the space would change), before DOC is saved encrypted: MuPDF writes an empty stream of an encrypted file
+    with the length its encrypted data would have, and no data, and readers must repair the file (qpdf:
+    "expected endstream"). A space in a content changes nothing. Returns how many were filled."""
+    filled = 0
+    try:
+        count = doc.xref_length()
+    except (RuntimeError, ValueError, pymupdf.mupdf.FzErrorBase):
+        return 0
+    for xref in range(1, count):
+        try:
+            if not doc.xref_is_stream(xref):
+                continue
+            # (solo los cortos: vacío, cifrado y comprimido, mide 32 bytes; así no se descomprime cada flujo)
+            kind, length = doc.xref_get_key(xref, "Length")
+            if kind != "int" or int(length) > 64:
+                continue
+            if doc.xref_get_key(xref, "Type")[1] == "/EmbeddedFile":
+                continue
+            if doc.xref_stream(xref) == b"":
+                doc.update_stream(xref, b" ")
+                filled += 1
+        except (RuntimeError, ValueError, pymupdf.mupdf.FzErrorBase):
+            continue
+    return filled
 
 
 # A word of a page: its rectangle, its block and its line first (then, maybe, its text)

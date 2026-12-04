@@ -19,6 +19,28 @@ Debian package, the RPM, the wheel and the source, are on
 - A long notice over the pages, with buttons, is no longer cut: its text has
   the whole width and the height it needs, and the buttons go on a row under
   it when the text doesn't fit on one line beside them.
+- Moving, turning, deleting, duplicating or inserting pages no longer writes
+  the XMP metadata of the document again: it was laid out anew, without its
+  padding, on every such change, though nothing in it had changed.
+- An encrypted PDF with an empty stream (a blank page inserted, for one),
+  saved whole, is no longer written with that stream damaged (its length
+  said 32 bytes, and it had none); other programs had to repair the file.
+- tools/printcheck.py, in the source, checks that a file for print comes out
+  of the program whole: what differs between two PDFs (content, fonts,
+  pictures, colour spaces, overprint, boxes, output intents, metadata, tags;
+  every page drawn, and with Ghostscript every plate); with --corpus, it
+  makes each change that should leave the pages as they are on copies of the
+  PDFs of a folder, and compares them with the originals.
+- A PDF whose Info dictionary MuPDF can't read (a name with a space in it, as
+  some publishers' tools write) no longer loses it when it is saved whole (a
+  bookmark added, for one): its title, dates, PDF/X version and trapping key
+  were left out; it is mended now, with every value.
+- A page with form fields, duplicated: the copies are part of the form (a
+  widget of a field, one more widget of it; a field that is its own widget,
+  a field of its own with a name of its own); before, they were out of it.
+- Pages moved, deleted or inserted in a long document no longer leave one flat
+  list of pages: Ghostscript, which many printing workflows use, couldn't draw
+  any page after the 1021st of such a list. The page tree is balanced again.
 
 ## 1.48.0 — 2026-12-04
 

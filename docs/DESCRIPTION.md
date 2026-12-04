@@ -4974,10 +4974,78 @@ wrapped. Now the buttons stay beside the text only when it fits on one line
 there; otherwise they go on a row under it, and the box takes the height the
 wrapped text asks for at its real width.
 
+173. Checking files for print
+-----------------------------
+
+The safeguard asks before changes; it can't tell whether what doesn't ask
+leaves a file whole. For that I wrote a checker, core/printcheck.py, that
+compares a PDF before and after and says what differs, page by page: the
+content of each page, decoded, so that other compression doesn't count; its
+fonts, pictures, colour spaces, overprint settings, patterns and shadings,
+compared object by object, without their numbers; its five boxes and its
+turn; and of the document, the output intents, the XMP metadata, the Info
+dictionary, the tags and the rest of the catalogue. JPEG pictures are
+compared as their bytes: pikepdf doesn't decode them, and a JPEG encoded
+again is damage. Then every page is drawn in CMYK by MuPDF and compared
+pixel by pixel, and, with Ghostscript, every plate, CMYK and each spot
+colour, as a press would separate them: a lost overprint, which the screen
+doesn't show, shows there. Last, qpdf checks that the new file is not less
+sound than the old.
+
+The checker had to learn some things about its tools before I could trust
+what it said, and each of them looked first like a fault of the program.
+MuPDF draws a page with a highlight on it through a transparency group, even
+when it is told not to draw the annotations, and the managed colours of the
+whole page moved one or two levels; so the pages are drawn without their
+/Annots. Ghostscript draws a page a little otherwise after other pages in
+the same run (its cache of glyphs), some two hundred pixels at the edges of
+letters; so each page gets a run of its own. A turned page is rasterized
+anew; so the page before is given the same turn, in a copy. And MuPDF keeps
+numbers as 32-bit floats, so that a whole save writes 952.1485 for 952.14844
+in the widths of a font, a billionth of a point; numbers are compared to six
+figures.
+
+tests/test_printsafety.py makes a PDF/X-4 with what a press looks at (a spot
+colour, an ICC colour space, a black overprinted on the spot colour, a CMYK
+picture and a JPEG, an embedded font, bleed and trim boxes, an output
+intent, XMP, tags) and does to it, in a window of the program, what should
+leave its pages as they are, each saved as the menus save it: annotating it
+apart and in the PDF, turning, moving, deleting, duplicating, reversing and
+inserting pages, a bookmark; nothing may differ but the turn or the number
+of pages. It also damages the file in nine ways (a JPEG encoded again, the
+spot colour made CMYK, overprint off, no trim box, no output intent, no
+tags, no XMP, a dot more, a font no longer embedded), each of which must be
+caught, while compressing it otherwise must not; and a save that fails at
+the end must leave the original as it was. tools/printcheck.py does the same
+with copies of the PDFs of a folder.
+
+I ran it on 59 of my own PDFs, chosen among some twenty-three thousand: the
+19 that say they are PDF/X or have its output intent, 25 with spot colours
+or bleed, and 15 ordinary ones; 17 changes each. It found five faults of the
+program. Every page operation wrote the XMP metadata again: pikepdf, by
+default, lays it out anew on saving, without its padding; transform now
+leaves it as it is. On an encrypted file, inserting a blank page and saving
+gave a file that qpdf had to repair: MuPDF writes an empty stream of a file
+it keeps encrypted with the length of its encrypted data, 32 bytes, and no
+data at all; before such a save every empty stream (but an attached file)
+gets a space, which changes no content. A book from a publisher, PDF/X-3,
+lost its whole Info dictionary when a bookmark was added: a name in it had a
+space (/Spr-embedder version), MuPDF couldn't read it and left it out on
+saving, and with it the version of PDF/X and the trapping key; such a
+dictionary is now replaced, before a whole save, by the one qpdf reads,
+which keeps every value. A page duplicated copied a signature field that a
+preflight program had left on it, out of the form; the copy of a widget now
+joins its field, and that of a field that is its own widget becomes a field
+of its own, with a name of its own and no signature. And a book of 1465
+pages, reversed, couldn't be drawn by Ghostscript past its 1021st page: qpdf
+leaves the page tree flat when pages move, one node with every page, and
+Ghostscript 10 stops at 1021 kids. The tree is now balanced again, in nodes
+of 64, when its top node has more than 256. In the end all 59 files held.
+
 Testing
 -------
 
-The program has 1,390 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,412 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

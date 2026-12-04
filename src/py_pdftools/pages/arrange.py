@@ -429,6 +429,8 @@ def _copy_page(pdf: Pdf, obj: pikepdf.Object) -> pikepdf.Object:
             if isinstance(annot, Dictionary):
                 twin = pdf.make_indirect(Dictionary({k: v for k, v in annot.items() if k != "/P"}))
                 twin.P = copy
+                if annot.get("/Subtype") == Name.Widget:
+                    _join_form(pdf, annot, twin)
                 annots[annot.objgen] = twin
                 new.append(twin)
             else:
@@ -444,6 +446,33 @@ def _copy_page(pdf: Pdf, obj: pikepdf.Object) -> pikepdf.Object:
             records.append(twin)
         copy[KEY] = records
     return copy
+
+
+def _join_form(pdf: Pdf, widget: Dictionary, twin: Dictionary) -> None:
+    """TWIN, the copy of the form WIDGET, made part of the form of PDF: a widget of a field (/Parent), one more
+    of its widgets; a field that is its own widget, a field of its own, with a name of its own (a signature
+    without its value: it belongs to one place). Else qpdf finds it out of the form, and a reader may lose it."""
+    form = pdf.Root.get("/AcroForm")
+    if not isinstance(form, Dictionary):
+        return
+    parent = widget.get("/Parent")
+    if isinstance(parent, Dictionary):
+        if isinstance(parent.get("/Kids"), Array):
+            parent.Kids.append(twin)
+        return
+    if "/T" not in widget:
+        return
+    if not isinstance(form.get("/Fields"), Array):
+        form.Fields = Array()
+    # Un nombre libre: "nombre 2", "nombre 3"... entre los campos de arriba del formulario
+    names = {str(f.get("/T", "")) for f in form.Fields if isinstance(f, Dictionary)}
+    base, n = str(widget.T), 2
+    while f"{base} {n}" in names:
+        n += 1
+    twin.T = pikepdf.String(f"{base} {n}")
+    if widget.get("/FT") == Name.Sig and "/V" in twin:
+        del twin["/V"]
+    form.Fields.append(twin)
 
 
 def _inherited(obj: pikepdf.Object, key: str):
@@ -524,6 +553,41 @@ def rebuild(pdf: Pdf, items: list[Item]) -> None:
             gone[old[p - 1].objgen] = old[(after[0] if after else survivors[-1]) - 1]
     if gone:
         retarget(pdf, gone)
+    balance(pdf)
+
+
+FLAT_MOST = 256  # (pages in one /Pages node, at most, before the tree is balanced)
+FANOUT = 64  # (the kids of each node of a balanced tree)
+
+
+def balance(pdf: Pdf) -> bool:
+    """The page tree of PDF made a balanced one, if its top node has more than FLAT_MOST kids. qpdf leaves it
+    flat when pages move (one /Pages with every page), and Ghostscript 10 can't draw a page past the 1021st
+    kid of a node: a book of 1465 pages, reversed, had its last 444 pages lost to it, and Ghostscript is in
+    many printing workflows. The pages stay the same objects, in the same order (nor does pikepdf's list of
+    them change); only the nodes above them are new. Returns whether it changed the tree."""
+    root = pdf.Root.Pages
+    kids = root.get("/Kids")
+    if not isinstance(kids, Array) or len(kids) <= FLAT_MOST:
+        return False
+    pages = [p.obj for p in pdf.pages]
+    level = pages
+    # De abajo arriba: grupos de FANOUT, hasta que quepan en la raíz
+    while len(level) > FANOUT:
+        nodes = []
+        for k in range(0, len(level), FANOUT):
+            group = level[k:k + FANOUT]
+            count = sum(int(g.Count) if g.get("/Type") == Name.Pages else 1 for g in group)
+            node = pdf.make_indirect(Dictionary(Type=Name.Pages, Kids=Array(group), Count=count))
+            for g in group:
+                g.Parent = node
+            nodes.append(node)
+        level = nodes
+    root.Kids = Array(level)
+    root.Count = len(pages)
+    for node in level:
+        node.Parent = root
+    return True
 
 
 def _retarget_dest(dest, gone: dict) -> None:

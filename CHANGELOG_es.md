@@ -19,6 +19,31 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Un aviso largo sobre las páginas, con botones, ya no se corta: su texto
   tiene todo el ancho y la altura que necesita, y los botones pasan a una
   fila debajo cuando el texto no cabe en una línea a su lado.
+- Mover, girar, borrar, duplicar o insertar páginas ya no vuelve a escribir los
+  metadatos XMP del documento: se reescribían con otra disposición, sin su
+  relleno, en cada cambio así, aunque nada en ellos hubiera cambiado.
+- Un PDF cifrado con un flujo vacío (una página en blanco insertada, por
+  ejemplo), guardado entero, ya no queda con ese flujo dañado (su longitud
+  decía 32 bytes, y no tenía ninguno); otros programas tenían que repararlo.
+- tools/printcheck.py, en el código fuente, comprueba que un archivo para
+  imprenta sale entero del programa: lo que difiere entre dos PDF
+  (contenido, fuentes, imágenes, espacios de color, sobreimpresión, cajas,
+  perfiles de salida, metadatos, etiquetas; cada página dibujada, y con
+  Ghostscript cada plancha); con --corpus, hace en copias de los PDF de una
+  carpeta cada cambio que debería dejar las páginas como están, y las compara
+  con los originales.
+- Un PDF cuyo diccionario Info MuPDF no puede leer (un nombre con un espacio,
+  como lo escriben las herramientas de algunas editoriales) ya no lo pierde al
+  guardarse entero (al añadir un marcador, por ejemplo): se perdían su título,
+  sus fechas, su versión de PDF/X y su clave de reventado; ahora se repara, con
+  todos sus valores.
+- Una página con campos de formulario, duplicada: las copias forman parte del
+  formulario (un widget de un campo, otro widget del mismo; un campo que es su
+  propio widget, un campo propio, con un nombre propio); antes quedaban fuera.
+- Mover, borrar o insertar páginas en un documento largo ya no deja una sola
+  lista plana de páginas: Ghostscript, que usan muchos flujos de imprenta, no
+  podía dibujar ninguna página después de la 1021 de una lista así. El árbol
+  de páginas vuelve a quedar equilibrado.
 
 ## 1.48.0 — 2026-12-04
 

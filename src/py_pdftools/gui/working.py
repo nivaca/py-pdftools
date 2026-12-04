@@ -194,7 +194,9 @@ class WorkingMixin:
             with pikepdf.open(written, password=self.password) as pdf:
                 change(pdf, *args)
                 # Si el documento estaba cifrado, la copia conserva el mismo cifrado (encryption=True).
-                pdf.save(target, encryption=True if pdf.is_encrypted else None)
+                # (and its XMP metadata as it was: pikepdf would write it again, in its own way, without the
+                # padding, by default; a file for print must keep it byte for byte)
+                pdf.save(target, encryption=True if pdf.is_encrypted else None, fix_metadata_version=False)
         except (AnnotateError, OSError, ValueError, pikepdf.PdfError) as e:
             self.status(str(e), error=True)
             return False
