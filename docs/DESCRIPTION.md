@@ -4966,10 +4966,18 @@ dictionary MuPDF can't read raised an error that the check of the standards
 a file claims didn't catch, and the notice of the opening stopped there. It
 catches MuPDF's own errors now.
 
+Its notice showed the first fault of the new text: a file in a temporary
+folder that is also a file for print gets two messages in one notice, with
+two buttons, and the text, squeezed beside the buttons into a narrow column,
+ran past the bottom of the box. The box took its height before its text was
+wrapped. Now the buttons stay beside the text only when it fits on one line
+there; otherwise they go on a row under it, and the box takes the height the
+wrapped text asks for at its real width.
+
 Testing
 -------
 
-The program has 1,388 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,390 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

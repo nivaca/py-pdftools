@@ -16,6 +16,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   los que tienen tintas planas o sangrado, o ninguno.
 - Un PDF cuyo diccionario Info MuPDF no puede leer ya no detiene el aviso que
   se muestra al abrirlo.
+- Un aviso largo sobre las páginas, con botones, ya no se corta: su texto
+  tiene todo el ancho y la altura que necesita, y los botones pasan a una
+  fila debajo cuando el texto no cabe en una línea a su lado.
 
 ## 1.48.0 — 2026-12-04
 

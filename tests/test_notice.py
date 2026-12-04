@@ -1,10 +1,13 @@
 """A notice with Undo after a deletion (gui/notice.py): annotations deleted with Delete, which said nothing, and
-pages; its Undo takes back that step only."""
+pages; its Undo takes back that step only. A long text with buttons is read whole, at any width; a short one
+keeps its buttons beside it."""
 
 from __future__ import annotations
 
 import pymupdf
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
+
+from py_pdftools.gui.notice import Notice
 
 
 def test_deleted_with_undo(tmp_path, monkeypatch):
@@ -47,3 +50,37 @@ def test_deleted_with_undo(tmp_path, monkeypatch):
         w.annotations = w.saved = []
     finally:
         w.close()
+
+
+LONG = ("This file is in a temporary folder, which may be emptied: save it elsewhere to keep it and what you do "
+        "with it. A file for print (a PDF/X output intent): its annotations are kept beside it, in a file of their "
+        "own, so that the PDF is not changed; what changes the content of its pages asks first.")
+
+
+def test_a_long_text_is_whole():
+    QApplication.instance() or QApplication([])
+    for width in (300, 420, 700, 1200):
+        host = QWidget()
+        host.resize(width, 600)
+        host.show()
+        n = Notice(host)
+        n.show_notice(LONG, [("Save as…", lambda: None), ("Treat it as an ordinary file", lambda: None)])
+        QApplication.processEvents()
+        # (el texto tiene la altura que pide a su ancho, y cabe en el aviso, como los botones)
+        assert n.text.height() >= n.text.heightForWidth(n.text.width())
+        assert n.text.geometry().bottom() < n.height() and n.holder.geometry().bottom() < n.height()
+        assert n.holder.geometry().top() >= n.text.geometry().bottom()  # (the buttons under the text)
+        host.close()
+
+
+def test_a_short_text_keeps_its_buttons_beside_it():
+    QApplication.instance() or QApplication([])
+    host = QWidget()
+    host.resize(900, 600)
+    host.show()
+    n = Notice(host)
+    n.show_notice("3 annotations deleted", [("Undo", lambda: None)])
+    QApplication.processEvents()
+    assert abs(n.holder.geometry().center().y() - n.text.geometry().center().y()) <= 3
+    assert n.holder.geometry().left() > n.text.geometry().left()
+    host.close()

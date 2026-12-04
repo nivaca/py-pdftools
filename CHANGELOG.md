@@ -16,6 +16,9 @@ Debian package, the RPM, the wheel and the source, are on
   bleed, or none.
 - A PDF whose Info dictionary MuPDF can't read no longer stops the notice
   shown on opening it.
+- A long notice over the pages, with buttons, is no longer cut: its text has
+  the whole width and the height it needs, and the buttons go on a row under
+  it when the text doesn't fit on one line beside them.
 
 ## 1.48.0 — 2026-12-04
 
