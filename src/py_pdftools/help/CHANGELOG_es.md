@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.49.0 — 2026-12-04
 
 - Archivos para imprenta: uno que dice ser PDF/X, o tiene un perfil de salida
   de PDF/X, guarda sus anotaciones en un archivo aparte, para que el PDF no
