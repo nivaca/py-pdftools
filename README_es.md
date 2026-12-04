@@ -298,7 +298,9 @@ en py-pdftools*, en la página de opciones de la extensión (Complementos de
 Firefox > Abrir en py-pdftools > Opciones), cada PDF que una pestaña va a
 mostrar va a py-pdftools del mismo modo, antes de que Firefox lo baje,
 salvo los de los sitios de la lista que hay allí (`*annas*`,
-`example.org`), que muestra Firefox. La extensión,
+`example.org`), que muestra Firefox; unos segundos puestos allí hacen que
+la pestaña cuente antes hacia atrás, con botones para abrirlo enseguida o
+para verlo en Firefox. La extensión,
 `py-pdftools-firefox-VERSIÓN.xpi`, viene con cada versión publicada: se
 abre en Firefox para instalarla. Necesita el puente, el pequeño programa al
 que Firefox da los archivos: el RPM y el .deb lo instalan para todos; con la
@@ -745,7 +747,7 @@ de más de un minuto). `-v` muestra cada archivo a medida que termina, y unos
 nombres (`test_findbar`, `pages`) corren solo esos. `uv run pytest` las corre
 una tras otra, como antes.
 
-Hay 744 pruebas: las de los cuatro programas, y las de lo nuevo (la línea de
+Hay 1414 pruebas: las de los cuatro programas, y las de lo nuevo (la línea de
 comandos entera, los modos de la ventana, los recuadros de censura, las
 copias de trabajo, el OCR, la navegación, la seguridad, los menús y las
 barras de herramientas, la combinación de archivos, los PDF de imágenes,
@@ -756,6 +758,40 @@ ventanas se dibujan en un servidor X propio (Xvfb), si está instalado, o
 si no fuera de la pantalla; `PY_PDFTOOLS_TEST_DISPLAY=offscreen` o
 `=screen` (para verlas en el escritorio) eligen otra cosa. Cómo se hizo el
 programa está en [docs/DESCRIPCIÓN_es.md](docs/DESCRIPCIÓN_es.md).
+
+### Archivos para imprenta
+
+`tools/printcheck.py` comprueba que el programa deja entero un archivo para
+imprenta:
+
+    $ uv run python tools/printcheck.py ANTES.pdf DESPUÉS.pdf
+    $ uv run python tools/printcheck.py --corpus CARPETA --report informe.txt
+
+Con dos archivos, dice todo lo que difiere entre ellos: página por página,
+el contenido (descomprimido, para que otra compresión no cuente), las
+fuentes, las imágenes, los espacios de color, la sobreimpresión, los
+patrones y los sombreados, las cinco cajas y el giro; del documento, las
+intenciones de salida, los metadatos XMP, el diccionario Info, las
+etiquetas y el catálogo. Compara además cada página dibujada en CMYK, píxel
+por píxel, y, si Ghostscript está instalado, cada plancha (CMYK y cada
+color directo), donde se ve una sobreimpresión perdida; y, si qpdf está
+instalado, que el archivo nuevo no esté menos sano que el viejo.
+
+Con `--corpus`, copia cada PDF de la carpeta a una temporal y, en una
+ventana del programa sin pantalla y con una configuración propia, le hace a
+la copia lo que debería dejar su contenido como está: abrirla y cerrarla,
+anotarla (aparte y en el PDF), girar, mover, borrar, duplicar, invertir e
+insertar páginas, añadir un marcador, cada cosa guardada como la guardan
+los menús; luego compara la copia con el original. Los originales nunca se
+escriben, y nada sale del computador. `--max-pages` (10) limita las páginas
+comparadas en cada archivo, `--only` las acciones, `--limit` los archivos.
+`tests/test_printsafety.py` hace lo mismo con un PDF/X-4 hecho a propósito, y
+comprueba que se detecta cada clase de daño que le importaría a una
+imprenta.
+
+No dice si un archivo cumple PDF/X: eso es trabajo de un programa de
+verificación previa. Antes de mandar un archivo a imprenta, guarde su
+SHA-256 (`sha256sum`): si el archivo enviado no coincide, algo lo cambió.
 
 Política de firma de código (Code signing policy)
 -------------------------------------------------
