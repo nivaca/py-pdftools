@@ -268,3 +268,20 @@ def test_the_insert_mark_snaps_to_the_letters(window):
     mouse(w, QEvent.Type.MouseButtonPress, 0, QPointF(300, 250))
     mouse(w, QEvent.Type.MouseButtonRelease, 0, QPointF(300, 250))
     assert abs((w.annotations[-1].rect[0] + w.annotations[-1].rect[2]) / 2 - 300) < 0.05
+
+
+def test_the_pointer_of_insert_text(window):
+    """With Insert text, the pointer over text is the text cursor; away from it, the cross."""
+    w = window
+    w.set_tool("caret")
+    canvas = w.canvas
+
+    def hover(point):
+        pos = QPointF(canvas.mapFromScene(canvas.pages[0].mapToScene(point)))
+        canvas.mouseMoveEvent(QMouseEvent(QEvent.Type.MouseMove, pos, canvas.viewport().mapToGlobal(pos),
+                                          Qt.MouseButton.NoButton, Qt.MouseButton.NoButton,
+                                          Qt.KeyboardModifier.NoModifier))
+        return canvas.viewport().cursor().shape()
+
+    assert hover(at(w, 0, "epsilon")) == Qt.CursorShape.IBeamCursor
+    assert hover(QPointF(300, 250)) == Qt.CursorShape.CrossCursor

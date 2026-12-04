@@ -2964,6 +2964,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                     shape = None  # (un puntero dibujado: el tamaño de la goma, o el color y el grosor del lápiz)
                 elif item is not None and not (self.mode in TEXT_TOOLS and item.annot.kind in MARKUP):
                     shape = self._cursor(edges, item.movable())
+                elif self.mode == "caret":
+                    # (Insertar texto: sobre el texto, el cursor de texto, donde irá la marca; lejos, la cruz)
+                    shape = Qt.CursorShape.IBeamCursor if self.near_text(page.number, point) \
+                        else Qt.CursorShape.CrossCursor
                 elif self.mode in TEXT_TOOLS:
                     # (lejos del texto, Resaltar dibuja un recuadro: la cruz de las herramientas que dibujan)
                     shape = Qt.CursorShape.IBeamCursor if self.near_text(page.number, point) \

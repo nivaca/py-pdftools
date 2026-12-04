@@ -4926,10 +4926,15 @@ setting already in a configuration file keeps its value. The tests that had
 taken the old defaults for granted now set what they need, or check the new
 ones.
 
+The pointer of Insert text was still the cross of the tools that draw,
+though the tool now works on the text: over text it is the text cursor, as
+with the tools that mark text, and the cross only away from it, where a
+click still leaves the mark where it falls.
+
 Testing
 -------
 
-The program has 1,382 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,383 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

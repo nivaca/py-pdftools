@@ -43,6 +43,8 @@ Debian package, the RPM, the wheel and the source, are on
   on disk; toolbar icons of 22 points; page labels keep their places when
   pages move; new redaction boxes white, and the redacted copy without
   hidden information. Settings already saved don't change.
+- With Insert text, the pointer over text is the text cursor, showing where
+  the mark goes; away from the text it stays a cross.
 
 ## 1.47.0 — 2026-12-03
 

@@ -46,6 +46,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   barras de 22 puntos; las etiquetas de las páginas conservan su lugar al
   moverlas; recuadros de censura nuevos blancos, y la copia censurada sin
   información oculta. La configuración ya guardada no cambia.
+- Con Insertar texto, el puntero sobre el texto es el cursor de texto, que
+  muestra dónde irá la marca; lejos del texto sigue siendo una cruz.
 
 ## 1.47.0 — 2026-12-03
 
