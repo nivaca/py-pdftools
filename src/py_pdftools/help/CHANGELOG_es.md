@@ -24,6 +24,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Alt+arrastrar con una herramienta que marca texto marca una columna: las
   palabras dentro del rectángulo, línea por línea, como Seleccionar texto
   selecciona una.
+- Con Resaltado, un arrastre que empieza lejos del texto dibuja un resaltado
+  de zona, con el color del resaltado; allí el puntero es una cruz.
 
 ## 1.47.0 — 2026-12-03
 

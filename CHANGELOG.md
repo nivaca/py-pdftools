@@ -23,6 +23,8 @@ Debian package, the RPM, the wheel and the source, are on
   the letters marked.
 - Alt+drag with a tool that marks text marks a column: the words inside the
   rectangle, line by line, as Select text selects one.
+- With Highlight, a drag that starts away from the text draws an area
+  highlight, in Highlight's colour; the pointer is a cross there.
 
 ## 1.47.0 — 2026-12-03
 

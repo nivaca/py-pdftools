@@ -2139,6 +2139,15 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             return self.factory(kind, page, rect, paths)
         return Annotation(kind, page, rect, paths=paths)
 
+    def _new_box(self, box: str, page: int, rect: Rect, paths: tuple = ()) -> Annotation:
+        """A new annotation of the kind BOX dragged (the tool's, or an area highlight drawn with Highlight away
+        from the text: in the colour of Highlight, with the transparency of an area highlight)."""
+        made = self._new(box, page, rect, paths)
+        if box == "area" and self.mode == "highlight":
+            color = self._new("highlight", page, rect).color
+            made = dataclasses.replace(made, color=color, fill=color)
+        return made
+
     def _preview(self, page: PageItem, annotation: Annotation) -> AnnotItem:
         item = AnnotItem(-1, annotation, False, page)
         item.setZValue(3)
@@ -2737,7 +2746,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         n = page.number
         # (the tool Redact marks text when the drag starts on it, and draws a box elsewhere, or with Ctrl)
         redact_text = self.mode == "redact" and item is None and not add and self.near_text(n, point)
-        if self.mode in TEXT_TOOLS and (item is None or item.annot.kind in MARKUP or shift) or redact_text:
+        # (Resaltar, lejos del texto, dibuja un recuadro: un resaltado de área, con el color del resaltado)
+        area = self.mode == "highlight" and item is None and not shift and not self.near_text(n, point)
+        if self.mode in TEXT_TOOLS and not area and (item is None or item.annot.kind in MARKUP or shift) \
+                or redact_text:
             # (over a mark, dragging marks text too; a click selects the mark)
             # (Alt: a column, the words inside the rectangle dragged, as with Select text)
             self._drag = {"kind": "text", "page": page, "start": point, "marks": [], "candidate": item,
@@ -2794,10 +2806,11 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 y = max(min(start.y(), bounds.bottom() - NOTE_SIZE), bounds.top())
                 self._drag["item"] = self._dashed_frame(page, QRectF(x, y, side, side))
                 self._drag["fixed"] = True
-        elif self.mode in BOXES:
-            self._drag = {"kind": "draw", "page": page, "start": start,
-                          "item": self._preview(page, self._new(self.mode, n, (*here, *here),
-                                                                self._box_paths(here, here)))}
+        elif self.mode in BOXES or area:
+            box = "area" if area else self.mode
+            self._drag = {"kind": "draw", "page": page, "start": start, "box": box,
+                          "item": self._preview(page, self._new_box(box, n, (*here, *here),
+                                                                    self._box_paths(here, here)))}
             self._drag["item"].outlined = True
         elif self.mode in LINES or self.mode in DRAWN:
             paths = ((here, here),)
@@ -2951,8 +2964,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 elif item is not None and not (self.mode in TEXT_TOOLS and item.annot.kind in MARKUP):
                     shape = self._cursor(edges, item.movable())
                 elif self.mode in TEXT_TOOLS:
+                    # (lejos del texto, Resaltar dibuja un recuadro: la cruz de las herramientas que dibujan)
                     shape = Qt.CursorShape.IBeamCursor if self.near_text(page.number, point) \
-                        else Qt.CursorShape.ArrowCursor
+                        else Qt.CursorShape.CrossCursor if self.mode == "highlight" else Qt.CursorShape.ArrowCursor
                 elif self.mode != "select":
                     shape = Qt.CursorShape.CrossCursor
                 else:
@@ -3001,7 +3015,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                 start = self._clamp(page, start)
             r = QRectF(start, end).normalized()
             a, b = (r.left(), r.top()), (r.right(), r.bottom())
-            drag["item"].set_annotation(self._new(self.mode, n, (*a, *b), self._box_paths(a, b)))
+            drag["item"].set_annotation(self._new_box(drag.get("box", self.mode), n, (*a, *b),
+                                                      self._box_paths(a, b)))
         elif kind == "ink":
             self._ink_to(drag, point)
         elif kind == "line":
@@ -3260,7 +3275,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             elif r.width() >= MIN_SIZE and r.height() >= MIN_SIZE:
                 rounded = tuple(round(v, 2) for v in (r.left(), r.top(), r.right(), r.bottom()))
                 paths = self._box_paths(rounded[:2], rounded[2:])
-                annotation = self._new(self.mode, n, rounded, paths)
+                annotation = self._new_box(drag.get("box", self.mode), n, rounded, paths)
                 if paths:
                     # Una nube toma su marco de sus puntos y su grosor: las ondas salen un poco de la caja arrastrada.
                     annotation = dataclasses.replace(annotation, rect=annots.frame(self.mode, paths, annotation.width))

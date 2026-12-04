@@ -171,3 +171,19 @@ def test_a_column_marked(window):
          Qt.KeyboardModifier.AltModifier)
     a = w.annotations[-1]
     assert a.kind == "highlight" and len(a.quads) == 3 and w.marked_text(a) == "alpha delta eta"
+
+
+def test_an_area_highlighted_with_highlight(window):
+    """With Highlight, a drag that starts away from the text draws a box: an area highlight, in the colour of
+    Highlight; one that starts on the text marks it."""
+    w = window
+    w.set_tool("highlight")
+    import dataclasses
+
+    w.prefs = w.prefs.with_style("highlight", dataclasses.replace(w.prefs.style("highlight"), color="#00ff00"))
+    drag(w, 0, QPointF(250, 150), 0, QPointF(330, 220))
+    a = w.annotations[-1]
+    assert a.kind == "area" and a.color == "#00ff00" and a.fill == "#00ff00"
+    assert abs(a.rect[0] - 250) < 1 and abs(a.rect[3] - 220) < 1
+    drag(w, 0, side(w, 0, "alpha"), 0, side(w, 0, "beta", True))
+    assert w.annotations[-1].kind == "highlight" and w.marked_text(w.annotations[-1]) == "alpha beta"

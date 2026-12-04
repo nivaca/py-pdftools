@@ -4866,10 +4866,19 @@ PDFCraft lets its markup tools do it, and now these do too: with Alt held,
 the drag marks the words the rectangle touches, one box for each line, in
 one mark.
 
+PDFCraft's Highlight has a second use: a drag that starts away from the text
+draws a box, and the box becomes a highlight of that area. Here there was a
+tool of its own for that (Area highlight), and the Highlight tool dragged
+away from the text only snapped to the nearest words, which was rarely what
+was meant. Now Highlight does both, deciding by where the drag starts
+(within three points of a word, it marks text; elsewhere, it draws), and the
+pointer tells which: the bar of text or a cross. The box is an area
+highlight with the transparency of that tool and the colour of Highlight.
+
 Testing
 -------
 
-The program has 1,378 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,379 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
