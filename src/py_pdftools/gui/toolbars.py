@@ -42,7 +42,7 @@ STYLES = [("icons", N_("Icons only"), Qt.ToolButtonStyle.ToolButtonIconOnly),
 SIZES = [(16, N_("Small (16)")), (22, N_("Medium (22)")), (32, N_("Large (32)")), (48, N_("Huge (48)"))]
 # (iconos pequeños, todas las barras igual, la de los modos también: sus iconos los distinguen, y su nombre está
 # en la pista)
-DEFAULT_LOOKS = {"style": "icons", "size": 16, "locked": False, "bars": {}}
+DEFAULT_LOOKS = {"style": "icons", "size": 22, "locked": False, "bars": {}}
 
 
 def plain(text: str) -> str:

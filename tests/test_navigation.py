@@ -333,6 +333,9 @@ def test_the_last_session_opened_again(book, tmp_path, monkeypatch):
     gui.save_session([book])
     monkeypatch.setattr(QApplication.instance(), "exec", lambda: 0)
     before = list(_WINDOWS)
+    assert config.get("reopen") is True  # (on, at first)
+    # (sin pestañas: aquí cerrar la ventana es cerrar la última, no una pestaña de otra)
+    config.set_many({"reopen": False, "tabs": False, "background": False})
     assert gui.main([]) == 0
     new = [w for w in _WINDOWS if w not in before]
     assert new and new[0].path is None  # (the setting is off)
@@ -705,6 +708,8 @@ def test_tabs_and_a_split_view(window, book, tmp_path):
     # One tab left: its bar hidden, unless Settings > General > Show the tabbar says otherwise
     from py_pdftools.gui.tabs import apply_tab_bars
 
+    config.set("lone_tab", False)  # (shown, at first)
+    apply_tab_bars()
     assert host.sides[0].tabBarAutoHide() and not host.sides[0].tabBar().isVisible()
     config.set("lone_tab", True)
     apply_tab_bars()

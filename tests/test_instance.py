@@ -24,6 +24,9 @@ def app(tmp_path, monkeypatch):
     # (a socket of the test's own: never that of a py-pdftools the user has running)
     monkeypatch.setenv("PY_PDFTOOLS_SOCKET", f"py-pdftools-test-{uuid.uuid4().hex[:8]}")
     monkeypatch.setenv("HOME", str(tmp_path))
+    # (these tests start from a window without tabs that ends with its last window, not from the defaults)
+    config.set_many({"background": False, "quit_ends_all": False, "reopen": False, "tabs": False,
+                     "lone_tab": False})
     yield app
     gui.background(False)
     for win in list(_WINDOWS):

@@ -36,6 +36,13 @@ Debian package, the RPM, the wheel and the source, are on
   text selected) has its tip exactly on the baseline of the line, at the
   edge between letters, and it can't be dragged or moved with the arrows,
   as the marks over text can't.
+- New defaults, those I work with: the program keeps running in the
+  background, and File > Quit ends it too; the documents of the last
+  session open again; documents open in tabs, with the tabbar shown even
+  for one; memory High; thin lines at least a pixel wide; thumbnails kept
+  on disk; toolbar icons of 22 points; page labels keep their places when
+  pages move; new redaction boxes white, and the redacted copy without
+  hidden information. Settings already saved don't change.
 
 ## 1.47.0 — 2026-12-03
 

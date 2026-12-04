@@ -432,8 +432,8 @@ open, the files are opened in it instead of in a new one.
 
 \index{background, running in the}%
 Starting a program with Qt and PyMuPDF takes a second or two. If
-\menu{Settings\then General\then Keep running in the background} is ticked,
-closing the last window does not end the program: it stays in memory, with
+\menu{Settings\then General\then Keep running in the background} is ticked
+(as it is at first), closing the last window does not end the program: it stays in memory, with
 an icon in the tray of the desktop (where the desktop has one), and a
 window ready for the next document, hidden. Running
 \texttt{py-pdftools-gui} again, or opening a PDF from the file manager,
@@ -441,7 +441,7 @@ then shows that window in a few hundredths of a second. The icon of the
 tray opens a window or ends the program. \menu{File\then Quit}
 (\key{Ctrl+Q}) closes the windows only, and the program goes on waiting in
 the tray; with \menu{Settings\then General\then File > Quit also ends the
-program in the background} ticked, it ends it too. \texttt{py-pdftools-gui --no-tray} starts a
+program in the background} ticked (as at first), it ends it too. \texttt{py-pdftools-gui --no-tray} starts a
 program of its own that time, whatever the setting says: it doesn't go
 into the background, doesn't hand its files to the program running, and
 ends with its last window; the setting stays as it is. It serves to try a
@@ -645,7 +645,7 @@ and no empty space is left between them. To have an empty space, add a
 spacer in \menu{Customize the toolbars}. A right click on any toolbar shows the list of toolbars, to
 show or hide them, and how all of them look: icons only, text only, text
 beside or under the icons, and the size of the icons. At first they show
-small icons only (16 points), the bar of the modes as well; the tip of each
+icons only (22 points), the bar of the modes as well; the tip of each
 button says its name and its key. The same choices are
 in \menu{Settings\then Appearance}, with \menu{Lock the toolbars}, which
 keeps them where they are.
@@ -2067,7 +2067,7 @@ changes first.
 \index{links}\index{annotations!attached file}\index{layers}\index{javascript@JavaScript}\index{redaction}\index{redaction!redacted copy}\index{metadata}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
 \menu{Save redacted copy as} makes it a PDF/A or PDF/X
 (section~\ref{sec:pdfa}). With \menu{Also remove metadata, hidden text,
-attachments and scripts} ticked, the copy loses as well what the document
+attachments and scripts} ticked (as it is at first), the copy loses as well what the document
 holds besides its pages: its title, author and other metadata, text that
 isn't shown, layers switched off, attached files, JavaScript and links.
 \menu{Redact\then Metadata} (\key{Ctrl+Shift+M}) shows and changes the
@@ -2093,7 +2093,8 @@ is not changed, and its boxes are not applied.
 \index{links}\index{layers}\index{redaction}\index{metadata}\index{sanitizing}\index{redaction!settings}%
 \menu{Redact\then Sanitize document} saves at once a copy without
 metadata, hidden text and layers, attachments, scripts and links, and
-with nothing else changed. \menu{Redaction settings} sets the colour of new boxes, what
+with nothing else changed. \menu{Redaction settings} sets the colour of new boxes (white at
+first, as a page's paper), what
 happens to the pictures and drawings under a box (only the part covered is
 removed, or the whole picture, or nothing), and how the boxes not yet
 applied are shown (their outline and the opacity of their fill). Text
@@ -2222,7 +2223,8 @@ export of the same book, for instance), reads them from a list (a text
 file with the label of each page, one on each line), and saves them as
 such a list, to edit it and read it back. \menu{The labels, when pages
 move} decides what happens to the labels of pages moved: they keep their
-labels, or take those of their new places, or the program asks each time.
+labels, or take those of their new places (at first), or the program asks
+each time.
 
 \subsection{Arranging the pages}
 
@@ -3054,9 +3056,10 @@ made again.
   to recover them.
 \item[Keep running in the background] and \textup{\textit{Start with the
   session}}: see section~\ref{sec:background}.
-\item[Open again the documents] that were open when the program was ended.
-\item[Open documents in tabs] of one window.
-\item[Show the tabbar] with only one document open (off at first:
+\item[Open again the documents] that were open when the program was ended
+  (on at first).
+\item[Open documents in tabs] of one window (on at first).
+\item[Show the tabbar] with only one document open (on at first; off,
   the bar shows from the second tab on, and always with the view split).
 \item[Warn before closing several documents at once] when the program is
   quit, or a window of tabs is closed, with more than one document open (on
@@ -3272,16 +3275,16 @@ the three has a button to bring back the usual ones.
 
 \index{thumbnails}\index{settings!performance}%
 \begin{description}
-\item[Memory] how much memory the window may use: Low, Normal, High, or All
-  pages, which keeps every page and thumbnail drawn, within half of the free
-  memory. The more memory, the faster the pages come back.
+\item[Memory] how much memory the window may use: Low, Normal, High (at
+  first), or All pages, which keeps every page and thumbnail drawn, within
+  half of the free memory. The more memory, the faster the pages come back.
 \item[Transparency effects] selections drawn with transparency; without,
   as outlines, which is faster on old computers.
 \item[Smooth the text, Smooth the graphics] antialiasing; without it, the
   pages are drawn faster but rougher.
 \item[Show thin lines at least one pixel wide] \index{thin lines}the
   hairlines of tables, drawings and maps, thinner than a pixel, are drawn
-  a pixel wide, so that they don't vanish when the page is zoomed out (off
+  a pixel wide, so that they don't vanish when the page is zoomed out (on
   at first; the file doesn't change).
 \item[Animate zooming and scrolling with the wheel] the zoom grows or
   shrinks in a few frames instead of jumping, and the sharp picture of the
@@ -3308,7 +3311,7 @@ the three has a button to bring back the usual ones.
   its thumbnails at once, instead of drawing them again. They are kept in
   the cache folder (\texttt{\textasciitilde/.cache/py-pdftools/thumbs} on
   Linux), at most 200~MB, by what each page draws, not by the file's name:
-  a page changed is drawn again. Off at first. Every thumbnail kept is
+  a page changed is drawn again. On at first. Every thumbnail kept is
   removed when a redacted copy is written, and when this is turned off,
   since they would still show what the redaction covers.
 \item[Draw the pages with] the engine that draws the pages on the

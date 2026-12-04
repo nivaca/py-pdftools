@@ -4909,6 +4909,23 @@ go the same way, after the last letter. And an insert-text mark, like the
 marks over text, no longer moves with the mouse or the arrows: it belongs to
 its place in the text.
 
+171. Defaults from use
+----------------------
+
+After months of work with the program, my own settings had drifted far from
+those it starts with, and they were the better ones for daily use, so they
+became the defaults (all but drawing with the graphics card, which depends
+too much on the machine). The program now keeps running in the background
+and File > Quit ends it too; the last session opens again; the documents
+open in tabs, the tabbar shown even with one; it may use more memory (High),
+draws hairlines at least a pixel wide and keeps thumbnails on disk; the
+toolbars have icons of 22 points; page labels stay in their places when
+pages move, without asking; and redaction boxes are white, like the paper
+under them, with the hidden information removed from the redacted copy. A
+setting already in a configuration file keeps its value. The tests that had
+taken the old defaults for granted now set what they need, or check the new
+ones.
+
 Testing
 -------
 

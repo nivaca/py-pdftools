@@ -38,6 +38,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
   texto seleccionado) tiene la punta justo sobre la línea de base, en el
   borde entre letras, y no se arrastra ni se mueve con las flechas, como
   las marcas sobre texto.
+- Nuevos valores de entrada, los que uso: el programa sigue funcionando en
+  segundo plano, y Archivo > Salir también lo termina; los documentos de la
+  última sesión se abren de nuevo; los documentos se abren en pestañas, con
+  la barra de pestañas visible incluso con uno; memoria Alta; líneas finas
+  de al menos un píxel; miniaturas guardadas en el disco; iconos de las
+  barras de 22 puntos; las etiquetas de las páginas conservan su lugar al
+  moverlas; recuadros de censura nuevos blancos, y la copia censurada sin
+  información oculta. La configuración ya guardada no cambia.
 
 ## 1.47.0 — 2026-12-03
 

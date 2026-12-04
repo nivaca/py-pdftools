@@ -21,13 +21,13 @@ DRAWINGS = ("covered", "touched", "none")  # and to drawings (lines, shapes)
 
 @dataclasses.dataclass(frozen=True)
 class Settings:
-    color: str = "#000000"  # of new boxes ('' for none)
+    color: str = "#ffffff"  # of new boxes ('' for none)
     text: str = ""  # written over new boxes
     text_color: str = "#ffffff"
     font_size: float = 0  # 0: as large as fits
     align: str = "center"
     repeat_text: bool = False
-    clean: bool = False  # also remove metadata, hidden text, attachments, scripts
+    clean: bool = True  # also remove metadata, hidden text, attachments, scripts
     images: str = "pixels"
     drawings: str = "covered"
     pattern_language: str = "en"  # the forms of the patterns of Find and redact (see patterns.py)

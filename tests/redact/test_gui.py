@@ -61,7 +61,7 @@ def save_copy(w, tmp_path, name="out.pdf") -> list[str]:
 def test_draw_move_resize(window):
     drag(window, (300, 400), (400, 450))  # (no text there: a box)
     (box,) = boxes(window)
-    assert close(box.rect, (300, 400, 400, 450)) and box.fill == "#000000" and box.page == 0
+    assert close(box.rect, (300, 400, 400, 450)) and box.fill == "#ffffff" and box.page == 0
     drag(window, (350, 425), (360, 435))  # (moved)
     assert close(boxes(window)[0].rect, (310, 410, 410, 460))
     drag(window, (410, 460), (430, 480))  # (resized by its corner)
@@ -103,7 +103,7 @@ def test_repeat_on_pages_then_save(window, tmp_path):
     window.pick([], False)
     drag(window, (60, 105), (300, 126), mods=Qt.KeyboardModifier.ControlModifier)
     # (a new box takes neither the pages nor the colour of the one before: only the default colour)
-    assert (boxes(window)[1].fill, boxes(window)[1].repeat) == ("#000000", "")
+    assert (boxes(window)[1].fill, boxes(window)[1].repeat) == ("#ffffff", "")
     window.set_redact_repeat("2-")
     pages = save_copy(window, tmp_path)
     assert "HEADER1" in pages[0] and not any("HEADER" in t or "Person" in t for t in pages[1:])
@@ -126,7 +126,7 @@ def test_default_colour_is_kept(window):
     window.pick([], False)
     window.set_redact_color("#ff0000")  # (nothing selected: the colour of new boxes)
     drag(window, (300, 500), (400, 550))
-    assert [b.fill for b in boxes(window)] == ["#000000", "#ff0000"]
+    assert [b.fill for b in boxes(window)] == ["#ffffff", "#ff0000"]
     assert settings.load().color == "#ff0000"
 
 

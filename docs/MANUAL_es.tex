@@ -443,7 +443,7 @@ abierta, los archivos se abren en ella y no en una nueva.
 \index{segundo plano}%
 Arrancar un programa con Qt y PyMuPDF tarda uno o dos segundos. Si está
 marcada \menu{Configuración\then General\then Seguir funcionando en
-segundo plano}, cerrar la última ventana no termina el programa: queda en
+segundo plano} (lo está al principio), cerrar la última ventana no termina el programa: queda en
 memoria, con un icono en la bandeja del escritorio (donde el escritorio
 tenga una) y una ventana preparada, oculta, para el próximo documento.
 Volver a ejecutar \texttt{py-pdftools-gui}, o abrir un PDF desde el gestor
@@ -452,7 +452,7 @@ icono de la bandeja abre una ventana o termina el programa.
 \menu{Archivo\then Salir} (\key{Ctrl+Q}) cierra solo las ventanas, y el
 programa sigue esperando en la bandeja; si está marcada
 \menu{Configuración\then General\then Archivo > Salir termina también el
-programa en segundo plano}, lo termina también. \texttt{py-pdftools-gui
+programa en segundo plano} (como al principio), lo termina también. \texttt{py-pdftools-gui
 --no-tray} arranca esa vez un programa propio, diga lo que diga la opción: no
 pasa a segundo plano, no entrega sus archivos al programa que ya corre y
 termina con su última ventana; la opción queda como está. Sirve para probar
@@ -668,7 +668,7 @@ dejó, y no queda espacio vacío entre ellas. Para tener un espacio vacío,
 añada un espacio en \menu{Personalizar las barras de herramientas}. Un clic derecho en cualquiera de ellas muestra la lista de las
 barras, para mostrarlas u ocultarlas, y el aspecto de todas: solo iconos,
 solo texto, texto junto a los iconos o bajo ellos, y el tamaño de los
-iconos. De entrada muestran solo iconos pequeños (16 puntos), también la
+iconos. De entrada muestran solo iconos (de 22 puntos), también la
 barra de los modos; la pista de cada botón dice su nombre y su tecla. Las
 mismas opciones están en \menu{Configuración\then Aspecto},
 con \menu{Bloquear las barras de herramientas}, que las deja fijas donde
@@ -2183,7 +2183,7 @@ modo que el programa ofrece guardar antes los demás cambios.
 \index{enlaces}\index{capas}\index{javascript@JavaScript}\index{censura}\index{censura!copia censurada}\index{metadatos}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
 \menu{Guardar copia censurada como} la hace PDF/A o PDF/X
 (sección~\ref{sec:pdfa}). Con \menu{Quitar también metadatos, texto oculto,
-adjuntos y scripts} marcado, la copia pierde además lo que el documento
+adjuntos y scripts} marcado (como al principio), la copia pierde además lo que el documento
 guarda aparte de sus páginas: su título, autor y demás metadatos, el texto
 que no se ve, las capas desactivadas, los archivos adjuntos, el JavaScript
 y los enlaces. \menu{Censurar\then Metadatos} (\key{Ctrl+Shift+M}) muestra
@@ -2210,7 +2210,7 @@ esté marcado; el documento abierto no cambia y sus recuadros no se aplican.
 \menu{Censurar\then Sanear documento} guarda de una vez una copia sin
 metadatos, texto ni capas ocultos, adjuntos, scripts ni enlaces, y sin
 ningún otro cambio. \menu{Configuración de censura} fija el color de los
-recuadros nuevos, qué pasa con las imágenes y los dibujos bajo un recuadro
+recuadros nuevos (blanco al principio, como el papel de la página), qué pasa con las imágenes y los dibujos bajo un recuadro
 (se quita solo la parte cubierta, la imagen entera o nada) y cómo se ven
 los recuadros aún sin aplicar (su contorno y la opacidad de su relleno). El
 texto bajo un recuadro se quita siempre.
@@ -2342,8 +2342,8 @@ una exportación anterior del mismo libro, por ejemplo), las lee de una
 lista (un archivo de texto con la etiqueta de cada página, una por línea) y
 las guarda como esa lista, para editarla y volver a leerla. \menu{Las
 etiquetas, cuando se mueven páginas} decide qué pasa con las etiquetas de
-las páginas movidas: conservan las suyas, toman las de sus nuevos lugares,
-o el programa pregunta cada vez.
+las páginas movidas: conservan las suyas, toman las de sus nuevos lugares
+(al principio), o el programa pregunta cada vez.
 
 \subsection{Ordenar las páginas}
 
@@ -3224,11 +3224,12 @@ programa.
 \item[Seguir funcionando en segundo plano] y \textup{\textit{Empezar con la
   sesión}}: véase la sección~\ref{sec:background}.
 \item[Abrir otra vez los documentos] que estaban abiertos al terminar el
-  programa.
-\item[Abrir los documentos en pestañas] de una sola ventana.
+  programa (activado al principio).
+\item[Abrir los documentos en pestañas] de una sola ventana (activado al
+  principio).
 \item[Mostrar la barra de las pestañas] con un solo documento abierto
-  (desactivado al principio: la barra aparece desde la segunda pestaña, y
-  siempre con la vista dividida).
+  (activado al principio; desactivado, la barra aparece desde la segunda
+  pestaña, y siempre con la vista dividida).
 \item[Avisar antes de cerrar varios documentos a la vez] al salir del
   programa, o al cerrar una ventana de pestañas, con más de un documento
   abierto (activado al principio; la pregunta misma permite apagarlo).
@@ -3456,8 +3457,8 @@ a las habituales.
 
 \index{miniaturas}\index{configuracion@configuración!rendimiento}%
 \begin{description}
-\item[Memoria] cuánta memoria puede usar la ventana: Baja, Normal, Alta o
-  Todas las páginas, que mantiene dibujadas todas las páginas y miniaturas,
+\item[Memoria] cuánta memoria puede usar la ventana: Baja, Normal, Alta (al
+  principio) o Todas las páginas, que mantiene dibujadas todas las páginas y miniaturas,
   sin pasar de la mitad de la memoria libre. Con más memoria, las páginas
   vuelven antes.
 \item[Efectos de transparencia] las selecciones, dibujadas con
@@ -3468,7 +3469,7 @@ a las habituales.
 \item[Mostrar las líneas finas de al menos un píxel] \index{lineas finas@líneas finas}las
   líneas finísimas de tablas, dibujos y mapas, más delgadas que un píxel,
   se dibujan de un píxel, para que no desaparezcan al alejar la página
-  (desactivado al principio; el archivo no cambia).
+  (activado al principio; el archivo no cambia).
 \item[Animar el zoom y el desplazamiento con la rueda] el zoom crece o se
   reduce en unos pocos cuadros, en lugar de saltar, y la imagen nítida de
   las páginas llega cuando se detiene; un giro de la rueda se desliza
@@ -3497,7 +3498,7 @@ a las habituales.
   Se guardan en la carpeta de caché
   (\texttt{\textasciitilde/.cache/py-pdftools/thumbs} en Linux), hasta
   200~MB, según lo que dibuja cada página y no según el nombre del archivo:
-  una página cambiada se dibuja de nuevo. Desactivado al principio. Todas
+  una página cambiada se dibuja de nuevo. Activado al principio. Todas
   las miniaturas guardadas se borran al escribir una copia censurada y al
   desactivar esto, porque seguirían mostrando lo que la censura tapa.
 \item[Dibujar las páginas con] el motor que dibuja las páginas en la

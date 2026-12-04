@@ -103,8 +103,8 @@ def test_text_position_icon_size_and_lock(window, app):
     """As in KDE: the text position and the size of the icons of all the toolbars, or of one (its own then
     wins); the toolbars locked; kept for the next window; and the setting of old (labels under the icons)."""
     file_bar, zoom = bar(window, "file"), bar(window, "zoom")
-    assert file_bar.toolButtonStyle().name == "ToolButtonIconOnly" and file_bar.iconSize().width() == 16
-    assert window.modes_bar.toolButtonStyle().name == "ToolButtonIconOnly" and window.modes_bar.iconSize().width() == 16
+    assert file_bar.toolButtonStyle().name == "ToolButtonIconOnly" and file_bar.iconSize().width() == 22
+    assert window.modes_bar.toolButtonStyle().name == "ToolButtonIconOnly" and window.modes_bar.iconSize().width() == 22
     window.set_bar_look(None, style="beside", size=32)
     assert file_bar.toolButtonStyle().name == "ToolButtonTextBesideIcon" and zoom.iconSize().width() == 32
     assert window.modes_bar.iconSize().width() == 32  # (all, the bar of the modes too)
@@ -361,7 +361,7 @@ def test_reset_the_toolbars(window, app, monkeypatch):
     assert w.reset_toolbars()
     app.processEvents()
     assert top_rows(w)[0] == NEW and w.toolbar_layout() == {"bars": {}, "custom": []}
-    assert w.bar_ids(bar(w, "edit")) == ["a_undo", "a_redo", "a_delete"] and w.looks()["size"] == 16
+    assert w.bar_ids(bar(w, "edit")) == ["a_undo", "a_redo", "a_delete"] and w.looks()["size"] == 22
     assert top_rows(w)[1] == ["redaction", "redacted-copy"]  # (the bars of the mode on, below)
     # The other mode's arrangement too; the panel where it was
     w.set_mode("annotate")

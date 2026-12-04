@@ -190,7 +190,7 @@ class PagesMixin:
             a.setData(value)
             group.addAction(a)
             self.labels_rule_actions[value] = a
-        self.set_labels_rule(str(self.settings.value("labels_when_moving", "ask")))
+        self.set_labels_rule(str(self.settings.value("labels_when_moving", arrange.POSITION)))
         # Estos submenús se rellenan al abrirse (aboutToShow), porque dependen del documento y de sus capas actuales.
         self.m_headfoot = m.addMenu(tr("Header and footer"))
         self.m_headfoot.aboutToShow.connect(lambda: self._fill_stamp_menu(self.m_headfoot, stamps.HEADER_FOOTER))
@@ -631,7 +631,7 @@ class PagesMixin:
 
     def labels_choice(self) -> str | None:
         """What the labels do when pages move: as Pages ▸ Labels says, or as the user says now."""
-        rule = self.settings.value("labels_when_moving", "ask")
+        rule = self.settings.value("labels_when_moving", arrange.POSITION)
         # "ask": se pregunta, y si el usuario marca la casilla su respuesta pasa a ser la regla permanente.
         if rule in (arrange.FOLLOW, arrange.POSITION):
             return rule

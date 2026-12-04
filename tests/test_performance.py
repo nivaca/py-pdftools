@@ -92,7 +92,9 @@ def test_the_dialog_and_transparency(tmp_path, monkeypatch, text_pdf):
     w.ask_recover = lambda when: False
     assert w.open_path(text_pdf)
     dialog = SettingsDialog(w.prefs, w)
-    assert dialog.memory.currentData() == "normal" and dialog.transparency.isChecked()
+    assert dialog.memory.currentData() == "high" and dialog.transparency.isChecked()  # (at first)
+    config.set("memory", "normal")
+    dialog = SettingsDialog(w.prefs, w)
     dialog.memory.setCurrentIndex(dialog.memory.findData("high"))
     dialog.transparency.setChecked(False)
     dialog.accept()
