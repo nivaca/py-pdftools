@@ -4909,6 +4909,11 @@ go the same way, after the last letter. And an insert-text mark, like the
 marks over text, no longer moves with the mouse or the arrows: it belongs to
 its place in the text.
 
+The pointer of Insert text was still the cross of the tools that draw,
+though the tool now works on the text: over text it is the text cursor, as
+with the tools that mark text, and the cross only away from it, where a
+click still leaves the mark where it falls.
+
 171. Defaults from use
 ----------------------
 
@@ -4925,11 +4930,6 @@ under them, with the hidden information removed from the redacted copy. A
 setting already in a configuration file keeps its value. The tests that had
 taken the old defaults for granted now set what they need, or check the new
 ones.
-
-The pointer of Insert text was still the cross of the tools that draw,
-though the tool now works on the text: over text it is the text cursor, as
-with the tools that mark text, and the cross only away from it, where a
-click still leaves the mark where it falls.
 
 Testing
 -------
