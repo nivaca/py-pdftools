@@ -25,7 +25,7 @@ def window(tmp_path, monkeypatch):
     doc.save(path)
     w = MainWindow()
     w.ask_recover = lambda when: False
-    w.resize(1400, 800)  # (wide enough for the box of the page on its toolbar)
+    w.resize(1900, 800)  # (wide enough for the box of the page on its toolbar, with icons of 22 points)
     w.show()
     assert w.open_path(path)
     yield w
