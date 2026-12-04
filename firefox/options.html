@@ -9,12 +9,17 @@
   p { margin: 0.4em 0 0 1.8em; }
   textarea { display: block; margin: 0.4em 0 0 1.8em; width: calc(100% - 1.8em); min-height: 7em;
              font: inherit; }
-  #sites { margin-top: 1.2em; }
+  #sites, #waiting { margin-top: 1.2em; }
+  #wait { width: 4em; margin-left: 0.4em; }
 </style>
 </head>
 <body>
 <label><input type="checkbox" id="every"> <span data-i18n="everyPdf"></span></label>
 <p data-i18n="everyPdfHelp"></p>
+<div id="waiting">
+<label for="wait" data-i18n="waitLabel"></label><input type="number" id="wait" min="0" max="60" step="1" value="0">
+<p data-i18n="waitHelp"></p>
+</div>
 <div id="sites">
 <label for="list" data-i18n="leftToFirefox"></label>
 <textarea id="list" spellcheck="false" placeholder="*annas*&#10;example.org"></textarea>

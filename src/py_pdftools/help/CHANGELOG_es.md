@@ -50,6 +50,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   enseguida. Reemplaza la casilla de este documento en Configuración >
   Anotaciones, que solo se aplicaba al aceptar la configuración; la de los
   documentos nuevos sigue allí.
+- Extensión de Firefox: Segundos antes de abrir un PDF en py-pdftools, en su
+  página de opciones (0 al principio). Con Abrir todos los PDF en
+  py-pdftools, la pestaña cuenta antes ese tiempo hacia atrás, con Abrirlo
+  ya, Verlo en Firefox y Volver ya; luego el PDF va a py-pdftools. La
+  entrada del menú y el botón siguen abriéndolo enseguida.
 
 ## 1.48.0 — 2026-12-04
 

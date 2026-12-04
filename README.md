@@ -291,7 +291,9 @@ window already open, or in a new one. With *Open every PDF in py-pdftools*,
 on the extension's options page (Firefox's Add-ons > Open in py-pdftools >
 Options), every PDF a tab is about to show goes to py-pdftools in the same
 way, before Firefox downloads it, except those of the sites listed there
-(`*annas*`, `example.org`), which Firefox shows. The extension,
+(`*annas*`, `example.org`), which Firefox shows; a number of seconds set
+there makes the tab count down first, with buttons to open it at once or to
+show it in Firefox instead. The extension,
 `py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
 Firefox to install it. It needs the bridge, the small program Firefox gives
 the files to: the RPM and the .deb install it for everyone; with the
@@ -704,7 +706,7 @@ long as its slowest file (some twenty seconds, instead of over a minute).
 `-v` shows each file as it ends, and names (`test_findbar`, `pages`) run only
 those. `uv run pytest` runs them one after the other, as before.
 
-There are 1,413 tests: those of the four programs, and those of what is new
+There are 1,414 tests: those of the four programs, and those of what is new
 (the command line as a whole, the modes of the window, the redaction boxes,
 the working copies, OCR, navigation, security, the menus and toolbars,
 combining files and PDFs of pictures, smaller copies, links, forms,

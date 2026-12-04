@@ -57,5 +57,28 @@
   },
   "goBack": {
     "message": "Go back now"
+  },
+  "waitLabel": {
+    "message": "Seconds before a PDF is opened in py-pdftools:"
+  },
+  "waitHelp": {
+    "message": "With the setting above, the tab counts down for this time first, with buttons to open it at once or to show it in Firefox instead. 0 opens it at once. The menu item and the button always open it at once."
+  },
+  "waitingTitle": {
+    "message": "Opening in py-pdftools"
+  },
+  "waiting": {
+    "message": "py-pdftools opens this PDF in $SECONDS$ s.",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "openNow": {
+    "message": "Open it now"
+  },
+  "opening": {
+    "message": "Sending it to py-pdftools…"
   }
 }

@@ -281,6 +281,36 @@ console.log(JSON.stringify(cases.map(([url, list]) => isLeftToFirefox(url, list)
     assert json.loads(done.stdout) == [True, True, True, True, True, False, False, False, False, False, False]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="no node")
+def test_the_wait_before_opening(tmp_path):
+    """The seconds of waiting (options.html), in background.js: whole, from 0 to 60, anything else 0; with them,
+    a PDF goes first to the countdown page (opened.html?by=wait), which asks for it at the end (openNow)."""
+    harness = tmp_path / "run.js"
+    harness.write_text("""
+const stub = () => new Proxy(function () {}, {get: (t, k) => k === "then" ? undefined : stub(),
+                                               apply: () => stub()});
+globalThis.browser = stub();
+const fs = require("fs");
+eval(fs.readFileSync(process.argv[2], "utf8") + "; globalThis.waitOf = waitOf; globalThis.openedPage = openedPage;");
+globalThis.browser = {runtime: {getURL: (path) => "moz-extension://x/" + path}};
+const cases = JSON.parse(process.argv[3]);
+console.log(JSON.stringify({waits: cases.map(waitOf), page: openedPage("https://a.org/x.pdf", "wait", 5),
+                            plain: openedPage("https://a.org/x.pdf", "window")}));
+""")
+    cases = [0, 5, "7", 2.6, -3, 600, "abc", None, ""]
+    done = subprocess.run(["node", str(harness), str(FIREFOX / "background.js"), json.dumps(cases)],
+                          capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    found = json.loads(done.stdout)
+    assert found["waits"] == [0, 5, 7, 3, 0, 60, 0, 0, 0]
+    assert found["page"] == "moz-extension://x/opened.html?url=https%3A%2F%2Fa.org%2Fx.pdf&by=wait&seconds=5"
+    assert "seconds" not in found["plain"]
+    # (la página de la cuenta atrás tiene su botón, y la de opciones su campo de segundos)
+    assert 'id="now"' in (FIREFOX / "opened.html").read_text()
+    assert 'id="wait"' in (FIREFOX / "options.html").read_text()
+    assert "openNow" in (FIREFOX / "opened.js").read_text() and "openNow" in (FIREFOX / "background.js").read_text()
+
+
 def test_the_window_keeps_the_options_of_python():
     """The RPM runs the bridge with python3 -sP: the window it starts keeps -sP, or Python would also read
     ~/.local, where a PySide6 from pip --user can abort it (a shiboken6 of another version)."""

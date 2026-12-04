@@ -492,9 +492,9 @@ ventana privada, siempre lo baja Firefox. En los dos casos se abre en la ventana
 arranca py-pdftools.
 
 La página de opciones de la extensión (en Firefox, \menu{Complementos y
-temas}, luego \menu{Abrir en py-pdftools} y \menu{Opciones}) tiene una
-opción, \menu{Abrir todos los PDF en py-pdftools}, desactivada al
-principio. Con ella, cada PDF que una pestaña va a mostrar va a
+temas}, luego \menu{Abrir en py-pdftools} y \menu{Opciones}) tiene tres
+opciones. La primera, \menu{Abrir todos los PDF en py-pdftools}, está
+desactivada al principio. Con ella, cada PDF que una pestaña va a mostrar va a
 py-pdftools del mismo modo, en cuanto la respuesta del sitio dice que es
 un PDF y antes de que Firefox lo baje; la pestaña muestra «Abierto en
 py-pdftools» un momento y vuelve a la página de la que venía, o se cierra
@@ -503,6 +503,14 @@ en Firefox, después de todo. Firefox pide permiso para ver las respuestas
 de todos los sitios al activar la opción (la extensión solo mira si son
 PDF), y lo retira al desactivarla. Las ventanas privadas y los PDF que se
 ven dentro de una página quedan para Firefox.
+
+\menu{Segundos antes de abrir un PDF en py-pdftools} (0 al principio)
+hace que esa pestaña espere antes: dice «py-pdftools abre este PDF en
+5 s.», contando hacia atrás, con \menu{Abrirlo ya}, \menu{Verlo en
+Firefox} y \menu{Volver ya} (que no lo abre en ninguno de los dos), y
+al acabar el tiempo el PDF va a py-pdftools. De 0 a 60 segundos; con 0,
+va enseguida. \menu{Abrir enlace en py-pdftools} y el botón nunca
+esperan: son una decisión ya tomada.
 
 Debajo, \menu{Sitios que siempre quedan para Firefox} reúne, uno por
 línea, los sitios cuyos PDF muestra Firefox aun con esa opción activada:

@@ -4,7 +4,8 @@
 // del archivo va al puente, que lo comprueba y lo abre.
 // Con la opción «Abrir todos los PDF en py-pdftools» (options.html, que pide los permisos opcionales), lo mismo
 // para cada PDF que una pestaña va a mostrar: se ve por las cabeceras de la respuesta, antes de que llegue el PDF.
-// Los sitios de su lista («*annas*», «example.org») quedan para Firefox.
+// Los sitios de su lista («*annas*», «example.org») quedan para Firefox. Con unos segundos de espera (la otra
+// opción), la pestaña cuenta hacia atrás antes de dárselo a py-pdftools, y se puede dejar a Firefox.
 "use strict";
 
 const HOST = "py_pdftools";
@@ -30,25 +31,26 @@ function notify(text) {
 }
 
 // Un archivo local va tal cual; lo demás, bajado primero. ANSWER: lo que el puente ya respondió por esta dirección
-// (el vigilante de los PDF ya preguntó), y entonces no se avisa: la página «Abierto» lo dice.
+// (el vigilante de los PDF ya preguntó), y entonces no se avisa: la página «Abierto» lo dice. Devuelve quién lo
+// bajó ("window", "firefox"), o null si no se abrió (y se avisó por qué).
 async function openUrl(url, incognito, answer) {
   try {
     if (!url) {
-      return;
+      return null;
     }
     const address = new URL(url);
     if (address.protocol === "file:") {
       await send(decodeURIComponent(address.pathname));
-      return;
+      return "window";
     }
     if (address.protocol !== "http:" && address.protocol !== "https:") {
-      return;
+      return null;
     }
     // First py-pdftools itself (its window shows the download); Firefox only if the site needs the browser
     if (!incognito && !answer) {
       answer = await ask({url});
       if (answer.ok) {
-        return;
+        return "window";
       }
       if (!answer.fallback) {
         throw new Error(_("failed") + ": " + (answer.error || "?"));
@@ -69,8 +71,10 @@ async function openUrl(url, incognito, answer) {
       }
       throw error;
     }
+    return "firefox";
   } catch (error) {
     notify(error.message || String(error));
+    return null;
   }
 }
 
@@ -194,9 +198,38 @@ browser.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-function openedPage(url, by) {
-  return browser.runtime.getURL("opened.html") + "?" + new URLSearchParams({url, by}).toString();
+function openedPage(url, by, seconds) {
+  const query = {url, by};
+  if (seconds) {
+    query.seconds = String(seconds);
+  }
+  return browser.runtime.getURL("opened.html") + "?" + new URLSearchParams(query).toString();
 }
+
+// La espera antes de abrir (la otra opción): segundos enteros, de 0 (nada) a MAX_WAIT
+const MAX_WAIT = 60;
+
+function waitOf(value) {
+  const seconds = Math.round(Number(value));
+  return Number.isFinite(seconds) ? Math.min(Math.max(seconds, 0), MAX_WAIT) : 0;
+}
+
+let wait = 0;
+
+async function readWait() {
+  try {
+    wait = waitOf((await browser.storage.local.get({wait: 0})).wait);
+  } catch (error) {
+    wait = 0;
+  }
+}
+
+const waitRead = readWait();
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.wait) {
+    wait = waitOf(changes.wait.newValue);
+  }
+});
 
 // Una pestaña va a mostrar una respuesta: si es un PDF, se lo queda py-pdftools
 async function watch(details) {
@@ -210,6 +243,11 @@ async function watch(details) {
   // (un sitio de la lista, o una página suya que lo abrió, como las descargas de un espejo: lo muestra Firefox)
   if (isLeftToFirefox(details.url, leftToFirefox) || isLeftToFirefox(details.originUrl, leftToFirefox)) {
     return {};
+  }
+  // Con espera: la página cuenta hacia atrás y luego lo pide (openNow, abajo); aún no se pregunta al puente
+  await waitRead;
+  if (wait > 0) {
+    return {redirectUrl: openedPage(details.url, "wait", wait)};
   }
   let answer;
   try {
@@ -254,11 +292,15 @@ browser.permissions.onRemoved.addListener(() => {
   watching = false;
 });
 
-// From opened.html: show this address in Firefox once
+// From opened.html: show this address in Firefox once; or, the wait over, open it in py-pdftools (the answer
+// says who downloads it, or null)
 browser.runtime.onMessage.addListener((message) => {
   if (message && typeof message.showInFirefox === "string") {
     shownInFirefox.add(message.showInFirefox);
     return Promise.resolve(true);
+  }
+  if (message && typeof message.openNow === "string" && /^https?:/i.test(message.openNow)) {
+    return openUrl(message.openNow, false);
   }
   return undefined;
 });

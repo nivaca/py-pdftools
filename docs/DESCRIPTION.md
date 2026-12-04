@@ -5056,10 +5056,25 @@ back to how it was if the question about the annotations already in the PDF
 is cancelled; with no document it can't be used. Settings keeps only the
 default for new documents.
 
+175. A moment before a PDF opens
+--------------------------------
+
+With Open every PDF in py-pdftools, the Firefox extension sent each PDF to
+the program at once, and the only way back was the button of the page that
+said so. I wanted a moment to choose first, so the options page has now a
+number of seconds, from 0 to 60, 0 at first. With it, the extension doesn't
+ask the bridge yet: the tab goes to the same page, which counts down, with
+Open it now, Show it in Firefox instead and Go back now (which opens it in
+neither), and at the end asks the background script to open it, as the
+button of the toolbar does. The menu item and that button never wait: they
+are a choice already made. A test runs the parsing of the seconds in node,
+as the other tests of background.js do: whole numbers, kept between 0 and
+60, anything else 0.
+
 Testing
 -------
 
-The program has 1,413 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,414 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

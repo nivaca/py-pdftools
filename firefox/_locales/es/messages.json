@@ -57,5 +57,28 @@
   },
   "goBack": {
     "message": "Volver ya"
+  },
+  "waitLabel": {
+    "message": "Segundos antes de abrir un PDF en py-pdftools:"
+  },
+  "waitHelp": {
+    "message": "Con la opción de arriba, la pestaña cuenta antes ese tiempo hacia atrás, con botones para abrirlo enseguida o para verlo en Firefox. Con 0 se abre enseguida. La entrada del menú y el botón lo abren siempre enseguida."
+  },
+  "waitingTitle": {
+    "message": "Abriendo en py-pdftools"
+  },
+  "waiting": {
+    "message": "py-pdftools abre este PDF en $SECONDS$ s.",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "openNow": {
+    "message": "Abrirlo ya"
+  },
+  "opening": {
+    "message": "Enviándolo a py-pdftools…"
   }
 }

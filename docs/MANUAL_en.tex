@@ -480,8 +480,8 @@ private window, Firefox always downloads it. Either way it opens in the window a
 open, or py-pdftools starts.
 
 The extension's options page (in Firefox, \menu{Add-ons and themes},
-then \menu{Open in py-pdftools} and \menu{Options}) has one setting,
-\menu{Open every PDF in py-pdftools}, off at first. With it, every PDF a
+then \menu{Open in py-pdftools} and \menu{Options}) has three settings.
+The first, \menu{Open every PDF in py-pdftools}, is off at first. With it, every PDF a
 tab is about to show goes to py-pdftools in the same way, as soon as the
 site's answer says it is a PDF and before Firefox downloads it; the tab
 shows ``Opened in py-pdftools'' for a moment and goes back to the page it
@@ -491,6 +491,14 @@ Firefox asks for permission to see the answers of every site when the
 setting is turned on (the extension only looks at whether they are PDFs),
 and takes it back when it is turned off. Private windows and PDFs shown
 inside a page are left to Firefox.
+
+\menu{Seconds before a PDF is opened in py-pdftools} (0 at first) makes
+that tab wait first: it says ``py-pdftools opens this PDF in 5 s.'',
+counting down, with \menu{Open it now}, \menu{Show it in Firefox
+instead} and \menu{Go back now} (which opens it in neither), and when
+the time is up the PDF goes to py-pdftools. From 0 to 60 seconds; with
+0, it goes at once. \menu{Open link in py-pdftools} and the button never
+wait: they are a choice made already.
 
 Below it, \menu{Sites always left to Firefox} lists, one per line, the
 sites whose PDFs Firefox shows even with that setting on: a PDF from one

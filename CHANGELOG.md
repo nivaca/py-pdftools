@@ -47,6 +47,11 @@ Debian package, the RPM, the wheel and the source, are on
   it at once. It takes the place of the checkbox for this document in
   Settings > Annotations, which applied only when the settings were
   accepted; the one for new documents stays there.
+- Firefox extension: Seconds before a PDF is opened in py-pdftools, on its
+  options page (0 at first). With Open every PDF in py-pdftools, the tab
+  counts down for that time first, with Open it now, Show it in Firefox
+  instead and Go back now; then the PDF goes to py-pdftools. The menu item
+  and the button still open it at once.
 
 ## 1.48.0 — 2026-12-04
 
