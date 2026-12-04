@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_name__",
   "description": "__MSG_description__",
-  "version": "1.47.0",
+  "version": "1.48.0",
   "default_locale": "en",
   "author": "Nicolas Vaughan",
   "homepage_url": "https://github.com/nivaca/py-pdftools",

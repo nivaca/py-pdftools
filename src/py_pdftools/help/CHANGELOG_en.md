@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.48.0 — 2026-12-04
 
 - An icon theme whose folders of icons for actions are empty, with no theme it
   inherits that has them, is no longer offered in Settings > Appearance and
