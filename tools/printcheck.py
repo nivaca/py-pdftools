@@ -260,9 +260,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--password", default="", help="the password of BEFORE and AFTER")
     args = parser.parse_args(argv)
     if args.corpus:
+        if not args.corpus.is_dir():
+            parser.error(f"no such folder: {args.corpus}")
         return corpus(args.corpus, args.report, args.dpi, args.max_pages, args.only, args.limit)
     if len(args.files) != 2:
         parser.error("give two files, or --corpus FOLDER")
+    # (los dos archivos, antes de compararlos: uno que falta o que no es un PDF, dicho en una línea)
+    import pikepdf
+
+    for f in args.files:
+        if not f.is_file():
+            parser.error(f"no such file: {f}")
+        try:
+            pikepdf.open(f, password=args.password).close()
+        except pikepdf.PasswordError:
+            parser.error(f"{f} needs a password (--password)")
+        except pikepdf.PdfError as e:
+            parser.error(f"{f} is not a PDF that can be read: {e}")
     from py_pdftools.core import printcheck
 
     found = printcheck.compare(args.files[0], args.files[1], ignore=[i for i in args.ignore.split(",") if i],
