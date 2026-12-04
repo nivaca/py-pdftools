@@ -15209,16 +15209,8 @@ Should the saved PDF also contain the annotations?</en>
     <tr>{count} no tienen clase en Skim, y se dejaron fuera</tr>
   </text>
   <text>
-    <en>Save the annotations of this document in a separate file</en>
-    <tr>Guardar las anotaciones de este documento en un archivo aparte</tr>
-  </text>
-  <text>
     <en>Save those of new documents in a separate file</en>
     <tr>Guardar las de los documentos nuevos en un archivo aparte</tr>
-  </text>
-  <text>
-    <en>Unchecked, they are saved in the PDF itself. Changing it saves them at once, when the settings are applied</en>
-    <tr>Sin marcar, se guardan en el PDF mismo. Cambiarlo las guarda enseguida, al aplicar la configuración</tr>
   </text>
   <text>
     <en>A PDF made by Pandoc from a document in Markdown, Word, ODT, HTML, EPUB, LaTeX and others: laid out anew, not as the original looked</en>
@@ -19719,5 +19711,17 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>Cropping its pages</en>
     <tr>Recortar sus páginas</tr>
+  </text>
+  <text>
+    <en>Annotations in a separate file</en>
+    <tr>Anotaciones en un archivo aparte</tr>
+  </text>
+  <text>
+    <en>On, the annotations of this document are saved beside it, in a file of their own, and the PDF is not changed; off, in the PDF itself. Switching saves them at once</en>
+    <tr>Activado, las anotaciones de este documento se guardan a su lado, en un archivo aparte, y el PDF no cambia; desactivado, en el PDF mismo. Al cambiarlo se guardan enseguida</tr>
+  </text>
+  <text>
+    <en>Saving the annotations</en>
+    <tr>Guardado de las anotaciones</tr>
   </text>
 </interface>

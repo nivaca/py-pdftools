@@ -44,6 +44,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   lista plana de páginas: Ghostscript, que usan muchos flujos de imprenta, no
   podía dibujar ninguna página después de la 1021 de una lista así. El árbol
   de páginas vuelve a quedar equilibrado.
+- Archivo > Este archivo > Anotaciones en un archivo aparte, un interruptor, también en una
+  barra propia del modo Anotar (Guardado de las anotaciones): muestra si el
+  documento abierto guarda sus anotaciones a su lado o en el PDF, y lo cambia
+  enseguida. Reemplaza la casilla de este documento en Configuración >
+  Anotaciones, que solo se aplicaba al aceptar la configuración; la de los
+  documentos nuevos sigue allí.
 
 ## 1.48.0 — 2026-12-04
 

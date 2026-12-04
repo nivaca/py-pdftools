@@ -676,6 +676,14 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                                       "they signed)"))
         self.a_save_as = self._action(m, tr("Save as…"), self.save_as_dialog, QKeySequence.StandardKey.SaveAs,
                                       tr("Write a copy of the document with the annotations, and go on with it"))
+        # Dónde guarda las anotaciones el documento abierto: un interruptor, en Archivo > Este archivo y en una barra de Anotar
+        # (antes, una casilla de Configuración que se aplicaba al aceptar; véase storing.py)
+        self.a_apart = self._action(m, tr("Annotations in a separate file"), self.toggle_apart,
+                                    tip=tr("On, the annotations of this document are saved beside it, in a file of "
+                                           "their own, and the PDF is not changed; off, in the PDF itself. "
+                                           "Switching saves them at once"))
+        self.a_apart.setCheckable(True)
+        self.a_apart.setIcon(icon("pdftools-notes-apart"))
         sub = self.m_save_copy = m.addMenu(tr("Save a copy"))
         sub.setToolTipsVisible(True)
         self.a_flat = self._action(sub, tr("With annotations flattened…"), self.save_flattened_dialog,
@@ -1396,6 +1404,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                 bar.addAction(self.tool_actions["link"])
         # La barra de estilo: los colores de la paleta y unos grosores, a un clic (como las de Skim y Xournal++)
         self.tool_bars.append(self.toolbar_of("style", tr("Colour and width"), self._style_actions()))
+        # (where the annotations are saved: in the PDF or apart, the toggle of File)
+        self.tool_bars.append(self.toolbar_of("annotsaving", tr("Saving the annotations"), [self.a_apart]))
         self.apply_shortcuts()
 
         from .menus import regroup

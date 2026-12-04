@@ -492,10 +492,9 @@ class SettingsDialog(QDialog):
         return found
 
     def _kept_when_reset(self) -> set:
-        """The widgets that a reset leaves alone: the language (going back to English would surprise), how the
-        document open keeps its annotations (a fact of that document, not a setting), and the user's own words
-        of OCR (a list they made)."""
-        return {self.language, self.apart_here, self.ocr_words}  # (and the user's own words, a list of theirs)
+        """The widgets that a reset leaves alone: the language (going back to English would surprise) and the
+        user's own words of OCR (a list they made)."""
+        return {self.language, self.ocr_words}  # (and the user's own words, a list of theirs)
 
     def reset_page(self, index: int, ask: bool = True) -> bool:
         """The settings of page INDEX as they were at first (after asking, if ASK); in effect with OK or Apply.
@@ -970,15 +969,7 @@ class SettingsDialog(QDialog):
 
         page = QWidget()
         form = QFormLayout(page)
-        # (la del documento abierto: solo si la ventana tiene uno; se aplica al aceptar, y guarda enseguida)
-        self._apart_window = window if getattr(window, "path", None) is not None and hasattr(window, "apart") \
-            else None
-        self.apart_here = QCheckBox(tr("Save the annotations of this document in a separate file"))
-        self.apart_here.setChecked(self._apart_window is not None and self._apart_window.apart())
-        self.apart_here.setEnabled(self._apart_window is not None)
-        self.apart_here.setToolTip(tr("Unchecked, they are saved in the PDF itself. Changing it saves them at "
-                                      "once, when the settings are applied"))
-        form.addRow("", self.apart_here)
+        # (la del documento abierto no está aquí: es el botón Anotaciones en un archivo aparte, de la ventana)
         self.apart_default = QCheckBox(tr("Save those of new documents in a separate file"))
         self.apart_default.setChecked(default_storage() == "file")
         self.apart_default.setToolTip(tr("For documents that have no separate file of annotations yet "
@@ -1084,12 +1075,6 @@ class SettingsDialog(QDialog):
                 config.set("press_files", self.press_files.currentData())
         except (OSError, config.ConfigError) as e:
             QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
-        win = self._apart_window
-        if win is not None and win.path is not None and self.apart_here.isChecked() != win.apart():
-            win.set_apart(self.apart_here.isChecked())
-            self.apart_here.blockSignals(True)
-            self.apart_here.setChecked(win.apart())
-            self.apart_here.blockSignals(False)
 
     def _ask_rows(self, form: QFormLayout):
         """Ask about the selection (core/ask.py): off at first; the address of a model server and its model."""

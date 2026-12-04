@@ -229,27 +229,46 @@ def test_hidden_or_not(make, book):
 
 
 def test_settings_tab(make, book):
-    # Las tres casillas, en la pestaña Anotaciones de Configuración: se aplican al aceptar.
+    # Las dos casillas de la pestaña Anotaciones de Configuración: se aplican al aceptar. La del documento
+    # abierto ya no está ahí: es el interruptor de la ventana (test_the_toggle).
     from py_pdftools.gui.prefs import SettingsDialog
 
     w = make(book)
     dialog = SettingsDialog(w.prefs, w)
-    assert dialog.apart_here.isEnabled() and not dialog.apart_here.isChecked()
+    assert not hasattr(dialog, "apart_here")
     assert not dialog.apart_default.isChecked() and dialog.hide_notes.isChecked()
     dialog.apart_default.setChecked(True)
     dialog.hide_notes.setChecked(False)
     assert dialog.put_in_effect()
     assert config.get("annot_storage") == "file" and config.get("hide_notes") is False
     assert not w.apart()  # (the document open stays as it was: the default is for those without a file yet)
-    # Este documento, aparte: pregunta, y cancelada la pregunta, la casilla vuelve a como está.
-    w.answers["strip"] = None
-    dialog.apart_here.setChecked(True)
-    assert dialog.put_in_effect() and not w.apart() and not dialog.apart_here.isChecked()
-    w.answers["strip"] = "keep"
-    dialog.apart_here.setChecked(True)
-    assert dialog.put_in_effect() and w.apart() and sidecar.beside(book, hide=False).is_file()
     dialog.close()
-    # Sin documento, la casilla de este documento no se puede marcar.
-    empty = SettingsDialog(w.prefs, None)
-    assert not empty.apart_here.isEnabled()
-    empty.close()
+
+
+def test_the_toggle(make, book, app):
+    """Annotations in a separate file, in File and on a toolbar of Annotate: it shows how the document keeps
+    them, and switches it at once; a question cancelled leaves it as it was."""
+    w = make(book)
+    toggle = w.a_apart
+    assert toggle.isCheckable() and toggle.isEnabled() and not toggle.isChecked()
+    this_file = next(a.menu() for a in w.m_file.actions() if a.menu() is not None and a.text() == "This file")
+    assert toggle in this_file.actions()
+    w.set_mode("annotate")
+    bar = next(b for b in w.toolbars() if b.objectName() == "annotsaving")
+    assert toggle in bar.actions() and bar.isVisible()
+    # (cancelled: nothing changes, and the toggle goes back)
+    w.answers["strip"] = None
+    toggle.trigger()
+    assert not w.apart() and not toggle.isChecked()
+    w.answers["strip"] = "keep"
+    toggle.trigger()
+    assert w.apart() and toggle.isChecked() and sidecar.beside(book).is_file()
+    # Y de vuelta al PDF
+    toggle.trigger()
+    assert not w.apart() and not toggle.isChecked() and not sidecar.beside(book).exists()
+    # Sin documento (una ventana vacía), no se puede usar
+    empty = MainWindow()
+    try:
+        assert not empty.a_apart.isEnabled() and not empty.a_apart.isChecked()
+    finally:
+        empty.close()

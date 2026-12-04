@@ -41,6 +41,12 @@ Debian package, the RPM, the wheel and the source, are on
 - Pages moved, deleted or inserted in a long document no longer leave one flat
   list of pages: Ghostscript, which many printing workflows use, couldn't draw
   any page after the 1021st of such a list. The page tree is balanced again.
+- File > This file > Annotations in a separate file, a toggle, also on a toolbar of its own
+  in the mode Annotate (Saving the annotations): it shows whether the
+  document open keeps its annotations beside it or in the PDF, and switches
+  it at once. It takes the place of the checkbox for this document in
+  Settings > Annotations, which applied only when the settings were
+  accepted; the one for new documents stays there.
 
 ## 1.48.0 — 2026-12-04
 

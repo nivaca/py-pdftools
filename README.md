@@ -704,7 +704,7 @@ long as its slowest file (some twenty seconds, instead of over a minute).
 `-v` shows each file as it ends, and names (`test_findbar`, `pages`) run only
 those. `uv run pytest` runs them one after the other, as before.
 
-There are 1,412 tests: those of the four programs, and those of what is new
+There are 1,413 tests: those of the four programs, and those of what is new
 (the command line as a whole, the modes of the window, the redaction boxes,
 the working copies, OCR, navigation, security, the menus and toolbars,
 combining files and PDFs of pictures, smaller copies, links, forms,

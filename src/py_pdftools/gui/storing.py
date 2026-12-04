@@ -323,6 +323,13 @@ class StorageMixin:
         box.exec()
         return {keep: "keep", strip: "strip"}.get(box.clickedButton())
 
+    def toggle_apart(self, on: bool) -> bool:
+        """(The toggle Annotations in a separate file, of File and of a toolbar of Annotate.) Keep the
+        annotations of the document apart, or in the PDF (see set_apart); the toggle then shows what was done."""
+        done = self.set_apart(bool(on))
+        self._show_storage()  # (cancelado o fallido, vuelve a su estado)
+        return done
+
     def set_apart(self, on: bool) -> bool:
         """Keep the annotations of the document apart (ON) or in the PDF, saving them so at once. Returns
         whether it was done."""
@@ -365,6 +372,13 @@ class StorageMixin:
         if getattr(self, "a_embedded", None) is None:
             return
         self.a_embedded.setEnabled(self.path is not None and self.apart())
+        # El interruptor muestra cómo se guardan ahora (sin disparar su acción)
+        toggle = getattr(self, "a_apart", None)
+        if toggle is not None:
+            toggle.blockSignals(True)
+            toggle.setChecked(self.path is not None and self.apart())
+            toggle.blockSignals(False)
+            toggle.setEnabled(self.path is not None)
         if self.apart() and self.path is not None:
             self.a_save.setToolTip(tr("Write the annotations in {file}, beside the document (the PDF is not "
                                       "changed)", file=sidecar.place_for(self.path).name))

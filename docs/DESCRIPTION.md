@@ -5042,10 +5042,24 @@ leaves the page tree flat when pages move, one node with every page, and
 Ghostscript 10 stops at 1021 kids. The tree is now balanced again, in nodes
 of 64, when its top node has more than 256. In the end all 59 files held.
 
+174. A toggle for annotations apart
+-----------------------------------
+
+Whether the document open keeps its annotations apart was a checkbox in
+Settings > Annotations, beside the one for new documents, and it applied
+only when the settings were accepted; the two were easy to take one for the
+other. It is a toggle of the window now: File > This file > Annotations in a
+separate file (the File menu keeps to sixteen entries), also on a small
+toolbar of the mode Annotate, with an icon of its own, a page with a note
+beside it. It shows how the document keeps them, switches at once, and goes
+back to how it was if the question about the annotations already in the PDF
+is cancelled; with no document it can't be used. Settings keeps only the
+default for new documents.
+
 Testing
 -------
 
-The program has 1,412 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,413 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
