@@ -82,11 +82,18 @@ def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
+# Segundos que se atrasa la fecha del token: el reloj de este computador puede ir algo adelantado
+SKEW = 60
+
+
 def token(issuer: str, secret: str, now: float | None = None) -> str:
-    """A JWT for one request (HS256, five minutes at most, as AMO asks), made here: no library needed."""
+    """A JWT for one request (HS256, five minutes at most, as AMO asks), made here: no library needed. Dated a
+    minute back: AMO refuses a token issued in its future ("JWT iat is invalid"), as from a clock a few seconds
+    fast with no NTP."""
     now = int(time.time() if now is None else now)
+    issued = now - SKEW
     head = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
-    body = _b64(json.dumps({"iss": issuer, "jti": secrets.token_hex(16), "iat": now, "exp": now + 240},
+    body = _b64(json.dumps({"iss": issuer, "jti": secrets.token_hex(16), "iat": issued, "exp": issued + 240},
                            separators=(",", ":")).encode())
     mac = hmac.new(secret.encode(), f"{head}.{body}".encode(), hashlib.sha256).digest()
     return f"{head}.{body}.{_b64(mac)}"

@@ -142,8 +142,11 @@ def amo_server():
 def test_the_token(monkeypatch):
     amo = load()
     head, body, mac = amo.token(ISSUER, SECRET, now=1000).split(".")
-    assert json.loads(base64.urlsafe_b64decode(body + "=="))["iss"] == ISSUER
+    claims = json.loads(base64.urlsafe_b64decode(body + "=="))
+    assert claims["iss"] == ISSUER
     assert json.loads(base64.urlsafe_b64decode(head + "=="))["alg"] == "HS256"
+    # (fechado un minuto atrás, para un reloj algo adelantado; aún vale cuando se envía, y dura menos de 5 min)
+    assert claims["iat"] == 1000 - amo.SKEW and 1000 < claims["exp"] and claims["exp"] - claims["iat"] <= 300
 
 
 def test_keys_from_the_environment_or_said_missing(monkeypatch):
