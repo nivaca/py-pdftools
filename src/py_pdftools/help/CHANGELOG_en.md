@@ -12,6 +12,10 @@ Debian package, the RPM, the wheel and the source, are on
   a theme gave a dark interface the light icons it links to. ePapirus-Dark is
   one, as a later Papirus leaves it (Papirus removed ePapirus in 2025): choose
   Papirus-Dark.
+- The text selected can be highlighted with a note in one step (the
+  highlight made and its comment waiting in the panel), replaced, or have
+  text inserted after it, from its right click and from the small toolbar
+  beside it, which also has Squiggly underline now.
 
 ## 1.47.0 — 2026-12-03
 

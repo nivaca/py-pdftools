@@ -1,5 +1,5 @@
-"""Una barra pequeña junto al texto seleccionado, como la de Xournal++: Resaltar, Subrayar, Tachar y Copiar a un
-clic, sin abrir el menú. Aparece al soltar el ratón (no mientras se arrastra), bajo la última línea elegida, y
+"""Una barra pequeña junto al texto seleccionado, como la de Xournal++: Resaltar, Subrayar, Tachar, Subrayado
+ondulado, Nota, Reemplazar, Insertar y Copiar a un clic, sin abrir el menú. Aparece al soltar el ratón (no mientras se arrastra), bajo la última línea elegida, y
 se va cuando la selección se quita, cuando las páginas se desplazan o si se apaga en Configuración > General.
 Con un documento que no se puede cambiar, solo queda Copiar."""
 
@@ -12,7 +12,10 @@ from ..core import config
 from ..core.interface import tr
 
 WAIT_MS = 250  # (after the last change of the selection, with no button held, the bar shows)
-MARKS = ("highlight", "underline", "strikeout")  # (the marks the bar offers, in this order)
+MARKS = ("highlight", "underline", "strikeout", "squiggly")  # (the marks the bar offers, in this order)
+# (y lo que se hace con el texto en una sola página: el nombre del botón, la herramienta de su icono, el método)
+ONE_PAGE = (("note", "note", "note_on_selected_text"), ("replace", "replace", "replace_selected_text"),
+            ("insert", "caret", "insert_after_selected_text"))
 
 
 def enabled() -> bool:
@@ -38,6 +41,13 @@ class SelectionBar(QFrame):
             b.setProperty("mark", kind)
             b.clicked.connect(self._mark)
             self.buttons[kind] = b
+        tips = {"note": tr("Highlight it with a note"), "replace": tr("Replace it"),
+                "insert": tr("Insert text after it")}
+        for name, tool, method in ONE_PAGE:
+            b = self._button(window.tool_actions[tool].icon(), tips[name])
+            b.setProperty("method", method)
+            b.clicked.connect(self._one_page)  # (a method, not a lambda: see the crash at exit of Qt)
+            self.buttons[name] = b
         copy = self._button(window.a_copy.icon(), tr("Copy"))
         copy.clicked.connect(self._copy)
         self.buttons["copy"] = copy
@@ -74,6 +84,11 @@ class SelectionBar(QFrame):
         kind = self.sender().property("mark")
         self.hide()
         self.window.mark_selected_text(kind)
+
+    def _one_page(self, *_):
+        method = self.sender().property("method")
+        self.hide()
+        getattr(self.window, method)()
 
     def _palette(self, *_):
         n = self.sender().property("number")
@@ -112,6 +127,9 @@ class SelectionBar(QFrame):
         editable = bool(canvas.editable)
         for kind in MARKS:
             self.buttons[kind].setVisible(editable)
+        # (los de una sola página, solo si el texto está en una)
+        for name, _tool, _method in ONE_PAGE:
+            self.buttons[name].setVisible(editable and len(rects) == 1)
         self.adjustSize()
         view = canvas.viewport().rect()
         below = canvas.mapFromScene(item.mapToScene(QPointF(x1, y1)))

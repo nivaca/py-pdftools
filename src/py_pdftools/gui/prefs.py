@@ -213,7 +213,7 @@ class SettingsDialog(QDialog):
                                      "change from another program) stays in the mode it was in"))
         form.addRow(tr("Open documents in:"), self.open_mode)
         self.selection_bar = QCheckBox(tr("Show a small toolbar beside the text selected"))
-        self.selection_bar.setToolTip(tr("Highlight, underline, strike out or copy it with one click"))
+        self.selection_bar.setToolTip(tr("Mark it, comment on it, replace it or copy it with one click"))
         try:
             self.selection_bar.setChecked(bool(config.get("selection_bar")))
         except config.ConfigError:

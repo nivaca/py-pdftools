@@ -15753,8 +15753,8 @@ Should the saved PDF also contain the annotations?</en>
     <tr>No se puede escribir {path}</tr>
   </text>
   <text>
-    <en>Highlight, underline, strike out or copy it with one click</en>
-    <tr>Resaltarlo, subrayarlo, tacharlo o copiarlo con un clic</tr>
+    <en>Mark it, comment on it, replace it or copy it with one click</en>
+    <tr>Marcarlo, comentarlo, reemplazarlo o copiarlo con un clic</tr>
   </text>
   <text>
     <en>Show a small toolbar beside the text selected</en>
@@ -19559,5 +19559,33 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>Download its Flatpak (py-pdftools-{version}-x86_64.flatpak) from the page of the release, and install it: flatpak install --user py-pdftools-{version}-x86_64.flatpak</en>
     <tr>Descargue su Flatpak (py-pdftools-{version}-x86_64.flatpak) de la página de la versión, e instálelo: flatpak install --user py-pdftools-{version}-x86_64.flatpak</tr>
+  </text>
+  <text>
+    <en>Highlight it with a note</en>
+    <tr>Resaltarlo con una nota</tr>
+  </text>
+  <text>
+    <en>Highlight it with a note…</en>
+    <tr>Resaltarlo con una nota…</tr>
+  </text>
+  <text>
+    <en>Insert text after it</en>
+    <tr>Insertar texto tras él</tr>
+  </text>
+  <text>
+    <en>Insert text after it…</en>
+    <tr>Insertar texto tras él…</tr>
+  </text>
+  <text>
+    <en>Replace it</en>
+    <tr>Reemplazarlo</tr>
+  </text>
+  <text>
+    <en>Replace it…</en>
+    <tr>Reemplazarlo…</tr>
+  </text>
+  <text>
+    <en>The text selected goes over more than one page: select it on one page</en>
+    <tr>El texto seleccionado pasa de una página a otra: selecciónelo en una sola</tr>
   </text>
 </interface>

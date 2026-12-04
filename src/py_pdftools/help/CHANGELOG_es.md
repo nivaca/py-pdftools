@@ -12,6 +12,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   un tema así le daba a una interfaz oscura los iconos claros a los que enlaza.
   ePapirus-Dark es uno, tal como lo deja un Papirus posterior (Papirus quitó
   ePapirus en 2025): elija Papirus-Dark.
+- El texto seleccionado puede resaltarse con una nota en un solo paso (el
+  resaltado hecho y su comentario esperando en el panel), reemplazarse, o
+  recibir texto insertado tras él, desde su clic derecho y desde la barra
+  pequeña junto a él, que ahora tiene también Subrayado ondulado.
 
 ## 1.47.0 — 2026-12-03
 

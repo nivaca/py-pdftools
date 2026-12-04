@@ -4825,10 +4825,24 @@ dark variant only a theme where it finds at least one icon. A test makes
 an empty theme and one that inherits its icons, and a dark variant that
 has none.
 
+168. Better tools to mark text
+------------------------------
+
+I wanted the tools that mark text to do more of what a reviewer does with a
+pen. I read again how PDFCraft does it (its tools of comments, and the way
+it turns a selection into the boxes of a mark), and began with what was
+nearest at hand: the text selected. Its right click and the small toolbar
+beside it now highlight it with a note in one step (the highlight is made
+and selected, and the cursor waits in the box of its comment), replace it
+(struck out, with the new text written at its end, as the tool Replace text
+does) and insert text after it. These three work on one page only, as a mark
+belongs to one page; across pages their buttons hide. The toolbar also got
+the squiggly underline, which was only in the menu.
+
 Testing
 -------
 
-The program has 1,375 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,376 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

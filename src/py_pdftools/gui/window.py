@@ -4826,6 +4826,14 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         for kind, name in (("highlight", "draw-highlight"), ("underline", "format-text-underline"),
                            ("strikeout", "format-text-strikethrough"), ("squiggly", "format-text-underline-squiggle")):
             menu.addAction(icon(name), tool_name(kind), lambda k=kind: self.mark_selected_text(k))
+        # (una nota sobre el texto, reemplazarlo o insertar tras él: solo dentro de una página)
+        one_page = len(self.canvas.selection_rects()) == 1 and self.canvas.editable
+        for act, tool, text, method in (
+                ("note", "note", tr("Highlight it with a note…"), self.note_on_selected_text),
+                ("replace", "replace", tr("Replace it…"), self.replace_selected_text),
+                ("caret", "caret", tr("Insert text after it…"), self.insert_after_selected_text)):
+            action = menu.addAction(self.tool_actions[tool].icon(), text, method)
+            action.setEnabled(one_page)
         menu.addAction(tr("Mark for redaction"), self.redact_selected_text)
         menu.addSeparator()
         text = self.canvas.selected_text()
@@ -4850,6 +4858,53 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         for page, rects in self.canvas.selection_rects().items():
             self.add_markup(page, rects, kind, color)
         self.canvas.clear_text_selection()
+        return True
+
+    def _one_page_selected(self) -> tuple[int, list[Rect]] | None:
+        """The page and the lines of the text selected, if it is all on one page (and can be marked)."""
+        chosen = self.canvas.selection_rects()
+        if not self.canvas.editable or len(chosen) != 1:
+            if len(chosen) > 1:
+                self.status(tr("The text selected goes over more than one page: select it on one page"),
+                            error=True)
+            return None
+        return next(iter(chosen.items()))
+
+    def note_on_selected_text(self) -> bool:
+        """The text selected, highlighted, and its comment to write at once (in the panel of annotations)."""
+        chosen = self._one_page_selected()
+        if chosen is None:
+            return False
+        page, rects = chosen
+        self.canvas.clear_text_selection()
+        self.add(self.new_annotation("highlight", page, annots.union(rects), quads=tuple(rects)))
+        # (el panel, si estaba oculto, se muestra: allí se escribe el comentario)
+        if not self.panel.isVisible():
+            self.panel.show()
+        self.comment.setFocus()
+        return True
+
+    def replace_selected_text(self) -> bool:
+        """The text selected, struck out, and the text that replaces it written at its end (see replace_text)."""
+        chosen = self._one_page_selected()
+        if chosen is None:
+            return False
+        page, rects = chosen
+        self.canvas.clear_text_selection()
+        self.replace_text(page, rects)
+        return True
+
+    def insert_after_selected_text(self) -> bool:
+        """An insert-text mark at the end of the text selected, its text to write."""
+        chosen = self._one_page_selected()
+        if chosen is None:
+            return False
+        page, rects = chosen
+        self.canvas.clear_text_selection()
+        # Centrada en el borde inferior de la última línea, al final, como la de un reemplazo
+        x, bottom = rects[-1][2], rects[-1][3]
+        w, h = annots.CARET_SIZE
+        self.add_drawn(self.new_annotation("caret", page, (x - w / 2, bottom - h / 2, x + w / 2, bottom + h / 2)))
         return True
 
     def redact_selected_text(self) -> bool:

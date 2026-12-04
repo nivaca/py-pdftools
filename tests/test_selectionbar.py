@@ -94,3 +94,32 @@ def test_marking_what_is_selected(window):
     assert len(bar.swatches) == len(w.prefs.palette) and "(3)" in bar.swatches[2].toolTip()
     bar.swatches[2].click()
     assert w.annotations[-1].color == w.prefs.palette[2][0] and len(w.annotations) == 3
+
+
+def test_note_replace_and_insert(window, monkeypatch):
+    """From the text selected: a highlight with its comment to write, a replacement, an insert-text mark at its
+    end, and a squiggly underline; the three of one page only, hidden for a selection across pages."""
+    w = window
+    focused = []
+    monkeypatch.setattr(w.comment, "setFocus", lambda *a: focused.append(True))
+    bar = select_line(w)
+    assert all(bar.buttons[k].isVisible() for k in ("squiggly", "note", "replace", "insert"))
+    bar.buttons["note"].click()
+    assert w.annotations[-1].kind == "highlight" and w.selected == [len(w.annotations) - 1] and focused
+    assert w.panel.isVisible()
+    w.canvas.select_all_text(0)
+    line = w.canvas.selection_rects()[0][-1]
+    assert w.replace_selected_text()
+    # (the strikeout waits for the text written on the page, as with the tool)
+    assert w._replacing.kind == "strikeout" and w.canvas._editor["annotation"].intent == "Replace"
+    w.canvas.commit_text()
+    w.canvas.select_all_text(0)
+    assert w.insert_after_selected_text()
+    caret = w.canvas._editor["annotation"] if w.canvas._editor else w.annotations[-1]
+    # (centred on the end of the last line, on its bottom edge)
+    assert caret.kind == "caret" and abs((caret.rect[0] + caret.rect[2]) / 2 - line[2]) < 0.5
+    w.canvas.commit_text()
+    w.canvas.set_text_selection({"anchor": (0, 0), "head": (1, 2)})
+    bar.place()
+    assert not bar.buttons["note"].isVisible() and bar.buttons["squiggly"].isVisible()
+    assert not w.note_on_selected_text()
