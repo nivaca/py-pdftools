@@ -78,16 +78,104 @@ def nearest_word(found: list[Word], x: float, y: float) -> int | None:
     return min(range(len(found)), key=distance)
 
 
-def text_rects(found: list[Word], first: int, last: int, pad: float = 0.0) -> list[Rect]:
+def text_rects(found: list[Word], first: int, last: int, pad: float = 0.0,
+               parts: dict[int, Rect] | None = None) -> list[Rect]:
     """The rectangles that cover the words FIRST to LAST (in either order) of FOUND: one for each line,
-    PAD points larger than its words on every side (rounded to hundredths of a point)."""
+    PAD points larger than its words on every side (rounded to hundredths of a point). PARTS: of a word cut
+    (the first or the last, marked from a letter of its own), the rectangle of the part taken, or None if
+    nothing of it is."""
     if first > last:
         first, last = last, first
+    parts = parts or {}
     # Un rectángulo por línea (bloque, línea): las palabras de una misma línea se unen.
     lines: dict[tuple[int, int], list[float]] = {}
-    for word in found[first:last + 1]:
-        (x0, y0, x1, y1), block, line = word[0], word[1], word[2]
+    for i in range(first, last + 1):
+        word = found[i]
+        if i in parts and parts[i] is None:  # (none of its letters: from after the last, or to before the first)
+            continue
+        (x0, y0, x1, y1), block, line = parts.get(i, word[0]), word[1], word[2]
         r = lines.setdefault((block, line), [x0, y0, x1, y1])
         r[0], r[1], r[2], r[3] = min(r[0], x0), min(r[1], y0), max(r[2], x1), max(r[3], y1)
     return [(round(x0 - pad, 2), round(y0 - pad, 2), round(x1 + pad, 2), round(y1 + pad, 2))
             for x0, y0, x1, y1 in lines.values()]
+
+
+# --------------------------------------------------------------------- letters
+
+def word_key(x0: float, y0: float, x1: float, y1: float) -> Rect:
+    """The key of a word in word_letters: its rectangle as get_text('words') gives it, in hundredths."""
+    return round(x0, 2), round(y0, 2), round(x1, 2), round(y1, 2)
+
+
+def word_letters(page: pymupdf.Page) -> dict[Rect, tuple[str, list[Rect]]]:
+    """The letters of the words of PAGE: {the key of a word (word_key): (its text, the rectangles of its
+    letters, in order, as the file has them)}. The words are cut as get_text('words') cuts them (at the
+    spaces of a line, with the same flags), and a word's rectangle is the union of its letters'; so each
+    word of get_text('words') finds its own here (where one doesn't, or its text differs, it is marked
+    whole)."""
+    out: dict[Rect, tuple[str, list[Rect]]] = {}
+    raw = page.get_text("rawdict", flags=pymupdf.TEXTFLAGS_WORDS)
+
+    def keep(chars):
+        r = pymupdf.Rect(chars[0]["bbox"])
+        for c in chars[1:]:
+            r |= c["bbox"]
+        out[word_key(*r)] = ("".join(c["c"] for c in chars), [tuple(c["bbox"]) for c in chars])
+
+    for block in raw.get("blocks", []):
+        for line in block.get("lines", []):
+            word = []
+            # Las letras de la línea, de un tramo a otro; un espacio termina la palabra
+            for span in line.get("spans", []):
+                for c in span.get("chars", []):
+                    if c["c"].isspace():
+                        if word:
+                            keep(word)
+                        word = []
+                    else:
+                        word.append(c)
+            if word:
+                keep(word)
+    return out
+
+
+def _axis(letters: list[Rect]) -> tuple[float, float]:
+    """The direction of the writing of LETTERS (a unit vector): from the middle of the first to that of the
+    last; across, from left to right, for a single letter."""
+    (a0, b0, a1, b1), (c0, d0, c1, d1) = letters[0], letters[-1]
+    dx, dy = (c0 + c1 - a0 - a1) / 2, (d0 + d1 - b0 - b1) / 2
+    length = (dx * dx + dy * dy) ** 0.5
+    return (1.0, 0.0) if length < 1e-6 else (dx / length, dy / length)
+
+
+def letter_edges(letters: list[Rect]) -> list[float]:
+    """The places of the edges between LETTERS (the ends included: one more than the letters), along the
+    direction of the writing, as distances from the origin."""
+    ux, uy = _axis(letters)
+    middles, halves = [], []
+    for x0, y0, x1, y1 in letters:
+        middles.append((x0 + x1) / 2 * ux + (y0 + y1) / 2 * uy)
+        halves.append((abs(ux) * (x1 - x0) + abs(uy) * (y1 - y0)) / 2)
+    # Entre dos letras, el punto medio entre el final de una y el comienzo de la siguiente
+    edges = [middles[0] - halves[0]]
+    for k in range(1, len(letters)):
+        edges.append((middles[k - 1] + halves[k - 1] + middles[k] - halves[k]) / 2)
+    edges.append(middles[-1] + halves[-1])
+    return edges
+
+
+def nearest_edge(letters: list[Rect], x: float, y: float) -> int:
+    """Which edge between LETTERS (0: before the first; len: after the last) is nearest to (X, Y)."""
+    ux, uy = _axis(letters)
+    place = x * ux + y * uy
+    edges = letter_edges(letters)
+    return min(range(len(edges)), key=lambda k: abs(edges[k] - place))
+
+
+def letters_rect(letters: list[Rect], start: int, end: int) -> Rect | None:
+    """The rectangle of LETTERS from START to END (edges: see nearest_edge); None if it has none."""
+    chosen = letters[max(start, 0):max(end, 0)]
+    if not chosen:
+        return None
+    return (min(r[0] for r in chosen), min(r[1] for r in chosen), max(r[2] for r in chosen),
+            max(r[3] for r in chosen))

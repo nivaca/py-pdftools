@@ -48,6 +48,12 @@ def at(w, page: int, word: str) -> QPointF:
     return QPointF((x0 + x1) / 2, (y0 + y1) / 2)
 
 
+def side(w, page: int, word: str, end: bool = False) -> QPointF:
+    """The start of WORD on PAGE (or its END), at the height of its middle."""
+    x0, y0, x1, y1, *_ = next(w_ for w_ in w.doc[page].get_text("words") if w_[4] == word)
+    return QPointF(x1 + 0.5 if end else x0 - 0.5, (y0 + y1) / 2)
+
+
 def mouse(w, kind, page: int, point: QPointF, modifiers=Qt.KeyboardModifier.NoModifier):
     """A mouse event of KIND on POINT of PAGE, sent to the canvas."""
     canvas = w.canvas
@@ -75,7 +81,7 @@ def test_a_word_and_a_line(window):
 
 def test_a_drag_across_pages_copied_and_marked(window):
     canvas = window.canvas
-    drag(window, 0, at(window, 0, "theta"), 1, at(window, 1, "lambda"))
+    drag(window, 0, side(window, 0, "theta"), 1, side(window, 1, "lambda", True))
     assert canvas.selected_text() == "theta iota\n\nkappa lambda"
     window.copy_selected()
     assert QApplication.clipboard().text() == "theta iota\n\nkappa lambda"
@@ -94,7 +100,7 @@ def test_column_shift_click_escape_and_redaction(window):
     mouse(window, QEvent.Type.MouseButtonDblClick, 0, at(window, 0, "beta"))
     mouse(window, QEvent.Type.MouseButtonRelease, 0, at(window, 0, "beta"))
     canvas._last_double = (0.0, None)  # (not a triple click)
-    mouse(window, QEvent.Type.MouseButtonPress, 0, at(window, 0, "zeta"), Qt.KeyboardModifier.ShiftModifier)
+    mouse(window, QEvent.Type.MouseButtonPress, 0, side(window, 0, "zeta", True), Qt.KeyboardModifier.ShiftModifier)
     assert canvas.selected_text() == "beta gamma\ndelta epsilon zeta"
     canvas.keyPressEvent(__import__("PySide6.QtGui", fromlist=["QKeyEvent"]).QKeyEvent(
         QEvent.Type.KeyPress, Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier))
@@ -119,8 +125,38 @@ def test_copied_without_line_breaks(window):
     from py_pdftools.gui.textselect import unwrap
 
     assert not window.a_copy_unwrapped.isEnabled()
-    drag(window, 0, at(window, 0, "beta"), 1, at(window, 1, "lambda"))
+    drag(window, 0, side(window, 0, "beta"), 1, side(window, 1, "lambda", True))
     assert window.a_copy_unwrapped.isEnabled() and window.a_copy_unwrapped.shortcut().toString() == "Ctrl+Shift+C"
     window.a_copy_unwrapped.trigger()
     assert QApplication.clipboard().text() == "beta gamma delta epsilon zeta eta theta iota kappa lambda"
     assert unwrap("an exam-\nple of\n\nit, Anglo-\nSaxon") == "an example of it, Anglo-Saxon"
+
+
+def test_part_of_a_word(window):
+    """A drag from a letter to a letter selects the letters between, in a word or across words; the lines
+    marked are cut there too; from an edge to the same edge, nothing."""
+    canvas, w = window.canvas, window
+    x0, y0, x1, y1, *_ = next(v for v in w.doc[0].get_text("words") if v[4] == "theta")
+    letters = canvas.word_letters(0, next(i for i, v in enumerate(canvas.word_texts(0)) if v[4] == "theta"))
+    assert len(letters) == 5
+    # (de entre «th» y «eta» hasta el final de «iota»)
+    between = QPointF((letters[1][2] + letters[2][0]) / 2, (y0 + y1) / 2)
+    drag(w, 0, between, 0, side(w, 0, "iota", True))
+    assert canvas.selected_text() == "eta iota"
+    (rect,) = canvas.selection_rects()[0]
+    assert abs(rect[0] - letters[2][0]) < 0.6 and rect[0] > x0 + 1
+    # (al revés: de derecha a izquierda, dentro de una palabra)
+    eps = canvas.word_letters(0, next(i for i, v in enumerate(canvas.word_texts(0)) if v[4] == "epsilon"))
+    y = (y0 + y1) / 2 - 40
+    drag(w, 0, QPointF((eps[4][2] + eps[5][0]) / 2, y), 0, QPointF((eps[0][2] + eps[1][0]) / 2, y))
+    assert canvas.selected_text() == "psil"
+    w.copy_selected()
+    assert QApplication.clipboard().text() == "psil"
+    # (marked: the strikeout covers those letters only, and the panel reads them)
+    window.mark_selected_text("strikeout")
+    a = window.annotations[-1]
+    assert a.quads[0][0] > eps[0][2] - 0.5 and a.quads[0][2] < eps[5][0] + 0.5
+    assert window.marked_text(a) == "psil"
+    point = QPointF((eps[2][0] + eps[2][2]) / 2 + 0.2, y)
+    drag(w, 0, point, 0, point + QPointF(0.1, 0))
+    assert canvas.text_sel is None and canvas.selected_text() == ""

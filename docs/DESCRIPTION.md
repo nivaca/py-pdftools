@@ -4839,10 +4839,31 @@ does) and insert text after it. These three work on one page only, as a mark
 belongs to one page; across pages their buttons hide. The toolbar also got
 the squiggly underline, which was only in the menu.
 
+169. Letter by letter
+---------------------
+
+The text was selected and marked by whole words: the drag went from the word
+nearest to where it began to the one nearest to where it ended. A reader who
+wanted to mark a prefix, or a letter in a reading of a manuscript, couldn't.
+PDFCraft cuts its marks at the glyphs, and I did the same, keeping the words
+as the unit of everything else. The letters of a page are read when a drag
+first needs them (MuPDF's raw text, with the flags of its words, about 7 ms
+a page), cut into words at the spaces as MuPDF cuts them, and found again by
+each word's rectangle, which is the union of its letters'; where a word
+doesn't find its letters, or their text differs from its own, it is taken
+whole, as before. The edges between letters are measured along the direction
+of the writing (from the middle of the first letter to that of the last), so
+turned text works too. A selection keeps, besides its two words, the edge in
+each where it begins and ends; the rectangles of its first and last line are
+cut there, and so is its text. The text a mark shows in the panel had the
+same problem in reverse: a word counted when its middle was under the mark.
+Now a word the mark covers only in part gives the letters under it, and the
+letters of the page are read only for such a word.
+
 Testing
 -------
 
-The program has 1,376 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,377 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

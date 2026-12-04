@@ -16,6 +16,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   resaltado hecho y su comentario esperando en el panel), reemplazarse, o
   recibir texto insertado tras él, desde su clic derecho y desde la barra
   pequeña junto a él, que ahora tiene también Subrayado ondulado.
+- El texto se selecciona y se marca letra por letra, no palabra por palabra:
+  un arrastre con Seleccionar texto, una herramienta de marcar o Censurar
+  empieza y termina en los bordes entre letras más cercanos al puntero, así
+  que puede marcarse una parte de una palabra; el texto de una marca así (en
+  el panel, copiado, exportado) es solo el de las letras marcadas.
 
 ## 1.47.0 — 2026-12-03
 

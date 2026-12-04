@@ -16,6 +16,11 @@ Debian package, the RPM, the wheel and the source, are on
   highlight made and its comment waiting in the panel), replaced, or have
   text inserted after it, from its right click and from the small toolbar
   beside it, which also has Squiggly underline now.
+- Text is selected and marked letter by letter, not word by word: a drag
+  with Select text, a markup tool or Redact begins and ends at the edges
+  between letters nearest to the pointer, so a part of a word can be
+  marked; the text of such a mark (in the panel, copied, exported) is only
+  the letters marked.
 
 ## 1.47.0 — 2026-12-03
 

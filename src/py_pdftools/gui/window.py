@@ -2561,6 +2561,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.page = min(page, self.count - 1)
         # Las cachés (miniaturas, texto marcado, palabras) eran de las páginas del archivo anterior.
         self._thumbs, self._thumb_shown, self._marked, self._words = {}, {}, {}, {}
+        self._page_letters = {}
         self._thumb_asked = set()
         self._disk_tried: set[int] = set()  # (pages whose thumbnail was looked for on disk: see _draw_thumbnails)
         self.redact_texts, self.redact_meta = {}, None
@@ -5689,7 +5690,14 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         if key not in self._marked and self.doc is not None and 0 <= a.page < self.count:
             if a.page not in self._words:  # (the words of a page, read once)
                 self._words[a.page] = annots.page_text(self.doc[a.page])
-            self._marked[key] = annots.text_in(self._words[a.page], a.quads)
+            letters = self.__dict__.setdefault("_page_letters", {})
+
+            def page_letters():  # (las letras, solo si una marca corta una palabra; también una vez)
+                if a.page not in letters:
+                    letters[a.page] = annots.page_letters(self.doc[a.page])
+                return letters[a.page]
+
+            self._marked[key] = annots.text_in(self._words[a.page], a.quads, page_letters)
         return self._marked.get(key, "")
 
     def _fill_table(self):

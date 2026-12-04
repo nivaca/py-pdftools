@@ -164,6 +164,7 @@ def page_label(doc: pymupdf.Document, page: int) -> str:
 
 
 _WORDS: dict[tuple[int, int], list] = {}  # (id of the document, page) -> its words, for marked_text
+_LETTERS: dict[tuple[int, int], list] = {}  # (id of the document, page) -> its letters, if a mark cuts a word
 
 
 def marked_text(doc: pymupdf.Document, a: Annotation) -> str:
@@ -176,8 +177,15 @@ def marked_text(doc: pymupdf.Document, a: Annotation) -> str:
         # La caché se vacía al pasar a otro documento, o pasadas 2000 páginas, para que no crezca sin límite.
         if len(_WORDS) > 2000 or any(k[0] != id(doc) for k in _WORDS):
             _WORDS.clear()
+            _LETTERS.clear()
         _WORDS[key] = annots.page_text(doc[a.page])
-    return annots.text_in(_WORDS[key], a.quads)
+
+    def letters():
+        if key not in _LETTERS:
+            _LETTERS[key] = annots.page_letters(doc[a.page])
+        return _LETTERS[key]
+
+    return annots.text_in(_WORDS[key], a.quads, letters)
 
 
 def quotation(doc: pymupdf.Document, a: Annotation, name: str = "") -> str:

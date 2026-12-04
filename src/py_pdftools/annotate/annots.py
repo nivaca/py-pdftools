@@ -1784,10 +1784,10 @@ def words(page: pymupdf.Page) -> list[tuple[Rect, int, int]]:
     return out
 
 
-def text_rects(found: list[tuple[Rect, int, int]], first: int, last: int) -> list[Rect]:
+def text_rects(found: list[tuple[Rect, int, int]], first: int, last: int, parts: dict | None = None) -> list[Rect]:
     """The rectangles that cover the words FIRST to LAST (in either order) of
-    FOUND: one for each line."""
-    return pdfdoc.text_rects(found, first, last)
+    FOUND: one for each line (PARTS: see pdfdoc.text_rects)."""
+    return pdfdoc.text_rects(found, first, last, parts=parts)
 
 
 def page_text(page: pymupdf.Page) -> list[tuple[Rect, str]]:
@@ -1800,10 +1800,46 @@ def page_text(page: pymupdf.Page) -> list[tuple[Rect, str]]:
     return out
 
 
-def text_in(found: list[tuple[Rect, str]], rects) -> str:
-    """The words of FOUND (see page_text) whose middle is in one of RECTS, in reading order."""
+def page_letters(page: pymupdf.Page) -> list[tuple[Rect, str]]:
+    """The letters of the words of PAGE, each with its rectangle as the page is shown, in the file's order."""
+    turn = page.rotation_matrix
     out = []
+    for text, boxes in pdfdoc.word_letters(page).values():
+        for letter, box in zip(text, boxes):
+            r = (pymupdf.Rect(box) * turn).normalize()
+            out.append(((r.x0, r.y0, r.x1, r.y1), letter))
+    return out
+
+
+def _covered(word: Rect, rects) -> float:
+    """How much of WORD (across, from 0 to 1) the rectangle of RECTS on its line covers, the most."""
+    x0, y0, x1, y1 = word
+    best = 0.0
+    for r in rects:
+        # (en su línea: que lo cubra al menos la mitad de su altura)
+        if min(y1, r[3]) - max(y0, r[1]) < (y1 - y0) / 2 or x1 <= x0:
+            continue
+        best = max(best, (min(x1, r[2]) - max(x0, r[0])) / (x1 - x0))
+    return best
+
+
+def text_in(found: list[tuple[Rect, str]], rects, letters=None) -> str:
+    """The words of FOUND (see page_text) whose middle is in one of RECTS, in reading order. LETTERS, if
+    given, a function that gives those of the page (page_letters): of a word that RECTS cover only in part
+    (a mark from a letter in the middle of it), only its letters inside."""
+    out, every = [], None
     for (x0, y0, x1, y1), text in found:
+        if letters is not None and len(text) > 1 and 0.02 < _covered((x0, y0, x1, y1), rects) < 0.98:
+            if every is None:
+                every = letters()  # (read once, and only if a word is cut)
+            # Las letras de la palabra cuyo centro cae dentro de la marca
+            part = "".join(c for (a0, b0, a1, b1), c in every
+                           if x0 - 0.5 <= (a0 + a1) / 2 <= x1 + 0.5 and y0 - 0.5 <= (b0 + b1) / 2 <= y1 + 0.5
+                           and any(r[0] - 0.5 <= (a0 + a1) / 2 <= r[2] + 0.5 and r[1] - 1 <= (b0 + b1) / 2 <= r[3] + 1
+                                   for r in rects))
+            if part:
+                out.append(part)
+            continue
         # Una palabra cuenta si su centro cae dentro, con un punto de tolerancia: así no entran las vecinas.
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         if any(r[0] - 1 <= cx <= r[2] + 1 and r[1] - 1 <= cy <= r[3] + 1 for r in rects):

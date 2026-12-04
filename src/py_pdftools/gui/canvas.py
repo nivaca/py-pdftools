@@ -43,7 +43,7 @@ from .readingbar import MAX_LINES as MAX_BAR_LINES, ReadingBarMixin
 from .scrolling import MAX_ZOOM, MIN_ZOOM, ScrollingMixin
 from .textselect import TEXT_SELECT, TextSelectMixin
 from ..annotate.annots import (
-    CARET_SIZE, DRAWN, MARKUP, NOTE_SIZE, RESIZABLE, TEXTUAL, VERTICES, Annotation, Rect, nearest_word, text_rects,
+    CARET_SIZE, DRAWN, MARKUP, NOTE_SIZE, RESIZABLE, TEXTUAL, VERTICES, Annotation, Rect, nearest_word,
 )
 from ..core.interface import tr
 from .paint import _font, paint, qrect
@@ -2066,11 +2066,15 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
 
     def _text_selection(self, number: int, start: QPointF, end: QPointF) -> list[Rect]:
         found = self.page_words(number)
-        # El texto va de la palabra más cercana al inicio del arrastre a la más cercana al final,
-        # en el orden de lectura (ver annots.text_rects).
+        # El texto va de la palabra más cercana al inicio del arrastre a la más cercana al final, en el orden de
+        # lectura, y dentro de ellas desde la letra más cercana (ver textselect.range_rects).
         a = nearest_word(found, start.x(), start.y())
         b = nearest_word(found, end.x(), end.y())
-        return [] if a is None else text_rects(found, a, b)
+        if a is None:
+            return []
+        ends = self.range_ends((number, a, self.letter_edge(number, a, start)),
+                               (number, b, self.letter_edge(number, b, end)))
+        return [] if ends is None else self.range_rects(number, found, *ends)
 
     def _show_text(self, rects: list[Rect]):
         for item in self._drag["marks"]:
