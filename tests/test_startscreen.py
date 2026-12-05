@@ -174,15 +174,15 @@ def test_the_tasks_offered(window, monkeypatch):
     w.show_start()
     start = w.start
     names = [b.text() for b in start.task_buttons.values()]
-    assert names == ["Open", "Combine files", "PDF from pictures", "Scan", "From a document", "Run steps"]
+    assert names == ["Open", "Combine files", "PDF from pictures", "From a document", "Run steps"]
     asked = []
     monkeypatch.setattr(w, "combine_dialog", lambda *a: asked.append("combine"))
     start.task_buttons["a_combine"].click()
     assert asked == ["combine"]
-    w.a_scan.setEnabled(False)
-    assert not start.task_buttons["a_scan"].isEnabled()
-    w.a_scan.setEnabled(True)
-    assert start.task_buttons["a_scan"].isEnabled()
+    w.a_images.setEnabled(False)
+    assert not start.task_buttons["a_images"].isEnabled()
+    w.a_images.setEnabled(True)
+    assert start.task_buttons["a_images"].isEnabled()
 
 
 def test_a_document_replaced_keeps_the_thumbnails(window, tmp_path):

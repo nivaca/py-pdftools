@@ -52,9 +52,6 @@ Recommends:     python3-keyring
 Suggests:       pandoc
 # (Poppler's pdftoppm, one of the engines that can draw the pages; PDFium comes with Fedora's Qt PDF)
 Suggests:       poppler-utils
-# (for File > New > New PDF from a scanner: SANE's scanimage and its drivers)
-Suggests:       sane-backends
-Suggests:       sane-backends-drivers-scanners
 Suggests:       texlive-luatex
 # (File > Open online PDF can scan the download with ClamAV first: Settings > Documents)
 Suggests:       clamav

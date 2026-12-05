@@ -373,9 +373,8 @@ $ flatpak run io.github.nivaca.py-pdftools impose booklet book.pdf
 
 \noindent In its box it reaches the home folder, removable drives, the
 network and the printers, but not the programs installed outside it
-(LaTeX, Pandoc, Tesseract, Ghostscript, Poppler, DjVuLibre,
-\texttt{scanimage}, ClamAV): what needs them works with the RPM, the
-\texttt{.deb} or the AppImage.
+(LaTeX, Pandoc, Tesseract, Ghostscript, Poppler, DjVuLibre, ClamAV): what
+needs them works with the RPM, the \texttt{.deb} or the AppImage.
 
 \subsection{The installers (Linux, macOS, Windows)}
 \label{sec:installers}
@@ -837,7 +836,7 @@ and its right click removes it from the list, or pins it to the top. \menu{Clear
 \menu{File\then Open recent}), forgets them all; the files stay where they
 are. The button beside them asks first. Above them, a row of buttons offers what can be done without a
 document: \menu{Open}, \menu{Combine files}, \menu{PDF from pictures},
-\menu{Scan}, \menu{From a document} and \menu{Run steps}, each the
+\menu{From a document} and \menu{Run steps}, each the
 command of the menu \menu{File}. The panel of thumbnails is hidden
 meanwhile, and comes back with a document.
 \index{e-books}\index{epub@EPUB}%
@@ -2789,20 +2788,6 @@ start where they were found); \menu{Use these corners for the next pictures
 too} serves a series taken from the same place, as on a stand.
 (\texttt{py-pdftools from-images --straighten} from the command line.)
 
-\index{scanner}\index{scanning}%
-\menu{File\then New\then New PDF from a scanner} scans the pages itself,
-with \texttt{scanimage}, the command of SANE (on Fedora, the packages
-\texttt{sane-backends} and \texttt{sane-backends-drivers-scanners}; on
-macOS, Homebrew's \texttt{sane-backends}). Choose the scanner (\menu{Look
-for scanners} finds them again, those on the network too), its source (the
-glass, or the document feeder), its mode (colour, grey, black and white)
-and its resolution, as the scanner offers them; \menu{Scan} scans a page,
-or, from the feeder, \menu{All the pages in the feeder at once}. The pages
-gather in the list, where they can be put in another order by dragging or
-removed; \menu{Make the PDF} asks where to save it, opens it, and can then
-clean its pages (straighten them, crop them to the text: see
-\menu{Pages\then Clean scanned pages}) and read its text (OCR).
-
 \shot{images_en}{0.75}{A PDF from three scans.}
 
 \subsection{A PDF from a document}
@@ -3417,7 +3402,7 @@ the three has a button to bring back the usual ones.
 \menu{Programs} says where each outside program is: LuaLaTeX, XeLaTeX and
 pdfLaTeX (formula stamps, and the PDFs Pandoc makes), Typst, Pandoc,
 Tesseract, Ghostscript, veraPDF, pdftoppm (the engine Poppler), ddjvu (DjVu
-books), scanimage (scanning) and synctex. An empty field uses the one
+books) and synctex. An empty field uses the one
 found in the PATH, which it shows in grey; \menu{Choose\ldots} sets
 another, for a second installation of TeX Live, say. \menu{Help\then System
 check} says where each was found, and warns of a path set here where there

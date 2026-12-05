@@ -260,8 +260,7 @@ nueva se instala del mismo modo, sobre la anterior:
 
 Desde su caja llega a la carpeta personal, a las unidades extraíbles, a la
 red y a las impresoras, pero no a los programas instalados fuera de ella
-(LaTeX, Pandoc, Tesseract, Ghostscript, Poppler, DjVuLibre, scanimage,
-ClamAV): lo que los necesita funciona con el RPM, el .deb o la AppImage.
+(LaTeX, Pandoc, Tesseract, Ghostscript, Poppler, DjVuLibre, ClamAV): lo que los necesita funciona con el RPM, el .deb o la AppImage.
 
 **Con los instaladores (Linux, macOS, Windows).** Necesitan Python 3.14 o
 posterior. Desde la carpeta del código:
@@ -576,9 +575,7 @@ cada imagen o en papel con un margen, con las fotos de páginas enderezadas
 (sus esquinas halladas, o puestas a mano, sin la mesa alrededor), y puede
 abrirlo en el modo OCR para leer su texto. Desde la línea de comandos: `py-pdftools combine a.pdf
 b.pdf:2-5 -o todo.pdf` y `py-pdftools from-images *.jpg -o escaneos.pdf
---paper A4`. Archivo > PDF nuevo desde un escáner escanea las páginas él
-mismo (con scanimage, de SANE, en Linux y macOS), una a una o todo el
-alimentador, y hace el PDF.
+--paper A4`.
 
 Archivo > Exportar guarda las páginas como imágenes (PNG, JPEG o TIFF, a
 una resolución, en gris si se quiere), las imágenes del documento o su

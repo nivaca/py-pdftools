@@ -378,8 +378,7 @@ $ flatpak run io.github.nivaca.py-pdftools impose booklet libro.pdf
 \noindent Desde su caja llega a la carpeta personal, a las unidades
 extraíbles, a la red y a las impresoras, pero no a los programas
 instalados fuera de ella (LaTeX, Pandoc, Tesseract, Ghostscript, Poppler,
-DjVuLibre, \texttt{scanimage}, ClamAV): lo que los necesita funciona con
-el RPM, el \texttt{.deb} o la AppImage.
+DjVuLibre, ClamAV): lo que los necesita funciona con el RPM, el \texttt{.deb} o la AppImage.
 
 \subsection{Los instaladores (Linux, macOS, Windows)}
 \label{sec:installers}
@@ -865,7 +864,7 @@ abre, y su clic derecho lo quita de la lista, o lo fija arriba. \menu{Vaciar la 
 \menu{Archivo\then Abrir reciente}), los olvida todos; los archivos siguen
 donde están. El botón junto a ellos pregunta antes. Encima, una fila de botones ofrece lo que se puede hacer sin
 documento: \menu{Abrir}, \menu{Combinar archivos}, \menu{PDF de
-imágenes}, \menu{Escanear}, \menu{Desde un documento} y \menu{Ejecutar
+imágenes}, \menu{Desde un documento} y \menu{Ejecutar
 pasos}, cada uno la orden del menú \menu{Archivo}. El panel de miniaturas
 se oculta mientras tanto, y vuelve con un documento.
 \index{libros electronicos@libros electrónicos}\index{epub@EPUB}%
@@ -2947,21 +2946,6 @@ imágenes siguientes} sirve para una serie tomada desde el mismo lugar, como
 en un soporte. (\texttt{py-pdftools from-images --straighten} desde la
 línea de comandos.)
 
-\index{escaner@escáner}\index{escanear}%
-\menu{Archivo\then Nuevo\then PDF nuevo desde un escáner} escanea las
-páginas él mismo, con \texttt{scanimage}, la orden de SANE (en Fedora, los
-paquetes \texttt{sane-backends} y \texttt{sane-backends-drivers-scanners};
-en macOS, el \texttt{sane-backends} de Homebrew). Se elige el escáner
-(\menu{Buscar escáneres} los busca de nuevo, también los de la red), su
-origen (el cristal, o el alimentador de documentos), su modo (color, gris,
-blanco y negro) y su resolución, tal como el escáner los ofrece;
-\menu{Escanear} escanea una página o, desde el alimentador, \menu{Todas
-las páginas del alimentador de una vez}. Las páginas se juntan en la lista,
-donde pueden cambiarse de orden arrastrándolas o quitarse; \menu{Hacer el
-PDF} pregunta dónde guardarlo, lo abre, y después puede limpiar sus páginas
-(enderezarlas, recortarlas al texto: véase \menu{Páginas\then Limpiar las
-páginas escaneadas}) y leer su texto (OCR).
-
 \shot{images_es}{0.75}{Un PDF a partir de tres escaneos.}
 
 \subsection{Un PDF a partir de un documento}
@@ -3607,7 +3591,7 @@ a las habituales.
 \menu{Programas} dice dónde está cada programa de fuera: LuaLaTeX, XeLaTeX
 y pdfLaTeX (los sellos de fórmulas y los PDF que hace Pandoc), Typst,
 Pandoc, Tesseract, Ghostscript, veraPDF, pdftoppm (el motor Poppler), ddjvu
-(libros DjVu), scanimage (escanear) y synctex. Un campo vacío usa el que se
+(libros DjVu) y synctex. Un campo vacío usa el que se
 halla en el PATH, que muestra en gris; \menu{Elegir\ldots} fija otro, por
 ejemplo una segunda instalación de TeX Live. \menu{Ayuda\then Comprobación
 del sistema} dice dónde se halló cada uno, y avisa de una ruta puesta aquí

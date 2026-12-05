@@ -18,7 +18,7 @@ from ..core.interface import N_, tr
 PICTURE = 160  # pixels: the longer side of each first page
 # Lo que se puede hacer sin documento, como en la pantalla de inicio de PDFCraft: (acción de la ventana, nombre corto)
 TASKS = (("a_open", N_("Open")), ("a_combine", N_("Combine files")), ("a_images", N_("PDF from pictures")),
-         ("a_scan", N_("Scan")), ("a_from_document", N_("From a document")), ("a_steps", N_("Run steps")))
+         ("a_from_document", N_("From a document")), ("a_steps", N_("Run steps")))
 _SEEN: dict[tuple[str, float], tuple[QImage | None, str, str]] = {}  # ((path, mtime): picture, title, author)
 _COUNTS: dict[tuple[str, float], int] = {}  # ((path, mtime): how many pages)
 

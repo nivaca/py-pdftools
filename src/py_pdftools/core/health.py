@@ -259,12 +259,12 @@ def latex() -> Check:
 
 
 def programs() -> list[Check]:
-    """The smaller outside programs (veraPDF, ddjvu, scanimage, synctex), and any path set in Settings > Programs
+    """The smaller outside programs (veraPDF, ddjvu, synctex), and any path set in Settings > Programs
     where there is no program."""
     from .programs import PROGRAMS, find, given_but_missing
 
     out = []
-    for ident in ("verapdf", "ddjvu", "scanimage", "synctex"):
+    for ident in ("verapdf", "ddjvu", "synctex"):
         name, _names, use = PROGRAMS[ident]
         path = find(ident)
         out.append(Check(OK, f"{name} ({tr(use)})", path) if path else

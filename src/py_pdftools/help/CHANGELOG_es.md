@@ -4,6 +4,13 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Se quitó el escaneo: Archivo > Nuevo > PDF nuevo desde un escáner
+  (scanimage de SANE), el botón Escanear de la pantalla de inicio y
+  scanimage en Configuración > Programas. Archivo > Nuevo > PDF nuevo a
+  partir de imágenes sigue haciendo un PDF de imágenes escaneadas.
+
 ## 1.50.0 — 2026-12-05
 
 - Censurar > Aplicar censuras (Ctrl+Mayús+R, también en el menú del clic
