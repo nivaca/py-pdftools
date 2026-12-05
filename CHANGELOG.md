@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.50.0 — 2026-12-05
 
 - Redact > Apply redactions (Ctrl+Shift+R, also in the right-click menu of a
   mark) removes what is under the marks from the document open, at once,

@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.50.0 — 2026-12-05
 
 - Censurar > Aplicar censuras (Ctrl+Mayús+R, también en el menú del clic
   derecho de una marca) quita del documento abierto lo que hay bajo las
