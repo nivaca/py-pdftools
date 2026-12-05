@@ -613,14 +613,14 @@ La barra de los modos elige qué hace la ventana y cómo se organiza.
 \key{Ctrl+1} a \key{Ctrl+6} eligen los modos en el orden de la barra, y
 \key{Ctrl+E} el último, Editar PDF.
 
-\index{tesseract@Tesseract}\index{modos!leer@Leer}\index{modos!ocr@OCR}\index{modos!censurar@Censurar}\index{modos!anotar@Anotar}\index{modos!foliar@Foliar}\index{modos!imponer@Imponer}\index{barras de herramientas}\index{miniaturas}\index{zoom}\index{anotaciones}\index{anotaciones!sello}\index{censura}\index{censura!copia censurada}\index{ocr@OCR}\index{etiquetas de pagina@etiquetas de página}\index{encabezados y pies de pagina@encabezados y pies de página}\index{marcas de agua}\index{vista al abrir}\index{imposicion@imposición}\index{imposicion@imposición!folleto}%
+\index{tesseract@Tesseract}\index{modos!leer@Leer}\index{modos!ocr@OCR}\index{modos!censurar@Censurar}\index{modos!anotar@Anotar}\index{modos!foliar@Foliar}\index{modos!imponer@Imponer}\index{barras de herramientas}\index{miniaturas}\index{zoom}\index{anotaciones}\index{anotaciones!sello}\index{censura}\index{censura!aplicar}\index{ocr@OCR}\index{etiquetas de pagina@etiquetas de página}\index{encabezados y pies de pagina@encabezados y pies de página}\index{marcas de agua}\index{vista al abrir}\index{imposicion@imposición}\index{imposicion@imposición!folleto}%
 \begin{description}
 \item[Leer] solo las páginas y sus miniaturas, con las barras para abrir,
   buscar, moverse por las páginas y ampliar; el ratón mueve las páginas.
 \item[OCR] el texto de las páginas escaneadas, leído por Tesseract
   (sección~\ref{sec:ocr}).
-\item[Censurar] recuadros sobre lo que no debe leerse, y la copia censurada
-  (sección~\ref{sec:redact}).
+\item[Censurar] marcas sobre lo que no debe leerse, aplicadas en el propio
+  documento (sección~\ref{sec:redact}).
 \item[Anotar] resaltados, notas, dibujos, sellos y las demás anotaciones,
   con su panel (sección~\ref{sec:annotate}).
 \item[Foliar] las etiquetas de las páginas, su orden, los encabezados, pies
@@ -2163,12 +2163,12 @@ hace una tabla con los valores de muchos formularios llenos y lo aplana
 \section{Censurar}
 \label{sec:redact}
 
-\index{modos}\index{modos!censurar@Censurar}\index{censura}\index{censura!copia censurada}%
+\index{modos}\index{modos!censurar@Censurar}\index{censura}\index{censura!aplicar}%
 Censurar quita para siempre lo que no debe leerse: nombres, números,
 direcciones, pasajes, imágenes. En el modo Censurar
-(figura~\ref{fig:redact_es}), se ponen recuadros sobre lo que hay que
-quitar; nada se quita hasta que se escribe la copia censurada, que es un
-archivo nuevo: el documento abierto nunca pierde nada.
+(figura~\ref{fig:redact_es}), se ponen marcas sobre lo que hay que
+quitar; nada se quita hasta que se aplican, con \menu{Censurar\then
+Aplicar censuras}. Entonces se quita del documento abierto, en el acto.
 
 \shot{redact_es}{1}{El modo Censurar: un recuadro sobre una línea, repetido
   en todas las páginas desde la segunda, y el panel de los recuadros.}
@@ -2208,7 +2208,7 @@ recuadros como quedarán una vez aplicados: opacos, con su texto
 (figura~\ref{fig:redact_result_es}). Todavía pueden cambiarse.
 
 \shot{redact_result_es}{1}{Vista previa de la censura: los recuadros tal como
-  quedarán en la copia censurada.}
+  quedarán una vez aplicados.}
 
 \subsection{Buscar y censurar}
 
@@ -2230,37 +2230,42 @@ seleccionados}, solo sobre los marcados.
 
 \subsection{Texto solo cubierto}
 
-\index{anotaciones}\index{anotaciones!figuras}\index{censura}\index{censura!texto solo cubierto}\index{censura!copia censurada}%
+\index{anotaciones}\index{anotaciones!figuras}\index{censura}\index{censura!texto solo cubierto}\index{censura!aplicar}%
 Un documento puede parecer censurado y no estarlo: un rectángulo negro
 dibujado sobre un nombre, o una imagen o una anotación encima, lo ocultan
 en la pantalla, pero el nombre sigue en el archivo, y cualquiera puede
 seleccionarlo, copiarlo o encontrarlo. \menu{Censurar\then Buscar texto
 solo cubierto} busca ese texto y lo lista, con lo que lo cubre
 (figura~\ref{fig:covered_es}). \menu{Poner recuadros sobre todo} lo marca,
-para que la copia censurada lo quite.
+para que lo quite la aplicación de las censuras.
 
 \shot{covered_es}{0.65}{Texto solo cubierto: dos rectángulos negros
   dibujados sobre un nombre y un teléfono, que siguen en el archivo.}
 
-\subsection{La copia censurada}
+\subsection{Aplicar las censuras}
 
-\index{modos}\index{anotaciones}\index{censura}\index{censura!copia censurada}%
-\menu{Censurar\then Guardar copia censurada} (\key{Ctrl+Shift+R})
-escribe una copia del documento en la que se quita lo que hay bajo los
-recuadros: texto, imágenes (la parte cubierta), dibujos y anotaciones. La
-copia se comprueba mientras se escribe: si algún texto bajo un recuadro
-todavía puede leerse, o un marcador lo delata, el programa lo dice. La
-copia se hace a partir del documento tal como se guardó por última vez, de
-modo que el programa ofrece guardar antes los demás cambios.
+\index{modos}\index{anotaciones}\index{deshacer y rehacer}\index{censura}\index{censura!aplicar}%
+\menu{Censurar\then Aplicar censuras} (\key{Ctrl+Shift+R}, también en el
+menú del clic derecho de una marca) quita del documento lo que hay bajo las
+marcas: texto, imágenes (la parte cubierta), dibujos y anotaciones. Antes
+hace una sola pregunta, y luego lo hace en el documento abierto: no hay que
+guardar nada ni volver a abrirlo. Las marcas pasan a ser los recuadros
+lisos, con su texto, que cubren lo quitado. El resultado se comprueba en el
+acto: si algún texto bajo un recuadro todavía puede leerse, o un marcador
+lo delata, el programa lo dice (y ofrece quitar esos marcadores).
 
-\index{enlaces}\index{capas}\index{javascript@JavaScript}\index{censura}\index{censura!copia censurada}\index{metadatos}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
-\menu{Guardar copia censurada como} la hace PDF/A o PDF/X
-(sección~\ref{sec:pdfa}). Con \menu{Quitar también metadatos, texto oculto,
-adjuntos y scripts} marcado (como al principio), la copia pierde además lo que el documento
-guarda aparte de sus páginas: su título, autor y demás metadatos, el texto
-que no se ve, las capas desactivadas, los archivos adjuntos, el JavaScript
-y los enlaces. \menu{Censurar\then Metadatos} (\key{Ctrl+Shift+M}) muestra
-y cambia los metadatos que tendrá la copia, o los quita.
+\index{enlaces}\index{capas}\index{javascript@JavaScript}\index{metadatos}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
+Aplicar es un paso del historial: \menu{Deshacer} lo devuelve todo mientras
+no se guarde el documento. Una vez guardado, lo quitado desaparece del
+archivo para siempre. La pregunta trae una casilla, \menu{Quitar también
+la información oculta}, marcada al principio, que quita además lo que el
+documento guarda aparte de sus páginas: su título, autor y demás
+metadatos, el texto que no se ve, las capas desactivadas, los archivos
+adjuntos, el JavaScript y los enlaces. \menu{Censurar\then Metadatos}
+(\key{Ctrl+Shift+M}) muestra y cambia los metadatos del documento, o los
+quita, también en el acto. Para tener un PDF/A o un PDF/X, se aplican las
+censuras y luego se usa \menu{Archivo\then Guardar una copia}
+(sección~\ref{sec:pdfa}).
 
 \index{anotaciones}\index{aplanar}\index{ocr@OCR!copia buscable}%
 Las copias que hacen las anotaciones parte de las páginas (aplanadas,
@@ -2274,15 +2279,16 @@ allí ocultaría lo que sigue estando en el archivo.
 guarda aparte de lo que muestran sus páginas (figura~\ref{fig:hidden_es}):
 metadatos, archivos adjuntos, marcadores, etiquetas de página, comentarios,
 campos de formulario, texto oculto, capas desactivadas, enlaces y scripts,
-miniaturas y contenido borrado o sin usar. Se guarda una copia sin lo que
-esté marcado; el documento abierto no cambia y sus recuadros no se aplican.
+miniaturas y contenido borrado o sin usar. Lo marcado se quita del
+documento en el acto, como un paso que \menu{Deshacer} devuelve; las
+marcas no se aplican.
 
 \shot{hidden_es}{0.55}{Quitar información oculta.}
 
 \index{enlaces}\index{capas}\index{censura}\index{metadatos}\index{sanear}\index{censura!configuracion@configuración}\index{imposicion@imposición!aplicar}%
-\menu{Censurar\then Sanear documento} guarda de una vez una copia sin
-metadatos, texto ni capas ocultos, adjuntos, scripts ni enlaces, y sin
-ningún otro cambio. \menu{Configuración de censura} fija el color de los
+\menu{Censurar\then Sanear documento} quita del documento, tras una
+pregunta, sus metadatos, texto y capas ocultos, adjuntos, scripts y
+enlaces, sin ningún otro cambio. \menu{Configuración de censura} fija el color de los
 recuadros nuevos (blanco al principio, como el papel de la página), qué pasa con las imágenes y los dibujos bajo un recuadro
 (se quita solo la parte cubierta, la imagen entera o nada) y cómo se ven
 los recuadros aún sin aplicar (su contorno y la opacidad de su relleno). El
@@ -3574,7 +3580,7 @@ a las habituales.
   (\texttt{\textasciitilde/.cache/py-pdftools/thumbs} en Linux), hasta
   200~MB, según lo que dibuja cada página y no según el nombre del archivo:
   una página cambiada se dibuja de nuevo. Activado al principio. Todas
-  las miniaturas guardadas se borran al escribir una copia censurada y al
+  las miniaturas guardadas se borran al aplicar las censuras y al
   desactivar esto, porque seguirían mostrando lo que la censura tapa.
 \item[Dibujar las páginas con] el motor que dibuja las páginas en la
   pantalla, en las miniaturas, la lupa y la presentación: MuPDF (el de
@@ -3739,7 +3745,7 @@ sección~\ref{sec:annotate}. Estas son las demás; todas pueden cambiarse en
 \menu{Configuración\then Atajos de teclado} (la pestaña \menu{Atajos} de la
 configuración).
 
-\index{modos}\index{consejos de los modos}\index{barras de herramientas}\index{miniaturas}\index{pestanas@pestañas}\index{vista!dividida}\index{deshacer y rehacer}\index{moverse por las paginas@moverse por las páginas}\index{herramientas!mano@Mano}\index{historial de vistas}\index{marcadores}\index{seleccionar texto}\index{copiar texto}\index{zoom}\index{zoom!a lo impreso}\index{zoom!tamano real@tamaño real}\index{herramientas!ampliar una zona@Ampliar una zona}\index{disposicion de pagina@disposición de página!dos paginas@dos páginas}\index{vista!girar}\index{pantalla completa}\index{anotaciones}\index{anotaciones!propiedades}\index{anotaciones!agrupar y alinear}\index{anotaciones!copiar}\index{formularios}\index{censura}\index{censura!marcar}\index{censura!mostrar el resultado}\index{censura!copia censurada}\index{metadatos}\index{ocr@OCR}\index{paginas@páginas!dividir}\index{imposicion@imposición}\index{imposicion@imposición!vista previa}\index{imposicion@imposición!aplicar}\index{teclas}%
+\index{modos}\index{consejos de los modos}\index{barras de herramientas}\index{miniaturas}\index{pestanas@pestañas}\index{vista!dividida}\index{deshacer y rehacer}\index{moverse por las paginas@moverse por las páginas}\index{herramientas!mano@Mano}\index{historial de vistas}\index{marcadores}\index{seleccionar texto}\index{copiar texto}\index{zoom}\index{zoom!a lo impreso}\index{zoom!tamano real@tamaño real}\index{herramientas!ampliar una zona@Ampliar una zona}\index{disposicion de pagina@disposición de página!dos paginas@dos páginas}\index{vista!girar}\index{pantalla completa}\index{anotaciones}\index{anotaciones!propiedades}\index{anotaciones!agrupar y alinear}\index{anotaciones!copiar}\index{formularios}\index{censura}\index{censura!marcar}\index{censura!mostrar el resultado}\index{censura!aplicar}\index{metadatos}\index{ocr@OCR}\index{paginas@páginas!dividir}\index{imposicion@imposición}\index{imposicion@imposición!vista previa}\index{imposicion@imposición!aplicar}\index{teclas}%
 \begin{longtable}{@{}>{\raggedright}p{0.4\textwidth}p{0.54\textwidth}@{}}
 \toprule
 Tecla & Acción\\
@@ -3801,8 +3807,8 @@ Tecla & Acción\\
 \key{Ctrl+F11} & pantalla completa para leer (sin menús ni barras)\\
 \key{R} (Censurar) & la herramienta Censurar\\
 \key{Ctrl+R} & mostrar el resultado de la censura\\
-\key{Ctrl+Shift+R} & guardar la copia censurada\\
-\key{Ctrl+Shift+M} & los metadatos de la copia censurada\\
+\key{Ctrl+Shift+R} & aplicar las censuras\\
+\key{Ctrl+Shift+M} & los metadatos del documento\\
 \key{Ctrl+Shift+O} & reconocer el texto (OCR)\\
 \key{F5} (Imponer) & vista previa\\
 \key{Ctrl+Intro} (Imponer) & aplicar\\
@@ -3812,7 +3818,7 @@ Tecla & Acción\\
 
 \section{Cuando algo falla}
 
-\index{appimage@AppImage}\index{tesseract@Tesseract}\index{ghostscript@Ghostscript}\index{pyhanko@pyHanko}\index{modos}\index{barras de herramientas}\index{barras de herramientas!personalizar}\index{miniaturas}\index{copia de recuperacion@copia de recuperación}\index{nitidez del texto}\index{censura}\index{censura!texto solo cubierto}\index{censura!copia censurada}\index{ocr@OCR}\index{ocr@OCR!idiomas}\index{ocr@OCR!modelos}\index{copias mas pequenas@copias más pequeñas}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{idioma de la interfaz}\index{archivos de configuracion@archivos de configuración}%
+\index{appimage@AppImage}\index{tesseract@Tesseract}\index{ghostscript@Ghostscript}\index{pyhanko@pyHanko}\index{modos}\index{barras de herramientas}\index{barras de herramientas!personalizar}\index{miniaturas}\index{copia de recuperacion@copia de recuperación}\index{nitidez del texto}\index{censura}\index{censura!texto solo cubierto}\index{censura!aplicar}\index{ocr@OCR}\index{ocr@OCR!idiomas}\index{ocr@OCR!modelos}\index{copias mas pequenas@copias más pequeñas}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{idioma de la interfaz}\index{archivos de configuracion@archivos de configuración}%
 \begin{description}
 \item[El texto se ve borroso] elija \menu{Más nítido} o \menu{Lo más
   nítido} en \menu{Configuración\then Aspecto\then Texto de las páginas}, y
@@ -3828,7 +3834,7 @@ Tecla & Acción\\
 \item[Las firmas no están en el menú] instale pyHanko
   (\texttt{pip install 'py-pdftools[signatures]'}; con el RPM,
   \texttt{python3 -m pip install --user pyhanko}) o use la AppImage.
-\item[La copia censurada avisa de que aún se lee texto] algún texto bajo un
+\item[Al aplicar las censuras se avisa de que aún se lee texto] algún texto bajo un
   recuadro no se quitó (puede estar en una forma que no se puede
   analizar): mire las páginas nombradas y ponga un recuadro sobre toda la
   zona, o use \menu{Buscar texto cubierto}.

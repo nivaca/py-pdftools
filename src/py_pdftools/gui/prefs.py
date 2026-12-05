@@ -376,7 +376,7 @@ class SettingsDialog(QDialog):
         self.thumb_cache.setChecked(current.get("thumb_cache", False))
         self.thumb_cache.setToolTip(tr("A scanned document opened again shows its thumbnails at once, instead of "
                                        "drawing them again. They are kept in the cache folder, at most 200 MB, and "
-                                       "all removed when a redacted copy is written or this is turned off: they "
+                                       "all removed when redactions are applied or this is turned off: they "
                                        "would still show what the redaction covers."))
         for box in (self.transparency, self.text_antialias, self.graphics_antialias, self.thin_lines, self.smooth, self.gpu,
                     self.thumb_cache):

@@ -104,7 +104,6 @@ def test_in_the_window(tmp_path, monkeypatch):
     from PySide6.QtWidgets import QApplication
 
     from py_pdftools.gui.window import MainWindow
-    from py_pdftools.redact.redact import box_of
 
     app = QApplication.instance() or QApplication([])
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -126,13 +125,13 @@ def test_in_the_window(tmp_path, monkeypatch):
         assert len(boxes) == 1
         dialog.b_mark.click()  # (no dos veces)
         assert len([a for a in w.annotations if a.kind == "redact"]) == 1
-        out = tmp_path / "out.pdf"
-        assert w.save_redacted(out, [box_of(b) for b in boxes])
-        text = pymupdf.open(out)[0].get_text()
+        assert w.apply_redactions(ask=False)
+        text = pymupdf.open(w.file)[0].get_text()
         assert "Secret" not in text and "Kept text" in text
         dialog.close()
     finally:
         w.annotations = w.saved = []
+        w.drop_work()  # (los cambios aplicados no se guardan)
         w.close()
 
 

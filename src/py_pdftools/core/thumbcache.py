@@ -9,7 +9,7 @@ cabecera con el ancho y el alto. La carpeta tiene un límite de tamaño; las que
 borran primero.
 
 Guardar imágenes de las páginas en el disco tiene un riesgo: las de un documento que luego se censura
-seguirían ahí, con lo que la censura tapó. Por eso escribir una copia censurada vacía la carpeta entera
+seguirían ahí, con lo que la censura tapó. Por eso aplicar las censuras vacía la carpeta entera
 (redact.write_redacted), y desactivar el ajuste también."""
 
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """The mode Redact of the window, driven as the user would: boxes drawn, over text and elsewhere,
-moved, repeated on other pages, found, and applied in a redacted copy that is checked. (From the
+moved, repeated on other pages, found, and applied in the document itself, then checked. (From the
 tests of py-redact's window.)"""
 
 from __future__ import annotations
@@ -42,6 +42,7 @@ def window(app, sample, tmp_path, monkeypatch):
     assert w.canvas.mode == "redact"  # (the tool of the mode)
     yield w
     w.annotations = w.saved = []
+    w.drop_work()  # (los cambios aplicados no se guardan)
     w.close()
 
 
@@ -49,13 +50,11 @@ def boxes(w) -> list[annots.Annotation]:
     return [a for a in w.annotations if a.kind == "redact"]
 
 
-def save_copy(w, tmp_path, name="out.pdf") -> list[str]:
-    """The redacted copy saved, and the text of its pages."""
-    from py_pdftools.redact.redact import box_of
-
-    out = tmp_path / name
-    assert w.save_redacted(out, [box_of(b) for b in boxes(w)])
-    return [p.get_text() for p in pymupdf.open(out)]
+def save_copy(w, tmp_path=None) -> list[str]:
+    """The marks applied in the document (without the question), and the text of its pages."""
+    assert w.apply_redactions(ask=False)
+    assert not boxes(w)  # (applied: they are marks no more)
+    return [p.get_text() for p in pymupdf.open(w.file)]
 
 
 def test_draw_move_resize(window):
@@ -226,29 +225,34 @@ def test_marks_are_saved_with_the_document(window, sample):
     other.close()
 
 
-def test_copy_asks_to_save_other_changes(window, tmp_path, monkeypatch):
-    """The copy is made from the file: other changes are saved first, if the user wants."""
+def test_apply_keeps_other_annotations_and_undoes(window, sample):
+    """Applying changes the open document at once, keeps its other annotations, and is undone as one
+    step; the file on disk changes only when it is saved."""
     window.set_mode("annotate")
     window.set_tool("rect")
     drag(window, (100, 600), (200, 700))
     window.set_mode("redact")
     drag(window, (70, 112), (200, 122))
-    asked = []
-    monkeypatch.setattr(window, "_ask_save_first", lambda: asked.append(1) or window.save())
-    out = tmp_path / "copy.pdf"
-    monkeypatch.setattr("py_pdftools.gui.redacting.QFileDialog.getSaveFileName", lambda *a, **k: (str(out), ""))
-    assert window.save_redacted_dialog()
-    assert asked and not window.is_modified()
-    doc = pymupdf.open(out)
+    assert window.apply_redactions(ask=False)
+    doc = pymupdf.open(window.file)
+    assert "Person1" not in doc[0].get_text() and [a.type[1] for a in doc[0].annots()] == ["Square"]
+    doc.close()
+    assert "Person1" in pymupdf.open(sample)[0].get_text()  # (not yet saved)
+    assert [a.kind for a in window.annotations] == ["rect"]
+    window.undo()
+    assert sorted(a.kind for a in window.annotations) == ["rect", "redact"]
+    assert "Person1" in window.doc[0].get_text()
+    window.redo()
+    assert window.save()
+    doc = pymupdf.open(sample)
     assert "Person1" not in doc[0].get_text() and [a.type[1] for a in doc[0].annots()] == ["Square"]
 
 
-def test_never_over_the_document(window, sample):
+def test_the_question_can_stop_it(window, monkeypatch):
     drag(window, (70, 112), (200, 122))
-    from py_pdftools.redact.redact import box_of
-
-    assert not window.save_redacted(sample, [box_of(b) for b in boxes(window)])
-    assert "Person1" in pymupdf.open(sample)[0].get_text()
+    monkeypatch.setattr(window, "ask_apply", lambda count: False)
+    assert not window.apply_redactions()
+    assert len(boxes(window)) == 1 and "Person1" in window.doc[0].get_text()
 
 
 def test_flattened_copies_leave_the_marks_out(window, tmp_path, monkeypatch):
@@ -279,23 +283,36 @@ def test_bookmarks_that_give_away_are_asked_about(window, sample, tmp_path):
     asked = []
     window.ask_bookmarks = lambda name, leaks: asked.append(leaks) or "these"
     drag(window, (70, 112), (200, 122))
-    save_copy(window, tmp_path)
+    save_copy(window)
     assert asked and [t[1] for t in asked[0]] == ["Person1 is here"]
-    assert [t[1] for t in pymupdf.open(tmp_path / "out.pdf").get_toc()] == ["Body"]
+    assert [t[1] for t in pymupdf.open(window.file).get_toc()] == ["Body"]
 
 
-def test_sanitize_and_metadata(window, tmp_path, monkeypatch):
+def test_sanitize_and_metadata(window, monkeypatch):
+    """Sanitizing and the metadata change the document itself, each as a step of the history."""
     from py_pdftools.gui import redacting
     from py_pdftools.redact import metadata
 
-    out = tmp_path / "clean.pdf"
-    monkeypatch.setattr(redacting.QFileDialog, "getSaveFileName", lambda *a, **k: (str(out), ""))
+    monkeypatch.setattr(redacting.QMessageBox, "question",
+                        lambda *a, **k: redacting.QMessageBox.StandardButton.Yes)
     assert window.sanitize_dialog()
-    assert "Person1" in pymupdf.open(out)[0].get_text()
-    window.redact_meta = metadata.Metadata(info=(("Title", "A title"),))
-    drag(window, (300, 400), (400, 450))
-    save_copy(window, tmp_path, "meta.pdf")
-    assert pymupdf.open(tmp_path / "meta.pdf").metadata["title"] == "A title"
+    assert window.work is not None and "Person1" in window.doc[0].get_text()
+
+    class Dialog:  # (the dialog, answered at once)
+        def __init__(self, *a):
+            pass
+
+        def exec(self):
+            return redacting.QDialog.DialogCode.Accepted
+
+        def metadata(self):
+            return metadata.Metadata(info=(("Title", "A title"),))
+
+    monkeypatch.setattr(redacting, "MetadataDialog", Dialog)
+    assert window.redact_metadata_dialog()
+    assert pymupdf.open(window.file).metadata["title"] == "A title"
+    window.undo()
+    assert pymupdf.open(window.file).metadata["title"] != "A title"
 
 
 def test_the_result(window):

@@ -597,14 +597,14 @@ The bar of the modes chooses what the window does, and how it is arranged.
 \key{Ctrl+1} to \key{Ctrl+6} choose the modes in the order of the bar, and
 \key{Ctrl+E} the last, Edit PDF.
 
-\index{tesseract@Tesseract}\index{modes!read@Read}\index{modes!ocr@OCR}\index{modes!redact@Redact}\index{modes!annotate@Annotate}\index{modes!foliate@Foliate}\index{modes!impose@Impose}\index{toolbars}\index{thumbnails}\index{zoom}\index{annotations}\index{annotations!stamp}\index{annotations!grouping and aligning}\index{redaction}\index{redaction!redacted copy}\index{ocr@OCR}\index{page labels}\index{headers and footers}\index{watermarks}\index{opening view}\index{imposition}\index{imposition!booklet}%
+\index{tesseract@Tesseract}\index{modes!read@Read}\index{modes!ocr@OCR}\index{modes!redact@Redact}\index{modes!annotate@Annotate}\index{modes!foliate@Foliate}\index{modes!impose@Impose}\index{toolbars}\index{thumbnails}\index{zoom}\index{annotations}\index{annotations!stamp}\index{annotations!grouping and aligning}\index{redaction}\index{redaction!applying}\index{ocr@OCR}\index{page labels}\index{headers and footers}\index{watermarks}\index{opening view}\index{imposition}\index{imposition!booklet}%
 \begin{description}
 \item[Read] only the pages and their thumbnails, with the toolbars to
   open, find, move through the pages and zoom; the mouse moves the pages.
 \item[OCR] the text of scanned pages, read by Tesseract
   (section~\ref{sec:ocr}).
-\item[Redact] boxes over what must not be read, and the redacted copy
-  (section~\ref{sec:redact}).
+\item[Redact] marks over what must not be read, applied in the document
+  itself (section~\ref{sec:redact}).
 \item[Annotate] highlights, notes, drawings, stamps and the rest of the
   annotations, with their panel (section~\ref{sec:annotate}).
 \item[Foliate] the labels of the pages, their order, headers, footers and
@@ -2049,12 +2049,12 @@ the values of many filled forms, and flattens it (section~\ref{sec:cli}).
 \section{Redacting}
 \label{sec:redact}
 
-\index{modes}\index{modes!redact@Redact}\index{redaction}\index{redaction!redacted copy}%
+\index{modes}\index{modes!redact@Redact}\index{redaction}\index{redaction!applying}%
 Redacting removes for good what must not be read: names, numbers,
 addresses, passages, pictures. In the mode Redact (figure~\ref{fig:redact_en}),
-boxes are put over what is to be removed; nothing is removed until the
-redacted copy is written, which is a new file: the document open never
-loses anything.
+marks are put over what is to be removed; nothing is removed until they
+are applied, with \menu{Redact\then Apply redactions}. Then it is removed
+from the document open, at once.
 
 \shot{redact_en}{1}{The mode Redact: a box over a line, repeated on every
   page from the second, and the panel of the boxes.}
@@ -2092,8 +2092,8 @@ it was redacted, such as the codes of the U.S. Freedom of Information Act
 will look once applied: opaque, with their text (figure~\ref{fig:redact_result_en}).
 They can still be changed.
 
-\shot{redact_result_en}{1}{Preview redactions: the boxes as they will be in
-  the redacted copy.}
+\shot{redact_result_en}{1}{Preview redactions: the boxes as they will be
+  once applied.}
 
 \subsection{Find and redact}
 
@@ -2114,36 +2114,40 @@ with their context; \menu{Mark them all} puts a box over each, and
 
 \subsection{Text only covered}
 
-\index{toolbars!icons and text}\index{annotations}\index{redaction}\index{redaction!text only covered}\index{redaction!redacted copy}%
+\index{toolbars!icons and text}\index{annotations}\index{redaction}\index{redaction!text only covered}\index{redaction!applying}%
 A document may look redacted and not be: a black box drawn over a name, or
 a picture or an annotation over it, hides it on the screen, but the name is
 still in the file, and anyone can select it, copy it, or find it.
 \menu{Redact\then Find covered text} looks for such text, and lists
 it, with what covers it (figure~\ref{fig:covered_en}). \menu{Put boxes over
-all} marks it, so that the redacted copy takes it out.
+all} marks it, so that applying the redactions takes it out.
 
 \shot{covered_en}{0.65}{Text only covered: two black boxes drawn over a
   name and a phone, which are still in the file.}
 
-\subsection{The redacted copy}
+\subsection{Applying the redactions}
 
-\index{bookmarks}\index{annotations}\index{redaction}\index{redaction!redacted copy}%
-\menu{Redact\then Save redacted copy} (\key{Ctrl+Shift+R}) writes a
-copy of the document in which what is under the boxes is removed: text,
-pictures (the part under the box), drawings and annotations. The copy is
-checked as it is written: if any text under a box can still be read, or a
-bookmark gives it away, the program says so. The copy is made from the
-document as it was last saved, so the program offers to save the other
-changes first.
+\index{bookmarks}\index{annotations}\index{undo and redo}\index{redaction}\index{redaction!applying}%
+\menu{Redact\then Apply redactions} (\key{Ctrl+Shift+R}, also in the
+right-click menu of a mark) removes from the document what is under the
+marks: text, pictures (the part under the mark), drawings and annotations.
+One question comes first, and then it is done in the document open: there
+is nothing to save or open again. The marks become the plain boxes, with
+their text, that cover what was removed. The result is checked at once: if
+any text under a box can still be read, or a bookmark gives it away, the
+program says so (and offers to remove those bookmarks).
 
-\index{links}\index{annotations!attached file}\index{layers}\index{javascript@JavaScript}\index{redaction}\index{redaction!redacted copy}\index{metadata}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
-\menu{Save redacted copy as} makes it a PDF/A or PDF/X
-(section~\ref{sec:pdfa}). With \menu{Also remove metadata, hidden text,
-attachments and scripts} ticked (as it is at first), the copy loses as well what the document
-holds besides its pages: its title, author and other metadata, text that
-isn't shown, layers switched off, attached files, JavaScript and links.
-\menu{Redact\then Metadata} (\key{Ctrl+Shift+M}) shows and changes the
-metadata the copy will have, or removes it.
+\index{links}\index{annotations!attached file}\index{layers}\index{javascript@JavaScript}\index{metadata}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}%
+Applying is one step of the history: \menu{Undo} brings everything back
+while the document is not saved. Once it is saved, what was removed is
+gone from the file for good. The question has a box, \menu{Also remove
+hidden information}, ticked at first, which removes as well what the
+document holds besides its pages: its title, author and other metadata,
+text that isn't shown, layers switched off, attached files, JavaScript and
+links. \menu{Redact\then Metadata} (\key{Ctrl+Shift+M}) shows and changes
+the metadata of the document, or removes it, also at once. To have a
+PDF/A or a PDF/X, apply the redactions and then use \menu{File\then Save a
+copy} (section~\ref{sec:pdfa}).
 
 \index{annotations}\index{flattening}\index{ocr@OCR!searchable copy}%
 Copies that make the annotations part of the pages (flattened, searchable,
@@ -2157,15 +2161,15 @@ still in the file.
 besides what its pages show (figure~\ref{fig:hidden_en}): metadata,
 attached files, bookmarks, page labels, comments, form fields, hidden
 text, layers switched off, links and scripts, thumbnails, and deleted or
-unused content. A copy is saved without what is ticked; the document open
-is not changed, and its boxes are not applied.
+unused content. What is ticked is removed from the document, at once, as a
+step that \menu{Undo} takes back; the marks are not applied.
 
 \shot{hidden_en}{0.55}{Remove hidden information.}
 
 \index{links}\index{layers}\index{redaction}\index{metadata}\index{sanitizing}\index{redaction!settings}%
-\menu{Redact\then Sanitize document} saves at once a copy without
-metadata, hidden text and layers, attachments, scripts and links, and
-with nothing else changed. \menu{Redaction settings} sets the colour of new boxes (white at
+\menu{Redact\then Sanitize document} removes from the document, after
+one question, its metadata, hidden text and layers, attachments, scripts
+and links, with nothing else changed. \menu{Redaction settings} sets the colour of new boxes (white at
 first, as a page's paper), what
 happens to the pictures and drawings under a box (only the part covered is
 removed, or the whole picture, or nothing), and how the boxes not yet
@@ -3386,7 +3390,7 @@ the three has a button to bring back the usual ones.
   the cache folder (\texttt{\textasciitilde/.cache/py-pdftools/thumbs} on
   Linux), at most 200~MB, by what each page draws, not by the file's name:
   a page changed is drawn again. On at first. Every thumbnail kept is
-  removed when a redacted copy is written, and when this is turned off,
+  removed when redactions are applied, and when this is turned off,
   since they would still show what the redaction covers.
 \item[Draw the pages with] the engine that draws the pages on the
   screen, in the thumbnails, the magnifier and the presentation: MuPDF
@@ -3544,7 +3548,7 @@ The keys of the tools of annotation are in section~\ref{sec:annotate}.
 These are the others; all of them can be changed in \menu{Settings\then
 Keybindings} (the tab \menu{Shortcuts} of the settings).
 
-\index{modes}\index{hints of the modes}\index{thumbnails}\index{tabs}\index{view!split}\index{undo and redo}\index{moving through pages}\index{tools!hand@Hand}\index{history of views}\index{bookmarks}\index{selecting text}\index{copying text}\index{zoom}\index{zoom!inked area}\index{zoom!actual size}\index{tools!zoom to area@Zoom to area}\index{view!rotating}\index{full screen}\index{annotations}\index{annotations!highlight}\index{annotations!properties}\index{annotations!grouping and aligning}\index{annotations!copying}\index{forms}\index{redaction}\index{redaction!marking}\index{redaction!showing the result}\index{redaction!redacted copy}\index{metadata}\index{ocr@OCR}\index{pages!splitting}\index{imposition}\index{imposition!preview}\index{imposition!applying}\index{keys}%
+\index{modes}\index{hints of the modes}\index{thumbnails}\index{tabs}\index{view!split}\index{undo and redo}\index{moving through pages}\index{tools!hand@Hand}\index{history of views}\index{bookmarks}\index{selecting text}\index{copying text}\index{zoom}\index{zoom!inked area}\index{zoom!actual size}\index{tools!zoom to area@Zoom to area}\index{view!rotating}\index{full screen}\index{annotations}\index{annotations!highlight}\index{annotations!properties}\index{annotations!grouping and aligning}\index{annotations!copying}\index{forms}\index{redaction}\index{redaction!marking}\index{redaction!showing the result}\index{redaction!applying}\index{metadata}\index{ocr@OCR}\index{pages!splitting}\index{imposition}\index{imposition!preview}\index{imposition!applying}\index{keys}%
 \begin{longtable}{@{}>{\raggedright}p{0.4\textwidth}p{0.54\textwidth}@{}}
 \toprule
 Key & Action\\
@@ -3606,8 +3610,8 @@ Key & Action\\
 \key{Ctrl+F11} & full screen for reading (the menus and toolbars hidden)\\
 \key{R} (Redact) & the tool Redact\\
 \key{Ctrl+R} & show the result of the redaction\\
-\key{Ctrl+Shift+R} & save the redacted copy\\
-\key{Ctrl+Shift+M} & the metadata of the redacted copy\\
+\key{Ctrl+Shift+R} & apply the redactions\\
+\key{Ctrl+Shift+M} & the metadata of the document\\
 \key{Ctrl+Shift+O} & recognise text (OCR)\\
 \key{F5} (Impose) & preview\\
 \key{Ctrl+Return} (Impose) & apply\\
@@ -3617,7 +3621,7 @@ Key & Action\\
 
 \section{When something goes wrong}
 
-\index{appimage@AppImage}\index{tesseract@Tesseract}\index{ghostscript@Ghostscript}\index{pyhanko@pyHanko}\index{modes}\index{toolbars}\index{toolbars!customizing}\index{toolbars!icons and text}\index{thumbnails}\index{recovery copy}\index{sharpness of text}\index{annotations!grouping and aligning}\index{forms}\index{redaction}\index{redaction!text only covered}\index{redaction!redacted copy}\index{ocr@OCR}\index{ocr@OCR!languages}\index{ocr@OCR!models}\index{smaller copies}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{language of the interface}\index{configuration files}%
+\index{appimage@AppImage}\index{tesseract@Tesseract}\index{ghostscript@Ghostscript}\index{pyhanko@pyHanko}\index{modes}\index{toolbars}\index{toolbars!customizing}\index{toolbars!icons and text}\index{thumbnails}\index{recovery copy}\index{sharpness of text}\index{annotations!grouping and aligning}\index{forms}\index{redaction}\index{redaction!text only covered}\index{redaction!applying}\index{ocr@OCR}\index{ocr@OCR!languages}\index{ocr@OCR!models}\index{smaller copies}\index{pdf/a@PDF/A}\index{pdf/x@PDF/X}\index{language of the interface}\index{configuration files}%
 \begin{description}
 \item[The text looks blurred] choose \menu{Sharper} or \menu{Sharpest} in
   \menu{Settings\then Appearance\then Text on the pages}, and check that
@@ -3631,7 +3635,7 @@ Key & Action\\
 \item[The signatures are not in the menu] install pyHanko
   (\texttt{pip install 'py-pdftools[signatures]'}; with the RPM,
   \texttt{python3 -m pip install --user pyhanko}), or use the AppImage.
-\item[The redacted copy warns that text can still be read] some text under
+\item[Applying the redactions warns that text can still be read] some text under
   a box was not removed (it may be in a form that can't be parsed): look at
   the pages named, and put a box over the whole area, or use \menu{Find
   text only covered}.

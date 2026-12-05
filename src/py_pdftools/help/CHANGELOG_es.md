@@ -6,6 +6,16 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Censurar > Aplicar censuras (Ctrl+Mayús+R, también en el menú del clic
+  derecho de una marca) quita del documento abierto lo que hay bajo las
+  marcas, en el acto, tras una sola pregunta: ninguna copia que nombrar,
+  guardar ni abrir. Las marcas quedan como recuadros lisos; el resultado se
+  comprueba (texto que aún se lee, marcadores que lo delatan), y Deshacer lo
+  devuelve todo mientras no se guarde el documento. *Quitar también la
+  información oculta* es ahora una casilla de esa pregunta. Metadatos,
+  Quitar información oculta y Sanear documento también cambian el documento
+  en el acto. Guardar copia censurada como PDF/A o PDF/X desaparece:
+  Archivo > Guardar una copia lo hace, después de aplicar.
 - Documentación: cómo hacer el instalador para Windows, paso a paso (uv e
   Inno Setup en un Windows nuevo, el código de una versión, la orden, dónde
   queda el `.exe`), en el README y los manuales; y cómo conseguirlo sin

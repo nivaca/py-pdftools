@@ -3204,24 +3204,8 @@
     <tr>Páginas:</tr>
   </text>
   <text>
-    <en>Save redacted copy…</en>
-    <tr>Guardar copia censurada…</tr>
-  </text>
-  <text>
     <en>Also remove hidden information</en>
     <tr>Quitar también la información oculta</tr>
-  </text>
-  <text>
-    <en>Save redacted copy</en>
-    <tr>Guardar copia censurada</tr>
-  </text>
-  <text>
-    <en>Saved {path} ({count} area redacted)</en>
-    <tr>Se guardó {path} ({count} zona censurada)</tr>
-  </text>
-  <text>
-    <en>Saved {path} ({count} areas redacted)</en>
-    <tr>Se guardó {path} ({count} zonas censuradas)</tr>
   </text>
   <text>
     <en>The colour of the boxes</en>
@@ -3456,12 +3440,6 @@
     <tr>PDF</tr>
   </text>
   <text>
-    <en>The redacted copy was saved as a plain PDF, but it could not be made {standard}: {error}</en>
-    <tr>La copia censurada se guardó como PDF corriente, pero no se pudo convertir en {standard}:
-
-{error}</tr>
-  </text>
-  <text>
     <en>Apply all {count} redactions…</en>
     <tr>Aplicar las {count} censuras…</tr>
   </text>
@@ -3476,10 +3454,6 @@
   <text>
     <en>Box</en>
     <tr>Recuadro</tr>
-  </text>
-  <text>
-    <en>Check the redacted copy</en>
-    <tr>Comprobar la copia censurada</tr>
   </text>
   <text>
     <en>Locked: can't be moved, resized or deleted</en>
@@ -3530,20 +3504,8 @@
     <tr>Guardar como predeterminado para los recuadros nuevos</tr>
   </text>
   <text>
-    <en>Save the redacted copy: what is under the boxes is removed for good</en>
-    <tr>Guardar la copia censurada: lo que hay debajo de los recuadros se elimina definitivamente</tr>
-  </text>
-  <text>
-    <en>Saved {path}, sanitized</en>
-    <tr>Se guardó {path}, saneado</tr>
-  </text>
-  <text>
     <en>Shown when the mouse is over the box</en>
     <tr>Se muestra cuando el ratón está sobre el recuadro</tr>
-  </text>
-  <text>
-    <en>Some text can still be read under the boxes of {name}:</en>
-    <tr>Todavía se puede leer algún texto debajo de los recuadros de {name}:</tr>
   </text>
   <text>
     <en>The fill and the text, with its colour, size and alignment</en>
@@ -3822,10 +3784,6 @@
     <tr>Cambiar el nombre del conjunto…</tr>
   </text>
   <text>
-    <en>See what the document holds besides its pages (metadata, attachments, bookmarks, comments, hidden text…), and save a copy without what you choose</en>
-    <tr>Ver lo que el documento guarda además de sus páginas (metadatos, adjuntos, marcadores, comentarios, texto oculto…) y guardar una copia sin lo que se elija</tr>
-  </text>
-  <text>
     <en>Several words or phrases</en>
     <tr>Varias palabras o frases</tr>
   </text>
@@ -3900,14 +3858,6 @@
   <text>
     <en>{name} (copy)</en>
     <tr>{name} (copia)</tr>
-  </text>
-  <text>
-    <en>Save redacted copy as {standard}</en>
-    <tr>Guardar copia censurada como {standard}</tr>
-  </text>
-  <text>
-    <en>The redacted copy was saved as a plain PDF: {command} is not installed (or not where Settings say)</en>
-    <tr>La copia censurada se guardó como PDF corriente: {command} no está instalado (o no está donde dice la Configuración)</tr>
   </text>
   <text>
     <en>A bookmark of {name} may give away what was redacted:</en>
@@ -4034,10 +3984,6 @@
     <tr>Quitar los metadatos XMP</tr>
   </text>
   <text>
-    <en>See and change the title, author, dates and the rest of the metadata the redacted copy will have, or remove them</en>
-    <tr>Ver y cambiar el título, el autor, las fechas y los demás metadatos que tendrá la copia censurada, o quitarlos</tr>
-  </text>
-  <text>
     <en>Show again the metadata the document has</en>
     <tr>Volver a mostrar los metadatos que tiene el documento</tr>
   </text>
@@ -4048,18 +3994,6 @@
   <text>
     <en>The XMP metadata is not well-formed XML: {error}</en>
     <tr>Los metadatos XMP no son XML bien formado: {error}</tr>
-  </text>
-  <text>
-    <en>The copy will have no metadata</en>
-    <tr>La copia no tendrá metadatos</tr>
-  </text>
-  <text>
-    <en>The copy will have the document's own metadata</en>
-    <tr>La copia tendrá los metadatos del propio documento</tr>
-  </text>
-  <text>
-    <en>The copy will have the metadata chosen</en>
-    <tr>La copia tendrá los metadatos elegidos</tr>
   </text>
   <text>
     <en>The document's own</en>
@@ -4076,10 +4010,6 @@
   <text>
     <en>There is a field called {name} already</en>
     <tr>Ya hay un campo llamado {name}</tr>
-  </text>
-  <text>
-    <en>There is nothing to save: no boxes, and the metadata is the document's own</en>
-    <tr>No hay nada que guardar: no hay recuadros, y los metadatos son los del documento</tr>
   </text>
   <text>
     <en>This moment</en>
@@ -4130,28 +4060,12 @@
     <tr>El trabajo se detuvo antes de terminar</tr>
   </text>
   <text>
-    <en>Writing the redacted copy…</en>
-    <tr>Escribiendo la copia censurada…</tr>
-  </text>
-  <text>
-    <en>Saving was stopped: nothing was written</en>
-    <tr>Se detuvo el guardado: no se escribió nada</tr>
-  </text>
-  <text>
-    <en>Checking the bookmarks of the copy…</en>
-    <tr>Revisando los marcadores de la copia…</tr>
-  </text>
-  <text>
     <en>Removing the bookmarks…</en>
     <tr>Quitando los marcadores…</tr>
   </text>
   <text>
     <en>Checking that nothing under the boxes can be read…</en>
     <tr>Revisando que nada de lo que está debajo de los recuadros pueda leerse…</tr>
-  </text>
-  <text>
-    <en>Writing the sanitized copy…</en>
-    <tr>Escribiendo la copia saneada…</tr>
   </text>
   <text>
     <en>A range is written PAGES:STYLE[:START[:PREFIX]]:</en>
@@ -9545,8 +9459,8 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Resaltados, notas, cuadros de texto, formas y dibujos</tr>
   </text>
   <text>
-    <en>Mark what is to be removed, and write a redacted copy</en>
-    <tr>Marcar lo que debe quitarse y escribir una copia censurada</tr>
+    <en>Mark what is to be removed, and remove it from the document</en>
+    <tr>Marcar lo que debe quitarse y quitarlo del documento</tr>
   </text>
   <text>
     <en>Page labels, headers and footers, watermarks, and the order of the pages</en>
@@ -9559,10 +9473,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>&amp;Redact</en>
     <tr>&amp;Censurar</tr>
-  </text>
-  <text>
-    <en>Make it without them</en>
-    <tr>Hacerla sin ellos</tr>
   </text>
   <text>
     <en>Repeat on pages…</en>
@@ -9585,10 +9495,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Códigos de censura…</tr>
   </text>
   <text>
-    <en>Save redacted copy as</en>
-    <tr>Guardar copia censurada como</tr>
-  </text>
-  <text>
     <en>Redaction settings…</en>
     <tr>Configuración de censura…</tr>
   </text>
@@ -9599,14 +9505,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>The pages the selected boxes go on, besides their own</en>
     <tr>Las páginas en que van los recuadros seleccionados, además de la suya</tr>
-  </text>
-  <text>
-    <en>The redacted copy is made from the document as it was last saved. Save its other changes first?</en>
-    <tr>La copia censurada se hace a partir del documento tal como se guardó por última vez. ¿Guardar antes sus otros cambios?</tr>
-  </text>
-  <text>
-    <en>Write a copy of the document with what is under the boxes removed, as a plain PDF (or PDF/A, PDF/X: Save redacted copy as)</en>
-    <tr>Escribir una copia del documento sin lo que hay debajo de los recuadros, como PDF corriente (o PDF/A, PDF/X: Guardar copia censurada como)</tr>
   </text>
   <text>
     <en>Delete the pages chosen</en>
@@ -9691,10 +9589,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Notes and text</en>
     <tr>Notas y texto</tr>
-  </text>
-  <text>
-    <en>Redacted copy</en>
-    <tr>Copia censurada</tr>
   </text>
   <text>
     <en>Selection</en>
@@ -11235,14 +11129,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Layers switched off, which a viewer doesn't show until they are switched on: what they hold is removed, and so are their names</en>
     <tr>Capas apagadas, que un visor no muestra hasta que se encienden: se quita lo que contienen, y también sus nombres</tr>
-  </text>
-  <text>
-    <en>Remove as well what the document holds besides its pages: its title, author and other metadata, text that isn't shown, layers switched off, attached files, JavaScript and links</en>
-    <tr>Quitar también lo que el documento guarda además de sus páginas: el título, el autor y otros metadatos, el texto que no se ve, las capas apagadas, los archivos adjuntos, el JavaScript y los enlaces</tr>
-  </text>
-  <text>
-    <en>Save a copy without metadata, hidden text and layers, attachments, scripts and links, and with nothing else changed (the boxes aren't applied)</en>
-    <tr>Guardar una copia sin metadatos, texto ni capas ocultos, adjuntos, scripts ni enlaces, y sin ningún otro cambio (los recuadros no se aplican)</tr>
   </text>
   <text>
     <en>A password is asked for to open it.</en>
@@ -14861,8 +14747,8 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Guardar las miniaturas en el disco</tr>
   </text>
   <text>
-    <en>A scanned document opened again shows its thumbnails at once, instead of drawing them again. They are kept in the cache folder, at most 200 MB, and all removed when a redacted copy is written or this is turned off: they would still show what the redaction covers.</en>
-    <tr>Un documento escaneado que se abre de nuevo muestra sus miniaturas enseguida, sin dibujarlas otra vez. Se guardan en la carpeta de caché, hasta 200 MB, y se borran todas al escribir una copia censurada o al desactivar esto: seguirían mostrando lo que la censura tapa.</tr>
+    <en>A scanned document opened again shows its thumbnails at once, instead of drawing them again. They are kept in the cache folder, at most 200 MB, and all removed when redactions are applied or this is turned off: they would still show what the redaction covers.</en>
+    <tr>Un documento escaneado que se abre de nuevo muestra sus miniaturas enseguida, sin dibujarlas otra vez. Se guardan en la carpeta de caché, hasta 200 MB, y se borran todas al aplicar las censuras o al desactivar esto: seguirían mostrando lo que la censura tapa.</tr>
   </text>
   <text>
     <en>As a report (plain text, UTF-8)…</en>
@@ -19723,5 +19609,117 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>Saving the annotations</en>
     <tr>Guardado de las anotaciones</tr>
+  </text>
+  <text>
+    <en>Also remove hidden information (metadata, hidden text, attachments, scripts, links)</en>
+    <tr>Quitar también la información oculta (metadatos, texto oculto, adjuntos, scripts, enlaces)</tr>
+  </text>
+  <text>
+    <en>Apply redactions</en>
+    <tr>Aplicar censuras</tr>
+  </text>
+  <text>
+    <en>Apply redactions…</en>
+    <tr>Aplicar censuras…</tr>
+  </text>
+  <text>
+    <en>Apply the {count} redaction marks?</en>
+    <tr>¿Aplicar las {count} marcas de censura?</tr>
+  </text>
+  <text>
+    <en>Apply {count} redaction mark?</en>
+    <tr>¿Aplicar {count} marca de censura?</tr>
+  </text>
+  <text>
+    <en>Applying</en>
+    <tr>Aplicación</tr>
+  </text>
+  <text>
+    <en>Applying the redactions</en>
+    <tr>Aplicar las censuras</tr>
+  </text>
+  <text>
+    <en>Applying the redactions…</en>
+    <tr>Aplicando las censuras…</tr>
+  </text>
+  <text>
+    <en>Check the redactions</en>
+    <tr>Comprobar las censuras</tr>
+  </text>
+  <text>
+    <en>Checking the bookmarks…</en>
+    <tr>Comprobando los marcadores…</tr>
+  </text>
+  <text>
+    <en>Hidden information removed</en>
+    <tr>Se quitó la información oculta</tr>
+  </text>
+  <text>
+    <en>Remove from the document its metadata, hidden text and layers, attachments, scripts and links, with nothing else changed (the marks aren't applied)</en>
+    <tr>Quitar del documento sus metadatos, texto y capas ocultos, adjuntos, scripts y enlaces, sin cambiar nada más (las marcas no se aplican)</tr>
+  </text>
+  <text>
+    <en>Remove from the document what is under the marks, at once (Undo brings it back until the document is saved)</en>
+    <tr>Quitar del documento lo que hay bajo las marcas, en el acto (Deshacer lo devuelve mientras no se guarde el documento)</tr>
+  </text>
+  <text>
+    <en>Remove from this document its metadata, hidden text and layers, attached files, scripts and links? Its pages are not changed otherwise. Undo brings them back until it is saved.</en>
+    <tr>¿Quitar de este documento sus metadatos, texto y capas ocultos, archivos adjuntos, scripts y enlaces? Sus páginas no cambian en nada más. Deshacer los devuelve mientras no se guarde.</tr>
+  </text>
+  <text>
+    <en>Removing hidden information…</en>
+    <tr>Quitando la información oculta…</tr>
+  </text>
+  <text>
+    <en>See and change the title, author, dates and the rest of the metadata of the document, or remove them</en>
+    <tr>Ver y cambiar el título, el autor, las fechas y los demás metadatos del documento, o quitarlos</tr>
+  </text>
+  <text>
+    <en>See what the document holds besides its pages (metadata, attachments, bookmarks, comments, hidden text…), and remove what you choose</en>
+    <tr>Ver lo que el documento guarda además de sus páginas (metadatos, adjuntos, marcadores, comentarios, texto oculto…) y quitar lo que se elija</tr>
+  </text>
+  <text>
+    <en>Some text can still be read where the boxes are:</en>
+    <tr>Todavía se puede leer algo de texto donde están los recuadros:</tr>
+  </text>
+  <text>
+    <en>Stopped: nothing was changed</en>
+    <tr>Detenido: no se cambió nada</tr>
+  </text>
+  <text>
+    <en>The metadata were changed</en>
+    <tr>Se cambiaron los metadatos</tr>
+  </text>
+  <text>
+    <en>The metadata were removed</en>
+    <tr>Se quitaron los metadatos</tr>
+  </text>
+  <text>
+    <en>There are no redaction marks to apply</en>
+    <tr>No hay marcas de censura que aplicar</tr>
+  </text>
+  <text>
+    <en>What is under the marks is removed from the document</en>
+    <tr>Lo que hay bajo las marcas se quita del documento</tr>
+  </text>
+  <text>
+    <en>What is under them (text, pictures, drawings) is removed from the document. Undo brings it back until the document is saved; after that it is gone for good.</en>
+    <tr>Lo que hay debajo (texto, imágenes, dibujos) se quita del documento. Deshacer lo devuelve mientras no se guarde el documento; después desaparece para siempre.</tr>
+  </text>
+  <text>
+    <en>hidden information removed</en>
+    <tr>se quitó la información oculta</tr>
+  </text>
+  <text>
+    <en>save the document to keep it</en>
+    <tr>guarde el documento para conservarlo</tr>
+  </text>
+  <text>
+    <en>{count} area redacted</en>
+    <tr>{count} zona censurada</tr>
+  </text>
+  <text>
+    <en>{count} areas redacted</en>
+    <tr>{count} zonas censuradas</tr>
   </text>
 </interface>

@@ -6,6 +6,15 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Redact > Apply redactions (Ctrl+Shift+R, also in the right-click menu of a
+  mark) removes what is under the marks from the document open, at once,
+  after one question: no copy to name, save or open. The marks become plain
+  boxes; the result is checked (text still readable, bookmarks that give it
+  away), and Undo brings everything back until the document is saved.
+  *Also remove hidden information* is now a box of that question. Metadata,
+  Remove hidden information and Sanitize document change the document at
+  once too. Save redacted copy as PDF/A or PDF/X is gone: File > Save a
+  copy does it, after applying.
 - Documentation: how to build the installer for Windows, step by step (uv and
   Inno Setup on a new Windows, the source of a version, the command, where
   the `.exe` is), in the README and the manuals; and how to get it without

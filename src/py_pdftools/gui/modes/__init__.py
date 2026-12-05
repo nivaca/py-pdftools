@@ -11,7 +11,7 @@ Edit menu work on. The others are shown on the pages, but can't be touched.
 * OCR: the text of scanned pages, read by tesseract and written into the document
 * Annotate: highlights, notes, text boxes, shapes, drawings... (py-annotate)
 * Redact: boxes over what is to be removed (py-redact), kept as the PDF's
-  redaction marks (annotations of kind ``redact``) until a redacted copy is made
+  redaction marks (annotations of kind ``redact``) until they are applied
 * Foliate (its key: 'pages'): labels, the view on opening, headers, footers, watermarks and the
   order of the pages (py-foliation)
 * Impose: booklets, n-up and the rest of py-imposition
@@ -33,7 +33,7 @@ TITLES = {"read": N_("Read"), "ocr": N_("OCR"), "annotate": N_("Annotate"), "red
 TIPS = {"read": N_("Only the pages, to read them: no tools, no panels"),
         "ocr": N_("Read the text of scanned pages, so that it can be found, copied and marked"),
         "annotate": N_("Highlights, notes, text boxes, shapes and drawings"),
-        "redact": N_("Mark what is to be removed, and write a redacted copy"),
+        "redact": N_("Mark what is to be removed, and remove it from the document"),
         "pages": N_("Page labels, headers and footers, watermarks, and the order of the pages"),
         "impose": N_("Booklets, n-up, step and repeat and the rest of imposition, for printing"),
         "editpdf": N_("Change the document itself: its text, its pictures, its links and properties")}

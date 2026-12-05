@@ -87,15 +87,12 @@ def test_pages_moved_with_their_annotations(window, sample):
     assert pymupdf.open(sample).page_count == 3
 
 
-def test_redacted_copy_from_the_working_copy(window, sample, tmp_path):
-    """The redacted copy is made from the document with its changes (it asks to save them, or not)."""
-    from py_pdftools.redact.redact import box_of
-
+def test_redactions_applied_on_the_working_copy(window, sample, tmp_path):
+    """The marks are applied on the document with its changes, as one more step of the history."""
     assert window.transform(lambda pdf: arrange.Delete((1,)).apply(pdf))
-    box = window.new_box(0, (60, 80, 300, 110))
-    out = tmp_path / "red.pdf"
-    assert window.save_redacted(out, [box_of(box)])
-    doc = pymupdf.open(out)
+    window.annotations = window.annotations + [window.new_box(0, (60, 80, 300, 110))]
+    assert window.apply_redactions(ask=False)
+    doc = pymupdf.open(window.file)
     assert doc.page_count == 3 and "Page 1" not in doc[0].get_text() and "Page 3" in doc[1].get_text()
 
 

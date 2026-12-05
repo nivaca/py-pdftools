@@ -87,7 +87,8 @@ What changed when they were brought together:
 * One window, with a bar of modes, instead of four windows; and one
   history, so that Undo goes back through everything done to the document.
 * The boxes of py-redact are now the PDF's own redaction marks: they are
-  saved in the document, not applied, until the redacted copy is written.
+  saved in the document, not applied, until Apply redactions removes what is
+  under them from the document itself, as one step that Undo takes back.
 * The changes of the mode Foliate are made at once, and shown, instead of
   waiting, as in py-foliation, until the file is saved.
 * One command line, with groups: the labels of py-foliation are under
@@ -525,7 +526,7 @@ first, and accents can be ignored. From the command line:
 Redact > Find covered text looks for text that only seems redacted:
 still in the file under a black or white box, a picture or an annotation
 drawn over it, where anyone can copy it; boxes put over what it finds take
-it out in the redacted copy. Remove hidden information also takes out the
+it out when they are applied. Remove hidden information also takes out the
 layers switched off, with what they hold. File > Protect with passwords
 sets a password to open the document, one for its permissions (printing,
 copying, changing it), or both, encrypted with AES-256; only the
@@ -648,13 +649,15 @@ boxes (as the PDF's redaction marks, not yet applied), and the changes of
 the modes Foliate and Impose. Those changes are made at once on a working
 copy, and shown, but the file stays as it was until it is saved.
 
-**Redacting.** Nothing under the boxes is removed until the redacted copy is
-written, with Redact > Save redacted copy (Ctrl+Shift+R): a new file,
-never the one open, in which what is under the boxes is removed for good.
-It is checked as it is written: if any text under a box can still be read,
-or a bookmark gives it away, the window says so. The copy is made from the
-document as it was last saved, so the window offers to save the other
-changes first. Copies that make the annotations part of the pages
+**Redacting.** Nothing under the marks is removed until they are applied,
+with Redact > Apply redactions (Ctrl+Shift+R, or the right-click menu of a
+mark). After one question, what is under them is removed from the document
+open, at once: there is nothing to save or open again, and the marks become
+plain boxes. The result is checked then: if any text under a box can still
+be read, or a bookmark gives it away, the window says so. Undo brings it
+all back until the document is saved; after that, it is gone from the file
+for good. Metadata, Remove hidden information and Sanitize document change
+the document at once too. Copies that make the annotations part of the pages
 (flattened, searchable, printed) leave the boxes out, since a box painted
 there would hide what is still in the file.
 

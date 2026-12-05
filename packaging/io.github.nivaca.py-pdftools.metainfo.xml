@@ -26,7 +26,7 @@
     <ul>
       <li>Annotate: highlights, notes, text boxes, shapes, drawings and stamps, as ordinary PDF annotations, with comments, replies and review statuses</li>
       <li xml:lang="es">Anotar: resaltados, notas, cuadros de texto, formas, dibujos y sellos, como anotaciones PDF corrientes, con comentarios, respuestas y estados de revisión</li>
-      <li>Redact: boxes over text, areas, words and patterns found, and a redacted copy in which what is under them is removed for good, and checked</li>
+      <li>Redact: marks over text, areas, words and patterns found, applied in the document itself (what is under them is removed, and checked)</li>
       <li xml:lang="es">Censurar: recuadros sobre texto, zonas, palabras y patrones encontrados, y una copia censurada en la que lo que hay debajo se elimina para siempre, y se comprueba</li>
       <li>Pages: page labels (roman numbers, folios, prefixes), headers and footers with Bates numbers, watermarks, and pages moved, deleted, turned, inserted and extracted</li>
       <li xml:lang="es">Páginas: etiquetas de página (números romanos, folios, prefijos), encabezados y pies con números Bates, marcas de agua, y páginas movidas, borradas, giradas, insertadas y extraídas</li>

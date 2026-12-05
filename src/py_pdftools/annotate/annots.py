@@ -237,7 +237,7 @@ class Annotation:
     filename: str = ""  # of an attached file: its name
     layer: str = ""  # the name of its layer (the PDF's optional content, which viewers show or hide); '' for none
     # a redaction box (kind 'redact': the PDF's redaction mark, /Redact, which marks what is to be removed, and
-    # is applied when a redacted copy is made; see redact/redact.py): FILL is the colour it leaves (none: ''),
+    # is applied by Redact > Apply redactions; see redact/redact.py): FILL is the colour it leaves (none: ''),
     # CONTENTS a note shown over it; OVERLAY is the text written where it was once applied (/OverlayText),
     # in COLOR, FONT_SIZE (0: as large as fits) and ALIGN, and OVERLAY_REPEAT says it is repeated all along
     # (/Repeat); REPEAT, the pages it goes on ('' only its own; else as 2-10, 15, LAST: see core/pagesel.py)

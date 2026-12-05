@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and sixty-four stages.
+I explain how it was made, in a hundred and seventy-six stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5071,6 +5071,36 @@ are a choice already made. A test runs the parsing of the seconds in node,
 as the other tests of background.js do: whole numbers, kept between 0 and
 60, anything else 0.
 
+176. Redactions applied in the document
+---------------------------------------
+
+Until now nothing under the marks was removed until a redacted copy was
+written: a new file, made from the document as it was last saved, so that
+the program first asked whether to save the other changes, then for a name,
+and at the end the copy had to be opened to see it. Too many steps for what
+is one decision. Now Redact > Apply redactions (and the item of the
+right-click menu of a mark, which saved the copy before) asks one question
+and removes what is under the marks from the document open, at once.
+
+It is done as the other changes of the document itself: the annotations of
+the window are written into a working copy, the engine of py-redact rewrites
+it in a process of its own (which can still be stopped), and the window
+goes on with the result, as one step of the history. Undo brings back the
+marks and what was under them, until the document is saved. The checks
+that the copy had are made on the result, against the document before: the
+text still readable under a box, and the bookmarks that give it away. The
+question has the box *Also remove hidden information*, which was before an
+item of the menu, and it is still kept in the settings.
+
+Metadata, Remove hidden information and Sanitize document were also copies
+(the last two, of a file of their own); they change the document now, each
+as a step of the history. Save redacted copy as PDF/A or PDF/X went away:
+File > Save a copy does that, after the redactions are applied. Two tests
+of the copy (it asked to save the other changes; it never wrote over the
+document) gave place to two of the new way: the other annotations are kept,
+Undo and Redo go through it, the file changes only when it is saved, and
+the question can stop it.
+
 Testing
 -------
 
@@ -5088,7 +5118,7 @@ exports, splitting, the PDF version and linearized copies, copies in grey and wi
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
 PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, scanning (with a scanimage made in the test), the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
-use them, with mouse events on the pages; the redacted copy is also written
+use them, with mouse events on the pages; the redactions are also applied
 in a process of its own, as the window does it, and imposition runs its
 commands in one. The window was checked by eye as well, with screenshots of
 each mode in both languages, and the user manual was compared, sentence by

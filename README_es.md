@@ -89,8 +89,9 @@ Lo que cambió al reunirlos:
 * Una sola ventana, con una barra de modos, en lugar de cuatro; y un solo
   historial, de modo que Deshacer recorre todo lo que se hizo al documento.
 * Los recuadros de py-redact son ahora las marcas de redacción del propio
-  PDF: se guardan en el documento, sin aplicar, hasta que se escribe la
-  copia censurada.
+  PDF: se guardan en el documento, sin aplicar, hasta que Aplicar censuras
+  quita del propio documento lo que hay debajo, en un paso que Deshacer
+  devuelve.
 * Los cambios del modo Foliar se hacen en el acto, y se ven, en lugar de
   esperar, como en py-foliation, a que se guarde el archivo.
 * Una sola línea de comandos, con grupos: las etiquetas de py-foliation están
@@ -551,7 +552,7 @@ distinguirse los acentos. Desde la línea de comandos:
 Censurar > Buscar texto cubierto busca texto que solo parece
 censurado: sigue en el archivo bajo un recuadro negro o blanco, una imagen
 o una anotación dibujados encima, y cualquiera puede copiarlo; los
-recuadros puestos sobre lo encontrado lo quitan en la copia censurada.
+recuadros puestos sobre lo encontrado lo quitan al aplicarse.
 Quitar la información oculta quita también las capas apagadas, con lo que
 contienen. Archivo > Proteger con contraseñas pone una contraseña para
 abrir el documento, otra para sus permisos (imprimir, copiar, cambiarlo) o
@@ -684,14 +685,16 @@ aplicar) y los cambios de los modos Foliar e Imponer. Esos cambios se
 hacen en el acto sobre una copia de trabajo, y se ven, pero el archivo
 queda como estaba hasta que se guarda.
 
-**Censurar.** Nada de lo que hay debajo de los recuadros se elimina hasta
-que se escribe la copia censurada, con Censurar > Guardar la copia
-censurada (Ctrl+Mayús+R): un archivo nuevo, nunca el que está abierto, en el
-que lo que hay debajo de los recuadros desaparece para siempre. Se
-comprueba al escribirlo: si algún texto debajo de un recuadro todavía puede
-leerse, o un marcador lo delata, la ventana lo dice. La copia se hace a
-partir del documento tal como se guardó por última vez, así que la ventana
-ofrece guardar antes los otros cambios. Las copias que vuelven las
+**Censurar.** Nada de lo que hay debajo de las marcas se elimina hasta que
+se aplican, con Censurar > Aplicar censuras (Ctrl+Mayús+R, o el menú del
+clic derecho de una marca). Tras una sola pregunta, lo que hay debajo se
+quita del documento abierto, en el acto: no hay que guardar nada ni volver
+a abrirlo, y las marcas quedan como recuadros lisos. El resultado se
+comprueba entonces: si algún texto debajo de un recuadro todavía puede
+leerse, o un marcador lo delata, la ventana lo dice. Deshacer lo devuelve
+todo mientras no se guarde el documento; después, desaparece del archivo
+para siempre. Metadatos, Quitar información oculta y Sanear documento
+también cambian el documento en el acto. Las copias que vuelven las
 anotaciones parte de las páginas (aplanadas, buscables, impresas) dejan
 fuera los recuadros, porque un recuadro pintado ahí taparía lo que sigue en
 el archivo.

@@ -45,7 +45,7 @@ SYNONYMS = {
     "a_sign": "signature certificate firma certificado",
     "a_images": "pictures photos jpg png scans imágenes fotos escaneos",
     "a_print": "printer imprimir impresora",
-    "a_redact_save": "censor black out anonymize tachar anonimizar",
+    "a_redact_apply": "censor black out anonymize apply tachar anonimizar aplicar",
     "a_compare": "diff differences versions diferencias versiones",
     "a_word_count": "count words characters contar palabras caracteres",
     "a_ocr": "recognise recognize text scan searchable reconocer texto escaneo",

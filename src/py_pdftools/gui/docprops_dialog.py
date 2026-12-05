@@ -1,6 +1,6 @@
 """File > PDF properties: what a document is (its metadata, its file, its contents, its security) and the
 fonts it uses, as core/docinfo.py finds them; nothing is changed here (the metadata are changed in Redact >
-Metadata, for the redacted copy). Copy puts all of it on the clipboard, as text."""
+Metadata). Copy puts all of it on the clipboard, as text."""
 
 from __future__ import annotations
 

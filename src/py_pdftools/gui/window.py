@@ -2577,7 +2577,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self._page_letters = {}
         self._thumb_asked = set()
         self._disk_tried: set[int] = set()  # (pages whose thumbnail was looked for on disk: see _draw_thumbnails)
-        self.redact_texts, self.redact_meta = {}, None
+        self.redact_texts = {}
         self._by_page = [[] for _ in range(self.count)]
         # Bare only if there are annotations to take out: else the renderers can use the file as it is.
         self.canvas.source = self._source(path, password, bool(found))

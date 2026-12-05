@@ -1,15 +1,17 @@
-"""The mode Redact of the window (from py-redact): boxes over what is to be
-removed, and the redacted copy, in which it is removed for good.
+"""El modo Censurar de la ventana (de py-redact): marcas sobre lo que se quiere
+quitar, y su aplicación, que lo quita del documento mismo.
 
-A box is an annotation of kind ``redact`` (the PDF's redaction mark, see
-annotate/annots.py): it is drawn, selected, moved, undone and saved with the
-document like any other annotation, but only in this mode. Nothing is removed
-until the redacted copy is written (Redact ▸ Save the redacted copy): a new
-file, never the one open, made from the document as it was last saved, with
-the boxes applied by py-redact's engine (redact/redact.py) in a process of
-its own, then checked (what can still be read under the boxes, the bookmarks
-that give it away). A box may also go on other pages (its *pages*): it is
-then shown on each of them, at the same place.
+Una marca es una anotación de tipo ``redact`` (la marca de censura del PDF,
+véase annotate/annots.py): se dibuja, se selecciona, se mueve, se deshace y
+se guarda con el documento como cualquier otra anotación, pero solo en este
+modo. Nada se quita hasta que se aplican (Censurar ▸ Aplicar censuras): el
+motor de py-redact (redact/redact.py), en un proceso aparte, reescribe el
+documento abierto (su copia de trabajo, véase working.py) sin lo que hay
+debajo de las marcas, que quedan como recuadros lisos; luego se comprueba
+qué se puede leer todavía bajo ellos y qué marcadores lo delatan. Es un paso
+del historial: Deshacer lo devuelve todo hasta que se guarda. Una marca
+puede ir también en otras páginas (sus *páginas*): se muestra entonces en
+cada una de ellas, en el mismo lugar.
 """
 
 from __future__ import annotations
@@ -20,12 +22,13 @@ from pathlib import Path
 from PySide6.QtCore import QItemSelection, QItemSelectionModel, Qt
 from PySide6.QtGui import QAction, QActionGroup, QColor, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDockWidget, QFileDialog, QFormLayout, QHeaderView,
-    QInputDialog, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QToolButton, QVBoxLayout, QWidget,
+    QAbstractItemView, QCheckBox, QComboBox, QDialog, QDockWidget, QFormLayout, QHeaderView,
+    QInputDialog, QLabel, QLineEdit, QMenu, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QToolButton,
+    QVBoxLayout, QWidget,
 )
 
-from ..annotate.annots import Annotation, Rect, nearest_word, text_rects
-from ..core import conform
+from ..annotate import annots
+from ..annotate.annots import AnnotateError, Annotation, Rect, nearest_word, text_rects
 from ..core.interface import ntr, tr
 from ..core.pagesel import check
 from ..redact import codes, covered, hidden, metadata
@@ -65,7 +68,6 @@ class RedactMixin:
         self.redact_prefs = rsettings.load()
         self.redact_texts: dict = {}  # page -> its text as the search reads it (see redact.find_all), kept
         self.redact_finder: FindDialog | None = None
-        self.redact_meta: metadata.Metadata | None = None  # the metadata the copy gets (None: the document's)
         self._redact_rows: list[int] = []  # row of the table of boxes -> index of its box in the annotations
         self._redaction_look()
 
@@ -104,48 +106,30 @@ class RedactMixin:
                                            tip=tr("The pages the selected boxes go on, besides their own"))
         self._action(m, tr("Redaction codes…"), lambda: CodesDialog(self).exec())
         m.addSeparator()
-        self.a_redact_save = self._action(m, tr("Save redacted copy…"), lambda: self.save_redacted_dialog(),
-                                          "Ctrl+Shift+R",
-                                          tr("Write a copy of the document with what is under the boxes removed, "
-                                             "as a plain PDF (or PDF/A, PDF/X: Save redacted copy as)"))
-        self.a_redact_save.setIcon(icon("document-save-as"))
-        self.m_redact_output = m.addMenu(tr("Save redacted copy as"))
-        self.m_redact_output.setToolTipsVisible(True)
-        self.redact_output_actions: dict[str, QAction] = {}
-        # Una entrada por norma (PDF/A, PDF/X); solo se activan si se encuentra pdf2iso
-        # (véase _show_redact_panel).
-        for value, name in conform.STANDARDS:
-            out = QAction(tr(name) + "…", self)
-            out.triggered.connect(lambda _=False, v=value: self.save_redacted_dialog(v))
-            self.m_redact_output.addAction(out)
-            self.redact_output_actions[value] = out
-        self.a_redact_clean = QAction(tr("Also remove hidden information"), self,
-                                      checkable=True, checked=self.redact_prefs.clean)
-        self.a_redact_clean.setToolTip(tr("Remove as well what the document holds besides its pages: its title, "
-                                          "author and other metadata, text that isn't shown, layers switched "
-                                          "off, attached files, JavaScript and links"))
-        self.a_redact_clean.toggled.connect(
-            lambda on: self.set_redact_prefs(dataclasses.replace(self.redact_prefs, clean=on)))
-        m.addAction(self.a_redact_clean)
+        self.a_redact_apply = self._action(m, tr("Apply redactions…"), lambda: self.apply_redactions(),
+                                           "Ctrl+Shift+R",
+                                           tr("Remove from the document what is under the marks, at once (Undo "
+                                              "brings it back until the document is saved)"))
+        self.a_redact_apply.setIcon(icon("dialog-ok-apply"))
         self.a_redact_meta = self._action(m, tr("Metadata…"), self.redact_metadata_dialog, "Ctrl+Shift+M",
-                                          tr("See and change the title, author, dates and the rest of the metadata "
-                                             "the redacted copy will have, or remove them"))
+                                          tr("See and change the title, author, dates and the rest of the "
+                                             "metadata of the document, or remove them"))
         m.addSeparator()
         self.a_redact_hidden = self._action(m, tr("Remove hidden information…"), self.redact_hidden_dialog,
                                             tip=tr("See what the document holds besides its pages (metadata, "
-                                                   "attachments, bookmarks, comments, hidden text…), and save a "
-                                                   "copy without what you choose"))
+                                                   "attachments, bookmarks, comments, hidden text…), and remove "
+                                                   "what you choose"))
         self.a_redact_sanitize = self._action(m, tr("Sanitize document…"), lambda: self.sanitize_dialog(),
-                                              tip=tr("Save a copy without metadata, hidden text and layers, "
-                                                     "attachments, scripts and links, and with nothing else "
-                                                     "changed (the boxes aren't applied)"))
+                                              tip=tr("Remove from the document its metadata, hidden text and "
+                                                     "layers, attachments, scripts and links, with nothing else "
+                                                     "changed (the marks aren't applied)"))
         m.addSeparator()
         self._action(m, tr("Redaction settings…"), self.redact_settings_dialog)
         # Placed just before the Layers menu.
         self.menuBar().insertMenu(self.m_layers.menuAction(), m)
 
         bars = [self.toolbar_of("redaction", tr("Redaction"), [self.tool_actions["select"], act]),
-                self.toolbar_of("redacted-copy", tr("Redacted copy"), [self.a_redact_result, self.a_redact_save])]
+                self.toolbar_of("redacted-copy", tr("Applying"), [self.a_redact_result, self.a_redact_apply])]
 
         dock = QDockWidget(tr("Redaction marks"), self)
         dock.setObjectName("boxes")
@@ -240,10 +224,6 @@ class RedactMixin:
             rsettings.save(prefs)
         except (OSError, ValueError) as e:
             self.status(tr("Could not keep the setting: {error}", error=e), error=True)
-        # Sin señales: el toggled de la acción volvería a llamar a set_redact_prefs.
-        self.a_redact_clean.blockSignals(True)
-        self.a_redact_clean.setChecked(prefs.clean)
-        self.a_redact_clean.blockSignals(False)
         self._redaction_look()
         self._show_redact_panel()
 
@@ -502,9 +482,9 @@ class RedactMixin:
         menu.setToolTipsVisible(True)
         boxes = self.boxes()
         if boxes:
-            act = menu.addAction(icon("document-save-as"), ntr("Apply the redaction…", "Apply all {count} redactions…",
-                                                                len(boxes)), lambda: self.save_redacted_dialog())
-            act.setToolTip(tr("Save the redacted copy: what is under the boxes is removed for good"))
+            act = menu.addAction(icon("dialog-ok-apply"), ntr("Apply the redaction…", "Apply all {count} redactions…",
+                                                               len(boxes)), lambda: self.apply_redactions())
+            act.setToolTip(tr("What is under the marks is removed from the document"))
             menu.addSeparator()
         chosen = [self.annotations[i] for i in self.selected if self.annotations[i].kind == KIND]
         if index >= 0 and chosen:
@@ -709,36 +689,25 @@ class RedactMixin:
         for act in (self.a_redact_find, self.a_redact_hidden, self.a_redact_sanitize, self.a_redact_meta,
                     self.tool_actions[KIND]):
             act.setEnabled(has)
-        # Hay copia que guardar si hay recuadros, o si se cambiaron los metadatos aunque no los haya.
-        can = has and (bool(self.boxes()) or self.redact_meta is not None)
-        self.a_redact_save.setEnabled(can)
-        have = conform.available()
-        self.m_redact_output.setEnabled(can)
-        for act in self.redact_output_actions.values():
-            act.setEnabled(have)
-            act.setToolTip("" if have else tr("Needs {command}: install it, or say where it is in Settings",
-                                              command=conform.COMMAND))
+        # Solo se pueden aplicar si hay marcas.
+        self.a_redact_apply.setEnabled(has and bool(self.boxes()))
 
     # ----------------------------------------------------------------- metadata and hidden information
 
     def redact_metadata_dialog(self) -> bool:
+        """See and change the metadata of the document: changed in it at once, as a step of the history."""
         if self.doc is None:
             return False
         original = metadata.read(self.doc)
-        dialog = MetadataDialog(self.redact_meta if self.redact_meta is not None else original, original, self)
+        dialog = MetadataDialog(original, original, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return False
         meta = dialog.metadata()
-        # None stands for 'the document's own', so an unchanged dialog is not a change.
-        self.redact_meta = None if meta == original else meta
-        self._show_redact_panel()
-        if self.redact_meta is None:
-            self.status(tr("The copy will have the document's own metadata"))
-        elif self.redact_meta.is_empty():
-            self.status(tr("The copy will have no metadata"))
-        else:
-            self.status(tr("The copy will have the metadata chosen"))
-        return True
+        if meta == original:
+            return False
+        return self.edit_document(lambda doc: metadata.write(doc, meta),
+                                  tr("The metadata were removed") if meta.is_empty()
+                                  else tr("The metadata were changed"))
 
     def redact_hidden_dialog(self) -> bool:
         if self.path is None:
@@ -755,169 +724,167 @@ class RedactMixin:
         dialog = HiddenDialog(found, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return False
-        return self.sanitize_dialog(dialog.kinds())
+        return self.sanitize_document(dialog.kinds())
 
-    def sanitize_dialog(self, kinds: set[str] | None = None) -> bool:
+    def sanitize_dialog(self) -> bool:
+        """Remove at once all the hidden information (metadata, hidden text and layers, attachments,
+        scripts, links), after one question."""
         if self.path is None:
             return False
-        default = Path(self.last_dir()) / f"{self.path.stem}-sanitized.pdf"
-        name, _ = QFileDialog.getSaveFileName(self, tr("Sanitize document"), str(default),
-                                              tr("PDF files (*.pdf)"))
-        if not name:
+        answer = QMessageBox.question(
+            self, tr("Sanitize document"),
+            tr("Remove from this document its metadata, hidden text and layers, attached files, scripts and "
+               "links? Its pages are not changed otherwise. Undo brings them back until it is saved."),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Yes)
+        return answer == QMessageBox.StandardButton.Yes and self.sanitize_document(None)
+
+    def sanitize_document(self, kinds: set[str] | None) -> bool:
+        """Remove KINDS of hidden information (None: all of them) from the document, as a step of the history."""
+        # (no Cancel: sanitize() writes a temporary file of its own, which a killed process would leave behind)
+        return self._rewrite(lambda source, target: background.run(
+            self, tr("Removing hidden information…"), sanitize, source, target, self.password, kinds),
+            tr("Hidden information removed"))
+
+    # ----------------------------------------------------------------- applying the redactions
+
+    def _rewrite(self, job, message: str, content: str = "", page: int | None = None):
+        """Change the document with JOB(source, target), which writes TARGET from SOURCE (the document with
+        its annotations as they are in the window): as a step of the history, like transform. Returns what
+        JOB returned (truthy), or False if nothing was changed."""
+        if self.path is None or content and not self.press_ok(content):
             return False
-        target = Path(name)
-        # No se escribe sobre el archivo abierto: la copia se hace a partir de él.
-        if target.resolve() == self.path.resolve():
-            self.status(tr("Choose another name: the document stays open"), error=True)
-            return False
+        # Lo que esté a medio escribir entra antes de la instantánea del historial.
+        self.canvas.commit_text()
+        self.keep_comment()
+        before = self._state()
+        same = self._annotations_in_file()
+        source = self.file if same else self._new_work("-annotated")
+        target = self._new_work()
         try:
-            # No Cancel here, unlike the redacted copy: sanitize() writes a temporary file of its own,
-            # which a killed process would leave behind.
-            background.run(self, tr("Writing the sanitized copy…"), sanitize, self.file, target, self.password, kinds)
-        except RedactError as e:
+            if not same:
+                annots.write(self.file, self.annotations, source, self.password, shown=self.layers,
+                             original=self.known_in_file(), prepare=self.restorer())
+            done = job(source, target)
+        except (AnnotateError, RedactError, OSError) as e:
+            target.unlink(missing_ok=True)
             self.status(str(e), error=True)
             return False
-        self.status_made(target, tr("Saved {path}, sanitized", path=target))
-        return True
+        except Cancelled:
+            target.unlink(missing_ok=True)
+            self.status(tr("Stopped: nothing was changed"))
+            return False
+        finally:
+            if not same:
+                source.unlink(missing_ok=True)
+        if done is False:
+            target.unlink(missing_ok=True)
+            return False
+        found = self._load_work(target, self.page if page is None else page)
+        if found is None:
+            return False
+        self._step(before, found, message, self.page)
+        return done if done is not None else True
 
-    # ----------------------------------------------------------------- the redacted copy
-
-    def _ask_save_first(self) -> bool:
-        """The redacted copy is made from the file: if the document has changes other than its boxes,
-        whether to save them first. False: don't go on."""
-        def others(items):
-            return [a for a in items if a.kind != KIND]
-
-        # Los recuadros no cuentan: van a la copia desde la ventana. Solo importan los demás cambios,
-        # que la copia no tendría porque se hace desde el archivo.
-        if others(self.annotations) == others(self.saved) and not self.is_modified_besides_annotations():
-            return True
-        box = QMessageBox(QMessageBox.Icon.Question, tr("Unsaved changes"),
-                          tr("The redacted copy is made from the document as it was last saved. Save its other "
-                             "changes first?"),
-                          QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Ignore
-                          | QMessageBox.StandardButton.Cancel, self)
-        box.button(QMessageBox.StandardButton.Ignore).setText(tr("Make it without them"))
-        box.setDefaultButton(QMessageBox.StandardButton.Save)
-        answer = box.exec()
-        if answer == QMessageBox.StandardButton.Save:
-            return self.save()
-        return answer == QMessageBox.StandardButton.Ignore
-
-    def is_modified_besides_annotations(self) -> bool:
-        """Whether the document has changes that are not of its annotations (see working.py)."""
-        return self.work is not None
-
-    def save_redacted_dialog(self, standard: str = "") -> bool:
-        """Save the redacted copy, as a plain PDF or, this once, as STANDARD ('a-2b', 'x-4'...)."""
+    def apply_redactions(self, ask: bool = True) -> bool:
+        """Apply the redaction marks in the document itself: what is under them (text, pictures, drawings) is
+        removed, and the marks become the plain boxes they cover it with. A step of the history: Undo brings
+        it all back, until the document is saved. ASK: the one question first."""
         if self.path is None:
             return False
-        # Finish any text being typed on the canvas, so the annotations are read as they stand.
         self.canvas.commit_text()
         boxes = [box_of(self.annotations[i]) for i in self.boxes()]
-        if not boxes and self.redact_meta is None:
-            self.status(tr("There is nothing to save: no boxes, and the metadata is the document's own"),
-                        error=True)
+        if not boxes:
+            self.status(tr("There are no redaction marks to apply"), error=True)
             return False
-        # Se comprueba antes de pedir el nombre, y no a mitad de la escritura en el otro proceso.
+        # Se comprueba antes de preguntar, y no a mitad de la escritura en el otro proceso.
         bad = [b for b in boxes if b.repeat.strip() and check(b.repeat)]
         if bad:
             self.status(tr("A box has pages that can't be read: {error}", error=check(bad[0].repeat)), error=True)
             return False
-        if not self._ask_save_first():
-            return False
-        default = Path(self.last_dir()) / f"{self.path.stem}-redacted.pdf"
-        title = tr("Save redacted copy") if not standard \
-            else tr("Save redacted copy as {standard}", standard=conform.label(standard))
-        name, _ = QFileDialog.getSaveFileName(self, title, str(default), tr("PDF files (*.pdf)"))
-        if not name:
-            return False
-        target = Path(name)
-        if target.suffix.lower() != ".pdf":
-            target = target.with_suffix(".pdf")
-        return self.save_redacted(target, boxes, standard)
-
-    def save_redacted(self, target: Path, boxes: list, standard: str = "") -> bool:
-        """Write the redacted copy of the file, with BOXES (redact.Box), as TARGET: a plain PDF or STANDARD."""
-        if target.resolve() == self.path.resolve():
-            self.status(tr("Choose another name: the document stays open"), error=True)
+        if ask and not self.ask_apply(len(boxes)):
             return False
         p = self.redact_prefs
-        # (in a process of its own, which can be stopped: see redact/background.py; until the copy is
-        # complete, it is written as PART, next to it)
-        # A leading dot hides it on Linux and macOS: a half-written copy should not look like a file to open.
-        part = target.with_name(f".{target.name}.part")
-        try:
-            done = background.run(self, tr("Writing the redacted copy…"), write_redacted, self.file, boxes, target,
-                                  self.password, p.clean, p.images, p.drawings, self.redact_meta, part, cancel=True)
-        # Si se canceló, el proceso murió sin limpiar: PART puede seguir ahí, y se borra aquí.
-        except (RedactError, Cancelled) as e:
-            part.unlink(missing_ok=True)
-            if isinstance(e, Cancelled):
-                self.status(tr("Saving was stopped: nothing was written"))
-            else:
+        checks: dict = {}
+
+        def job(source: Path, target: Path):
+            # (in a process of its own, which can be stopped: see redact/background.py; until it is complete,
+            # it is written as PART, hidden, next to it)
+            part = target.with_name(f".{target.name}.part")
+            try:
+                done = background.run(self, tr("Applying the redactions…"), write_redacted, source, boxes, target,
+                                      self.password, p.clean, p.images, p.drawings, None, part, cancel=True)
+            finally:
+                part.unlink(missing_ok=True)
+            # Los marcadores que delatan lo tapado, y el texto que aún se pueda leer: contra el documento de antes
+            checks["bookmarks"] = self.check_redacted_bookmarks(source, target, boxes)
+            try:
+                checks["leaks"] = background.run(self, tr("Checking that nothing under the boxes can be read…"),
+                                                 check_redacted, source, target, boxes, self.password)
+            except RedactError as e:
                 self.status(str(e), error=True)
+                checks["leaks"] = []
+            return done
+
+        done = self._rewrite(job, "", content=tr("Applying the redactions"))
+        if not done:
             return False
-        # (before PDF/A or PDF/X: changing the copy afterwards could undo its conformance)
-        bookmarks = self.check_redacted_bookmarks(target, boxes)
-        check_ = ""
-        if standard and not conform.available():
-            self.warn(conform.label(standard), tr("The redacted copy was saved as a plain PDF: {command} is not "
-                                                  "installed (or not where Settings say)", command=conform.COMMAND))
-            standard = ""
-        if standard:
-            try:  # (another program: in a thread, which waits for it)
-                check_ = background.run(self, tr("Making {standard} with {command}…",
-                                                 standard=conform.label(standard), command=conform.COMMAND),
-                                        conform.convert, target, target, standard, self.password, thread=True)
-            except conform.ConformError as e:
-                self.warn(conform.label(standard),
-                          tr("The redacted copy was saved as a plain PDF, but it could not be made "
-                             "{standard}:\n\n{error}", standard=conform.label(standard), error=e))
-                standard = ""
-        self.settings.setValue("last_dir", str(target.parent))
-        try:
-            # Checked after any PDF/A or PDF/X conversion, so what is verified is the final file.
-            leaks = background.run(self, tr("Checking that nothing under the boxes can be read…"), check_redacted,
-                                   self.file, target, boxes, self.password)
-        except RedactError as e:
-            self.status(str(e), error=True)
-            leaks = []
-        message = ntr("Saved {path} ({count} area redacted)", "Saved {path} ({count} areas redacted)", done,
-                      path=target)
-        if standard:
-            message += " — " + conform.label(standard) + (f" ({check_})" if check_ else "")
-            if self.password:
-                message += " — " + tr("PDF/A and PDF/X can't be protected: the copy has no password")
+        message = ntr("{count} area redacted", "{count} areas redacted", done)
+        if p.clean:
+            message += " — " + tr("hidden information removed")
+        leaks = checks.get("leaks") or []
         # Se muestran como mucho diez fugas, para no llenar el mensaje.
         if leaks:
-            self.warn(tr("Check the redacted copy"),
-                      tr("Some text can still be read under the boxes of {name}:", name=target.name)
-                      + "\n\n" + "\n".join(tr("Page {page}: {context}", page=pg + 1, context=t) for pg, t in leaks[:10]))
+            self.warn(tr("Check the redactions"),
+                      tr("Some text can still be read where the boxes are:") + "\n\n"
+                      + "\n".join(tr("Page {page}: {context}", page=pg + 1, context=t) for pg, t in leaks[:10]))
         else:
             message += " — " + tr("checked: nothing under the boxes can be read")
-        if bookmarks:
-            message += " — " + bookmarks
+        if checks.get("bookmarks"):
+            message += " — " + checks["bookmarks"]
+        message += " — " + tr("save the document to keep it")
         self.status(message)
+        # (el último paso del historial lleva este nombre en Deshacer)
+        if self.undo_stack:
+            self.undo_stack[-1] = dataclasses.replace(self.undo_stack[-1], what=tr("Apply redactions"))
         return True
 
-    def check_redacted_bookmarks(self, target: Path, boxes: list) -> str:
-        """Look for bookmarks of TARGET that give away what was redacted, and take them out if the user
-        wants. Returns what was done, for the status bar."""
+    def ask_apply(self, count: int) -> bool:
+        """The one question before the marks are applied, with the choice of removing the hidden information
+        too (kept in the settings)."""
+        box = QMessageBox(QMessageBox.Icon.Warning, tr("Apply redactions"),
+                          ntr("Apply {count} redaction mark?", "Apply the {count} redaction marks?", count),
+                          QMessageBox.StandardButton.Cancel, self)
+        box.setInformativeText(tr("What is under them (text, pictures, drawings) is removed from the document. "
+                                  "Undo brings it back until the document is saved; after that it is gone for "
+                                  "good."))
+        clean = QCheckBox(tr("Also remove hidden information (metadata, hidden text, attachments, scripts, links)"))
+        clean.setChecked(self.redact_prefs.clean)
+        box.setCheckBox(clean)
+        apply = box.addButton(tr("Apply"), QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(apply)
+        box.exec()
+        if box.clickedButton() is not apply:
+            return False
+        if clean.isChecked() != self.redact_prefs.clean:
+            self.set_redact_prefs(dataclasses.replace(self.redact_prefs, clean=clean.isChecked()))
+        return True
+
+    def check_redacted_bookmarks(self, source: Path, target: Path, boxes: list) -> str:
+        """Look for bookmarks of TARGET (SOURCE redacted) that give away what was redacted, and take them out
+        if the user wants. Returns what was done, for the status bar."""
         try:
-            leaks = background.run(self, tr("Checking the bookmarks of the copy…"), bookmark_leaks, self.file,
+            leaks = background.run(self, tr("Checking the bookmarks…"), bookmark_leaks, source,
                                    target, boxes, self.password)
         except RedactError as e:
             self.status(str(e), error=True)
             return ""
         if not leaks:
             return ""
-        choice = self.ask_bookmarks(target.name, leaks)
+        choice = self.ask_bookmarks(self.path.name, leaks)
         if not choice:
             return ntr("{count} bookmark that gives away what was redacted was kept",
                        "{count} bookmarks that give away what was redacted were kept", len(leaks))
         try:
-            # remove_bookmarks rewrites TARGET: that is why this runs before any PDF/A or PDF/X conversion.
             background.run(self, tr("Removing the bookmarks…"), remove_bookmarks, target,
                            None if choice == "all" else {i for i, _, _ in leaks}, self.password)
         except RedactError as e:
@@ -929,7 +896,7 @@ class RedactMixin:
     def ask_bookmarks(self, name: str, leaks: list[tuple[int, str, str]]) -> str:
         """What to do with bookmarks that give away what was redacted: 'these' (remove them), 'all'
         (remove all the bookmarks) or '' (keep them)."""
-        box = QMessageBox(QMessageBox.Icon.Warning, tr("Check the redacted copy"),
+        box = QMessageBox(QMessageBox.Icon.Warning, tr("Check the redactions"),
                           ntr("A bookmark of {name} may give away what was redacted:",
                               "{count} bookmarks of {name} may give away what was redacted:", len(leaks),
                               name=name)
