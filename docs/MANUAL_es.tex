@@ -253,6 +253,42 @@ configuración se conserva. El instalador no lo firma nadie, así que la
 primera vez Windows puede decir que protegió el equipo (SmartScreen):
 \menu{Más información\then Ejecutar de todas formas} sigue adelante.
 
+\paragraph{Paso a paso.} En un computador con Windows:
+
+\begin{enumerate}
+\item Se instala uv, en PowerShell:
+\begin{verbatim}
+> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+\end{verbatim}
+e Inno Setup 6, desde \url{https://jrsoftware.org/isdl.php} (o con
+\texttt{winget install JRSoftware.InnoSetup}).
+\item Se consigue el código de la versión que se quiera: el ZIP de su
+publicación (\texttt{py-pdftools-}\emph{VERSIÓN}\texttt{.zip}, en la
+página de la publicación), descomprimido; o un clon en su etiqueta
+(\texttt{git clone https://github.com/nivaca/py-pdftools}, luego
+\texttt{git checkout v}\emph{VERSIÓN}).
+\item En esa carpeta, en una PowerShell nueva (para que encuentre uv), se
+corre la orden de arriba. La primera vez tarda unos minutos: descarga el
+Python y los paquetes.
+\item El instalador queda en
+\texttt{build\textbackslash installers\textbackslash
+py-pdftools-}\emph{VERSIÓN}\texttt{-windows-x64-setup.exe}.
+\end{enumerate}
+
+\noindent En otro sistema, \texttt{-{}-stage-only} arma solo la carpeta
+del instalador, para ver qué lleva; el \texttt{.exe} mismo necesita
+Windows.
+
+\paragraph{Sin Windows.} Lo puede hacer GitHub: en una bifurcación (fork)
+del repositorio, en la pestaña \menu{Actions}, se activan los flujos de
+trabajo, se elige \menu{installers} y \menu{Run workflow}. Su tarea
+\texttt{installer-windows} hace el instalador en una máquina Windows de
+GitHub, lo instala, lo prueba y lo quita; el \texttt{.exe} queda en el
+artefacto \texttt{installer-windows}, al pie de la página de la ejecución
+(un ZIP, que se guarda mientras GitHub guarde los artefactos de una
+ejecución, 90 días si no se cambia). La misma ejecución hace la imagen
+para macOS, en el artefacto \texttt{installer-macos-arm64}.
+
 \subsection{macOS}
 
 \index{macos y windows@macOS y Windows}\index{gatekeeper}%

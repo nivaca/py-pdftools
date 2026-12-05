@@ -252,6 +252,42 @@ there is; the settings are kept. The installer is signed by no one, so
 the first time Windows may say that it protected the computer
 (SmartScreen): \menu{More info\then Run anyway} goes on.
 
+\paragraph{Step by step.} On a Windows computer:
+
+\begin{enumerate}
+\item Install uv, in PowerShell:
+\begin{verbatim}
+> powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+\end{verbatim}
+and Inno Setup 6, from \url{https://jrsoftware.org/isdl.php} (or with
+\texttt{winget install JRSoftware.InnoSetup}).
+\item Get the source of the version you want: the ZIP of its release
+(\texttt{py-pdftools-}\emph{VERSION}\texttt{.zip}, on the page of the
+release), unpacked; or a clone at its tag (\texttt{git clone
+https://github.com/nivaca/py-pdftools}, then \texttt{git checkout
+v}\emph{VERSION}).
+\item In that folder, in a new PowerShell (so that uv is found), run the
+command above. The first time it takes some minutes: it downloads the
+Python and the packages.
+\item The installer is
+\texttt{build\textbackslash installers\textbackslash
+py-pdftools-}\emph{VERSION}\texttt{-windows-x64-setup.exe}.
+\end{enumerate}
+
+\noindent On another system, \texttt{-{}-stage-only} lays out only the
+folder of the installer, to see what goes in it; the \texttt{.exe} itself
+needs Windows.
+
+\paragraph{Without Windows.} GitHub can build it: in a fork of the
+repository, on the tab \menu{Actions}, enable the workflows, choose
+\menu{installers} and \menu{Run workflow}. Its job
+\texttt{installer-windows} builds the installer on a Windows machine of
+GitHub, installs it, tries it and removes it; the \texttt{.exe} is then in
+the artifact \texttt{installer-windows}, at the bottom of the page of the
+run (a ZIP, kept as long as GitHub keeps the artifacts of a run, 90 days
+by default). The same run makes the image for macOS, in the artifact
+\texttt{installer-macos-arm64}.
+
 \subsection{macOS}
 
 \index{macos and windows@macOS and Windows}\index{gatekeeper}%

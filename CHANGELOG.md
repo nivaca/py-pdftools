@@ -4,6 +4,14 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Documentation: how to build the installer for Windows, step by step (uv and
+  Inno Setup on a new Windows, the source of a version, the command, where
+  the `.exe` is), in the README and the manuals; and how to get it without
+  Windows, from a fork on GitHub (the workflow *installers*, run by hand,
+  leaves it in the artifact `installer-windows`).
+
 ## 1.49.0 — 2026-12-04
 
 - Files for print: one that says it is PDF/X, or has a PDF/X output intent,

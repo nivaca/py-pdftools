@@ -4,6 +4,14 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Documentación: cómo hacer el instalador para Windows, paso a paso (uv e
+  Inno Setup en un Windows nuevo, el código de una versión, la orden, dónde
+  queda el `.exe`), en el README y los manuales; y cómo conseguirlo sin
+  Windows, desde una bifurcación en GitHub (el flujo *installers*, corrido a
+  mano, lo deja en el artefacto `installer-windows`).
+
 ## 1.49.0 — 2026-12-04
 
 - Archivos para imprenta: uno que dice ser PDF/X, o tiene un perfil de salida

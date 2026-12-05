@@ -66,7 +66,11 @@ has. They are written in `build/installers/`, or in the folder of `-o`
 is made and again once it is installed. `--stage-only` lays out the folder
 of an installer on any system, to look at it. They are signed by no one
 (not with GPG, nor by Microsoft or Apple), so SmartScreen and Gatekeeper
-warn the first time; the README and the manuals say what to do.
+warn the first time; the README and the manuals say what to do, step by step
+(uv and Inno Setup on a new Windows, the source of a version, the command),
+and how to get one without Windows: `installers.yml` run by hand in a fork
+(*Actions > installers > Run workflow*), the `.exe` and the `.dmg` in its
+artifacts `installer-windows` and `installer-macos-arm64`.
 
 ## What the RPM build needs
 

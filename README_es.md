@@ -178,6 +178,37 @@ SmartScreen lo detiene, se elige *Más información > Ejecutar de todas
 formas*; en macOS, la primera vez, *Abrir de todos modos* en Ajustes del
 Sistema > Privacidad y seguridad.
 
+Paso a paso, en Windows:
+
+1. Se instala uv, en PowerShell,
+
+       > powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+   e Inno Setup 6, desde https://jrsoftware.org/isdl.php (o con
+   `winget install JRSoftware.InnoSetup`).
+2. Se consigue el código de la versión que se quiera: el ZIP de su
+   publicación (`py-pdftools-VERSIÓN.zip`, en la página de la
+   publicación), descomprimido; o un clon en su etiqueta
+   (`git clone https://github.com/nivaca/py-pdftools`, luego
+   `git checkout vVERSIÓN`).
+3. En esa carpeta, en una PowerShell nueva (para que encuentre uv), se
+   corre `uv run python tools/bundle-installer.py --system windows`. La
+   primera vez tarda unos minutos: descarga el Python y los paquetes.
+4. El instalador queda en `build\installers\py-pdftools-VERSIÓN-windows-x64-setup.exe`.
+
+En otro sistema, `--stage-only` arma solo la carpeta del instalador, para
+ver qué lleva; el `.exe` mismo necesita Windows.
+
+Sin un computador con Windows, lo puede hacer GitHub: en una bifurcación
+(fork) del repositorio, en la pestaña *Actions*, se activan los flujos de
+trabajo, se elige *installers* y *Run workflow*. Su tarea
+*installer-windows* hace el instalador en una máquina Windows de GitHub, lo
+instala, lo prueba y lo quita; el `.exe` queda en el artefacto
+`installer-windows`, al pie de la página de la ejecución (un ZIP, que se
+guarda mientras GitHub guarde los artefactos de una ejecución, 90 días si
+no se cambia). La misma ejecución hace la imagen para macOS, en el
+artefacto `installer-macos-arm64`.
+
 **Fedora.** Desde [Copr](https://copr.fedorainfracloud.org/coprs/nivaca/py-pdftools/),
 para Fedora 45 y posteriores, con el Python, el PyMuPDF, el pikepdf, el
 reportlab y el PySide6 de Fedora, una entrada en el menú y el manual
