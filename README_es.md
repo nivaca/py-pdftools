@@ -31,7 +31,7 @@ comandos, lo que hacían por separado seis programas anteriores míos:
   índice.
 
 La ventana y la línea de comandos están en español y en inglés. Funciona en
-Linux, Windows y macOS. Esta es la versión 1.50.0.
+Linux, Windows y macOS. Esta es la versión 1.51.0.
 
 El manual de usuario, con imágenes de la ventana y de sus diálogos, lo
 explica todo por extenso: [docs/MANUAL_es.pdf](docs/MANUAL_es.pdf) (en

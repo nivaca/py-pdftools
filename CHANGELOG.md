@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.51.0 — 2026-12-05
 
 - Scanning removed: File > New > New PDF from a scanner (SANE's scanimage),
   the button Scan of the start screen, and scanimage in Settings > Programs.
