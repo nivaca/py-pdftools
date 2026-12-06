@@ -41,7 +41,7 @@
     "message": "Sitios que siempre quedan para Firefox"
   },
   "leftToFirefoxHelp": {
-    "message": "Uno por línea. Con la opción de arriba, los PDF de estos sitios, o abiertos desde sus páginas, se ven en Firefox, no en py-pdftools. Un nombre vale también para sus subdominios (example.org es también www.example.org); * vale por cualquier parte de un nombre, así que *annas* es todo sitio con «annas» en su nombre. Se puede pegar una dirección entera: solo cuenta su sitio. El elemento del menú y el botón siguen abriéndolos en py-pdftools."
+    "message": "Uno por línea. Con la opción de arriba, los PDF de estos sitios, o abiertos desde sus páginas, se ven en Firefox, no en py-pdftools. Un nombre vale también para sus subdominios (example.org es también www.example.org); * vale por cualquier parte de un nombre, así que *microsoft* es todo sitio con «microsoft» en su nombre. Se puede pegar una dirección entera: solo cuenta su sitio. El elemento del menú y el botón siguen abriéndolos en py-pdftools."
   },
   "openedTitle": {
     "message": "Abierto en py-pdftools"

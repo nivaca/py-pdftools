@@ -321,7 +321,7 @@ window already open, or in a new one. With *Open every PDF in py-pdftools*,
 on the extension's options page (Firefox's Add-ons > Open in py-pdftools >
 Options), every PDF a tab is about to show goes to py-pdftools in the same
 way, before Firefox downloads it, except those of the sites listed there
-(`*annas*`, `example.org`), which Firefox shows; a number of seconds set
+(`*microsoft*`, `example.org`), which Firefox shows; a number of seconds set
 there makes the tab count down first, with buttons to open it at once or to
 show it in Firefox instead. The extension,
 `py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in

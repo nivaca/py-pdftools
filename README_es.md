@@ -328,7 +328,7 @@ se abre en la ventana ya abierta, o en una nueva. Con *Abrir todos los PDF
 en py-pdftools*, en la página de opciones de la extensión (Complementos de
 Firefox > Abrir en py-pdftools > Opciones), cada PDF que una pestaña va a
 mostrar va a py-pdftools del mismo modo, antes de que Firefox lo baje,
-salvo los de los sitios de la lista que hay allí (`*annas*`,
+salvo los de los sitios de la lista que hay allí (`*microsoft*`,
 `example.org`), que muestra Firefox; unos segundos puestos allí hacen que
 la pestaña cuente antes hacia atrás, con botones para abrirlo enseguida o
 para verlo en Firefox. La extensión,

@@ -147,7 +147,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   siempre quedan para Firefox: con *Abrir todos los PDF en py-pdftools* activada,
   un PDF de uno de ellos, o abierto desde una de sus páginas, se ve en Firefox.
   Uno por línea; un nombre vale también para sus subdominios, y `*` vale por
-  cualquier parte de un nombre (`*annas*`). El elemento del menú y el botón los
+  cualquier parte de un nombre (`*microsoft*`). El elemento del menú y el botón los
   siguen mandando a py-pdftools.
 
 ## 1.45.1 — 2026-12-02

@@ -249,7 +249,7 @@ console.log(JSON.stringify(cases.map(([url, headers]) => isPdf({url, responseHea
 
 @pytest.mark.skipif(not shutil.which("node"), reason="no node")
 def test_the_sites_left_to_firefox(tmp_path):
-    """isLeftToFirefox, in background.js: the list of the options page («*annas*», a domain, a whole address)."""
+    """isLeftToFirefox, in background.js: the list of the options page («*microsoft*», a domain, a whole address)."""
     harness = tmp_path / "run.js"
     harness.write_text("""
 const stub = () => new Proxy(function () {}, {get: (t, k) => k === "then" ? undefined : stub(),
@@ -260,19 +260,19 @@ eval(fs.readFileSync(process.argv[2], "utf8") + "; globalThis.isLeftToFirefox = 
 const cases = JSON.parse(process.argv[3]);
 console.log(JSON.stringify(cases.map(([url, list]) => isLeftToFirefox(url, list))));
 """)
-    listed = "*annas*\n  Example.ORG \n# a note\n\nhttps://tug.org:443/TUGboat/x.pdf\nfiles.*.net"
+    listed = "*microsoft*\n  Example.ORG \n# a note\n\nhttps://tug.org:443/TUGboat/x.pdf\nfiles.*.net"
     cases = [
-        ["https://annas-archive.org/md5/x.pdf", listed],
+        ["https://download.microsoft.com/md5/x.pdf", listed],
         ["https://www.example.org/a.pdf", listed],
         ["https://example.org/a.pdf", listed],
         ["https://tug.org/a.pdf", listed],
         ["https://files.cdn.net/a.pdf", listed],
         # (no son de la lista: otro dominio que acaba igual, el nombre en la ruta, la consulta)
         ["https://notexample.org/a.pdf", listed],
-        ["https://arxiv.org/annas.pdf", listed],
+        ["https://arxiv.org/microsoft.pdf", listed],
         ["https://arxiv.org/a.pdf?site=example.org", listed],
         ["https://files.net/a.pdf", listed],
-        ["https://annas-archive.org/x.pdf", ""],
+        ["https://download.microsoft.com/x.pdf", ""],
         [None, listed],
     ]
     done = subprocess.run(["node", str(harness), str(FIREFOX / "background.js"), json.dumps(cases)],

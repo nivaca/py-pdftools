@@ -4,7 +4,7 @@
 // del archivo va al puente, que lo comprueba y lo abre.
 // Con la opción «Abrir todos los PDF en py-pdftools» (options.html, que pide los permisos opcionales), lo mismo
 // para cada PDF que una pestaña va a mostrar: se ve por las cabeceras de la respuesta, antes de que llegue el PDF.
-// Los sitios de su lista («*annas*», «example.org») quedan para Firefox. Con unos segundos de espera (la otra
+// Los sitios de su lista («*microsoft*», «example.org») quedan para Firefox. Con unos segundos de espera (la otra
 // opción), la pestaña cuenta hacia atrás antes de dárselo a py-pdftools, y se puede dejar a Firefox.
 "use strict";
 

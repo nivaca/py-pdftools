@@ -138,7 +138,7 @@ Debian package, the RPM, the wheel and the source, are on
   Firefox: with *Open every PDF in py-pdftools* on, a PDF from one of them, or
   opened from one of their pages, is shown in Firefox. One per line; a name
   counts for its subdomains too, and `*` stands for any part of a name
-  (`*annas*`). The menu item and the button still send them to py-pdftools.
+  (`*microsoft*`). The menu item and the button still send them to py-pdftools.
 
 ## 1.45.1 — 2026-12-02
 

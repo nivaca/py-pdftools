@@ -4765,13 +4765,13 @@ again without one.
 165. Sites left to Firefox
 --------------------------
 
-With *Open every PDF in py-pdftools* on, I wanted some sites, such as
-Anna's Archive, to stay in Firefox. The options page got a list of sites, one per line, kept in
+With *Open every PDF in py-pdftools* on, I wanted some sites to stay in
+Firefox. The options page got a list of sites, one per line, kept in
 the extension's own storage, which needs one more permission, *storage*,
 that Firefox grants without asking. A name counts for its subdomains, and
-`*` stands for any part of a name, so `*annas*` takes every site whose
-name has "annas" in it, whatever its ending; a whole address pasted there
-is cut down to its site. Such a site serves its files from mirrors under
+`*` stands for any part of a name, so `*microsoft*` takes every site whose
+name has "microsoft" in it, whatever its ending; a whole address pasted there
+is cut down to its site. Some sites serve their files from mirrors under
 other names, so the check looks at the page the PDF was opened from too,
 not only at the PDF's own address. The background script reads the list
 when it wakes, before it looks at the first answer, and again when the
