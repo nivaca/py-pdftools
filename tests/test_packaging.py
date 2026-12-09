@@ -3,6 +3,7 @@ RPM and the AppImage are sound."""
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -84,8 +85,25 @@ def test_installers(tmp_path):
     """The installers parse, explain themselves, and refuse what they can't do."""
     sh = ROOT / "install/install.sh"
     assert subprocess.run(["bash", "-n", str(sh)]).returncode == 0
+    # install.sh only finds a Python and runs install.py with it, which does the rest
+    py = ROOT / "install/install.py"
+    assert os.access(sh, os.X_OK) and os.access(py, os.X_OK)
+    assert 'exec "$PYTHON" "$HERE/install.py" "$@"' in sh.read_text()
     r = subprocess.run(["bash", str(sh), "--help"], capture_output=True, text=True)
     assert r.returncode == 0 and "--uninstall" in r.stdout and "#" not in r.stdout
+    r = subprocess.run(["bash", str(sh), "--unisntall"], capture_output=True, text=True,
+                       env={"HOME": str(tmp_path), "PATH": os.environ["PATH"]})
+    assert r.returncode == 1 and "unknown option: --unisntall" in r.stderr
+    r = subprocess.run(["bash", str(sh), "--python"], capture_output=True, text=True)
+    assert r.returncode == 1 and "--python needs a Python" in r.stderr
+    # with no Python at all on the PATH (only what the starter itself needs)
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    for name in ("uname", "dirname"):
+        (tools / name).symlink_to(shutil.which(name))
+    r = subprocess.run(["/bin/bash", str(sh)], capture_output=True, text=True,
+                       env={"HOME": str(tmp_path), "PATH": str(tools)})
+    assert r.returncode == 1 and "needs Python 3.14 or later" in r.stderr and "uv python install" in r.stderr
     r = subprocess.run(["bash", str(sh), "--python", str(tmp_path / "none")], capture_output=True, text=True,
                        env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"})
     assert r.returncode == 1 and "3.14 or later" in r.stderr

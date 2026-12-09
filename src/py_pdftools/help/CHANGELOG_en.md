@@ -10,6 +10,11 @@ Debian package, the RPM, the wheel and the source, are on
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep
   their own address.
+- The installer for Linux and macOS is now in Python: `install/install.sh`
+  only looks for a Python 3.14 or later (or takes the one of `--python`)
+  and runs `install/install.py` with it, which makes the environment, the
+  links, the menu entry or the application for macOS, and removes them
+  with `--uninstall`, as the shell script did.
 
 ## 1.51.0 — 2026-12-05
 

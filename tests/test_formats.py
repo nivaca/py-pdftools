@@ -43,9 +43,11 @@ def test_macos():
     offered = [e for t in types for e in t["CFBundleTypeExtensions"]]
     assert offered == formats.extensions(formats.ASSOCIATED)
     plistlib.dumps(bundle.info_plist())  # (a plist that can be written)
-    script = (ROOT / "install" / "install.sh").read_text(encoding="utf-8")
-    plist = script[script.index("<?xml"):script.index("</plist>") + len("</plist>")]
-    plist = plist.replace("$NAME", "py-pdftools").replace("$version", "1.0")
+    # el Info.plist que escribe install/install.py, en macOS
+    spec = importlib.util.spec_from_file_location("installer", ROOT / "install" / "install.py")
+    installer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(installer)
+    plist = installer.INFO_PLIST.format(name="py-pdftools", version="1.0")
     offered = [e for t in plistlib.loads(plist.encode())["CFBundleDocumentTypes"] for e in t["CFBundleTypeExtensions"]]
     assert offered == formats.extensions(formats.ASSOCIATED)
 

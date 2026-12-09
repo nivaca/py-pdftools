@@ -333,7 +333,7 @@ def info_plist() -> dict:
         "LSApplicationCategoryType": "public.app-category.productivity",
         "NSHighResolutionCapable": True,
         "NSHumanReadableCopyright": "© 2026 Nicolas Vaughan. GPL-3.0-or-later.",
-        # Los PDF, por su extensión y su tipo MIME (como la aplicación que hace install/install.sh): py-pdftools
+        # Los PDF, por su extensión y su tipo MIME (como la aplicación que hace install/install.py): py-pdftools
         # en su «Abrir con», sin quitarle a nadie su programa
         "CFBundleDocumentTypes": [{
             "CFBundleTypeName": "PDF document",

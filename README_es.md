@@ -271,7 +271,10 @@ posterior. Desde la carpeta del código:
     > install\install.bat -Desktop      también un acceso en el escritorio
     > install\install.bat -Uninstall
 
-En Windows las opciones también pueden escribirse como en install.sh
+En Linux y macOS, `install.sh` solo busca un Python 3.14 o posterior (o
+toma el que se le dé con `--python`) y ejecuta con él `install/install.py`,
+que hace lo demás; `install.py` también puede ejecutarse solo con un Python
+así. En Windows las opciones también pueden escribirse como en install.sh
 (`--uninstall`, `--desktop`, `--python C:\...\python.exe`), y puede
 ejecutarse `install.ps1` en lugar de `install.bat`.
 

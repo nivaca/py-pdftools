@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and seventy-seven stages.
+I explain how it was made, in a hundred and seventy-eight stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5114,10 +5114,44 @@ afterwards if wished. Its two modules, its test file and its twenty texts
 of the interface were removed; SANE left the list of third-party software,
 and so did the part of PDF4QT that was read for it.
 
+178. The installer in Python
+---------------------------
+
+My other projects install from their source with a script in Python, and I
+wanted the same here. The installer for Linux and macOS was a bash script
+of nearly three hundred lines, and most of it had nothing to do with the
+shell: paths, links, a menu entry, a property list for macOS. Only one part
+must stay in the shell, because it runs before there is any Python: the
+search for one. So `install/install.sh` is now short. It looks for a
+Python 3.14 or later with venv and pip, in the same places and in the same
+order as before (or takes the one given with `--python`), says how to get
+one if there is none, and then runs `install/install.py` with it, passing
+on every option as it came. `install.py` does the rest: the environment,
+pip, the links of the two commands, the menu entry and its icons on Linux,
+`py-pdftools.app` on macOS, and `--uninstall`. The Info.plist of the
+application is the same text the shell wrote, kept as a template; the test
+of the formats offered in Open With now reads it from there.
+
+The new installer had to do exactly what the old one did. I ran both, one
+after the other, in a home folder made for the test, with the libraries
+taken from a folder of wheels instead of PyPI and with stubs for the tools
+that would touch the desktop (update-desktop-database,
+gtk-update-icon-cache), and compared what each left: the same files, modes
+and links, the same list of files in the environment, the same output. I
+did it for a first installation, an update, an installation with a file and
+a foreign link already in `~/bin`, another with `XDG_DATA_HOME` set, the
+uninstallation in both cases, and a Python given with `--python`. Only two
+things changed: `--help` is now written by argparse, and an unknown option
+is reported by `install.py`, still with its name. Since there must be a
+Python to run `install.py`, `--help` and `--uninstall` also need one now.
+New tests check the folders it chooses, the links, the menu entry, the
+application for macOS (without `iconutil`) and what the uninstallation
+leaves.
+
 Testing
 -------
 
-The program has 1,414 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,423 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5137,6 +5171,7 @@ commands in one. The window was checked by eye as well, with screenshots of
 each mode in both languages, and the user manual was compared, sentence by
 sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
 packages (without pyHanko, so the tests of the signatures are skipped
-there). The Linux installer was run in a home folder made for the test. The
-program has 281 files of Python, around 76,600 lines (some 15 % of them
+there). The Linux installer was run in a home folder made for the test, and
+compared there with the one in bash it replaced (stage 178). The
+program has 286 files of Python, around 78,800 lines (some 15 % of them
 comments and docstrings), and 4,745 texts of the interface in Spanish.
