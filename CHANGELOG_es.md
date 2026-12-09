@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda
   del ratón, su deslizamiento y cuánto dura, y la velocidad del panel táctil
@@ -19,7 +19,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   tomaban por los de un panel táctil. Una muesca avanza ahora el paso de la
   rueda (tres líneas de la barra, unos 120 píxeles), a la velocidad
   elegida.
-
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits

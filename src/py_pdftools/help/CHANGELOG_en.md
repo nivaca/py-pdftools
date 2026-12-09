@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide
   and how long it lasts, and the speed of the touchpad (until now in
@@ -17,7 +17,6 @@ Debian package, the RPM, the wheel and the source, are on
   Qt gives a notch of the wheel the desktop's pixels too (about 15), and
   they were taken for a touchpad's. A notch now goes the wheel's own step
   (three lines of the scroll bar, some 120 pixels), at the speed chosen.
-
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep
