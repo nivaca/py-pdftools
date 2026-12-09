@@ -55,7 +55,8 @@ def close_many_unasked(monkeypatch):
 _PERFORMANCE = (("canvas", "CACHE_BYTES"), ("canvas", "MAX_TILES"), ("canvas", "AHEAD"), ("canvas", "TRANSPARENT"),
                 ("window", "MAX_THUMBS"), ("window", "ALL_THUMBS"), ("window", "DISK_THUMBS"),
                 ("textselect", "TRANSPARENT"), ("scrolling", "SMOOTH"), ("scrolling", "WHEEL_SPEED"),
-                ("scrolling", "TOUCHPAD_SPEED"), ("scrolling", "SCROLL_MS"), ("performance", "ANTIALIAS"))
+                ("scrolling", "TOUCHPAD_SPEED"), ("scrolling", "SCROLL_MS"), ("scrolling", "GLIDE"),
+                ("scrolling", "ACCELERATION"), ("scrolling", "INERTIA"), ("performance", "ANTIALIAS"))
 
 
 @pytest.fixture(autouse=True)

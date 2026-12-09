@@ -1129,7 +1129,9 @@ Estas formas de leer y de moverse funcionan en todos los modos.
 
 \index{barras de herramientas}\index{moverse por las paginas@moverse por las páginas}%
 Las páginas se muestran una debajo de otra y se desplazan con la rueda del
-ratón, la barra de desplazamiento o el teclado. \key{RePág} y \key{AvPág}
+ratón, el panel táctil, la barra de desplazamiento o el teclado; cuánto
+avanzan la rueda y el panel, y cómo se mueven, se elige en
+\menu{Configuración\then Desplazamiento}. \key{RePág} y \key{AvPág}
 van a la página anterior y a la siguiente, y también \key{Izquierda} y
 \key{Derecha} en la vista de las páginas, mientras las páginas quepan a lo
 ancho (con más zoom, desplazan hacia los lados; con anotaciones
@@ -1139,7 +1141,7 @@ seleccionadas, las mueven); \key{Ctrl+Inicio} y
 \menu{Subir una pantalla}) desplazan en cambio la altura de la ventana,
 menos un trozo que queda a la vista, para que las últimas líneas leídas
 sigan ahí: al principio el 10~\%, y de nada a la mitad en
-\menu{Configuración\then Documentos\then Solapamiento al pasar una
+\menu{Configuración\then Desplazamiento\then Solapamiento al pasar una
 pantalla}. Con una página a la vez, al final de una pasan a la siguiente.
 Con \menu{Configuración\then Documentos\then Mantener el lugar en la página
 al pasar de página}, Página siguiente y Página anterior muestran la nueva
@@ -3395,6 +3397,43 @@ Al pie de la pestaña se dice dónde se guarda la configuración
   o la carpeta del documento.
 \end{description}
 
+\subsection{Desplazamiento}
+
+\shot{settings_scrolling_es}{0.6}{Configuración, Desplazamiento.}
+
+\index{desplazamiento}\index{rueda del raton@rueda del ratón}\index{panel tactil@panel táctil}\index{configuracion!desplazamiento@configuración!desplazamiento}%
+Cómo se mueven las páginas con la rueda del ratón, el panel táctil y el
+teclado. Cada cambio rige al pulsar Aceptar o Aplicar, así que se puede
+probar enseguida en el documento abierto.
+
+\begin{description}
+\item[Velocidad de la rueda] cuánto avanza cada muesca de la rueda del
+  ratón, en por ciento de la distancia habitual del escritorio (tres líneas
+  de la barra), de 10~\% a 1000~\% (100~\% al principio); también con una
+  página a la vez.
+\item[Acelerar al girar rápido] cuando la rueda gira deprisa, cada muesca
+  llega un poco más lejos que la anterior, hasta el doble (\emph{Algo}) o
+  el cuádruple (\emph{Más}), y un documento largo se recorre pronto;
+  girada despacio, o hacia el otro lado, avanza lo de siempre. Desactivado
+  al principio.
+\item[Deslizarse en lugar de saltar] una muesca de la rueda, y Bajar una
+  pantalla, se desplazan en una animación breve; sin ella, de una vez, lo
+  mismo (activado al principio).
+\item[Duración del deslizamiento] cuánto dura el deslizamiento de una
+  muesca (140~ms al principio): más largo es más suave; más corto, más
+  rápido.
+\item[Velocidad del panel táctil] cuánto se desplaza con el panel táctil,
+  en por ciento del movimiento de los dedos (100~\%: la página los sigue
+  exactamente).
+\item[Seguir al levantar los dedos (inercia)] un trazo rápido en el panel
+  táctil sigue desplazando al levantar los dedos, y frena solo, como en un
+  teléfono; tocar de nuevo el panel, o girar la rueda, lo detiene.
+  Desactivado al principio.
+\item[Solapamiento al pasar una pantalla] cuánto de la ventana dejan a la
+  vista Bajar una pantalla y Subir una pantalla (\key{Mayús+AvPág},
+  \key{Mayús+RePág}), de nada a la mitad (10~\% al principio).
+\end{description}
+
 \subsection{Anotaciones}
 
 \index{anotaciones!en un archivo aparte}\index{configuracion@configuración!anotaciones}%
@@ -3538,20 +3577,11 @@ a las habituales.
   líneas finísimas de tablas, dibujos y mapas, más delgadas que un píxel,
   se dibujan de un píxel, para que no desaparezcan al alejar la página
   (activado al principio; el archivo no cambia).
-\item[Animar el zoom y el desplazamiento con la rueda] el zoom crece o se
-  reduce en unos pocos cuadros, en lugar de saltar, y la imagen nítida de
-  las páginas llega cuando se detiene; un giro de la rueda se desliza
-  hasta donde antes saltaba (un panel táctil no necesita animación:
-  desplaza exactamente lo que se mueven los dedos). Activado al principio; más suave aún con la tarjeta
-  gráfica.
-\item[Velocidad de la rueda] cuánto desplaza un giro de la rueda del
-  ratón, en por ciento de la distancia habitual del escritorio (100 \% al
-  principio); también sin la animación.
-\item[Velocidad del panel táctil] cuánto desplaza un panel táctil, en por
-  ciento del movimiento de los dedos (100 \%: los sigue exactamente).
-\item[Deslizamiento de la rueda] cuánto dura el deslizamiento de un giro de
-  la rueda cuando está animado (140 ms al principio): más largo es más
-  suave, más corto es más rápido.
+\item[Animar el zoom] el zoom crece o se reduce en unos pocos cuadros, en
+  lugar de saltar, y la imagen nítida de las páginas llega cuando se
+  detiene. Activado al principio; más suave aún con la tarjeta gráfica. El
+  deslizamiento de la rueda, y su velocidad, están en
+  \menu{Desplazamiento}.
 \item[Dibujar las páginas con la tarjeta gráfica (OpenGL)] el
   desplazamiento y el zoom son más suaves: la tarjeta gráfica, y no el
   procesador, mueve y escala las imágenes de las páginas. Convertir las

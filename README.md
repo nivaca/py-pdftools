@@ -441,6 +441,13 @@ transparency or as outlines, whether text and graphics are smoothed
 (OpenGL, off at first, from the next start), which makes scrolling and
 zooming smoother.
 
+Settings > Scrolling sets how far a notch of the mouse wheel goes (10 % to
+1000 % of the desktop's usual distance), whether it goes farther when the
+wheel turns fast (up to twice or four times), whether it glides and for how
+long, how far the touchpad goes, whether the pages keep going after the
+fingers leave the touchpad (inertia, off at first), and the overlap of Down
+a screen.
+
 Moving through a document works in every mode; the thumbnails are shown or
 hidden with F7, and a frame over a thumbnail shows the part of its page in
 view, when zoomed in. Find > Find as you type (Ctrl+F or /) brings down a small
@@ -469,7 +476,7 @@ it (a note, a figure, a reference); Alt+Left and
 Alt+Right go back and forth through the places jumped to. Shift+Page Down
 and Shift+Page Up (View > Go to > Down a screen, Up a screen) scroll the
 height of the window, keeping its last lines in sight (10 % at first:
-Settings > Documents > Overlap when scrolling a screen), and Ctrl+J and
+Settings > Scrolling > Overlap when scrolling a screen), and Ctrl+J and
 Ctrl+K go halfway on and halfway back, halving what is left each time, to
 find a page. Ctrl+M marks the place shown (one in each document, kept when
 it is closed), and Ctrl+Alt+M goes to it and, again, back; Ctrl+Shift+K

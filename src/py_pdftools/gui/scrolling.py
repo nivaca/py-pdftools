@@ -7,11 +7,17 @@
 - (One page at a time, the wheel goes on to the next page past the end of one: see PageCanvas.wheelEvent.)
 - Down a screen, Up a screen (Shift+Page Down, Shift+Page Up): the height of the view, less a share of it
   that stays in sight (Settings > Documents, OVERLAP), so the last lines read are still there.
-- La rueda desplaza con suavidad, y el zoom (Ctrl+rueda, Acercar, Alejar) se anima: unas pocas imágenes en
-  las que la tarjeta gráfica, o el procesador, escala la imagen que ya hay; la nítida se pide al terminar.
-  Configuración > Rendimiento puede apagarlo (SMOOTH)."""
+- La rueda desplaza con suavidad (GLIDE, Configuración > Desplazamiento), y el zoom (Ctrl+rueda, Acercar,
+  Alejar) se anima: unas pocas imágenes en las que la tarjeta gráfica, o el procesador, escala la imagen que ya
+  hay; la nítida se pide al terminar. Configuración > Rendimiento puede apagarlo (SMOOTH).
+- Configuración > Desplazamiento: la velocidad de la rueda y del panel táctil, la aceleración de la rueda
+  cuando gira rápido (ACCELERATION), y la inercia del panel táctil: al levantar los dedos, las páginas siguen
+  un poco y frenan solas (INERTIA)."""
 
 from __future__ import annotations
+
+import math
+import time
 
 from PySide6.QtCore import QEasingCurve, QPointF, Qt, QTimer, QVariantAnimation
 from PySide6.QtGui import QCursor, QTransform
@@ -20,13 +26,23 @@ from PySide6.QtWidgets import QApplication, QGraphicsView
 DEAD_ZONE = 8  # pixels around the place pressed where the autoscroll stands still
 SPEED = 1 / 6  # (pixels scrolled at each step, for each pixel away from that place)
 STEP_MS = 16
-SMOOTH = True  # (zooming and scrolling with the wheel animated: Settings > Performance, see performance.py)
+SMOOTH = True  # (zooming animated: Settings > Performance, see performance.py)
+GLIDE = True  # (the wheel, and Down a screen, glide instead of jumping: Settings > Scrolling, smooth_wheel)
 # How long a step of the zoom takes: 160 ms with OutCubic did a third of the step in the first frame, and looked
 # like a jump; 220 ms with OutSine spreads it over some 14 frames, none above about a tenth of it
 ZOOM_MS = 220
-SCROLL_MS = 140  # how long a turn of the wheel takes to scroll (Settings > Performance: glide_ms)
+SCROLL_MS = 140  # how long a turn of the wheel takes to scroll (Settings > Scrolling: glide_ms)
 WHEEL_SPEED = 1.0  # (how far a turn of the wheel scrolls, times the usual: wheel_speed)
 TOUCHPAD_SPEED = 1.0  # (how far a touchpad scrolls, times the fingers' movement: touchpad_speed)
+# La aceleración de la rueda (wheel_accel): cuántas veces más lejos va un paso cuando la rueda gira deprisa
+ACCELERATIONS = {"off": 1.0, "some": 2.0, "more": 4.0}
+ACCELERATION = 1.0
+FAST_MS = 120  # (two notches closer than this: the wheel turns fast)
+FAST_NOTCHES = 6  # (notches in a row until the whole acceleration is reached)
+INERTIA = False  # (the touchpad goes on after the fingers leave it, slowing down: touchpad_inertia)
+INERTIA_TAU = 325.0  # ms: the speed falls to a third in about this time (as on phones)
+INERTIA_SAMPLE_MS = 80  # (the fingers' speed: their movement in the last moments before they left)
+INERTIA_MIN = 0.25  # (pixels per ms: slower than this, no glide after the fingers)
 # 5 % to 10000 %, for every zoom (set_zoom too): so deep, only the part in view is drawn, in tiles (see canvas.py)
 MIN_ZOOM, MAX_ZOOM = 0.05, 100
 MAX_OVERLAP = 50  # (per cent of the view kept in sight by Down a screen: more would hardly move)
@@ -60,6 +76,17 @@ class ScrollingMixin:
         self._scroll_anim.valueChanged.connect(
             lambda v: None if v is None else self.verticalScrollBar().setValue(round(float(v))))
         self.verticalScrollBar().sliderPressed.connect(self._scroll_anim.stop)
+        # La rueda que gira deprisa: cuándo fue la última muesca, y cuántas seguidas
+        self._notch_at = 0.0
+        self._notches = 0
+        # (la inercia del panel táctil: lo movido hace poco, y la velocidad que queda, en píxeles por ms)
+        self._pad_moves: list[tuple[float, float, float]] = []
+        self._fling_speed = [0.0, 0.0]
+        self._fling_rest = [0.0, 0.0]
+        self._fling_at = 0.0
+        self._fling = QTimer(self, interval=STEP_MS)
+        self._fling.timeout.connect(self._fling_step)
+        self.verticalScrollBar().sliderPressed.connect(self._fling.stop)
 
     # ----------------------------------------------------------------- zoom and wheel, animated
 
@@ -126,6 +153,7 @@ class ScrollingMixin:
             goal = round(float(self._scroll_anim.endValue()))
             self._scroll_anim.stop()
             self.verticalScrollBar().setValue(goal)
+        self._fling.stop()  # (the touchpad's glide stops where it is)
 
     def scroll_smoothly(self, event) -> bool:
         """A turn of the wheel (not of a touchpad, which already scrolls by pixels) scrolls with an animation,
@@ -135,10 +163,11 @@ class ScrollingMixin:
                 or event.modifiers() != Qt.KeyboardModifier.NoModifier):
             return False
         bar = self.verticalScrollBar()
+        self._fling.stop()
         # (lo mismo que la barra haría sola: líneas de la rueda por el paso de la barra, por cada 120 de giro; por
-        # la velocidad de Configuración > Rendimiento)
-        step = bar.singleStep() * QApplication.wheelScrollLines() * -dy / 120 * WHEEL_SPEED
-        if not SMOOTH or not self.isVisible():  # (sin animación: de una vez, pero a la misma velocidad)
+        # la velocidad de Configuración > Desplazamiento, y más lejos si la rueda gira deprisa)
+        step = bar.singleStep() * QApplication.wheelScrollLines() * -dy / 120 * WHEEL_SPEED * self._speeding(dy)
+        if not GLIDE or not self.isVisible():  # (sin animación: de una vez, pero a la misma velocidad)
             bar.setValue(round(max(bar.minimum(), min(bar.value() + step, bar.maximum()))))
             return True
         start = float(self._scroll_anim.endValue()) if self._animating(self._scroll_anim) else bar.value()
@@ -152,6 +181,18 @@ class ScrollingMixin:
         self._scroll_anim.start()
         return True
 
+    def _speeding(self, dy: int) -> float:
+        """How many times farther this notch goes: 1 if the wheel turns slowly (or the acceleration is off),
+        up to ACCELERATION after FAST_NOTCHES quick notches the same way."""
+        now = time.monotonic() * 1000
+        quick = now - self._notch_at < FAST_MS and (dy > 0) == (self.__dict__.get("_notch_up", dy > 0))
+        self._notch_at, self._notch_up = now, dy > 0
+        self._notches = self._notches + 1 if quick else 0
+        if ACCELERATION <= 1:
+            return 1.0
+        # (crece poco a poco: una sola muesca rápida no salta)
+        return 1 + (ACCELERATION - 1) * min(self._notches, FAST_NOTCHES) / FAST_NOTCHES
+
     def scroll_by_pixels(self, event) -> bool:
         """A touchpad's movement (pixels, not turns of a wheel) scrolls exactly as far as the fingers moved, both
         ways: Qt scrolls it by its angle instead, a step of the bar per twelfth of a turn, which went three times
@@ -160,16 +201,69 @@ class ScrollingMixin:
         if pixels.isNull() or event.modifiers() != Qt.KeyboardModifier.NoModifier:
             return False
         self._scroll_anim.stop()  # (a turn of the wheel still gliding gives way to the fingers)
-        # (por la velocidad de Configuración > Rendimiento; lo que no llega a un píxel se guarda para el siguiente)
+        self._fling.stop()
+        # (por la velocidad de Configuración > Desplazamiento; lo que no llega a un píxel se guarda para el siguiente)
         rest = self.__dict__.setdefault("_pixel_rest", [0.0, 0.0])
+        moved = [0.0, 0.0]
         for k, (bar, delta) in enumerate(((self.verticalScrollBar(), pixels.y()),
                                           (self.horizontalScrollBar(), pixels.x()))):
             if delta:
-                rest[k] += -delta * TOUCHPAD_SPEED
+                moved[k] = -delta * TOUCHPAD_SPEED
+                rest[k] += moved[k]
                 whole = int(rest[k])
                 rest[k] -= whole
                 bar.setValue(bar.value() + whole)
+        # Lo movido se recuerda un momento: con ello se mide la velocidad de los dedos al levantarlos
+        now = time.monotonic() * 1000
+        self._pad_moves = [m for m in self._pad_moves if now - m[0] <= INERTIA_SAMPLE_MS]
+        self._pad_moves.append((now, moved[0], moved[1]))
         return True
+
+    def touchpad_lifted(self, event) -> bool:
+        """The fingers left the touchpad (the end of its scroll): with the inertia on, and the fingers moving
+        fast enough, the pages go on at their speed and slow down by themselves. Whether it was taken."""
+        if event.phase() == Qt.ScrollPhase.ScrollBegin:
+            self._fling.stop()  # (fingers down again: the glide stops under them)
+            self._pad_moves = []
+            return False
+        if event.phase() != Qt.ScrollPhase.ScrollEnd or not event.pixelDelta().isNull():
+            return False
+        now = time.monotonic() * 1000
+        moves = [m for m in self._pad_moves if now - m[0] <= INERTIA_SAMPLE_MS]
+        self._pad_moves = []
+        if not INERTIA or len(moves) < 2:
+            return True
+        # (la velocidad: lo movido entre la primera muestra y ahora; al menos un cuadro, para no dividir por casi 0)
+        span = max(now - moves[0][0], STEP_MS)
+        speed = [sum(m[1] for m in moves) / span, sum(m[2] for m in moves) / span]
+        if math.hypot(*speed) < INERTIA_MIN:
+            return True
+        self._fling_speed = speed
+        self._fling_rest = [0.0, 0.0]
+        self._fling_at = now
+        self._fling.start()
+        return True
+
+    def _fling_step(self):
+        """One frame of the touchpad's glide: as far as the speed goes in the time passed; the speed falls."""
+        now = time.monotonic() * 1000
+        dt = max(1.0, now - self._fling_at)
+        self._fling_at = now
+        stopped = True
+        for k, bar in enumerate((self.verticalScrollBar(), self.horizontalScrollBar())):
+            self._fling_rest[k] += self._fling_speed[k] * dt
+            whole = int(self._fling_rest[k])
+            self._fling_rest[k] -= whole
+            before = bar.value()
+            bar.setValue(before + whole)
+            # Al llegar al final de la barra, ese sentido se para
+            if whole and bar.value() == before:
+                self._fling_speed[k] = 0.0
+            self._fling_speed[k] *= math.exp(-dt / INERTIA_TAU)
+            if abs(self._fling_speed[k]) >= 0.02:
+                stopped = False
+        if stopped:
+            self._fling.stop()
 
     def scroll_screen(self, down: bool = True, overlap: int | None = None) -> bool:
         """Down (or up) the height of the view, less OVERLAP per cent of it (the setting, if None), which stays
@@ -201,7 +295,7 @@ class ScrollingMixin:
         goal = max(bar.minimum(), min(bar.value() + (step if down else -step), bar.maximum()))
         if goal == bar.value():
             return False
-        if SMOOTH and self.isVisible():
+        if GLIDE and self.isVisible():
             # (animado como la rueda, hacia la misma meta)
             self._scroll_anim.setStartValue(float(bar.value()))
             self._scroll_anim.setEndValue(float(goal))

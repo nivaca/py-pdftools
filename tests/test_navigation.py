@@ -857,7 +857,7 @@ def test_a_touchpad_scrolls_as_far_as_the_fingers(window):
 
 
 def test_the_speed_of_scrolling_is_a_setting(window):
-    """Settings > Performance: the speed of the wheel and of the touchpad (per cent of the usual scroll), and how
+    """Settings > Scrolling: the speed of the wheel and of the touchpad (per cent of the usual scroll), and how
     long a turn of the wheel glides; the wheel keeps its speed without the animation too."""
     from PySide6.QtCore import QPoint, QPointF, Qt
     from PySide6.QtGui import QWheelEvent
@@ -875,11 +875,11 @@ def test_the_speed_of_scrolling_is_a_setting(window):
 
     usual = dict(performance.settings())
     try:
-        performance.apply({**usual, "smooth": False, "wheel_speed": 100})
+        performance.apply({**usual, "smooth_wheel": False, "wheel_speed": 100})
         bar.setValue(0)
         wheel(-120)
         one = bar.value()
-        performance.apply({**usual, "smooth": False, "wheel_speed": 200})
+        performance.apply({**usual, "smooth_wheel": False, "wheel_speed": 200})
         bar.setValue(0)
         wheel(-120)
         assert one > 0 and abs(bar.value() - 2 * one) <= 1
@@ -892,6 +892,150 @@ def test_the_speed_of_scrolling_is_a_setting(window):
         assert scrolling.SCROLL_MS == 300
     finally:
         performance.apply(usual)
+
+
+def _turn(canvas, angle=0, pixels=None, phase=None):
+    """A wheel event on CANVAS: a notch of ANGLE, or the touchpad's PIXELS (vertical), in PHASE."""
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtGui import QWheelEvent
+
+    if phase is None:
+        phase = Qt.ScrollPhase.ScrollUpdate if pixels else Qt.ScrollPhase.NoScrollPhase
+    canvas.wheelEvent(QWheelEvent(QPointF(200, 200), QPointF(200, 200), QPoint(0, pixels or 0), QPoint(0, angle),
+                                  Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, phase, False))
+
+
+def test_the_wheel_speeds_up_when_turned_fast(window, monkeypatch):
+    """Settings > Scrolling, Speed up when turned fast: quick notches go farther and farther, up to the factor
+    chosen; slow ones (or with it off) go as far as ever."""
+    from py_pdftools.gui import scrolling
+
+    monkeypatch.setattr(scrolling, "GLIDE", False)
+    canvas, bar = window.canvas, window.canvas.verticalScrollBar()
+    canvas.set_zoom(3.0)
+
+    def steps(n):
+        out = []
+        for _ in range(n):
+            before = bar.value()
+            _turn(canvas, -120)
+            out.append(bar.value() - before)
+        return out
+
+    bar.setValue(0)
+    plain = steps(8)
+    assert len(set(plain)) == 1 and plain[0] > 0  # (off: every notch the same)
+    monkeypatch.setattr(scrolling, "ACCELERATION", scrolling.ACCELERATIONS["more"])
+    canvas._notch_at = 0.0
+    bar.setValue(0)
+    fast = steps(8)
+    assert fast[0] == plain[0]  # (the first notch, as ever)
+    assert fast == sorted(fast) and abs(fast[-1] - 4 * plain[0]) <= 1  # (growing, up to four times)
+    canvas._notch_at = 0.0  # (a pause: the next notch is slow again)
+    assert steps(1) == [plain[0]]
+
+
+def test_the_touchpad_keeps_going_after_the_fingers(window, monkeypatch):
+    """Settings > Scrolling, inertia: when the fingers leave the touchpad after a quick stroke, the pages go on,
+    slowing down, until they stop; fingers down again stop them; with it off, they stop with the fingers."""
+    import time
+
+    from PySide6.QtCore import QVariantAnimation, Qt
+
+    from py_pdftools.gui import scrolling
+
+    canvas, bar = window.canvas, window.canvas.verticalScrollBar()
+    canvas.set_zoom(3.0)
+
+    def stroke():
+        bar.setValue(0)
+        _turn(canvas, phase=Qt.ScrollPhase.ScrollBegin)
+        for _ in range(5):
+            _turn(canvas, -24, pixels=-20)
+            time.sleep(0.01)
+        fingers = bar.value()
+        _turn(canvas, phase=Qt.ScrollPhase.ScrollEnd)
+        return fingers
+
+    monkeypatch.setattr(scrolling, "INERTIA", False)
+    fingers = stroke()
+    assert fingers == 100 and not canvas._fling.isActive()
+    monkeypatch.setattr(scrolling, "INERTIA", True)
+    stroke()
+    assert canvas._fling.isActive()
+    end = time.monotonic() + 5
+    while canvas._fling.isActive() and time.monotonic() < end:
+        QApplication.processEvents()
+    assert not canvas._fling.isActive() and bar.value() > fingers + 100  # (on, and then it stopped)
+    stroke()
+    _turn(canvas, phase=Qt.ScrollPhase.ScrollBegin)  # (fingers down again)
+    assert not canvas._fling.isActive()
+    # (a slow stroke: no glide after it)
+    bar.setValue(0)
+    _turn(canvas, -24, pixels=-1)
+    time.sleep(0.05)
+    _turn(canvas, -24, pixels=-1)
+    _turn(canvas, phase=Qt.ScrollPhase.ScrollEnd)
+    assert not canvas._fling.isActive()
+    assert canvas._scroll_anim.state() != QVariantAnimation.State.Running
+
+
+def test_the_wheel_speed_with_one_page_at_a_time(window, monkeypatch):
+    """One page at a time, the wheel inside the page goes at the speed of the settings too, and past its end
+    to the next page."""
+    from py_pdftools.gui import scrolling
+
+    monkeypatch.setattr(scrolling, "GLIDE", False)
+    window.set_continuous(False)
+    canvas, bar = window.canvas, window.canvas.verticalScrollBar()
+    canvas.set_zoom(3.0)
+    bar.setValue(0)
+    _turn(canvas, -120)
+    one = bar.value()
+    monkeypatch.setattr(scrolling, "WHEEL_SPEED", 2.0)
+    bar.setValue(0)
+    _turn(canvas, -120)
+    assert one > 0 and abs(bar.value() - 2 * one) <= 1
+    page = window.page
+    bar.setValue(bar.maximum())
+    _turn(canvas, -120)
+    assert window.page == page + 1
+
+
+def test_the_page_of_scrolling_in_the_settings(window, tmp_path, monkeypatch):
+    """Settings > Scrolling holds the wheel, the touchpad and the overlap; OK puts them in effect and keeps them.
+    Someone who had turned off the old box for zooming and the wheel keeps the wheel without a glide."""
+    from py_pdftools.core import config
+    from py_pdftools.gui import performance, scrolling
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    monkeypatch.setenv("PY_PDFTOOLS_CONFIG", str(tmp_path / "config.toml"))
+    config.set("smooth", False)
+    assert performance.settings()["smooth_wheel"] is False
+    config.set("smooth", True)
+    d = SettingsDialog(window.prefs, window)
+    names = [d.pages_tabs.tabText(i).replace("&", "") for i in range(d.pages_tabs.count())]
+    assert names[names.index("Documents") + 1] == "Scrolling"
+    page = d.pages_tabs.widget(names.index("Scrolling"))
+    for w in (d.wheel_speed, d.wheel_accel, d.smooth_wheel, d.glide_ms, d.touchpad_speed, d.touchpad_inertia,
+              d.overlap):
+        assert page.isAncestorOf(w)
+    d.wheel_speed.setValue(250)
+    d.wheel_accel.setCurrentIndex(d.wheel_accel.findData("some"))
+    d.smooth_wheel.setChecked(False)
+    assert not d.glide_ms.isEnabled()
+    d.touchpad_inertia.setChecked(True)
+    d.overlap.setValue(25)
+    assert d.apply()
+    assert (scrolling.WHEEL_SPEED, scrolling.ACCELERATION, scrolling.GLIDE, scrolling.INERTIA) == (2.5, 2.0, False, True)
+    assert scrolling.SMOOTH  # (the zoom still animated)
+    assert (config.get("wheel_speed"), config.get("wheel_accel"), config.get("smooth_wheel"),
+            config.get("touchpad_inertia"), config.get("overlap")) == (250, "some", False, True, 25)
+    # (back as at first: Reset this page)
+    assert d.reset_page(names.index("Scrolling"), ask=False)
+    assert (d.wheel_speed.value(), d.wheel_accel.currentData(), d.smooth_wheel.isChecked(),
+            d.touchpad_inertia.isChecked(), d.overlap.value()) == (100, "off", True, False, 10)
+    d.deleteLater()
 
 
 def test_hiding_the_gaps_between_pages(window):
@@ -1255,7 +1399,7 @@ def test_down_a_screen(window, monkeypatch):
     from py_pdftools.core import config
     from py_pdftools.gui import scrolling
 
-    monkeypatch.setattr(scrolling, "SMOOTH", False)
+    monkeypatch.setattr(scrolling, "GLIDE", False)
     c, bar = window.canvas, window.canvas.verticalScrollBar()
     window.canvas.set_zoom(2.0)
     QApplication.processEvents()

@@ -81,7 +81,7 @@ def test_the_help_of_each_page(window, monkeypatch):
     assert all(f'id="{s}"' in spanish for s in d.HELP_SECTIONS)
     opened = []
     monkeypatch.setattr(QDesktopServices, "openUrl", staticmethod(lambda url: opened.append(url) or True))
-    d.pages_tabs.setCurrentIndex(4)
+    d.pages_tabs.setCurrentIndex(d.HELP_SECTIONS.index("ocr"))
     d.help_button.click()
     assert opened and opened[0].fragment() == "ocr"
     interface.use("es")

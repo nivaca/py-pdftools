@@ -1087,7 +1087,8 @@ These ways of reading and moving work in every mode.
 
 \index{moving through pages}\index{page labels}%
 The pages are shown one under the other, and scroll with the wheel of the
-mouse, the scroll bar or the keys. \key{PgUp} and \key{PgDown} go to the
+mouse, the touchpad, the scroll bar or the keys; how far the wheel and the
+touchpad go, and how they move, is set in \menu{Settings\then Scrolling}. \key{PgUp} and \key{PgDown} go to the
 previous and next page, and so do \key{Left} and \key{Right} in the view
 of the pages, while the pages fit across it (zoomed in wider, they scroll
 sideways; with annotations selected, they move them); \key{Ctrl+Home} and \key{Ctrl+End} to the first and
@@ -1095,7 +1096,7 @@ the last. \key{Shift+PgDown} and \key{Shift+PgUp} (\menu{View\then Go to\then
 Down a screen}, \menu{Up a screen}) scroll the height of the window instead,
 less a part that stays in sight, so that the last lines read are still
 there: 10~\% of it at first, from none to half in \menu{Settings\then
-Documents\then Overlap when scrolling a screen}. Shown one page at a time,
+Scrolling\then Overlap when scrolling a screen}. Shown one page at a time,
 past the end of a page they go on to the next. With \menu{Settings\then
 Documents\then Keep the place on the page when turning pages}, Next page and
 Previous page show the new page at the same height and side as the one
@@ -3217,6 +3218,39 @@ section~\ref{sec:files-kept}).
   folder of the document.
 \end{description}
 
+\subsection{Scrolling}
+
+\shot{settings_scrolling_en}{0.6}{Settings, Scrolling.}
+
+\index{scrolling}\index{mouse wheel}\index{touchpad}\index{settings!scrolling}%
+How the pages move with the mouse wheel, the touchpad and the keyboard.
+Each change takes effect with OK or Apply, so it can be tried at once on
+the document open.
+
+\begin{description}
+\item[Speed of the wheel] how far a notch of the mouse wheel scrolls, in
+  per cent of the desktop's usual distance (three lines of the scroll bar),
+  from 10~\% to 1000~\% (100~\% at first); one page at a time too.
+\item[Speed up when turned fast] when the wheel turns fast, each notch
+  goes a little farther than the one before, up to twice as far
+  (\emph{Some}) or four times as far (\emph{More}), so that a long
+  document is crossed quickly; turned slowly, or the other way, it goes as
+  far as ever. Off at first.
+\item[Glide instead of jumping] a notch of the wheel, and Down a screen,
+  scroll in a short animation; without it, at once, as far (on at first).
+\item[Length of the glide] how long a notch of the wheel glides (140~ms at
+  first): longer is smoother, shorter is quicker.
+\item[Speed of the touchpad] how far a touchpad scrolls, in per cent of the
+  fingers' movement (100~\%: the page follows them exactly).
+\item[Keep going after the fingers leave it (inertia)] a quick stroke on
+  the touchpad goes on scrolling once the fingers are lifted, and slows
+  down by itself, as on a phone; touching the touchpad again, or turning
+  the wheel, stops it. Off at first.
+\item[Overlap when scrolling a screen] how much of the window Down a
+  screen and Up a screen (\key{Shift+PgDown}, \key{Shift+PgUp}) keep in
+  sight, from none to half (10~\% at first).
+\end{description}
+
 \subsection{Annotations}
 
 \index{annotations!in a separate file}\index{settings!annotations}%
@@ -3352,18 +3386,10 @@ the three has a button to bring back the usual ones.
   hairlines of tables, drawings and maps, thinner than a pixel, are drawn
   a pixel wide, so that they don't vanish when the page is zoomed out (on
   at first; the file doesn't change).
-\item[Animate zooming and scrolling with the wheel] the zoom grows or
-  shrinks in a few frames instead of jumping, and the sharp picture of the
-  pages comes when it stops; a turn of the wheel glides as far as it
-  scrolled at once (a touchpad needs no animation: it scrolls exactly as
-  far as the fingers move). On at first; smoother still with the graphics card.
-\item[Speed of the wheel] how far a turn of the mouse wheel scrolls, in
-  per cent of the desktop's usual distance (100 \% at first); with the
-  animation off too.
-\item[Speed of the touchpad] how far a touchpad scrolls, in per cent of
-  the fingers' movement (100 \%: it follows them exactly).
-\item[Glide of the wheel] how long a turn of the wheel glides when it is
-  animated (140 ms at first): longer is smoother, shorter is quicker.
+\item[Animate zooming] the zoom grows or shrinks in a few frames instead
+  of jumping, and the sharp picture of the pages comes when it stops. On at
+  first; smoother still with the graphics card. The wheel's glide, and its
+  speed, are in \menu{Scrolling}.
 \item[Draw the pages with the graphics card (OpenGL)] scrolling and
   zooming are smoother: the pictures of the pages are moved and scaled by
   the graphics card instead of the processor. Turning PDF pages into

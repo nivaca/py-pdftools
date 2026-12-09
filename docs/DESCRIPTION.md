@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and seventy-eight stages.
+I explain how it was made, in a hundred and seventy-nine stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5148,10 +5148,43 @@ New tests check the folders it chooses, the links, the menu entry, the
 application for macOS (without `iconutil`) and what the uninstallation
 leaves.
 
+179. A page of the settings for scrolling
+-----------------------------------------
+
+I found the wheel a bit slow, and the settings that could change it were
+hard to find: the speed of the wheel and of the touchpad, and the length of
+the wheel's glide, were in Settings > Performance, and the overlap of Down a
+screen in Documents. They now have a page of their own, Scrolling, after
+Documents, in three parts: the mouse wheel, the touchpad and the keyboard.
+The zoom's animation stays in Performance as Animate zooming; until then
+one box animated the zoom and the wheel together, and whoever had turned it
+off keeps the wheel without a glide, since the new box takes its value from
+the old one while it has none of its own.
+
+Two settings are new. The first speeds up the wheel when it turns fast:
+each notch that comes less than 120 ms after the one before, in the same
+direction, goes a little farther, up to twice or four times as far after
+six of them; a pause, or a turn the other way, brings it back to the usual
+step. It grows slowly so that a single quick notch does not jump. The
+second gives the touchpad inertia. The desktop only says when the fingers
+leave the touchpad (the end of the scroll); what they did just before is
+the movement of the last 80 ms, kept as it comes, and from it comes their
+speed. Faster than a quarter of a pixel each millisecond, the pages go on
+at that speed and slow down by themselves, losing two thirds of it in about
+a third of a second, as on a phone; fingers down again, a turn of the
+wheel or any jump of the program stops them, and so does the end of the
+document.
+
+I also found that with one page at a time the wheel did not use the speed
+of the settings at all: inside the page it was left to Qt. It now goes
+through the same code as the continuous view, and only past the end of the
+page does it turn to the next one. The help of the settings, which never
+had the speeds of the wheel and the touchpad, describes the whole page now.
+
 Testing
 -------
 
-The program has 1,423 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,427 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

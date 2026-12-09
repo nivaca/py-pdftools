@@ -457,6 +457,13 @@ los gráficos se suavizan (antialiasing) y si las páginas se dibujan con la
 tarjeta gráfica (OpenGL, desactivado al principio, desde el próximo
 inicio), lo que hace más suaves el desplazamiento y el zoom.
 
+Configuración > Desplazamiento fija cuánto avanza cada muesca de la rueda
+del ratón (de 10 % a 1000 % de la distancia habitual del escritorio), si
+llega más lejos cuando la rueda gira deprisa (hasta el doble o el
+cuádruple), si se desliza y cuánto dura, cuánto avanza el panel táctil, si
+las páginas siguen al levantar los dedos del panel (inercia, desactivada al
+principio) y el solapamiento de Bajar una pantalla.
+
 Moverse por un documento funciona en todos los modos; las miniaturas se
 muestran u ocultan con F7, y un marco sobre una miniatura muestra la parte
 de su página a la vista, con mucho zoom. Buscar > Buscar mientras se escribe (Ctrl+F o /)
@@ -488,7 +495,7 @@ marcador), aparece a su lado una imagen de adonde va (una nota, una figura,
 una referencia); Alt+Izquierda y Alt+Derecha van y vuelven por los lugares
 visitados. Mayús+AvPág y Mayús+RePág (Ver > Ir a > Bajar una pantalla,
 Subir una pantalla) desplazan la altura de la ventana dejando a la vista
-sus últimas líneas (al principio el 10 %: Configuración > Documentos >
+sus últimas líneas (al principio el 10 %: Configuración > Desplazamiento >
 Solapamiento al pasar una pantalla), y Ctrl+J y Ctrl+K van a medio
 camino adelante y atrás, partiendo en dos lo que queda cada vez, para dar
 con una página. Ctrl+M marca el lugar visible (uno en cada documento, que se

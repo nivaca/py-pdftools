@@ -6,6 +6,15 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Configuración > Desplazamiento, una página nueva: la velocidad de la rueda
+  del ratón, su deslizamiento y cuánto dura, y la velocidad del panel táctil
+  (hasta ahora en Rendimiento), con el solapamiento de Bajar una pantalla
+  (hasta ahora en Documentos). Nuevo allí: la rueda puede acelerar cuando
+  gira deprisa (hasta el doble o el cuádruple), y el panel táctil puede
+  seguir al levantar los dedos, frenando solo (inercia). Con una página a la
+  vez, la rueda avanza ahora también a la velocidad elegida. Rendimiento
+  conserva Animar el zoom.
+
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de
   quien etiqueta, para que GitHub la muestre como verificada; los commits

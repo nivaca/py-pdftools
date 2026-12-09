@@ -13455,14 +13455,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>En uso</tr>
   </text>
   <text>
-    <en>Animate zooming and scrolling with the wheel</en>
-    <tr>Animar el zoom y el desplazamiento con la rueda</tr>
-  </text>
-  <text>
-    <en>The zoom grows or shrinks in a few steps, and the wheel glides, instead of jumping; smoother still with the graphics card</en>
-    <tr>El zoom crece o se reduce en unos pocos pasos, y la rueda se desliza, en lugar de saltar; más suave aún con la tarjeta gráfica</tr>
-  </text>
-  <text>
     <en>Check for updates…</en>
     <tr>Buscar actualizaciones…</tr>
   </text>
@@ -19079,20 +19071,12 @@ Should the saved PDF also contain the annotations?</en>
     <tr>El modo en uso</tr>
   </text>
   <text>
-    <en>Glide of the wheel:</en>
-    <tr>Deslizamiento de la rueda:</tr>
-  </text>
-  <text>
     <en>How far a touchpad scrolls: 100 % follows the fingers exactly</en>
     <tr>Cuánto desplaza el panel táctil: 100 % sigue exactamente a los dedos</tr>
   </text>
   <text>
     <en>How far a turn of the mouse wheel scrolls: 100 % is the desktop's usual distance</en>
     <tr>Cuánto desplaza un giro de la rueda del ratón: 100 % es la distancia habitual del escritorio</tr>
-  </text>
-  <text>
-    <en>How long a turn of the wheel glides, when it is animated: longer is smoother, shorter is quicker</en>
-    <tr>Cuánto dura el deslizamiento de un giro de la rueda, cuando está animado: más largo es más suave, más corto es más rápido</tr>
   </text>
   <text>
     <en>Speed of the touchpad:</en>
@@ -19641,5 +19625,73 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>{count} areas redacted</en>
     <tr>{count} zonas censuradas</tr>
+  </text>
+  <text>
+    <en>A quick stroke goes on scrolling, slowing down by itself; a touch of the touchpad, or the wheel, stops it</en>
+    <tr>Un trazo rápido sigue desplazando y frena solo; tocar el panel táctil, o la rueda, lo detiene</tr>
+  </text>
+  <text>
+    <en>A turn of the wheel, and Down a screen, scroll in a short animation; without it, at once</en>
+    <tr>Un giro de la rueda, y Bajar una pantalla, se desplazan en una animación breve; sin ella, de una vez</tr>
+  </text>
+  <text>
+    <en>Animate zooming</en>
+    <tr>Animar el zoom</tr>
+  </text>
+  <text>
+    <en>Glide instead of jumping</en>
+    <tr>Deslizarse en lugar de saltar</tr>
+  </text>
+  <text>
+    <en>How long a turn of the wheel glides: longer is smoother, shorter is quicker</en>
+    <tr>Cuánto dura el deslizamiento de un giro de la rueda: más largo es más suave; más corto, más rápido</tr>
+  </text>
+  <text>
+    <en>Keep going after the fingers leave it (inertia)</en>
+    <tr>Seguir al levantar los dedos (inercia)</tr>
+  </text>
+  <text>
+    <en>Keyboard</en>
+    <tr>Teclado</tr>
+  </text>
+  <text>
+    <en>Length of the glide:</en>
+    <tr>Duración del deslizamiento:</tr>
+  </text>
+  <text>
+    <en>More (up to four times as far)</en>
+    <tr>Más (hasta el cuádruple)</tr>
+  </text>
+  <text>
+    <en>Mouse wheel</en>
+    <tr>Rueda del ratón</tr>
+  </text>
+  <text>
+    <en>Off</en>
+    <tr>No</tr>
+  </text>
+  <text>
+    <en>Scrolling</en>
+    <tr>Desplazamiento</tr>
+  </text>
+  <text>
+    <en>Some (up to twice as far)</en>
+    <tr>Algo (hasta el doble)</tr>
+  </text>
+  <text>
+    <en>Speed up when turned fast:</en>
+    <tr>Acelerar al girar rápido:</tr>
+  </text>
+  <text>
+    <en>The zoom grows or shrinks in a few steps instead of jumping; smoother still with the graphics card. How the wheel scrolls is set in Scrolling.</en>
+    <tr>El zoom crece o se reduce en unos pocos pasos en lugar de saltar; más suave aún con la tarjeta gráfica. Cómo se desplaza la rueda se elige en Desplazamiento.</tr>
+  </text>
+  <text>
+    <en>Touchpad</en>
+    <tr>Panel táctil</tr>
+  </text>
+  <text>
+    <en>When the wheel is turned fast, each notch goes farther, so that a long document is crossed quickly; turned slowly, it goes as far as ever</en>
+    <tr>Cuando la rueda gira deprisa, cada muesca llega más lejos, y un documento largo se recorre pronto; girada despacio, avanza lo de siempre</tr>
   </text>
 </interface>

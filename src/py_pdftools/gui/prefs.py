@@ -1,7 +1,7 @@
 """The Settings dialog: General (the author of new annotations, the recovery copies, running in the background
 and starting with the session, tabs), Appearance (the colours and size of the interface, its language, the
 hints, the toolbars), Documents (how they open, their places, links, the recent ones, the file dialogs),
-Annotations (where they are kept, the pen), OCR (its languages and how the pages are read), the colours offered
+Scrolling (the mouse wheel, the touchpad, Down a screen), Annotations (where they are kept, the pen), OCR (its languages and how the pages are read), the colours offered
 in the menus with what each means, the keyboard shortcuts, the categories, and Performance. Each page can be
 reset to its defaults (Reset this page)."""
 
@@ -126,7 +126,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("Settings"))
         self.prefs = prefs
-        # Nueve pestañas (véase el texto del módulo). Nada se guarda hasta pulsar Aceptar.
+        # Diez pestañas (véase el texto del módulo). Nada se guarda hasta pulsar Aceptar.
         tabs = QTabWidget()
         self.pages_tabs = tabs  # (self.tabs is the box of the tabs of documents, of the page General)
 
@@ -237,6 +237,7 @@ class SettingsDialog(QDialog):
         tabs.addTab(_scrolled(general), tr("General"))
         tabs.addTab(_scrolled(self._appearance_tab(parent)), tr("Appearance"))
         tabs.addTab(_scrolled(self._documents_tab()), tr("Documents"))
+        tabs.addTab(_scrolled(self._scrolling_tab()), tr("Scrolling"))
         tabs.addTab(_scrolled(self._annotations_tab(parent)), tr("Annotations"))
         tabs.addTab(_scrolled(self._ocr_tab(prefs)), tr("OCR"))
 
@@ -363,10 +364,10 @@ class SettingsDialog(QDialog):
         self.thin_lines.setChecked(current.get("thin_lines", False))
         self.thin_lines.setToolTip(tr("The hairlines of tables, drawings and maps don't vanish when zoomed out; "
                                       "the file doesn't change"))
-        self.smooth = QCheckBox(tr("Animate zooming and scrolling with the wheel"))
+        self.smooth = QCheckBox(tr("Animate zooming"))
         self.smooth.setChecked(current.get("smooth", True))
-        self.smooth.setToolTip(tr("The zoom grows or shrinks in a few steps, and the wheel glides, instead of "
-                                  "jumping; smoother still with the graphics card"))
+        self.smooth.setToolTip(tr("The zoom grows or shrinks in a few steps instead of jumping; smoother still "
+                                  "with the graphics card. How the wheel scrolls is set in Scrolling."))
         self.gpu = QCheckBox(tr("Draw the pages with the graphics card (OpenGL)"))
         self.gpu.setChecked(bool(config.get("gpu")))
         self.gpu.setToolTip(tr("Smoother scrolling and zooming: the pictures of the pages are moved and scaled "
@@ -381,21 +382,6 @@ class SettingsDialog(QDialog):
         for box in (self.transparency, self.text_antialias, self.graphics_antialias, self.thin_lines, self.smooth, self.gpu,
                     self.thumb_cache):
             form.addRow("", box)
-        # El desplazamiento: cuánto lleva la rueda y el panel táctil, y cuánto dura el deslizamiento de la rueda
-        self.wheel_speed = QSpinBox(minimum=10, maximum=1000, singleStep=10, suffix=" %")
-        self.wheel_speed.setValue(int(current.get("wheel_speed", 100)))
-        self.wheel_speed.setToolTip(tr("How far a turn of the mouse wheel scrolls: 100 % is the desktop's usual "
-                                       "distance"))
-        self.touchpad_speed = QSpinBox(minimum=10, maximum=1000, singleStep=10, suffix=" %")
-        self.touchpad_speed.setValue(int(current.get("touchpad_speed", 100)))
-        self.touchpad_speed.setToolTip(tr("How far a touchpad scrolls: 100 % follows the fingers exactly"))
-        self.glide_ms = QSpinBox(minimum=30, maximum=1000, singleStep=10, suffix=" ms")
-        self.glide_ms.setValue(int(current.get("glide_ms", 140)))
-        self.glide_ms.setToolTip(tr("How long a turn of the wheel glides, when it is animated: longer is smoother, "
-                                    "shorter is quicker"))
-        form.addRow(tr("Speed of the wheel:"), self.wheel_speed)
-        form.addRow(tr("Speed of the touchpad:"), self.touchpad_speed)
-        form.addRow(tr("Glide of the wheel:"), self.glide_ms)
         # El motor que dibuja las páginas (core/backends.py): los que faltan aquí, desactivados, con lo que piden.
         from PySide6.QtGui import QStandardItemModel
 
@@ -612,7 +598,7 @@ class SettingsDialog(QDialog):
         self.reset_page(self.pages_tabs.currentIndex())
 
     # (the sections of the help, in the order of the pages: help/settings_LANG.html)
-    HELP_SECTIONS = ("general", "appearance", "documents", "annotations", "ocr", "colours", "shortcuts",
+    HELP_SECTIONS = ("general", "appearance", "documents", "scrolling", "annotations", "ocr", "colours", "shortcuts",
                      "categories", "performance", "programs")
 
     def help_url(self, index: int | None = None):
@@ -846,6 +832,67 @@ class SettingsDialog(QDialog):
         form.addRow(tr("My words:"), self.ocr_words)
         return page
 
+    def _scrolling_tab(self) -> QWidget:
+        """How the pages scroll: with the mouse wheel, with the touchpad, a screen at a time."""
+        from . import appearance, performance
+        from .scrolling import MAX_OVERLAP
+
+        current = performance.settings()
+        page = QWidget()
+        form = QFormLayout(page)
+        # La rueda del ratón: cuánto lleva cada muesca, si se desliza y cuánto, si acelera
+        wheel = QLabel(tr("Mouse wheel"))
+        wheel.setStyleSheet("font-weight: bold;")
+        form.addRow(wheel)
+        self.wheel_speed = QSpinBox(minimum=10, maximum=1000, singleStep=10, suffix=" %")
+        self.wheel_speed.setValue(int(current.get("wheel_speed", 100)))
+        self.wheel_speed.setToolTip(tr("How far a turn of the mouse wheel scrolls: 100 % is the desktop's usual "
+                                       "distance"))
+        form.addRow(tr("Speed of the wheel:"), self.wheel_speed)
+        self.wheel_accel = QComboBox()
+        for key, name in (("off", N_("Off")), ("some", N_("Some (up to twice as far)")),
+                          ("more", N_("More (up to four times as far)"))):
+            self.wheel_accel.addItem(tr(name), key)
+        self.wheel_accel.setCurrentIndex(max(0, self.wheel_accel.findData(current.get("wheel_accel", "off"))))
+        self.wheel_accel.setToolTip(tr("When the wheel is turned fast, each notch goes farther, so that a long "
+                                       "document is crossed quickly; turned slowly, it goes as far as ever"))
+        form.addRow(tr("Speed up when turned fast:"), self.wheel_accel)
+        self.smooth_wheel = QCheckBox(tr("Glide instead of jumping"))
+        self.smooth_wheel.setChecked(current.get("smooth_wheel", True))
+        self.smooth_wheel.setToolTip(tr("A turn of the wheel, and Down a screen, scroll in a short animation; "
+                                        "without it, at once"))
+        form.addRow("", self.smooth_wheel)
+        self.glide_ms = QSpinBox(minimum=30, maximum=1000, singleStep=10, suffix=" ms")
+        self.glide_ms.setValue(int(current.get("glide_ms", 140)))
+        self.glide_ms.setToolTip(tr("How long a turn of the wheel glides: longer is smoother, shorter is quicker"))
+        form.addRow(tr("Length of the glide:"), self.glide_ms)
+        # (sin deslizamiento, su duración no cuenta)
+        self.glide_ms.setEnabled(self.smooth_wheel.isChecked())
+        self.smooth_wheel.toggled.connect(self.glide_ms.setEnabled)
+        # El panel táctil: su velocidad y su inercia
+        pad = QLabel(tr("Touchpad"))
+        pad.setStyleSheet("font-weight: bold;")
+        form.addRow(pad)
+        self.touchpad_speed = QSpinBox(minimum=10, maximum=1000, singleStep=10, suffix=" %")
+        self.touchpad_speed.setValue(int(current.get("touchpad_speed", 100)))
+        self.touchpad_speed.setToolTip(tr("How far a touchpad scrolls: 100 % follows the fingers exactly"))
+        form.addRow(tr("Speed of the touchpad:"), self.touchpad_speed)
+        self.touchpad_inertia = QCheckBox(tr("Keep going after the fingers leave it (inertia)"))
+        self.touchpad_inertia.setChecked(current.get("touchpad_inertia", False))
+        self.touchpad_inertia.setToolTip(tr("A quick stroke goes on scrolling, slowing down by itself; a touch "
+                                            "of the touchpad, or the wheel, stops it"))
+        form.addRow("", self.touchpad_inertia)
+        # La tecla: lo que Bajar una pantalla deja a la vista de lo que se veía
+        keys = QLabel(tr("Keyboard"))
+        keys.setStyleSheet("font-weight: bold;")
+        form.addRow(keys)
+        self.overlap = QSpinBox(minimum=0, maximum=MAX_OVERLAP, suffix=" %")
+        self.overlap.setValue(int(appearance.value("overlap") or 0))
+        self.overlap.setToolTip(tr("How much of the window Down a screen and Up a screen (Shift+Page Down, "
+                                   "Shift+Page Up) keep in sight, so that the last lines read are still there"))
+        form.addRow(tr("Overlap when scrolling a screen:"), self.overlap)
+        return page
+
     def _documents_tab(self) -> QWidget:
         """How documents open, what is remembered of them, links, the recent files, the file dialogs."""
         from . import appearance
@@ -865,14 +912,6 @@ class SettingsDialog(QDialog):
                                   "side, with their margins trimmed or the view turned"))
         self.places.setChecked(bool(appearance.value("places")))
         form.addRow("", self.places)
-        from .scrolling import MAX_OVERLAP
-
-        # (lo que Bajar una pantalla deja a la vista de lo que se veía)
-        self.overlap = QSpinBox(minimum=0, maximum=MAX_OVERLAP, suffix=" %")
-        self.overlap.setValue(int(appearance.value("overlap") or 0))
-        self.overlap.setToolTip(tr("How much of the window Down a screen and Up a screen (Shift+Page Down, "
-                                   "Shift+Page Up) keep in sight, so that the last lines read are still there"))
-        form.addRow(tr("Overlap when scrolling a screen:"), self.overlap)
         # (la página siguiente a la misma altura, como en SumatraPDF: leer zoom en mano la parte baja de cada escaneo)
         self.keep_offset = QCheckBox(tr("Keep the place on the page when turning pages"))
         self.keep_offset.setToolTip(tr("Next page and Previous page show the new page at the same height and side "
@@ -1380,12 +1419,15 @@ class SettingsDialog(QDialog):
                   "graphics_antialias": self.graphics_antialias.isChecked(), "thin_lines": self.thin_lines.isChecked(),
                   "smooth": self.smooth.isChecked(),
                   "thumb_cache": self.thumb_cache.isChecked(), "wheel_speed": self.wheel_speed.value(),
-                  "touchpad_speed": self.touchpad_speed.value(), "glide_ms": self.glide_ms.value()}
+                  "touchpad_speed": self.touchpad_speed.value(), "glide_ms": self.glide_ms.value(),
+                  "smooth_wheel": self.smooth_wheel.isChecked(), "wheel_accel": self.wheel_accel.currentData(),
+                  "touchpad_inertia": self.touchpad_inertia.isChecked()}
         before = performance.settings()
         # (de esta vez: lo que la ventana debe dibujar de nuevo; guardar las miniaturas en el disco no cambia nada
         # de lo dibujado)
         # (ni el desplazamiento: no cambia lo dibujado)
-        quiet = ("thumb_cache", "wheel_speed", "touchpad_speed", "glide_ms")
+        quiet = ("thumb_cache", "wheel_speed", "touchpad_speed", "glide_ms", "smooth_wheel", "wheel_accel",
+                 "touchpad_inertia")
         self.performance_changed = {k: v for k, v in values.items() if k not in quiet} != \
             {k: v for k, v in before.items() if k not in quiet}
         if values != before:

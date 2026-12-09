@@ -33,7 +33,7 @@ code { font: .92em ui-monospace, monospace; }
 of the page shown back as they were at first; <b>Settings &gt; Reset to defaults…</b> does it for every page.
 The settings are kept in the file <code>config.toml</code>, whose place the page General shows.</p>
 <nav>
-<a href="#general">General</a> <a href="#appearance">Appearance</a> <a href="#documents">Documents</a>
+<a href="#general">General</a> <a href="#appearance">Appearance</a> <a href="#documents">Documents</a> <a href="#scrolling">Scrolling</a>
 <a href="#annotations">Annotations</a> <a href="#ocr">OCR</a> <a href="#colours">Colours</a>
 <a href="#shortcuts">Shortcuts</a> <a href="#categories">Categories</a> <a href="#performance">Performance</a>
 </nav>
@@ -130,10 +130,6 @@ class="usual">At first: As the document asks.</span></dd>
 <dd>Each document opens again at the page and zoom where it was left, with its pages laid out as they were:
 one under another or one at a time, two side by side, the margins trimmed, the view turned. <span
 class="usual">At first: on.</span></dd>
-<dt>Overlap when scrolling a screen</dt>
-<dd>How much of the window <b>Down a screen</b> and <b>Up a screen</b> (<kbd>Shift+Page Down</kbd>,
-<kbd>Shift+Page Up</kbd>) keep in sight, so that the last lines read are still there; from none to half.
-<span class="usual">At first: 10&nbsp;%.</span></dd>
 <dt>Keep the place on the page when turning pages</dt>
 <dd><b>Next page</b> and <b>Previous page</b> show the new page at the same height and side as the one left,
 instead of its top: for reading zoomed in, the lower half of each scanned page, say. <span class="usual">At
@@ -189,6 +185,36 @@ that could not be scanned (no ClamAV, or no database yet) is kept in the Downloa
 class="usual">At first: The last folder used.</span></dd>
 </dl>
 
+<h2 id="scrolling">Scrolling</h2>
+<p>How the pages move with the mouse wheel, the touchpad and the keyboard. Each change takes effect with OK or
+Apply, so it can be tried at once on the document open.</p>
+<dl>
+<dt>Speed of the wheel</dt>
+<dd>How far a notch of the mouse wheel scrolls, in per cent of the desktop's usual distance (three lines of
+the scroll bar), from 10&nbsp;% to 1000&nbsp;%. It counts with one page at a time too. <span class="usual">At
+first: 100&nbsp;%.</span></dd>
+<dt>Speed up when turned fast</dt>
+<dd>When the wheel turns fast, each notch goes a little farther than the one before, up to twice as far
+(<b>Some</b>) or four times as far (<b>More</b>), so that a long document is crossed quickly; turned slowly, or
+the other way, it goes as far as ever. <span class="usual">At first: Off.</span></dd>
+<dt>Glide instead of jumping</dt>
+<dd>A notch of the wheel, and <b>Down a screen</b>, scroll in a short animation; without it, at once, as far.
+<span class="usual">At first: on.</span></dd>
+<dt>Length of the glide</dt>
+<dd>How long a notch of the wheel glides: longer is smoother, shorter is quicker. <span class="usual">At first:
+140&nbsp;ms.</span></dd>
+<dt>Speed of the touchpad</dt>
+<dd>How far a touchpad scrolls, in per cent of the fingers' movement: at 100&nbsp;% the page follows them
+exactly. <span class="usual">At first: 100&nbsp;%.</span></dd>
+<dt>Keep going after the fingers leave it (inertia)</dt>
+<dd>A quick stroke on the touchpad goes on scrolling once the fingers are lifted, and slows down by itself, as
+on a phone; touching the touchpad again, or turning the wheel, stops it. <span class="usual">At first:
+off.</span></dd>
+<dt>Overlap when scrolling a screen</dt>
+<dd>How much of the window <b>Down a screen</b> and <b>Up a screen</b> (<kbd>Shift+Page Down</kbd>,
+<kbd>Shift+Page Up</kbd>) keep in sight, so that the last lines read are still there; from none to half.
+<span class="usual">At first: 10&nbsp;%.</span></dd>
+</dl>
 <h2 id="annotations">Annotations</h2>
 <dl>
 <dt>Save the annotations of this document in a separate file</dt>
@@ -307,9 +333,9 @@ class="usual">At first: on.</span></dd>
 <dt>Show thin lines at least one pixel wide</dt>
 <dd>The hairlines of tables, drawings and maps don't vanish when the page is zoomed out; the file doesn't
 change. <span class="usual">At first: off.</span></dd>
-<dt>Animate zooming and scrolling with the wheel</dt>
-<dd>The zoom grows or shrinks in a few steps, and the wheel glides, instead of jumping. <span
-class="usual">At first: on.</span></dd>
+<dt>Animate zooming</dt>
+<dd>The zoom grows or shrinks in a few steps instead of jumping. How the wheel scrolls is set in
+<b>Scrolling</b>. <span class="usual">At first: on.</span></dd>
 <dt>Draw the pages with the graphics card (OpenGL)</dt>
 <dd>Smoother scrolling and zooming: the pictures of the pages are moved and scaled by the graphics card. It
 changes the next time py-pdftools starts; if the pages then show black or flicker, turn it off again. <span

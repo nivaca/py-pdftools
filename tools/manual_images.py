@@ -413,15 +413,12 @@ def shoot(lang: str, out: Path, work: Path):
 
     s = SettingsDialog(w.prefs, w)
     tabs = s.findChild(QTabWidget)
-    for i, name in enumerate(("settings_general", "settings_appearance", "settings_documents",
-                              "settings_annotations", "settings_ocr")):
-        tabs.setCurrentIndex(i)
+    # (cada página por su sección de la ayuda, no por su lugar: una página nueva no las corre)
+    for section in ("general", "appearance", "documents", "scrolling", "annotations", "ocr", "performance"):
+        tabs.setCurrentIndex(s.HELP_SECTIONS.index(section))
         s.show()
         settle(app, 0.4)
-        save(s, name)
-    tabs.setCurrentIndex(tabs.count() - 1)
-    settle(app, 0.3)
-    save(s, "settings_performance")
+        save(s, f"settings_{section}")
     s.close()
     from py_pdftools.gui.toolbars import ToolbarsDialog
 

@@ -6,6 +6,14 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Settings > Scrolling, a new page: the speed of the mouse wheel, its glide
+  and how long it lasts, and the speed of the touchpad (until now in
+  Performance), with the overlap of Down a screen (until now in Documents).
+  New there: the wheel can speed up when it turns fast (up to twice or four
+  times as far), and the touchpad can keep going after the fingers leave it,
+  slowing down by itself (inertia). One page at a time, the wheel now goes at
+  the speed chosen too. Performance keeps Animate zooming.
+
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the
   tagger's, so that GitHub shows the tag as verified; the commits keep

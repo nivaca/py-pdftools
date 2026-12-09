@@ -1843,16 +1843,21 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             if event.angleDelta().y():
                 self.zoom_smoothly(1.15 if event.angleDelta().y() > 0 else 1 / 1.15, event.position())
             event.accept()
-        elif not self.continuous and self.doc is not None:  # (one page at a time: past its end, the next)
+        elif self.touchpad_lifted(event):  # (the fingers left the touchpad: the glide after them, if on)
+            event.accept()
+        elif not self.continuous and self.doc is not None and event.angleDelta().y():  # (one page at a time)
             bar = self.verticalScrollBar()
             down = event.angleDelta().y() < 0
-            # (a pair at a time, with two pages side by side)
+            # (past its end, the next; a pair at a time, with two pages side by side)
             if down and bar.value() >= bar.maximum() and self.neighbour(self.page, 1) != self.row_of(self.page)[0]:
+                self.stop_animations()
                 self.go_to(self.neighbour(self.page, 1))
             elif not down and bar.value() <= bar.minimum() and self.row_of(self.page)[0] > 0:
+                self.stop_animations()
                 self.go_to(self.neighbour(self.page, -1))
                 bar.setValue(bar.maximum())
-            else:
+            # Dentro de la página, a la velocidad de Configuración > Desplazamiento, como con las páginas seguidas
+            elif not (self.scroll_by_pixels(event) or self.scroll_smoothly(event)):
                 super().wheelEvent(event)
         elif self.scroll_by_pixels(event):  # (a touchpad: as far as the fingers moved)
             event.accept()

@@ -43,7 +43,9 @@ def settings() -> dict:
     """The settings of performance in the configuration file, with their usual values."""
     out = {"memory": "normal", "transparency": True, "text_antialias": True, "graphics_antialias": True,
            "smooth": True, "thumb_cache": False, "thin_lines": False,
-           "wheel_speed": 100, "touchpad_speed": 100, "glide_ms": 140}
+           "wheel_speed": 100, "touchpad_speed": 100, "glide_ms": 140,
+           # (Settings > Scrolling: the wheel glides, speeds up when turned fast; the touchpad's inertia)
+           "smooth_wheel": True, "wheel_accel": "off", "touchpad_inertia": False}
     for key in out:
         try:
             value = config.get(key)
@@ -53,6 +55,16 @@ def settings() -> dict:
             out[key] = value
     if out["memory"] not in LIMITS:
         out["memory"] = "normal"
+    from . import scrolling
+
+    if out["wheel_accel"] not in scrolling.ACCELERATIONS:
+        out["wheel_accel"] = "off"
+    # Antes, «Animar el zoom y la rueda» era una sola casilla: quien la apagó sigue sin deslizamiento
+    try:
+        if "smooth_wheel" not in config.read().get("parameters", {}):
+            out["smooth_wheel"] = out["smooth"]
+    except config.ConfigError:
+        pass
     return out
 
 
@@ -99,6 +111,10 @@ def apply(values: dict | None = None) -> dict:
     scrolling.WHEEL_SPEED = max(10, min(int(values.get("wheel_speed", 100)), 1000)) / 100
     scrolling.TOUCHPAD_SPEED = max(10, min(int(values.get("touchpad_speed", 100)), 1000)) / 100
     scrolling.SCROLL_MS = max(30, min(int(values.get("glide_ms", 140)), 1000))
+    # (Configuración > Desplazamiento: el deslizamiento de la rueda, su aceleración, la inercia del panel táctil)
+    scrolling.GLIDE = bool(values.get("smooth_wheel", values.get("smooth", True)))
+    scrolling.ACCELERATION = scrolling.ACCELERATIONS.get(values.get("wheel_accel", "off"), 1.0)
+    scrolling.INERTIA = bool(values.get("touchpad_inertia", False))
     window.DISK_THUMBS = bool(values.get("thumb_cache", False))
     if not window.DISK_THUMBS:
         from ..core import thumbcache

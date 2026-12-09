@@ -34,7 +34,7 @@ página visible a como eran al principio; <b>Configuración &gt; Restablecer los
 todas las páginas. Los ajustes se guardan en el archivo <code>config.toml</code>, cuyo lugar indica la página
 General.</p>
 <nav>
-<a href="#general">General</a> <a href="#appearance">Aspecto</a> <a href="#documents">Documentos</a>
+<a href="#general">General</a> <a href="#appearance">Aspecto</a> <a href="#documents">Documentos</a> <a href="#scrolling">Desplazamiento</a>
 <a href="#annotations">Anotaciones</a> <a href="#ocr">OCR</a> <a href="#colours">Colores</a>
 <a href="#shortcuts">Atajos</a> <a href="#categories">Categorías</a> <a href="#performance">Rendimiento</a>
 </nav>
@@ -137,10 +137,6 @@ class="usual">Al principio: Lo que pide el documento.</span></dd>
 <dd>Cada documento se abre de nuevo en la página y con el zoom en que se dejó, y con sus páginas dispuestas como
 estaban: una debajo de otra o una a la vez, dos lado a lado, los márgenes recortados, la vista girada. <span
 class="usual">Al principio: activado.</span></dd>
-<dt>Solapamiento al pasar una pantalla</dt>
-<dd>Cuánto de la ventana dejan a la vista <b>Bajar una pantalla</b> y <b>Subir una pantalla</b>
-(<kbd>Mayús+AvPág</kbd>, <kbd>Mayús+RePág</kbd>), para que las últimas líneas leídas sigan ahí; de nada a la
-mitad. <span class="usual">Al principio: 10&nbsp;%.</span></dd>
 <dt>Mantener el lugar en la página al pasar de página</dt>
 <dd><b>Página siguiente</b> y <b>Página anterior</b> muestran la nueva página a la misma altura y del mismo lado
 que la que se deja, en lugar de desde arriba: para leer con zoom, por ejemplo, la mitad baja de cada página
@@ -197,6 +193,36 @@ uno que no se pudo examinar (sin ClamAV, o aún sin su base) se guarda en la car
 <span class="usual">Al principio: La última carpeta usada.</span></dd>
 </dl>
 
+<h2 id="scrolling">Desplazamiento</h2>
+<p>Cómo se mueven las páginas con la rueda del ratón, el panel táctil y el teclado. Cada cambio rige al pulsar
+Aceptar o Aplicar, así que se puede probar enseguida en el documento abierto.</p>
+<dl>
+<dt>Velocidad de la rueda</dt>
+<dd>Cuánto avanza cada muesca de la rueda del ratón, en por ciento de la distancia habitual del escritorio (tres
+líneas de la barra), de 10&nbsp;% a 1000&nbsp;%. Vale también con una página a la vez. <span
+class="usual">Al principio: 100&nbsp;%.</span></dd>
+<dt>Acelerar al girar rápido</dt>
+<dd>Cuando la rueda gira deprisa, cada muesca llega un poco más lejos que la anterior, hasta el doble
+(<b>Algo</b>) o el cuádruple (<b>Más</b>), y un documento largo se recorre pronto; girada despacio, o hacia el
+otro lado, avanza lo de siempre. <span class="usual">Al principio: No.</span></dd>
+<dt>Deslizarse en lugar de saltar</dt>
+<dd>Una muesca de la rueda, y <b>Bajar una pantalla</b>, se desplazan en una animación breve; sin ella, de una
+vez, lo mismo. <span class="usual">Al principio: activado.</span></dd>
+<dt>Duración del deslizamiento</dt>
+<dd>Cuánto dura el deslizamiento de una muesca: más largo es más suave; más corto, más rápido. <span
+class="usual">Al principio: 140&nbsp;ms.</span></dd>
+<dt>Velocidad del panel táctil</dt>
+<dd>Cuánto se desplaza con el panel táctil, en por ciento del movimiento de los dedos: al 100&nbsp;% la página
+los sigue exactamente. <span class="usual">Al principio: 100&nbsp;%.</span></dd>
+<dt>Seguir al levantar los dedos (inercia)</dt>
+<dd>Un trazo rápido en el panel táctil sigue desplazando al levantar los dedos, y frena solo, como en un
+teléfono; tocar de nuevo el panel, o girar la rueda, lo detiene. <span class="usual">Al principio:
+desactivado.</span></dd>
+<dt>Solapamiento al pasar una pantalla</dt>
+<dd>Cuánto de la ventana dejan a la vista <b>Bajar una pantalla</b> y <b>Subir una pantalla</b>
+(<kbd>Mayús+AvPág</kbd>, <kbd>Mayús+RePág</kbd>), para que las últimas líneas leídas sigan ahí; de nada a la
+mitad. <span class="usual">Al principio: 10&nbsp;%.</span></dd>
+</dl>
 <h2 id="annotations">Anotaciones</h2>
 <dl>
 <dt>Guardar las anotaciones de este documento en un archivo aparte</dt>
@@ -321,9 +347,9 @@ rápido. <span class="usual">Al principio: activados.</span></dd>
 <dt>Mostrar las líneas finas de al menos un píxel</dt>
 <dd>Las líneas finísimas de las tablas, los dibujos y los mapas no desaparecen al alejar la página; el archivo
 no cambia. <span class="usual">Al principio: desactivado.</span></dd>
-<dt>Animar el zoom y el desplazamiento con la rueda</dt>
-<dd>El zoom crece o se reduce en unos pocos pasos, y la rueda se desliza, en lugar de saltar. <span
-class="usual">Al principio: activado.</span></dd>
+<dt>Animar el zoom</dt>
+<dd>El zoom crece o se reduce en unos pocos pasos en lugar de saltar. Cómo se desplaza la rueda se elige en
+<b>Desplazamiento</b>. <span class="usual">Al principio: activado.</span></dd>
 <dt>Dibujar las páginas con la tarjeta gráfica (OpenGL)</dt>
 <dd>Desplazamiento y zoom más suaves: las imágenes de las páginas las mueve y escala la tarjeta gráfica. Cambia
 la próxima vez que arranca py-pdftools; si las páginas se ven entonces negras o parpadean, desactívelo de
