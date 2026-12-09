@@ -155,12 +155,22 @@ class ScrollingMixin:
             self.verticalScrollBar().setValue(goal)
         self._fling.stop()  # (the touchpad's glide stops where it is)
 
+    @staticmethod
+    def from_touchpad(event) -> bool:
+        """Whether a wheel event comes from a touchpad (or a touch surface), not from a mouse wheel. Both may
+        carry pixels: on Wayland, Qt gives a notch of the wheel the desktop's pixels too (some 15), and taking
+        those for a touchpad's left the wheel's speed unused. A touchpad's events have a phase (begin, update,
+        end) or come from the system; a notch of the wheel has neither."""
+        if event.pixelDelta().isNull():
+            return False
+        return (event.phase() != Qt.ScrollPhase.NoScrollPhase
+                or event.source() == Qt.MouseEventSource.MouseEventSynthesizedBySystem)
+
     def scroll_smoothly(self, event) -> bool:
         """A turn of the wheel (not of a touchpad, which already scrolls by pixels) scrolls with an animation,
         as far as it would at once; whether it was taken."""
         dy = event.angleDelta().y()
-        if (not dy or not event.pixelDelta().isNull()
-                or event.modifiers() != Qt.KeyboardModifier.NoModifier):
+        if not dy or self.from_touchpad(event) or event.modifiers() != Qt.KeyboardModifier.NoModifier:
             return False
         bar = self.verticalScrollBar()
         self._fling.stop()
@@ -182,12 +192,14 @@ class ScrollingMixin:
         return True
 
     def _speeding(self, dy: int) -> float:
-        """How many times farther this notch goes: 1 if the wheel turns slowly (or the acceleration is off),
+        """How many times farther this turn goes: 1 if the wheel turns slowly (or the acceleration is off),
         up to ACCELERATION after FAST_NOTCHES quick notches the same way."""
         now = time.monotonic() * 1000
         quick = now - self._notch_at < FAST_MS and (dy > 0) == (self.__dict__.get("_notch_up", dy > 0))
         self._notch_at, self._notch_up = now, dy > 0
-        self._notches = self._notches + 1 if quick else 0
+        # Se cuenta por el giro (120 = una muesca), no por eventos: una rueda de alta resolución manda varios
+        # trozos por muesca, y contarlos como muescas aceleraba aun girándola despacio
+        self._notches = self._notches + abs(dy) / 120 if quick else 0
         if ACCELERATION <= 1:
             return 1.0
         # (crece poco a poco: una sola muesca rápida no salta)
@@ -198,7 +210,8 @@ class ScrollingMixin:
         ways: Qt scrolls it by its angle instead, a step of the bar per twelfth of a turn, which went three times
         as far and in uneven jumps. Whether it was taken."""
         pixels = event.pixelDelta()
-        if pixels.isNull() or event.modifiers() != Qt.KeyboardModifier.NoModifier:
+        # (la rueda del ratón trae píxeles también en Wayland: esa va por scroll_smoothly, con su velocidad)
+        if not self.from_touchpad(event) or event.modifiers() != Qt.KeyboardModifier.NoModifier:
             return False
         self._scroll_anim.stop()  # (a turn of the wheel still gliding gives way to the fingers)
         self._fling.stop()

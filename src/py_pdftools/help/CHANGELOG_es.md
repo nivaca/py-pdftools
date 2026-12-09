@@ -14,6 +14,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   seguir al levantar los dedos, frenando solo (inercia). Con una página a la
   vez, la rueda avanza ahora también a la velocidad elegida. Rendimiento
   conserva Animar el zoom.
+- En Wayland la rueda del ratón era lenta, y su velocidad no cambiaba nada:
+  Qt da también a cada muesca los píxeles del escritorio (unos 15), y se
+  tomaban por los de un panel táctil. Una muesca avanza ahora el paso de la
+  rueda (tres líneas de la barra, unos 120 píxeles), a la velocidad
+  elegida.
 
 - El guion de publicación (`tools/release.py`) pone la etiqueta con
   nicolasvaughan@proton.me, la dirección de la clave de firma, como la de

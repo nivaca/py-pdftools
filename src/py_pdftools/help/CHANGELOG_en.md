@@ -13,6 +13,10 @@ Debian package, the RPM, the wheel and the source, are on
   times as far), and the touchpad can keep going after the fingers leave it,
   slowing down by itself (inertia). One page at a time, the wheel now goes at
   the speed chosen too. Performance keeps Animate zooming.
+- On Wayland the mouse wheel was slow, and its speed setting did nothing:
+  Qt gives a notch of the wheel the desktop's pixels too (about 15), and
+  they were taken for a touchpad's. A notch now goes the wheel's own step
+  (three lines of the scroll bar, some 120 pixels), at the speed chosen.
 
 - The release script (`tools/release.py`) makes the tag with
   nicolasvaughan@proton.me, the address of the signing key, as the

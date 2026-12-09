@@ -5175,6 +5175,19 @@ a third of a second, as on a phone; fingers down again, a turn of the
 wheel or any jump of the program stops them, and so does the end of the
 document.
 
+Then I tried it, and the speed of the wheel changed nothing. The reason was
+in Qt's code for Wayland: a notch of the wheel comes with the desktop's
+pixels too (about 15), besides its angle, and since a touchpad was known
+by its pixels, every notch was taken for a touchpad and moved those 15
+pixels, at the touchpad's speed. This was also why the wheel had felt
+slow: it went an eighth of its own step, three lines of the scroll bar,
+some 120 pixels. A touchpad's events, though, have a phase (begin,
+update, end) or are marked as made by the system, and a notch has
+neither; that is now the test. The acceleration also counts the wheel's
+turn instead of its events, since a wheel of high resolution sends a
+notch in several pieces, and counting them as notches sped it up even
+when turned slowly.
+
 I also found that with one page at a time the wheel did not use the speed
 of the settings at all: inside the page it was left to Qt. It now goes
 through the same code as the continuous view, and only past the end of the
@@ -5184,7 +5197,7 @@ had the speeds of the wheel and the touchpad, describes the whole page now.
 Testing
 -------
 
-The program has 1,427 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,429 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of

@@ -219,7 +219,7 @@ def test_the_wheel_glides(window):
     assert bar.value() == 1000 + 2 * step
     assert canvas.page == _page_in_view_slowly(canvas)
     pad = QWheelEvent(QPointF(300, 300), QPointF(300, 300), QPoint(0, -40), QPoint(0, -120), Qt.MouseButton.NoButton,
-                      Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
+                      Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.ScrollUpdate, False)
     assert not canvas.scroll_smoothly(pad)
     assert not canvas.scroll_smoothly(_wheel(canvas, -120, Qt.KeyboardModifier.ShiftModifier))
     canvas.wheelEvent(_wheel(canvas, -120))

@@ -935,6 +935,56 @@ def test_the_wheel_speeds_up_when_turned_fast(window, monkeypatch):
     assert steps(1) == [plain[0]]
 
 
+def test_the_wheel_on_wayland_goes_at_its_own_speed(window, monkeypatch):
+    """On Wayland a notch of the mouse wheel carries pixels too (the desktop's 15 or so), with no phase: it is
+    still the wheel, at the wheel's speed, and not the touchpad. A touchpad's pixels come with a phase, or from
+    the system."""
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtGui import QWheelEvent
+
+    from py_pdftools.gui import scrolling
+
+    monkeypatch.setattr(scrolling, "GLIDE", False)
+    canvas, bar = window.canvas, window.canvas.verticalScrollBar()
+    canvas.set_zoom(3.0)
+
+    def notch(phase=Qt.ScrollPhase.NoScrollPhase, source=Qt.MouseEventSource.MouseEventNotSynthesized):
+        return QWheelEvent(QPointF(200, 200), QPointF(200, 200), QPoint(0, -15), QPoint(0, -120),
+                           Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, phase, False, source)
+
+    assert not canvas.from_touchpad(notch())
+    assert canvas.from_touchpad(notch(Qt.ScrollPhase.ScrollUpdate))
+    assert canvas.from_touchpad(notch(source=Qt.MouseEventSource.MouseEventSynthesizedBySystem))
+    bar.setValue(0)
+    canvas.wheelEvent(notch())
+    one = bar.value()
+    assert one == bar.singleStep() * QApplication.wheelScrollLines()  # (the wheel's step, not the 15 pixels)
+    monkeypatch.setattr(scrolling, "WHEEL_SPEED", 3.0)
+    bar.setValue(0)
+    canvas.wheelEvent(notch())
+    assert abs(bar.value() - 3 * one) <= 1
+    monkeypatch.setattr(scrolling, "TOUCHPAD_SPEED", 2.0)  # (the touchpad's own speed: its pixels, twice)
+    bar.setValue(0)
+    canvas.wheelEvent(notch(Qt.ScrollPhase.ScrollUpdate))
+    assert bar.value() == 30
+
+
+def test_a_wheel_of_high_resolution_speeds_up_by_its_turn(window, monkeypatch):
+    """A wheel of high resolution sends a notch in several pieces: they count as one notch for the
+    acceleration, so turning it slowly doesn't speed it up."""
+    from py_pdftools.gui import scrolling
+
+    monkeypatch.setattr(scrolling, "GLIDE", False)
+    monkeypatch.setattr(scrolling, "ACCELERATION", 4.0)
+    canvas = window.canvas
+    canvas._notch_at = 0.0
+    assert canvas._speeding(-30) == 1.0
+    for _ in range(3):
+        canvas._speeding(-30)  # (the rest of the same notch)
+    assert abs(canvas._notches - 0.75) < 1e-9
+    assert canvas._speeding(-30) == 1 + 3 * 1 / scrolling.FAST_NOTCHES  # (a whole notch quickly: one step up)
+
+
 def test_the_touchpad_keeps_going_after_the_fingers(window, monkeypatch):
     """Settings > Scrolling, inertia: when the fingers leave the touchpad after a quick stroke, the pages go on,
     slowing down, until they stop; fingers down again stop them; with it off, they stop with the fingers."""
