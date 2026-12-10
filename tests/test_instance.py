@@ -7,13 +7,14 @@ import subprocess
 import sys
 import time
 import uuid
+from pathlib import Path
 
 import pymupdf
 import pytest
 from PySide6.QtWidgets import QApplication
 
 from py_pdftools import gui
-from py_pdftools.core import config
+from py_pdftools.core import config, private
 from py_pdftools.gui import instance
 from py_pdftools.gui.window import _WINDOWS
 
@@ -153,7 +154,137 @@ def test_the_name_of_the_socket(monkeypatch, tmp_path):
     long = tmp_path / ("x" * 120)
     long.mkdir()
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(long))
-    assert instance.server_name().startswith("py-pdftools-")  # (too long for a socket: a name)
+    # (too long for a socket: in the program's own folder of the cache)
+    assert instance.server_name() == str(private.cache_base() / "run" / "py-pdftools.socket")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Unix sockets")
+def test_the_socket_without_a_runtime_folder(monkeypatch):
+    """Without XDG_RUNTIME_DIR the socket goes in a folder of the user's own (0700), never in a shared one
+    under a name anybody can guess; a folder others can write in, or another's, is refused."""
+    import tempfile
+
+    import shutil
+
+    # (a short folder of the test's own: the path of a socket can't be long)
+    short = Path(tempfile.mkdtemp(prefix="pt"))
+    try:
+        _socket_without_a_runtime_folder(monkeypatch, short)
+    finally:
+        shutil.rmtree(short)
+
+
+def _socket_without_a_runtime_folder(monkeypatch, tmp_path):
+    import os
+    import stat
+    import tempfile
+
+    monkeypatch.delenv("PY_PDFTOOLS_SOCKET", raising=False)
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    name = Path(instance.server_name())
+    info = os.lstat(name.parent)
+    assert name.parent == tmp_path / "cache" / "py-pdftools" / "run"
+    assert stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o700
+    # (una carpeta abierta a todos, hecha antes por otro: ni la de la caché ni la temporal)
+    name.parent.chmod(0o777)
+    ours = tmp_path / "tmp" / f"py-pdftools-{os.getuid()}"
+    ours.mkdir(mode=0o700)
+    ours.chmod(0o777)
+    assert instance.server_name() is None
+    assert not instance.running() and not instance.send([])
+    assert not instance.Instance(lambda path: None, lambda: None).start()  # (no background then)
+    # A link in place of the folder is refused too
+    ours.rmdir()
+    ours.symlink_to(tmp_path)
+    assert instance.server_name() is None
+    ours.unlink()
+    # (de otro usuario, aunque sea 0700)
+    name.parent.chmod(0o700)
+    monkeypatch.setattr(private, "_uid", lambda: os.getuid() + 1)
+    assert instance.server_name() is None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Unix sockets")
+def test_the_paths_go_only_to_the_same_user(app, tmp_path, monkeypatch):
+    """Before the paths are sent, the program that answers is checked to be the user's own."""
+    import os
+
+    monkeypatch.setenv("PY_PDFTOOLS_SOCKET", str(tmp_path / "s.socket"))
+    opened = []
+    server = instance.Instance(opened.append, lambda: None)
+    assert server.start()
+    try:
+        socket = instance._connect()
+        assert socket is not None and instance._peer_uid(socket) == os.getuid()
+        socket.abort()
+        # (another user's program at the other end: nothing is written to it)
+        monkeypatch.setattr(instance, "_my_uid", lambda: os.getuid() + 1)
+        assert instance._connect() is None
+        assert not instance.send([str(tmp_path / "secret.pdf")])
+        for _ in range(20):
+            app.processEvents()
+        assert opened == []
+    finally:
+        server.stop()
+
+
+def test_the_pipe_of_windows_cannot_be_guessed(tmp_path, monkeypatch):
+    """On Windows the pipe is named after a secret of the user's (kept in the cache folder) and the session:
+    the same for each start of the user, another for another user; today's name if there is no secret."""
+    import re
+
+    monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "a" / "py-pdftools")
+    name = instance._pipe_name()
+    assert re.fullmatch(r"py-pdftools-[0-9a-f]{32}-\d+", name) and instance._pipe_name() == name
+    monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "b" / "py-pdftools")
+    assert instance._pipe_name() != name  # (another user, another secret)
+    (tmp_path / "c").write_text("")  # (no folder for the secret: the name of before)
+    monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "c" / "py-pdftools")
+    assert instance._pipe_name() == f"py-pdftools-{instance.getpass.getuser()}"
+
+
+class FakeSocket:
+    """A QLocalSocket that brings one line."""
+
+    def __init__(self, line: bytes):
+        self.line, self.written = line, b""
+
+    def canReadLine(self):
+        return True
+
+    def readLine(self):
+        from PySide6.QtCore import QByteArray
+
+        return QByteArray(self.line)
+
+    def write(self, data):
+        self.written += data
+
+    def waitForBytesWritten(self, ms):
+        return True
+
+    def disconnectFromServer(self):
+        pass
+
+
+def test_one_name_is_not_a_list_of_letters():
+    """An "open" that is one string is one file, not one per character; other values are not opened."""
+    opened = []
+    server = instance.Instance(opened.append, lambda: None)
+    server._read(FakeSocket(b'{"open": "/tmp/book.pdf"}\n'))
+    assert opened == ["/tmp/book.pdf"]
+    opened.clear()
+    server._read(FakeSocket(b'{"open": ["/a.pdf", 3, {"x": 1}, "/b.pdf"]}\n'))
+    assert opened == ["/a.pdf", "/b.pdf"]
+    opened.clear()
+    server._read(FakeSocket(b'{"open": 12}\n'))
+    assert opened == [None]  # (just a window, as with no files)
+    opened.clear()
+    server._read(FakeSocket(b'[' * 100000 + b'\n'))  # (too deep for json: as nothing)
+    assert opened == [None]
 
 
 def test_ping_opens_nothing(app, tmp_path):
@@ -248,7 +379,7 @@ def test_start_with_the_session(app, tmp_path, monkeypatch):
         autostart.enable(False)
         monkeypatch.setattr(programs, "FLATPAK_INFO", str(tmp_path / "none"))
         monkeypatch.setenv("APPIMAGE", "/opt/My Apps/py-pdftools.AppImage")
-        assert "Exec='/opt/My Apps/py-pdftools.AppImage' --background" in autostart.enable(True).read_text()
+        assert 'Exec="/opt/My Apps/py-pdftools.AppImage" --background' in autostart.enable(True).read_text()
         autostart.enable(False)
     win = gui.open_window(pdf(tmp_path / "doc.pdf"))
     dialog = SettingsDialog(win.prefs, win)
@@ -263,6 +394,39 @@ def test_start_with_the_session(app, tmp_path, monkeypatch):
     assert not dialog.login.isChecked()
     dialog.accept()
     assert not autostart.enabled()
+
+
+def test_the_exec_line_of_the_desktop_entry():
+    """Exec= as the Desktop Entry Specification wants it: double quotes, ", `, $ and \\ escaped in them, the
+    backslashes of the string doubled, % doubled (not a field code)."""
+    import shutil
+    import subprocess as sp
+
+    from py_pdftools.gui import autostart
+
+    assert autostart.exec_line(["/usr/bin/py-pdftools-gui", "--background"]) == \
+        "/usr/bin/py-pdftools-gui --background"
+    assert autostart.exec_line(["/opt/a b/x", "--background"]) == '"/opt/a b/x" --background'
+    assert autostart.exec_line(["/opt/100%/x"]) == "/opt/100%%/x"
+    assert autostart.exec_line(['/o/it\'s "$HOME" `x` \\y']) == \
+        '"/o/it\'s \\\\"\\\\$HOME\\\\" \\\\`x\\\\` \\\\\\\\y"'
+    # (lo que lee GLib, si este sistema lo tiene: los mismos argumentos)
+    python = shutil.which("python3")
+    args = ["/opt/My Apps/it's \"$HOME\" `x` \\y 100%", "--background"]
+    script = ("import sys, json\n"
+              "from gi.repository import GLib\n"
+              "d = sys.stdin.read(); k = GLib.KeyFile()\n"
+              "k.load_from_data(d, len(d.encode()), GLib.KeyFileFlags.NONE)\n"
+              "line = k.get_string('Desktop Entry', 'Exec').replace('%%', '%')\n"
+              "print(json.dumps(GLib.shell_parse_argv(line)[1]))\n")
+    if python is None or sp.run([python, "-c", "import gi"], capture_output=True).returncode:
+        return
+    import json
+
+    out = sp.run([python, "-c", script], input=f"[Desktop Entry]\nExec={autostart.exec_line(args)}\n",
+                 capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert json.loads(out.stdout) == args
 
 
 class FakeRegistry:

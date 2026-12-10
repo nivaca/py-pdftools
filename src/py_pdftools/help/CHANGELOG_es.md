@@ -51,6 +51,19 @@ AppImage, el RPM, la rueda y el código fuente, están en
   (0644), y uno compartido con un grupo dejaba de estarlo. Cada archivo
   que el programa reemplaza conserva ahora sus permisos.
 
+- Sin `XDG_RUNTIME_DIR` (tras `su`, en algunas sesiones de ssh, y siempre
+  en Windows), el socket por el que un segundo arranque da sus archivos al
+  programa que ya corre tenía un nombre que otro usuario del computador
+  podía tomar antes, y saber así qué documentos se abrían. Ahora está en
+  una carpeta del propio usuario, comprobada antes de usarla, y el
+  programa se asegura de que al otro lado esté el mismo usuario; en
+  Windows el nombre de la tubería lleva un secreto propio.
+- Los adjuntos abiertos, las páginas copiadas y las imágenes arrastradas
+  van a una carpeta privada en la caché del usuario, comprobada antes de
+  usarla, en lugar de carpetas de nombre fijo en `/tmp`; las copias se
+  escriben sin seguir enlaces. La entrada que arranca el programa con la
+  sesión cita su orden como piden las entradas de escritorio.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

@@ -105,3 +105,30 @@ def test_what_the_drag_of_an_area_carries(window, monkeypatch):
 
     assert carried["image"] and len(carried["files"]) == 1 and Path(carried["files"][0]).suffix == ".png"
     assert Path(carried["files"][0]).is_file() and Path(carried["files"][0]).name == "d-1.png"
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "getuid"), reason="owners of Unix")
+def test_the_picture_dragged_goes_in_a_private_folder(window, tmp_path, monkeypatch):
+    """The PNG of an area dragged out is written in a folder only of the user's (0700); one that others can
+    write in is not used."""
+    import os
+    import stat
+    import tempfile
+    from pathlib import Path
+
+    carried = []
+    monkeypatch.setattr(QDrag, "exec", lambda self, *a: (carried.append(self.mimeData().urls()[0].toLocalFile()),
+                                                         Qt.DropAction.CopyAction)[1])
+    assert window.drag_area_out(0, (60, 70, 300, 130))
+    folder = Path(carried[-1]).parent
+    assert folder == tmp_path / "cache" / "py-pdftools" / "dragged"
+    assert stat.S_IMODE(os.lstat(folder).st_mode) == 0o700 and os.lstat(folder).st_uid == os.getuid()
+    # (abierta a todos, como si otro la hubiera hecho: ni esa ni la de la carpeta temporal compartida)
+    folder.chmod(0o777)
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    (tmp_path / "tmp" / f"py-pdftools-{os.getuid()}").mkdir(mode=0o777)
+    os.chmod(tmp_path / "tmp" / f"py-pdftools-{os.getuid()}", 0o777)
+    assert window.drag_area_out(0, (60, 70, 300, 130))
+    other = Path(carried[-1]).parent
+    assert other != folder and other.parent == tmp_path / "tmp" and stat.S_IMODE(os.lstat(other).st_mode) == 0o700

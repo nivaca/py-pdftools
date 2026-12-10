@@ -53,12 +53,12 @@ PAGES_MIME = "application/x-py-pdftools-pages"  # (the path of the PDF of the pa
 def clipboard_file() -> Path:
     """Where the pages copied are written: py-pdftools/clipboard/pages.pdf in the cache folder (beside the
     working copies, not among them: their cleaning would remove it)."""
-    from .working import work_root
+    from ..core import private
 
-    root = work_root()
-    folder = (root.parent if root is not None else Path(__import__("tempfile").gettempdir()) / "py-pdftools") \
-        / "clipboard"
-    folder.mkdir(parents=True, exist_ok=True)
+    # (una carpeta solo del usuario, comprobada: en la caché, o en la temporal si no hay otra)
+    folder = private.folder("clipboard")
+    if folder is None:  # (without one: a new folder of mkdtemp, private too)
+        folder = Path(__import__("tempfile").mkdtemp(prefix="py-pdftools-clipboard-"))
     return folder / "pages.pdf"
 from .pages.arrange_dialog import PageList, ask_arrange, ask_labels
 from .pages.headfoot_dialog import ask_header_footer

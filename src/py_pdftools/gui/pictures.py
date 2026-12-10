@@ -79,16 +79,15 @@ class PicturesMixin:
         from PySide6.QtCore import QMimeData, QUrl
         from PySide6.QtGui import QDrag
 
-        from .working import work_root
-
         image = self.area_image(page, rect)
         if image is None:
             return False
-        root = work_root()
         import tempfile
 
-        folder = (root.parent if root is not None else Path(tempfile.gettempdir()) / "py-pdftools") / "dragged"
-        folder.mkdir(parents=True, exist_ok=True)
+        from ..core import private
+
+        # (la carpeta del usuario, comprobada; si no la hay, una nueva de mkdtemp)
+        folder = private.folder("dragged") or Path(tempfile.mkdtemp(prefix="py-pdftools-dragged-"))
         stem = self.path.stem if self.path is not None else "page"
         target = folder / f"{stem}-{page + 1}.png"
         image.save(str(target), "PNG")

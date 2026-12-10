@@ -91,9 +91,12 @@ def test_old_opened_copies_are_deleted(tmp_path, monkeypatch):
     import os
     import time
 
+    from py_pdftools.core import private
+
     monkeypatch.setattr(attachments.tempfile, "tempdir", str(tmp_path))
     old, recent, touched = (attachments.opened_folder() for _ in range(3))
-    assert old.parent == recent.parent and old.parent.parent == tmp_path and old != recent
+    # (en la caché del usuario, no en la carpeta temporal de todos)
+    assert old.parent == recent.parent == private.cache_base() / "opened" and old != recent
     for folder in (old, recent, touched):
         (folder / "data.csv").write_text("a,b\n")
     then = time.time() - 3 * 86400
@@ -102,3 +105,54 @@ def test_old_opened_copies_are_deleted(tmp_path, monkeypatch):
     (touched / "data.csv").write_text("changed today\n")  # (saved there by the program that opened it)
     assert attachments.forget_opened() == 1
     assert not old.exists() and recent.exists() and touched.exists()
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "getuid"), reason="owners of Unix")
+def test_the_opened_folder_is_private(tmp_path, monkeypatch):
+    """Without the cache, the copies opened go in the user's folder of the temporary one, if it is the user's
+    own and closed to others (0700, no link); a folder made before by another, or open to all, is not used."""
+    import os
+    import stat
+
+    from py_pdftools.core import private
+
+    monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "file-not-folder" / "py-pdftools")
+    (tmp_path / "file-not-folder").write_text("")  # (la caché no se puede hacer)
+    monkeypatch.setattr(attachments.tempfile, "tempdir", str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    folder = attachments.opened_folder()
+    root = tmp_path / "tmp" / f"py-pdftools-{os.getuid()}"
+    assert folder.parent == root / "opened"
+    for place in (root, root / "opened", folder):
+        info = os.lstat(place)
+        assert info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o700
+    # (abierta a todos: no se usa; se cae a una carpeta nueva de mkdtemp, solo del usuario)
+    root.chmod(0o777)
+    other = attachments.opened_folder()
+    assert root not in other.parents and stat.S_IMODE(os.lstat(other).st_mode) == 0o700
+    root.chmod(0o700)
+    # Another user's, even if 0700
+    monkeypatch.setattr(private, "_uid", lambda: os.getuid() + 1)
+    assert private.temp_root() is None and root not in attachments.opened_folder().parents
+    # (y forget_opened no toca la de otro)
+    assert root not in attachments._opened_parents() and root / "opened" not in attachments._opened_parents()
+
+
+def test_a_copy_opened_follows_no_link(tmp_path):
+    """The copy of an attached file is a new file (0600): a link left in its place is not followed."""
+    import os
+
+    from py_pdftools.core import private
+
+    victim = tmp_path / "victim"
+    victim.write_text("keep")
+    link = tmp_path / "data.csv"
+    link.symlink_to(victim)
+    with pytest.raises(OSError):
+        private.write_new(link, b"a,b\n")
+    assert victim.read_text() == "keep"
+    new = tmp_path / "new.csv"
+    private.write_new(new, b"a,b\n")
+    assert new.read_bytes() == b"a,b\n"
+    if hasattr(os, "getuid"):
+        assert os.stat(new).st_mode & 0o777 == 0o600

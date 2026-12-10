@@ -437,3 +437,27 @@ def test_pages_copied_between_documents(book, tmp_path, monkeypatch):
             w.annotations = w.saved = []
             w.close()
         app.processEvents()
+
+
+@pytest.mark.skipif(not hasattr(os, "getuid"), reason="owners of Unix")
+def test_the_pages_copied_go_in_a_private_folder(tmp_path, monkeypatch):
+    """The PDF of the pages copied is written in a folder only of the user's (0700), never in one others can
+    write in."""
+    import stat
+    import tempfile
+
+    from py_pdftools.gui import paging
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    target = paging.clipboard_file()
+    assert target.parent == tmp_path / "cache" / "py-pdftools" / "clipboard"
+    assert stat.S_IMODE(os.lstat(target.parent).st_mode) == 0o700
+    # (una carpeta abierta a todos, en la caché y en la temporal: se usa una nueva de mkdtemp)
+    target.parent.chmod(0o777)
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "tmp"))
+    shared = tmp_path / "tmp" / f"py-pdftools-{os.getuid()}"
+    shared.mkdir(parents=True)
+    shared.chmod(0o777)
+    other = paging.clipboard_file()
+    assert other.parent.parent == tmp_path / "tmp" and other.parent != shared
+    assert stat.S_IMODE(os.lstat(other.parent).st_mode) == 0o700

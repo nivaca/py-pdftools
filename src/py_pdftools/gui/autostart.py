@@ -8,7 +8,6 @@ one left by an older version is removed), a launch agent (macOS)."""
 from __future__ import annotations
 
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -76,6 +75,25 @@ def enabled() -> bool:
     return entry().is_file()
 
 
+# (los caracteres reservados de la especificación Desktop Entry: un argumento con alguno va entre comillas)
+RESERVED = set(" \t\n\"'\\><~|&;$*?#()`")
+
+
+def exec_line(args: list[str]) -> str:
+    """ARGS as the key Exec of a .desktop file wants them (the Desktop Entry Specification): an argument with
+    a reserved character in double quotes, with ", `, $ and \\ escaped there; then the escapes of a string
+    (a backslash doubled, so one written ends as four), and % doubled (else it is a field code, as %f)."""
+    def quoted(arg: str) -> str:
+        if arg and not RESERVED & set(arg):
+            return arg
+        return '"' + "".join("\\" + c if c in '"`$\\' else c for c in arg) + '"'
+
+    line = " ".join(quoted(a) for a in args)
+    # Escapes of the string, read before the quotes
+    line = line.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t").replace("\r", "\\r")
+    return line.replace("%", "%%")
+
+
 def _contents(args: list[str]) -> str:
     if sys.platform == "darwin":
         from xml.sax.saxutils import escape
@@ -90,7 +108,7 @@ def _contents(args: list[str]) -> str:
                 "  <key>RunAtLoad</key>\n  <true/>\n</dict>\n</plist>\n")
     return ("[Desktop Entry]\nType=Application\nName=py-pdftools\n"
             "Comment=py-pdftools in the background, to open documents at once\n"
-            f"Exec={shlex.join(args)}\nIcon=py-pdftools\nTerminal=false\nNoDisplay=true\n"
+            f"Exec={exec_line(args)}\nIcon=py-pdftools\nTerminal=false\nNoDisplay=true\n"
             "X-GNOME-Autostart-enabled=true\n")
 
 

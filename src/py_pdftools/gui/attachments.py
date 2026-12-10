@@ -9,6 +9,7 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
+from PySide6 import QtGui
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
@@ -24,9 +25,26 @@ KEEP_OPENED_DAYS = 2  # (the copies of attached files opened: deleted at a start
 def opened_folder() -> Path:
     """A new folder for the copy of an attached file being opened, inside the program's own folder of them
     (see forget_opened): one for each, so that two files of the same name don't meet."""
-    parent = Path(tempfile.gettempdir()) / f"py-pdftools-opened-{_user()}"
-    parent.mkdir(mode=0o700, exist_ok=True)
-    return Path(tempfile.mkdtemp(dir=parent))
+    from ..core import private
+
+    # (en la caché del usuario, o en una carpeta suya y comprobada de la temporal)
+    parent = private.folder("opened")
+    # Without a safe folder of its own: one of mkdtemp's, new and private, though nobody deletes it later
+    return Path(tempfile.mkdtemp(dir=parent, prefix=None if parent is not None else "py-pdftools-opened-"))
+
+
+def _opened_parents() -> list[Path]:
+    """Where the copies opened may be: the cache, the user's temporary folder, and the old place of the
+    versions before (only if it is the user's own, checked)."""
+    from ..core import private
+
+    places = [private.cache_base() / "opened"]
+    root = private.temp_root()
+    if root is not None:
+        places.append(root / "opened")
+    places.append(Path(tempfile.gettempdir()) / f"py-pdftools-opened-{_user()}")
+    # (una carpeta de otro, o un enlace, no se toca)
+    return [p for p in places if private.checked(p, tighten=False)]
 
 
 def forget_opened(days: float = KEEP_OPENED_DAYS) -> int:
@@ -36,12 +54,13 @@ def forget_opened(days: float = KEEP_OPENED_DAYS) -> int:
     import shutil
     import time
 
-    parent = Path(tempfile.gettempdir()) / f"py-pdftools-opened-{_user()}"
     gone = 0
-    try:
-        folders = list(parent.iterdir())
-    except OSError:  # (none yet)
-        return 0
+    folders = []
+    for parent in _opened_parents():
+        try:
+            folders += list(parent.iterdir())
+        except OSError:  # (none yet)
+            continue
     for folder in folders:
         try:
             # (lo más reciente de la carpeta: un archivo cambiado y guardado después cuenta desde entonces)
@@ -175,8 +194,9 @@ class AttachmentsMixin:
             desc = "" if desc.strip() == name else desc
             item = QTreeWidgetItem([name, size_text(size), where, desc])
             item.setData(0, WHAT, what)
-            item.setToolTip(0, name)
-            item.setToolTip(3, desc)
+            # Nombre y descripción vienen del documento: las ayudas, como texto.
+            item.setToolTip(0, QtGui.Qt.convertFromPlainText(name))
+            item.setToolTip(3, QtGui.Qt.convertFromPlainText(desc) if desc else "")
             item.setTextAlignment(1, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             tree.addTopLevelItem(item)
             if what == current:
@@ -230,9 +250,12 @@ class AttachmentsMixin:
                 item.setSelected(True)
                 self.save_attached()
             return None
+        from ..core import private
+
         path = opened_folder() / (Path(name).name or "file")
         try:
-            path.write_bytes(data)
+            # (un archivo nuevo, solo del usuario, sin seguir enlaces)
+            private.write_new(path, data)
         except OSError as e:
             self.status(tr("{path} cannot be written: {error}", path=path, error=e), error=True)
             return None

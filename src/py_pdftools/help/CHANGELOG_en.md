@@ -49,6 +49,19 @@ Debian package, the RPM, the wheel and the source, are on
   (0644), and one shared with a group lost that. Every file the program
   replaces now keeps its permissions.
 
+- Without `XDG_RUNTIME_DIR` (after `su`, in some ssh sessions, and always
+  on Windows), the socket through which a second start hands its files to
+  the program already running had a name another user of the computer
+  could take first, and so learn which documents were opened. It is now in
+  a folder of the user's own, checked before use, and the program makes
+  sure the other end belongs to the same user; on Windows the pipe's name
+  has a secret of its own.
+- Attachments opened, pages copied and pictures dragged out go to a
+  private folder in the user's cache, checked before use, instead of
+  folders of fixed names in `/tmp`; the copies are written without
+  following links. The entry that starts the program with the session
+  quotes its command as desktop entries want.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide
