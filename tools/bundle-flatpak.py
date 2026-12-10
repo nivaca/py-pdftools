@@ -175,8 +175,9 @@ def manifest(whl: Path, launcher: Path, requirements: Path) -> dict:
             ],
             "build-commands": [
                 # Las versiones de uv.lock, cada archivo con su suma; luego el programa, sin buscar más
+                # (--ignore-installed: what the SDK has in /usr, read-only, stays; /app gets its own copy)
                 "pip3 install --prefix=/app --no-cache-dir --no-warn-script-location --disable-pip-version-check "
-                "--no-deps --require-hashes -r requirements.txt",
+                "--no-deps --ignore-installed --require-hashes -r requirements.txt",
                 f"pip3 install --prefix=/app --no-cache-dir --no-warn-script-location --disable-pip-version-check "
                 f"--no-deps '{whl.name}'",
                 *prune,

@@ -232,7 +232,7 @@ def test_the_flatpak_starts_the_window_or_the_command_line(tmp_path):
     assert made["command"] == "py-pdftools-run" and "--share=network" in made["finish-args"]
     # (the locked versions, each file checked by its sum; the program after them, adding nothing)
     commands = made["modules"][0]["build-commands"]
-    assert "--no-deps --require-hashes -r requirements.txt" in commands[0]
+    assert "--no-deps --ignore-installed --require-hashes -r requirements.txt" in commands[0]
     assert commands[1].endswith("--no-deps 'py_pdftools-0-py3-none-any.whl'")
 
 
