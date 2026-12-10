@@ -46,7 +46,7 @@ def _font(p: QPainter, family: str, size: float) -> QFont:
 
 def _rich_document(p: QPainter, a: Annotation, width: float) -> QTextDocument:
     """The rich text of A laid out WIDTH wide, for painting it with P."""
-    from .richtext import prepare
+    from .richtext import Inert, prepare
 
     dpi = p.device().logicalDpiY() if p.device() is not None else 72
     # The key holds everything that changes the layout, the dpi of the device included.
@@ -56,7 +56,8 @@ def _rich_document(p: QPainter, a: Annotation, width: float) -> QTextDocument:
         # Vaciar toda la caché al pasar de 200 es tosco pero suficiente: rehacer un documento es barato.
         if len(_RICH) > 200:
             _RICH.clear()
-        doc = _RICH[key] = QTextDocument()
+        # (an Inert document: the images and stylesheets the rich text names are not loaded)
+        doc = _RICH[key] = Inert()
         # The layout must use the painter's device, or the text is measured at another dpi and wraps
         # at the wrong places.
         if p.device() is not None:

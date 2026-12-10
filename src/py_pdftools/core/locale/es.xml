@@ -19694,4 +19694,16 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>When the wheel is turned fast, each notch goes farther, so that a long document is crossed quickly; turned slowly, it goes as far as ever</en>
     <tr>Cuando la rueda gira deprisa, cada muesca llega más lejos, y un documento largo se recorre pronto; girada despacio, avanza lo de siempre</tr>
   </text>
+  <text>
+    <en>the archive refers to itself or is nested too deep</en>
+    <tr>el archivo se contiene a sí mismo o está anidado demasiado hondo</tr>
+  </text>
+  <text>
+    <en>A link to a file on another computer is not followed: {file}</en>
+    <tr>No se sigue un enlace a un archivo de otro computador: {file}</tr>
+  </text>
+  <text>
+    <en>This is not a web or mail address: it would be opened by the program of this computer that handles it, which could do anything. Open it only if you trust the document.</en>
+    <tr>Esta no es una dirección web ni de correo: la abriría el programa de este computador que se ocupa de ella, y ese programa podría hacer cualquier cosa. Ábrala solo si confía en el documento.</tr>
+  </text>
 </interface>

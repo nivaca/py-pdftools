@@ -83,3 +83,21 @@ def test_in_the_window(compiled, tmp_path, monkeypatch):
         w.drop_work()
         w.close()
         w.deleteLater()
+
+
+def test_only_a_local_source_goes_to_the_editor(tmp_path, monkeypatch):
+    # Lo que diga el .synctex.gz: solo un archivo que exista en esta máquina llega al editor.
+    (tmp_path / "doc.tex").write_text("x")
+    (tmp_path / "sub").mkdir()
+    pdf = tmp_path / "doc.pdf"
+    said = {}
+    monkeypatch.setattr(synctex, "_run", lambda args, cwd: {"Input": [said["input"]], "Line": ["3"]})
+    said["input"] = "./doc.tex"
+    assert synctex.to_source(pdf, 0, 1, 1) == synctex.Source(tmp_path / "doc.tex", 3, -1)
+    said["input"] = str(tmp_path / "doc.tex")
+    assert synctex.to_source(pdf, 0, 1, 1).file == tmp_path / "doc.tex"
+    for name in ("/ssh:host:/home/x/doc.tex", "/ssh:host:" + str(tmp_path / "doc.tex"), "//host/share/doc.tex",
+                 "\\\\host\\share\\doc.tex", "missing.tex", "sub"):
+        said["input"] = name
+        with pytest.raises(synctex.SyncTexError, match="not there"):
+            synctex.to_source(pdf, 0, 1, 1)

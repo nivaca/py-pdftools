@@ -151,7 +151,17 @@ def test_window_says_this_is_the_latest(monkeypatch, said):
     assert check_for_updates(None) == "ahead"
     answering(monkeypatch, OSError("no connection"))
     assert check_for_updates(None) == "error"
-    assert [k for k, _ in said] == ["info", "info", "warning"] and "no connection" in said[2][1]
+    assert [k[0] for k in said] == ["info", "info", "box"] and "no connection" in said[2][1]
+
+
+def test_the_tag_is_shown_by_its_numbers(monkeypatch, said):
+    from py_pdftools.gui.updating import check_for_updates
+
+    # Lo que sigue a las cifras de la etiqueta (aquí HTML) no llega al diálogo.
+    answering(monkeypatch, release('v99.0.0<img src="/tmp/x.png"><a href="https://x">click</a>'))
+    assert check_for_updates(None) == "newer"
+    ((kind, text, how),) = said
+    assert "99.0.0" in text and "<" not in text and "<" not in how
 
 
 def test_in_the_menu_help():

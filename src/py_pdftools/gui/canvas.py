@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import bisect
 import dataclasses
+import html
 import math
 import sys
 import time
@@ -22,6 +23,7 @@ from collections import Counter, OrderedDict
 from collections.abc import Callable
 
 import pymupdf
+from PySide6 import QtGui
 from PySide6.QtCore import QEvent, QPointF, QRect, QRectF, QSizeF, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QBrush, QColor, QCursor, QImage, QKeySequence, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPointingDevice,
@@ -279,16 +281,17 @@ class AnnotItem(QGraphicsItem):
         self.annot = annotation
         self.chosen = selected
         self.setZValue(2 if selected else 1)
-        # El tooltip es HTML: el texto del usuario se escapa a mano (& y <) y se recorta a 300 caracteres.
-        tip = f"<b>{annotation.name()}</b>"
+        # El tooltip es HTML: todo lo que viene del documento (nombre, autor, texto, respuestas) se escapa, y el
+        # texto se recorta a 300 caracteres.
+        tip = f"<b>{html.escape(annotation.name())}</b>"
         if annotation.author:
-            tip += f" — {annotation.author}"
+            tip += f" — {html.escape(annotation.author)}"
         if annotation.contents:
             text = annotation.contents if len(annotation.contents) <= 300 else annotation.contents[:298] + "…"
-            tip += "<br>" + text.replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>")
+            tip += "<br>" + html.escape(text).replace("\n", "<br>")
         # Only the last three replies, each cut to 80 characters, so the tooltip stays small.
         if annotation.replies:
-            tip += "<br><i>" + "<br>".join(f"{r.author}: {r.contents[:80]}".replace("<", "&lt;")
+            tip += "<br><i>" + "<br>".join(html.escape(f"{r.author}: {r.contents[:80]}").replace("\n", "<br>")
                                            for r in annotation.replies[-3:]) + "</i>"
         self.setToolTip(tip)
         self.sign = None
@@ -2940,7 +2943,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                     tip = self.link_target(link)
                     if self.mode == "select":
                         tip = tr("{target} (Ctrl+click to follow)", target=tip)
-                    QToolTip.showText(event.globalPosition().toPoint(), tip, self.viewport())
+                    # (the address comes from the document: shown as text, never read as HTML)
+                    QToolTip.showText(event.globalPosition().toPoint(), QtGui.Qt.convertFromPlainText(tip),
+                                      self.viewport())
                 super().mouseMoveEvent(event)
                 return
             QToolTip.hideText()

@@ -9,11 +9,13 @@ it, and written as this once it is changed here."""
 from __future__ import annotations
 
 import html
+import re
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import (
     QColor,
     QFont,
+    QImage,
     QTextCharFormat,
     QTextDocument,
     QTextFormat,
@@ -25,6 +27,62 @@ from ..annotate.annots import FAMILIES, Annotation
 # Sin márgenes entre párrafos: cada línea del cuadro de texto es un <p> y debe ir pegada a la anterior.
 STYLE = "p {{ margin-top: 0; margin-bottom: 0; color: {color}; }}"
 ALIGN = {"center": Qt.AlignmentFlag.AlignHCenter, "right": Qt.AlignmentFlag.AlignRight}
+
+
+class Inert(QTextDocument):
+    """A QTextDocument that loads nothing: the rich text comes from the PDF, and a stylesheet or a
+    background named in it must not open a file of the disk or of the network."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        # Lo que el texto pidió cargar (tipo, dirección), para cerrárselo también a otro documento.
+        self.asked: list[tuple[int, QUrl]] = []
+
+    def loadResource(self, kind, url):
+        self.asked.append((int(kind), QUrl(url)))
+        # (nothing: Qt applies no stylesheet and draws no background)
+        return None
+
+
+# Una etiqueta <img> del HTML, con lo que lleve dentro, para quitarla.
+_IMG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+
+
+def _probe(rich: str, style: str) -> tuple[Inert, bool]:
+    """RICH read by an Inert document with the default STYLE, and whether it holds images."""
+    probe = Inert()
+    probe.setDefaultStyleSheet(style)
+    probe.setHtml(rich)
+    # It is never laid out, so Qt doesn't look for the images: only their formats are read.
+    block = probe.begin()
+    while block.isValid():
+        it = block.begin()
+        while not it.atEnd():
+            fmt = it.fragment().charFormat()
+            it += 1
+            if fmt.isImageFormat():
+                return probe, True
+        block = block.next()
+    return probe, False
+
+
+def safe(rich: str, doc: QTextDocument) -> str | None:
+    """RICH without its images, ready for DOC: Qt reads the file of an image when it lays the text
+    out, even if loadResource gives it nothing, so they go. Every other resource RICH names gets
+    an empty value in DOC, unless it is Inert. None if the images can't be taken out."""
+    probe, images = _probe(rich, doc.defaultStyleSheet())
+    if images:
+        rich = _IMG.sub("", rich)
+        # Si Qt aún ve una imagen (un HTML raro), el texto se mostrará sin formato.
+        probe, images = _probe(rich, doc.defaultStyleSheet())
+        if images:
+            return None
+    if not isinstance(doc, Inert):
+        for kind, url in probe.asked:
+            # Una imagen vacía para las imágenes; un texto vacío para hojas de estilo y lo demás.
+            empty = QImage() if kind == int(QTextDocument.ResourceType.ImageResource) else ""
+            doc.addResource(kind, url, empty)
+    return rich
 
 
 def prepare(doc: QTextDocument, a: Annotation, font: QFont, margin: float | None = 0) -> None:
@@ -41,7 +99,12 @@ def prepare(doc: QTextDocument, a: Annotation, font: QFont, margin: float | None
     doc.setDefaultTextOption(option)
     if a.rich:
         # Qt reads the rich text as HTML; what it doesn't understand of another program's XHTML is lost.
-        doc.setHtml(a.rich)
+        # Nothing it names is loaded: images are taken out, the rest gets nothing (see safe).
+        rich = safe(a.rich, doc)
+        if rich is not None:
+            doc.setHtml(rich)
+        else:
+            doc.setPlainText(a.contents)
     else:
         doc.setPlainText(a.contents)
 

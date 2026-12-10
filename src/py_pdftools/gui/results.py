@@ -210,7 +210,7 @@ class ResultsMixin:
                 label = labels[m.page] if m.page < len(labels) and labels[m.page] else str(m.page + 1)
                 item = QTreeWidgetItem([label, _short(m.context)])
                 item.setData(0, MATCH, i)
-                item.setToolTip(1, " ".join(m.context.split()))
+                item.setToolTip(1, html.escape(" ".join(m.context.split())).join(("<p>", "</p>")))  # (text of the page)
                 if grouped:
                     parent = branch(m)
                     parent.addChild(item)

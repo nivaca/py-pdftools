@@ -4,6 +4,7 @@ guardarlos para decidir él."""
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pymupdf
@@ -76,3 +77,87 @@ def test_nor_a_link_to_one(window, tmp_path):
     assert window.asked == [("evil.sh", False)] and window.opened == []  # (nothing to save: it is there already)
     assert window.open_address("https://example.org")
     assert window.opened == ["https://example.org"]
+
+
+def test_more_kinds_that_run():
+    # Ayudas, búsquedas de Windows, discos, macros de Office, accesos directos: todos se abrirían corriendo algo.
+    for name in ("help.chm", "x.library-ms", "q.search-ms", "c.searchConnector-ms", "s.SettingContent-ms",
+                 "a.appref-ms", "a.application", "f.xll", "f.xlam", "disk.iso", "disk.img", "d.vhd", "d.VHDX",
+                 "m.docm", "m.dotm", "m.xlsm", "m.xltm", "m.pptm", "m.potm", "m.ppam", "m.sldm", "l.lnk", "u.url",
+                 "w.website", "h.hta", "s.scf", "a.desktop", "a.AppImage", "r.flatpakref", "j.jar", "p.msix",
+                 "p.appx"):
+        assert could_run(name), name
+    for name in ("m.docx", "m.xlsx", "photo.png", "x.odt"):
+        assert not could_run(name), name
+
+
+def test_a_file_marked_executable_runs(tmp_path):
+    from py_pdftools.core.runnable import runs_by_mode
+
+    program = tmp_path / "tool"
+    program.write_text("#!/bin/sh\n")
+    assert not runs_by_mode(str(program))
+    program.chmod(0o755)
+    assert runs_by_mode(str(program)) == (sys.platform != "win32")
+    data = tmp_path / "data.txt"  # (with an extension, its bit doesn't matter: could_run decides)
+    data.write_text("x")
+    data.chmod(0o755)
+    assert not runs_by_mode(str(data))
+    assert not runs_by_mode(str(tmp_path / "missing"))
+
+
+@pytest.fixture
+def asked_boxes(monkeypatch):
+    """The warnings of open_address, answered by the list ANSWERS (Yes/No), and their texts."""
+    from PySide6.QtWidgets import QMessageBox
+
+    shown, answers = [], []
+    monkeypatch.setattr(QMessageBox, "exec", lambda self: shown.append(self.text()) or answers.pop(0))
+    return shown, answers
+
+
+def test_other_addresses_are_always_asked(window, tmp_path, asked_boxes):
+    from PySide6.QtWidgets import QMessageBox
+
+    from py_pdftools.core import config
+
+    shown, answers = asked_boxes
+    config.set("ask_links", False)
+    # (web and mail: as the setting says, without asking)
+    assert window.open_address("https://example.org") and window.open_address("mailto:a@example.org")
+    assert shown == []
+    # Any other address is asked even so, with the warning; No leaves it.
+    answers += [QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes]
+    assert not window.open_address("search-ms:query=x&crumb=location:\\\\host\\share")
+    assert window.open_address("zotero://select/items/1")
+    assert len(shown) == 2 and "not a web or mail address" in shown[0]
+    assert window.opened == ["https://example.org", "mailto:a@example.org", "zotero://select/items/1"]
+    # A local file too: asked, then opened.
+    note = tmp_path / "note.txt"
+    note.write_text("x")
+    answers.append(QMessageBox.StandardButton.Yes)
+    assert window.open_address(note.as_uri()) and len(shown) == 3
+
+
+def test_files_of_other_computers_are_refused(window, tmp_path, asked_boxes, monkeypatch):
+    shown, _ = asked_boxes
+    for uri in ("file://host/share/x.pdf", "file:////host/share/x.pdf", "FILE://Host/x", "file:///%5C%5Chost%5Cx"):
+        assert not window.open_address(uri), uri
+    assert shown == [] and window.opened == [] and window.asked == []
+    # A program with no extension, marked executable: not run.
+    program = tmp_path / "tool"
+    program.write_text("#!/bin/sh\n")
+    program.chmod(0o755)
+    if sys.platform != "win32":
+        assert not window.open_address(program.as_uri())
+        assert window.asked == [("tool", False)] and shown == []
+
+
+def test_links_to_pdfs_of_other_computers(window, monkeypatch):
+    # Nada se busca en el disco antes de rechazarlo: ni resolve ni is_file.
+    touched = []
+    monkeypatch.setattr(Path, "resolve", lambda self, *a: touched.append(self) or self)
+    monkeypatch.setattr(Path, "is_file", lambda self: touched.append(self) or True)
+    for name in ("//host/share/x.pdf", "\\\\host\\share\\x.pdf", "/\\host\\x.pdf", "file://host/x.pdf"):
+        assert not window.follow_link(0, {"kind": pymupdf.LINK_GOTOR, "file": name, "page": 0}), name
+    assert touched == []

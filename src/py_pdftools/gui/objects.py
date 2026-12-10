@@ -309,6 +309,8 @@ class ObjectsMixin:
         form = QFormLayout()
         for name, value in po.describe(obj):
             label = QLabel(value)
+            # El valor sale del PDF (un texto, el nombre de una fuente): como texto.
+            label.setTextFormat(Qt.TextFormat.PlainText)
             label.setWordWrap(True)
             label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             form.addRow(name + ":", label)

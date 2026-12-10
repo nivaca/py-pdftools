@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pymupdf
+from PySide6 import QtGui
 from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (
@@ -243,7 +244,9 @@ class StartScreen(QWidget):
             if read is not None:
                 lines.append(tr("page {page} of {count}", page=at, count=count))
             item.setText("\n".join(lines))
-            item.setToolTip(f"{title}\n{author}\n{path}" if author else f"{title}\n{path}")
+            # Título y autor salen del documento: la ayuda se da como texto, no como HTML.
+            tip = f"{title}\n{author}\n{path}" if author else f"{title}\n{path}"
+            item.setToolTip(QtGui.Qt.convertFromPlainText(tip))
             break
         if self._waiting:
             self.timer.start()

@@ -18,6 +18,7 @@ import os
 from collections import Counter
 
 import pymupdf
+from PySide6 import QtGui
 from PySide6.QtCore import QEvent, QItemSelectionModel, QObject, Qt, QTimer
 from PySide6.QtGui import QAction, QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -205,7 +206,7 @@ class OutlineMixin:
             to = dest.get("to")
             item.setData(0, TOP, float(to.y) if to is not None and n >= 0 else None)
             item.setData(0, DEST, {k: v for k, v in dest.items() if k not in ("xref", "to", "page")})
-            item.setToolTip(0, title)
+            item.setToolTip(0, QtGui.Qt.convertFromPlainText(title))  # (a title of the document: never HTML)
             font = item.font(0)
             font.setBold(bool(dest.get("bold")))
             font.setItalic(bool(dest.get("italic")))

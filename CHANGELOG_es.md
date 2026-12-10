@@ -64,6 +64,23 @@ AppImage, el RPM, la rueda y el código fuente, están en
   escriben sin seguir enlaces. La entrada que arranca el programa con la
   sesión cita su orden como piden las entradas de escritorio.
 
+- El texto de un documento se muestra como texto plano en todas partes:
+  títulos, autores, asuntos y palabras clave en las propiedades,
+  etiquetas de página, marcadores, campos de formularios, autores y
+  respuestas de las notas, valores de los objetos, nombres de adjuntos.
+  Hasta ahora Qt podía leer algunos como HTML, y mostrar otra cosa de lo
+  que dice el documento. El texto enriquecido de una nota no carga nada:
+  una imagen que nombrara podía leerse del disco, o en Windows de otro
+  computador, lo que delata el inicio de sesión.
+- Enlaces: una dirección que no es web ni de correo (otro esquema, o un
+  archivo) se pregunta siempre antes de abrirla, con un aviso, aunque
+  Configuración no pida preguntar; un enlace a un archivo de otro
+  computador no se sigue, ni uno a un archivo sin extensión que sea un
+  programa. Más clases de archivos que ejecutan algo (`.chm`, `.iso`,
+  `.vhd`, documentos con macros…) no se abren desde un enlace ni desde un
+  adjunto. Un archivo de SyncTeX solo lleva a una fuente que sea un
+  archivo de este computador.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

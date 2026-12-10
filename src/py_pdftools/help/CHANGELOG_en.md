@@ -62,6 +62,21 @@ Debian package, the RPM, the wheel and the source, are on
   following links. The entry that starts the program with the session
   quotes its command as desktop entries want.
 
+- Text of a document is shown as plain text everywhere: titles, authors,
+  subjects and keywords in the properties, page labels, bookmarks, form
+  fields, notes' authors and replies, object values, attachments' names.
+  Until now Qt could read some of them as HTML, and show something else
+  than what the document says. The rich text of a note loads nothing: a
+  picture it named could be read from the disk, or on Windows from
+  another computer, which gives away the login.
+- Links: an address that is not a web or mail one (another scheme, or a
+  file) is always asked before it is opened, with a warning, even when
+  Settings has asking off; a link to a file on another computer is not
+  followed, nor is a file without an extension that is a program. More
+  kinds of files that run something (`.chm`, `.iso`, `.vhd`, documents
+  with macros…) are not opened from a link or an attachment. A SyncTeX
+  file is followed only to a source that is a file on this computer.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6 import QtGui
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
@@ -232,9 +233,11 @@ class FormMixin:
                 continue
             editor = self._form_editor(f)
             editor.setEnabled(not f.read_only)
-            editor.setToolTip(f"{f.title} ({f.name})" if f.label else f.name)
+            # (the names come from the form: plain text, both in the tip and in the label)
+            editor.setToolTip(QtGui.Qt.convertFromPlainText(f"{f.title} ({f.name})" if f.label else f.name))
             self._form_editors[f.name] = editor
             label = QLabel(f.title + (" *" if f.required else ""))
+            label.setTextFormat(Qt.TextFormat.PlainText)
             label.setWordWrap(True)
             label.setBuddy(editor)
             self.form_layout.addRow(label, editor)

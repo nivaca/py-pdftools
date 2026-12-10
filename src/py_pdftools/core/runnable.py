@@ -5,7 +5,9 @@ solo deja guardarlos, para que el usuario decida. La lista sigue la de Calibre (
 
 from __future__ import annotations
 
-from pathlib import PurePath
+import os
+import stat
+from pathlib import Path, PurePath
 
 # Extensions of files that run, or install, when they are opened: Windows, macOS, Linux and the interpreters.
 RUNNABLE = frozenset("""
@@ -14,6 +16,8 @@ RUNNABLE = frozenset("""
     app command tool action workflow pkg mpkg dmg
     sh bash zsh csh ksh fish run bin desktop appimage deb rpm flatpak flatpakref snap
     py pyw pyc pyz rb pl php lua tcl
+    chm library-ms search-ms searchconnector-ms settingcontent-ms appref-ms xll xlam iso img vhd vhdx
+    docm dotm xlsm xltm pptm potm ppam sldm website
 """.split())
 
 
@@ -23,3 +27,17 @@ def could_run(name: str) -> bool:
     clean = PurePath(name.strip().rstrip(". ")).name.lower()
     suffix = PurePath(clean).suffix.lstrip(".")
     return suffix in RUNNABLE
+
+
+def runs_by_mode(path: str) -> bool:
+    """Whether PATH, a local file without an extension, is marked executable (a program, or a script
+    with its #! line): the desktop would run it too."""
+    # En Windows no hay bit de ejecución: ahí manda solo la extensión (could_run).
+    if os.name == "nt" or PurePath(path).suffix:
+        return False
+    try:
+        # stat follows a link: what counts is the file it leads to.
+        mode = Path(path).stat().st_mode
+    except (OSError, ValueError):
+        return False
+    return stat.S_ISREG(mode) and bool(mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH))

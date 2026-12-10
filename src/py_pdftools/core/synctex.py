@@ -100,7 +100,22 @@ def to_source(pdf: Path, page: int, x: float, y: float) -> Source | None:
         return None
     column = int(found.get("Column", ["-1"])[0]) if found.get("Column", [""])[0].lstrip("-").isdigit() else -1
     # (synctex escribe la ruta con "./" en medio: se normaliza)
-    return Source(Path(os.path.normpath(Path(pdf.parent, file))), line, column)
+    path = Path(os.path.normpath(Path(pdf.parent, file)))
+    # Only an existing file of this computer goes to the editor: the .synctex.gz may name one of another
+    # (//host/share, or /ssh:host:/x.tex, which an editor would reach through the network).
+    if _remote(file) or _remote(str(path)) or _TRAMP.match(path.as_posix()[len(path.drive):]) \
+            or not path.is_file():
+        raise SyncTexError(f"the source file is not there: {file}")
+    return Source(path, line, column)
+
+
+# Una ruta remota de Emacs (TRAMP): /método:máquina:/ruta, que emacsclient abriría por la red.
+_TRAMP = re.compile(r"/[^/|:][^/|]*:")
+
+
+def _remote(name: str) -> bool:
+    """Whether NAME starts as a path on another computer (two slashes or more, of either kind)."""
+    return len(name) - len(name.lstrip("/\\")) >= 2
 
 
 def to_pdf(pdf: Path, source: Path, line: int, column: int = 0) -> list[Spot]:

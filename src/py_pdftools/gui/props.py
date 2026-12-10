@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 
+from PySide6 import QtGui
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
@@ -387,7 +388,9 @@ class PropertiesDialog(QDialog):
         said = f"{f['lemma']} ] {other}" if f["lemma"] and other else f"] {other}" if other else f["lemma"]
         text = self.c_type.currentText() + (f": {said.strip()}" if said.strip() else "")
         # (larga, ensancharía el diálogo: se corta, y entera queda en la ayuda emergente)
-        self.c_toggle.setToolTip(text if len(text) > 60 else tr("Show or hide the fields of the entry"))
+        # La entrada viene del documento: entera en la ayuda, pero como texto.
+        self.c_toggle.setToolTip(QtGui.Qt.convertFromPlainText(text) if len(text) > 60
+                                 else tr("Show or hide the fields of the entry"))
         text = text if len(text) <= 60 else text[:59] + "…"
         self.c_toggle.setText(text if self.critical.isChecked() else tr("Show the fields"))
 

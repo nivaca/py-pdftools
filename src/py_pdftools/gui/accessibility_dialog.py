@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6 import QtGui
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
@@ -78,7 +79,8 @@ class AccessibilityDialog(QDialog):
             for r in mine:
                 item = QTreeWidgetItem(["    " + tr(r.title), tr(a11y.STATES[r.state]), r.detail])
                 item.setForeground(1, QBrush(QColor(a11y.COLOURS[r.state])))
-                item.setToolTip(2, r.detail)
+                # (el detalle puede citar el documento: como texto)
+                item.setToolTip(2, QtGui.Qt.convertFromPlainText(r.detail) if r.detail else "")
                 item.setData(0, Qt.ItemDataRole.UserRole, r.rule)
                 self.tree.addTopLevelItem(item)
                 if r.fix:

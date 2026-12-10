@@ -6,6 +6,7 @@ bookmarks, the page box and Find), gone through back and forth with Previous vie
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
@@ -24,9 +25,23 @@ NAMED_ACTIONS = {"NextPage": 1, "PrevPage": -1, "FirstPage": "first", "LastPage"
 HISTORY = 100  # (places kept to go back to)
 PLACES = 300  # (files whose last place is remembered)
 MARKS = 300  # (files whose marked place is remembered: see mark_place)
+WEB_SCHEMES = ("http", "https", "mailto")  # (addresses opened as the setting ask_links says; others always asked)
 # (paper sizes, in millimetres, named in a page's details when it has one of them, within 2 mm)
 PAPERS = {"A3": (297, 420), "A4": (210, 297), "A5": (148, 210), "A6": (105, 148), "B4": (250, 353),
           "B5": (176, 250), "Letter": (215.9, 279.4), "Legal": (215.9, 355.6), "Tabloid": (279.4, 431.8)}
+
+
+def remote_path(name: str) -> bool:
+    """Whether NAME is a path on another computer: \\\\host\\share, //host/share (either slash, on any system),
+    or a file: address with a host."""
+    name = name.strip()
+    if name[:5].lower() == "file:":
+        url = QUrl(name)
+        if url.host().lower() not in ("", "localhost"):
+            return True
+        name = url.path()
+    # Dos barras o más al comienzo, de cualquier clase, son una ruta UNC en Windows.
+    return len(name) - len(name.lstrip("/\\")) >= 2
 
 
 class PageTips(QObject):
@@ -252,7 +267,8 @@ class NavigationMixin:
         labels = self.page_labels()
         label = labels[n] if n < len(labels) else ""
         head = tr("Page {page} of {count}", page=n + 1, count=self.count)
-        lines = [f"<b>{label}</b> — {head}" if label and label != str(n + 1) else f"<b>{head}</b>"]
+        # (la etiqueta viene del documento, y esto es HTML: se escapa)
+        lines = [f"<b>{html.escape(label)}</b> — {head}" if label and label != str(n + 1) else f"<b>{head}</b>"]
         paper = next((name for name, (a, b) in PAPERS.items()
                       if abs(min(w, h) - a) < 2 and abs(max(w, h) - b) < 2), "")
         size = tr("{width} × {height} mm ({inches_w} × {inches_h} in)", width=f"{w:.0f}", height=f"{h:.0f}",
@@ -728,6 +744,11 @@ class NavigationMixin:
     def _follow_other_file(self, link: dict) -> bool:
         """A link to another PDF: opened in a window of its own, at the page it says."""
         name = link.get("file", "")
+        # Un PDF de otra máquina (\\host\share, //host/...) no se busca: en Windows, solo mirarlo ya
+        # conectaría con ella. Se rechaza antes de tocar el disco.
+        if name and remote_path(name):
+            self.status(tr("A link to a file on another computer is not followed: {file}", file=name), error=True)
+            return False
         base = self.path.parent if self.path is not None else Path.cwd()
         path = (base / name).resolve() if name else None
         if path is None or not path.is_file():
@@ -743,18 +764,44 @@ class NavigationMixin:
         return True
 
     def open_address(self, uri: str) -> bool:
-        """A web or mail address, opened by the desktop's program for it, once the user says so."""
+        """A web or mail address, opened by the desktop's program for it, once the user says so. Any other
+        kind of address (a file, a program's own) is always asked, with a warning; a file of another
+        computer is not opened."""
+        from ..core.runnable import runs_by_mode
         from .appearance import value
 
         if not uri:
             return False
-        # Una dirección file: que lleva a un programa (o un guion) lo pondría en marcha: no se abre
-        local = QUrl(uri)
-        if local.isLocalFile() and self.refused_to_run(local.toLocalFile() or uri, can_save=False) is not None:
-            return False
-        if value("ask_links"):  # (Settings > Documents)
-            answer = QMessageBox.question(self, tr("Open the address"),
-                                          tr("Open this address, outside py-pdftools?") + "\n\n" + uri)
-            if answer != QMessageBox.StandardButton.Yes:
+        url = QUrl(uri)
+        scheme = url.scheme().lower()
+        if scheme == "file":
+            # A file of another computer (file://host/share, or a UNC path): refused, as in other-file links.
+            if remote_path(uri):
+                self.status(tr("A link to a file on another computer is not followed: {file}", file=uri), error=True)
                 return False
-        return QDesktopServices.openUrl(QUrl(uri))
+            # Una dirección file: que lleva a un programa (o un guion) lo pondría en marcha: no se abre
+            local = (url.path() if url.host() else url.toLocalFile()) or uri
+            if self.refused_to_run(local, can_save=False) is not None:
+                return False
+            # (un archivo sin extensión con permiso de ejecución también correría)
+            if runs_by_mode(local):
+                self.ask_save_runnable(Path(local).name, False)
+                return False
+        if scheme in WEB_SCHEMES:
+            if value("ask_links"):  # (Settings > Documents)
+                answer = QMessageBox.question(self, tr("Open the address"),
+                                              tr("Open this address, outside py-pdftools?") + "\n\n" + uri)
+                if answer != QMessageBox.StandardButton.Yes:
+                    return False
+        else:
+            # Otras direcciones las abre el programa que el sistema tenga para ellas: siempre se pregunta.
+            box = QMessageBox(QMessageBox.Icon.Warning, tr("Open the address"),
+                              tr("This is not a web or mail address: it would be opened by the program of this "
+                                 "computer that handles it, which could do anything. Open it only if you trust "
+                                 "the document.") + "\n\n" + uri,
+                              QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, self)
+            box.setTextFormat(Qt.TextFormat.PlainText)  # (the address is the document's: never HTML)
+            box.setDefaultButton(QMessageBox.StandardButton.No)
+            if box.exec() != QMessageBox.StandardButton.Yes:
+                return False
+        return QDesktopServices.openUrl(url)

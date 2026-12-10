@@ -4,6 +4,7 @@ page; boxes are put over those chosen (or over all), so that the redacted copy t
 
 from __future__ import annotations
 
+from PySide6 import QtGui
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QDialogButtonBox, QHeaderView, QLabel, QTableWidget, QTableWidgetItem, QVBoxLayout,
@@ -37,7 +38,8 @@ class CoveredDialog(QDialog):
         for row, c in enumerate(found):
             label = labels[c.page] if c.page < len(labels) and labels[c.page] else str(c.page + 1)
             text = QTableWidgetItem(c.text)
-            text.setToolTip(c.text)
+            # (el texto de la página, como texto)
+            text.setToolTip(QtGui.Qt.convertFromPlainText(c.text) if c.text else "")
             for col, item in enumerate((QTableWidgetItem(label), QTableWidgetItem(tr(KIND_NAMES[c.kind])), text)):
                 table.setItem(row, col, item)
         table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)

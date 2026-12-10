@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from PySide6 import QtGui
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction, QGuiApplication, QIcon
 from PySide6.QtWidgets import (
@@ -166,7 +167,7 @@ class HealthDialog(QDialog):
             item = QTreeWidgetItem([c.title, text])
             item.setIcon(0, QIcon.fromTheme(ICONS[c.status]))
             item.setToolTip(0, tr(health.STATUS[c.status]))
-            item.setToolTip(1, text)
+            item.setToolTip(1, QtGui.Qt.convertFromPlainText(text))  # (it may quote the document)
             self.list.addTopLevelItem(item)
         problems = sum(c.status in (health.WARNING, health.ERROR) for c in self.checks)
         # Una frase para todo: lo primero que se lee al abrir la revisión.

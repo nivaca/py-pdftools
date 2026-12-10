@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6 import QtGui
 from PySide6.QtWidgets import (
     QAbstractItemView, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QPushButton, QTableWidget,
     QTableWidgetItem, QVBoxLayout,
@@ -61,7 +62,7 @@ class LookedUp(QDialog):
                 where += f", p. {e['page']}"
             for c, value in enumerate((e.get("word", ""), e.get("sentence", ""), where, e.get("date", ""))):
                 item = QTableWidgetItem(value)
-                item.setToolTip(value)
+                item.setToolTip(QtGui.Qt.convertFromPlainText(value) if value else "")  # (text of a document)
                 self.table.setItem(r, c, item)
         self.table.resizeColumnsToContents()
         self.table.setColumnWidth(1, min(self.table.columnWidth(1), 380))

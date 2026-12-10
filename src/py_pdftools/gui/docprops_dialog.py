@@ -49,6 +49,8 @@ class DocumentPropertiesDialog(QDialog):
                 title = QLabel(f"<b>{tr(head)}</b>")
                 form.addRow(title)
             shown = QLabel(value or "—")
+            # Los metadatos vienen del documento: texto, nunca HTML (que podría fingir filas o traer imágenes).
+            shown.setTextFormat(Qt.TextFormat.PlainText)
             shown.setWordWrap(True)
             # (se puede seleccionar y copiar, como en un visor)
             shown.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
