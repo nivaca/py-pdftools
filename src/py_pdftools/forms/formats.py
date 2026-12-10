@@ -145,14 +145,24 @@ def format_number(value: float, decimals: int = 2, style: int = 0, negative: int
 
 # ----------------------------------------------------------------- dates
 
+# Límites contra formatos o valores hechos para que el patrón tarde siglos
+# ("d m d m d m ..." con números sin separar retrocede de forma exponencial).
+MAX_DATE_FIELDS = 12  # a real format has at most 8 or so (dddd mmmm d yyyy HH MM ss tt)
+MAX_DATE_LENGTH = 64
+
+
 def _date_regex(fmt: str):
     """A pattern that reads a date written in the format FMT ('dd/mm/yyyy', 'mmm d, yyyy', 'HH:MM'...),
-    and the parts it takes."""
+    and the parts it takes; None if FMT has too many fields to be a date format."""
     parts, out = [], ""
-    for token in re.findall(r"mmmm|mmm|mm|m|dddd|ddd|dd|d|yyyy|yy|HH|H|hh|h|MM|M|ss|s|tt|t|[^a-zA-Z]+|[a-zA-Z]",
-                            fmt):
+    tokens = re.findall(r"mmmm|mmm|mm|m|dddd|ddd|dd|d|yyyy|yy|HH|H|hh|h|MM|M|ss|s|tt|t|[^a-zA-Z]+|[a-zA-Z]", fmt)
+    # Las letras sueltas cuentan también: cada una es un campo del patrón
+    if sum(1 for token in tokens if token[0].isalpha()) > MAX_DATE_FIELDS:
+        return None, []
+    for token in tokens:
         if token in ("mmmm", "mmm"):
-            out += r"([A-Za-z]+)"
+            # Posesivo: un nombre no se reparte entre dos campos (sin retroceso)
+            out += r"([A-Za-z]++)"
             parts.append("month_name")
         elif token in ("mm", "m"):
             out += r"(\d{1,2})"
@@ -161,7 +171,7 @@ def _date_regex(fmt: str):
             out += r"(\d{1,2})"
             parts.append("day")
         elif token in ("dddd", "ddd"):
-            out += r"[A-Za-z]+"
+            out += r"[A-Za-z]++"
         elif token == "yyyy":
             out += r"(\d{4})"
             parts.append("year")
@@ -181,7 +191,8 @@ def _date_regex(fmt: str):
             out += r"([AaPp][Mm]?)"
             parts.append("ampm")
         else:
-            out += re.escape(token).replace(r"\ ", r"\s*")
+            # A run of spaces is one optional gap, taken whole
+            out += re.sub(r"(?:\\ )+", lambda _: r"\s*+", re.escape(token))
     return re.compile(r"^\s*" + out + r"\s*$"), parts
 
 
@@ -191,7 +202,8 @@ def read_date(text: str, fmt: str) -> dt.datetime | None:
     if not text:
         return None
     regex, parts = _date_regex(fmt)
-    m = regex.match(text)
+    # Un valor demasiado largo no es una fecha en ese formato (y no se le da al patrón)
+    m = regex.match(text) if regex is not None and len(text) <= MAX_DATE_LENGTH else None
     if m:
         got = dict(zip(parts, m.groups(), strict=True))
         try:

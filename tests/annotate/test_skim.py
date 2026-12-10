@@ -6,6 +6,7 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import plistlib
+import time
 
 import pymupdf
 import pytest
@@ -232,3 +233,42 @@ def test_export_what_skim_lacks(sample, tmp_path):
 def test_rtf_back():
     text = "a\\b {x}\né — 😀\tend"
     assert skim.rtf_text(skim.rtf_of(text)) == text
+
+
+def test_rtf_long_and_odd():
+    """Many escapes are read in linear time; a \\u of thousands of digits is cut, not a crash."""
+    start = time.perf_counter()
+    assert skim.rtf_text(b"\\x" * 200_000) == ""
+    assert time.perf_counter() - start < 0.5
+    assert skim.rtf_text(b"a\\u" + b"9" * 5000 + b" b") == "a" + chr(99999 % 65536) + "b"
+    assert skim.rtf_text(b"\\u-" + b"1" * 5000 + b"?") == chr(-11111 % 65536)
+
+
+def _archive(objects, root=1) -> bytes:
+    return plistlib.dumps({"$version": 100000, "$archiver": "NSKeyedArchiver", "$top": {"root": plistlib.UID(root)},
+                           "$objects": objects}, fmt=plistlib.FMT_BINARY)
+
+
+def test_archive_cycles_and_depth(tmp_path):
+    """An archive that holds itself, or nests without end, is a file that can't be read, not a crash."""
+    source = tmp_path / "bad.skim"
+    string_class = {"$classname": "NSAttributedString", "$classes": ["NSAttributedString", "NSObject"]}
+    # Una cadena con formato cuyo texto es ella misma
+    source.write_bytes(_archive(["$null", {"NSString": plistlib.UID(1), "$class": plistlib.UID(2)}, string_class]))
+    with pytest.raises(AnnotateError, match="refers to itself"):
+        skim.read_notes(source)
+    # Arrays inside arrays, 5000 deep (each one a separate object)
+    array_class = {"$classname": "NSArray", "$classes": ["NSArray", "NSObject"]}
+    deep = ["$null", array_class] + [{"NS.objects": [plistlib.UID(i + 3)], "$class": plistlib.UID(1)}
+                                      for i in range(5000)] + [[]]
+    source.write_bytes(_archive(deep, root=2))
+    with pytest.raises(AnnotateError):
+        skim.read_notes(source)
+    # Una lista binaria anidada 5000 veces (plistlib la lee por recursión), hecha a mano
+    count = 5000
+    body = b"".join(b"\xa1" + (i + 1).to_bytes(2, "big") for i in range(count - 1)) + b"\xa0"
+    offsets = b"".join((8 + 3 * i).to_bytes(4, "big") for i in range(count))
+    trailer = bytes(6) + bytes([4, 2]) + count.to_bytes(8, "big") + bytes(8) + (8 + len(body)).to_bytes(8, "big")
+    source.write_bytes(b"bplist00" + body + offsets + trailer)
+    with pytest.raises(AnnotateError):
+        skim.read_notes(source)

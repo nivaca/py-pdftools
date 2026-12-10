@@ -4,6 +4,7 @@ percentages, dates and special formats checked and shown; ranges; and sums in th
 from __future__ import annotations
 
 import datetime as dt
+import time
 
 import pymupdf
 import pytest
@@ -48,6 +49,20 @@ def test_dates():
     assert F.read_date("2:05 pm", "h:MM tt").hour == 14
     assert F.read_date("1/2/99", "m/d/yy") == dt.datetime(1999, 1, 2)
     assert F.read_date("nonsense", "dd/mm/yyyy") is None
+    assert F.read_date("Fri, July 3, 2026 2:05:09 pm", "dddd, mmmm d, yyyy h:MM:ss tt") == \
+        dt.datetime(2026, 7, 3, 14, 5, 9)
+    assert F.read_date("1/2/2026", "m/d/yyyy") == dt.datetime(2026, 1, 2)
+    assert F.read_date("122026", "mdyyyy") == dt.datetime(2026, 1, 2)
+
+
+def test_dates_without_endless_backtracking():
+    """Formats of many fields (from the document) and long values are read at once."""
+    cases = [("1 " * 25 + "1 x", "d m " * 13), ("1" * 51 + "x", "dm" * 13), ("1" * 80 + "x", "dm" * 20),
+             ("a" * 60 + "1", "mmmm " * 12), ("1" + " " * 60 + "x", "d" + " " * 40 + "m")]
+    for value, fmt in cases:
+        start = time.perf_counter()
+        assert F.read_date(value, fmt) is None
+        assert time.perf_counter() - start < 0.5, fmt[:20]
 
 
 def test_check_and_shown(by):

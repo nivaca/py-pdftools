@@ -115,3 +115,16 @@ def test_csv_lines_end_plainly():
 
     assert "\r" not in data.dumps({"a": "1", "b": "2"}, "csv")
     assert "\r" not in data.table([("x.pdf", {"a": "1"}), ("y.pdf", {"b": "2"})])
+
+
+def test_csv_formulas_neutralised(tmp_path):
+    """A value that starts like a formula gets a ' in the CSV (a spreadsheet won't run it), and loses it when
+    the CSV is read back, so values come back as they were."""
+    values = {"a": "=HYPERLINK(\"http://x\")", "b": "+1", "c": "-2", "d": "@SUM(A1)", "e": "\tx", "f": "'=kept",
+              "g": "plain", "h": "it's", "=name": "v"}
+    text = data.dumps(values, "csv")
+    assert "'=HYPERLINK" in text and "''=kept" in text and "'=name" in text and "'-2" in text
+    (tmp_path / "v.csv").write_text(text, encoding="utf-8")
+    assert data.load(tmp_path / "v.csv") == values
+    (tmp_path / "t.csv").write_text(data.table([("=x.pdf", values)]), encoding="utf-8")
+    assert data.load_rows(tmp_path / "t.csv") == [{"file": "=x.pdf", **values}]

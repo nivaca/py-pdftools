@@ -35,6 +35,7 @@ import pymupdf
 from . import annots
 from .annots import KINDS, MARKUP, AnnotateError, Annotation, Reply
 from ..core.interface import ntr, tr
+from ..core.replacing import replace
 
 FORMAT = "py-pdftools"
 FORMATS = (FORMAT, "py-annotate")  # (py-annotate, where this comes from, wrote the same files)
@@ -208,7 +209,7 @@ def _write_text(target: Path, text: str) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
             f.write(text)
-        os.replace(tmp, target)
+        replace(tmp, target)  # (sin los permisos 0600 de mkstemp)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
@@ -262,6 +263,18 @@ CSV_COLUMNS = ("page", "page_label", "kind", "color", "meaning", "author", "crea
                "confidence")
 
 
+# A spreadsheet takes a cell that starts so for a formula
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_cell(value):
+    """VALUE as a cell that a spreadsheet won't run: a text that starts like a formula gets a ' before it."""
+    # (también uno que ya empieza con ' seguido de esos, para leerlo igual)
+    if isinstance(value, str) and value.lstrip("'").startswith(_FORMULA_START):
+        return "'" + value
+    return value
+
+
 def export_csv(doc: pymupdf.Document, annotations: list[Annotation], target: Path,
                meaning: Callable[[str], str] = lambda color: "") -> None:
     out = io.StringIO()
@@ -269,11 +282,12 @@ def export_csv(doc: pymupdf.Document, annotations: list[Annotation], target: Pat
     w.writerow(CSV_COLUMNS)
     # Orden de lectura aproximado: página, luego de arriba abajo y de izquierda a derecha.
     for a in sorted(annotations, key=lambda a: (a.page, a.rect[1], a.rect[0])):
-        w.writerow([a.page + 1, page_label(doc, a.page), a.name(), a.color, meaning(a.color), a.author,
-                    annots.date_text(a.created), annots.date_text(a.modified), marked_text(doc, a), a.contents]
-                   + ([c.name(), c.lemma, c.reading, c.witness, c.location, c.source, c.rationale,
-                       tr(annots.CONFIDENCE.get(c.confidence, "")) if c.confidence else ""]
-                      if (c := a.critical) else [""] * 8))
+        row = ([a.page + 1, page_label(doc, a.page), a.name(), a.color, meaning(a.color), a.author,
+                annots.date_text(a.created), annots.date_text(a.modified), marked_text(doc, a), a.contents]
+               + ([c.name(), c.lemma, c.reading, c.witness, c.location, c.source, c.rationale,
+                   tr(annots.CONFIDENCE.get(c.confidence, "")) if c.confidence else ""]
+                  if (c := a.critical) else [""] * 8))
+        w.writerow([_csv_cell(v) for v in row])
     _write_text(target, out.getvalue())
 
 

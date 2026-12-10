@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -45,6 +46,11 @@ def test_report_and_csv(sample, tmp_path):
     exchange.export_csv(doc, wanted, tmp_path / "out.csv")
     rows = list(csv.reader((tmp_path / "out.csv").open(encoding="utf-8")))
     assert rows[0][0] == "page" and len(rows) == len(wanted) + 1
+    # Un comentario que empieza como una fórmula no se ejecuta en una hoja de cálculo
+    formula = [dataclasses.replace(wanted[0], contents="=HYPERLINK(\"http://x\")", author="@me")]
+    exchange.export_csv(doc, formula, tmp_path / "f.csv")
+    row = list(csv.DictReader((tmp_path / "f.csv").open(encoding="utf-8")))[0]
+    assert row["contents"] == "'=HYPERLINK(\"http://x\")" and row["author"] == "'@me" and row["page"] == "1"
     assert exchange.quotation(doc, wanted[0], "sample.pdf") == "“First line of page 1” (sample.pdf, p. 1)"
 
 

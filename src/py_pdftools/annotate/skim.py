@@ -47,6 +47,7 @@ LINE_STYLES = ("None", "Square", "Circle", "Diamond", "OpenArrow", "ClosedArrow"
 ICONS = ("Comment", "Key", "Note", "Help", "NewParagraph", "Paragraph", "Insert")  # (kPDFTextAnnotationIcon...)
 ALIGNS = ("left", "center", "right")
 _EPOCH = datetime.datetime(2001, 1, 1, tzinfo=datetime.UTC)  # (Cocoa's dates count from here)
+MAX_DEPTH = 100  # (objects inside objects in an archive; Skim's go four or five deep)
 
 
 # --------------------------------------------------------------------- the file
@@ -79,6 +80,7 @@ def _unarchive(top: dict):
     text. What can't be rebuilt (an NSImage) is None."""
     objects = top["$objects"]
     done: dict[int, object] = {}
+    building: set[int] = set()  # (objects being rebuilt now, to catch one that holds itself)
 
     def value(item):
         return build(item.data) if isinstance(item, plistlib.UID) else item
@@ -86,6 +88,16 @@ def _unarchive(top: dict):
     def build(index: int):
         if index in done:
             return done[index]
+        # Un archivo que se contiene a sí mismo, o anidado sin fin, no es un archivo de notas
+        if index in building or len(building) >= MAX_DEPTH:
+            raise ValueError(tr("the archive refers to itself or is nested too deep"))
+        building.add(index)
+        try:
+            return rebuilt(index)
+        finally:
+            building.discard(index)
+
+    def rebuilt(index: int):
         raw = objects[index]
         if raw == "$null":
             return None
@@ -129,6 +141,10 @@ def read_notes(source: Path) -> list[dict]:
     try:
         data = plistlib.loads(source.read_bytes())
         notes = _unarchive(data) if isinstance(data, dict) and "$archiver" in data else data
+    except RecursionError:
+        # plistlib lee las listas binarias por recursión: una anidada sin fin acaba aquí
+        raise AnnotateError(tr("{path} cannot be read: {error}", path=source,
+                               error=tr("the archive refers to itself or is nested too deep"))) from None
     except (OSError, plistlib.InvalidFileException, ValueError, KeyError, IndexError, TypeError) as e:
         raise AnnotateError(tr("{path} cannot be read: {error}", path=source, error=e)) from None
     if not isinstance(notes, list):
@@ -144,6 +160,11 @@ def _numbers(text) -> list[float]:
     return [float(v) for v in re.findall(r"-?\d+(?:\.\d*)?(?:[eE][-+]?\d+)?", str(text))]
 
 
+# Un control de RTF. \uN es un número de 16 bits con signo: se toman cinco cifras como mucho, y las que
+# sobren se saltan (int() no acepta números de miles de cifras).
+_ESCAPE = re.compile(r"\\(?:'([0-9a-fA-F]{2})|u(-?\d{1,5})\d* ?\??|([a-zA-Z]+)(-?\d+)? ?|(.))", re.S)
+
+
 def rtf_text(data: bytes) -> str:
     """The text of the RTF DATA, without its formatting (enough for the text of a note)."""
     text = data.decode("latin-1")
@@ -154,7 +175,8 @@ def rtf_text(data: bytes) -> str:
     while i < len(text):
         ch = text[i]
         if ch == "\\":
-            m = re.match(r"\\(?:'([0-9a-fA-F]{2})|u(-?\d+) ?\??|([a-zA-Z]+)(-?\d+)? ?|(.))", text[i:], re.S)
+            # Matched in place (a slice per escape made long texts quadratic)
+            m = _ESCAPE.match(text, i)
             if m is None:
                 i += 1
                 continue
@@ -171,7 +193,7 @@ def rtf_text(data: bytes) -> str:
                 out.append(other)
             elif other == "\n":
                 out.append("\n")
-            i += m.end()
+            i = m.end()
         elif ch in "{}\r\n":
             i += 1
         else:

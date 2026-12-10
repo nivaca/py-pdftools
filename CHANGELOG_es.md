@@ -30,6 +30,16 @@ AppImage, el RPM, la rueda y el código fuente, están en
   lanzador del puente arranca Python con `-P`, en la carpeta personal,
   para que ningún módulo de la carpeta de Firefox pase por uno de Python.
 
+- Las exportaciones a CSV (anotaciones, datos de formularios) ponen un `'`
+  delante de una celda que empieza por `=`, `+`, `-` o `@`, para que una
+  hoja de cálculo no tome el texto de un documento por una fórmula; al
+  leer datos de formularios de un CSV se quita de nuevo.
+- Un formato de fecha de un formulario con demasiados campos, o un valor
+  muy largo, podía tener ocupado el programa durante horas; las notas de
+  Skim podían congelar la ventana con un texto enriquecido largo, o
+  detenerla con notas que se contienen a sí mismas. Ahora se leen en un
+  momento, o se rechazan.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

@@ -30,6 +30,15 @@ Debian package, the RPM, the wheel and the source, are on
   starts Python with `-P`, in the home folder, so that no module of
   Firefox's folder is taken for one of Python's.
 
+- Exports to CSV (annotations, form data) put a `'` before a cell that
+  starts with `=`, `+`, `-` or `@`, so that a spreadsheet doesn't take
+  text of a document for a formula; reading form data from CSV takes it
+  away again.
+- A form's date format with too many fields, or a very long value, could
+  keep the program busy for hours; Skim's notes could freeze the window
+  with long rich text, or stop it with notes that contain themselves.
+  Both are now read in a moment, or refused.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide

@@ -45,6 +45,21 @@ def values_of(doc: pymupdf.Document) -> dict[str, str]:
 
 # ----------------------------------------------------------------- writing
 
+# Una hoja de cálculo toma por fórmula la celda que empieza así
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_cell(text: str) -> str:
+    """TEXT as a cell of a CSV that a spreadsheet won't run: with a ' before it if it starts like a formula
+    (or if it already starts with ' and then such a character, so that reading it back gives TEXT)."""
+    return "'" + text if text.lstrip("'").startswith(_FORMULA_START) else text
+
+
+def _csv_value(cell: str) -> str:
+    """A cell of a CSV read back: the ' that _csv_cell put before it taken away."""
+    return cell[1:] if cell.startswith("'") and cell.lstrip("'").startswith(_FORMULA_START) else cell
+
+
 def _pdf_string(text: str) -> str:
     return pymupdf.get_pdf_str(text)
 
@@ -64,8 +79,8 @@ def dumps(values: dict[str, str], fmt: str, source: str = "", names=()) -> str:
         # (\n: the text is saved as text, which writes \r\n on Windows; csv's own \r\n would
         # become \r\r\n, an empty line after each row)
         w = csv.writer(out, lineterminator="\n")
-        w.writerow(values.keys())
-        w.writerow(values.values())
+        w.writerow(_csv_cell(n) for n in values)
+        w.writerow(_csv_cell(v) for v in values.values())
         return out.getvalue()
     if fmt == "xfdf":
         root = ET.Element("xfdf", xmlns=XFDF_NS)
@@ -96,9 +111,9 @@ def table(rows: list[tuple[str, dict[str, str]]]) -> str:
     # (\n: the text is saved as text, which writes \r\n on Windows; csv's own \r\n would
     # become \r\r\n, an empty line after each row)
     w = csv.writer(out, lineterminator="\n")
-    w.writerow(["file", *names])
+    w.writerow(_csv_cell(c) for c in ["file", *names])
     for file, values in rows:
-        w.writerow([file, *(values.get(n, "") for n in names)])
+        w.writerow(_csv_cell(c) for c in [file, *(values.get(n, "") for n in names)])
     return out.getvalue()
 
 
@@ -178,7 +193,7 @@ def load(path: Path) -> dict[str, str]:
             if not isinstance(found, dict):
                 raise ValueError(tr("not an object of names and values"))
             return {str(k): "" if v is None else str(v) for k, v in found.items()}
-        rows = list(csv.reader(io.StringIO(text)))
+        rows = [[_csv_value(c) for c in r] for r in csv.reader(io.StringIO(text))]
         if len(rows) < 2:
             raise ValueError(tr("a row of names and one of values are needed"))
         return dict(zip(rows[0], rows[1], strict=False))
@@ -331,7 +346,7 @@ def load_rows(path: Path) -> list[dict[str, str]]:
                 raise ValueError(tr("not a list of objects of names and values"))
             rows = [{str(k): "" if v is None else str(v) for k, v in r.items()} for r in found]
         else:
-            table = list(csv.reader(io.StringIO(text)))
+            table = [[_csv_value(c) for c in r] for r in csv.reader(io.StringIO(text))]
             rows = [dict(zip(table[0], r, strict=False)) for r in table[1:] if any(c.strip() for c in r)]
     except (ValueError, IndexError) as e:
         raise DataError(tr("{path} cannot be read as a table of values: {error}", path=path, error=e)) from None
