@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and seventy-nine stages.
+I explain how it was made, in a hundred and eighty stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5194,10 +5194,84 @@ through the same code as the continuous view, and only past the end of the
 page does it turn to the next one. The help of the settings, which never
 had the speeds of the wheel and the touchpad, describes the whole page now.
 
+180. A review of security
+------------------------
+
+Before going on, I wanted to know what a hostile document, a web page or
+another user of the same computer could do through py-pdftools. I went
+through the whole code by parts: the documents it opens, what it asks of
+the network, the single-instance socket and the bridge with Firefox, the
+extension, the programs it runs, the files it writes, and the scripts that
+build and publish it. Bandit and pip-audit read the code and the locked
+libraries first (the libraries had no known flaw); each lead was then
+followed in the code to its end, and where it was possible, tried.
+
+The worst was in the conversion of documents. A Markdown or LaTeX file
+goes through Pandoc to LuaLaTeX, and both keep what is written for LaTeX
+as it is: a line `\input{...}` or a bit of Lua put any file the user can
+read inside the PDF that opens, and an HTML page could make Pandoc fetch
+addresses, those of the computer itself included. LuaLaTeX did not let it
+write files or run programs, but reading was enough. Telling TeX not to
+read outside its folder (`openin_any=p`) changed nothing with an absolute
+path, so the fix is before TeX: Pandoc reads the document in its sandbox,
+which opens no other file and nothing on the network, and gives it as a
+tree; the program then takes out of the tree every piece of raw LaTeX or
+HTML, writes as code any formula with a command that reads or defines
+others (`\input` in a formula was the way around the first fix), and keeps
+only the pictures inside the document's folder, copied beside it. Only then
+does LaTeX make the PDF, without network. Pictures of a .docx or an .epub
+come out as before.
+
+The bridge with Firefox made that reachable from a web page: it checked
+that a file had `%PDF-` in its first bytes, but not that it was a PDF, and
+a `.tex` file can start with that line. It now wants the `.pdf` name too,
+and a PDF asked for from elsewhere (the bridge, the command line, another
+window) is downloaded only if it is one. The page of the extension that
+counts down before opening now works with a token it uses once, so that no
+other page can drive it, and "Open every PDF" gives at most three PDFs a
+minute from one tab.
+
+The rest was smaller, and is all mended:
+
+- the passwords of protected PDFs went to pdf2iso, Ghostscript and
+  k2pdfopt on their command line, where any user of the computer sees
+  them; they now get a decrypted copy, in a folder only mine, that is
+  deleted after;
+- saving a document whole made a file only I could read (0600) readable
+  by everyone (0644), since MuPDF creates the file anew; the file saved now
+  keeps the permissions of the one it replaces;
+- without `XDG_RUNTIME_DIR` (a `su`, some ssh sessions, and always on
+  Windows) the single-instance socket had a name anyone could take first,
+  and so learn which documents I opened; it is now in a folder of mine,
+  checked, and the program asks the socket's owner before speaking; on
+  Windows the pipe's name has a secret of its own;
+- attachments opened, pages copied and pictures dragged went to folders
+  of fixed names in /tmp; they are now in a private folder, checked, and
+  written without following links;
+- rich text of a note could make Qt load a picture from the disk, or on
+  Windows from another computer (which gives away the login); it now loads
+  nothing; titles, authors, labels and bookmarks are shown as plain text
+  everywhere, not as HTML;
+- a link to a program without an extension, to a file on another computer
+  or to a scheme other than the web and mail was followed after one
+  question, or none; the first two are refused, the third always asked;
+- a launcher of the bridge without `-P` would run a `json.py` left in
+  Firefox's folder; a SyncTeX file could name a remote source for Emacs; a
+  date format of a form could take hours; Skim's notes could freeze the
+  window or crash it; exported CSV could carry formulas for a spreadsheet;
+- among the scripts of release, the AppImage was built with a Python and
+  an appimagetool downloaded unchecked, which run while the signing key is
+  open: both are pinned now, by name and SHA-256; the bundles install the
+  versions of `uv.lock`, by their hashes; the tokens of AMO and Zenodo go
+  only to their own hosts; the check of the RPM's signature failed open for
+  an RPM without one; the actions of the CI are pinned to their commits.
+
+Every fix has its test, which failed before it.
+
 Testing
 -------
 
-The program has 1,429 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,504 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5209,7 +5283,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redactions are also applied
 in a process of its own, as the window does it, and imposition runs its
@@ -5219,5 +5293,5 @@ sentence, with the menus, the keys and the dialogs of the program. The RPM runs 
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test, and
 compared there with the one in bash it replaced (stage 178). The
-program has 286 files of Python, around 78,800 lines (some 15 % of them
-comments and docstrings), and 4,745 texts of the interface in Spanish.
+program has 288 files of Python, around 79,800 lines (some 15 % of them
+comments and docstrings), and 4,881 texts of the interface in Spanish.
