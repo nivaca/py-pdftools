@@ -77,6 +77,18 @@ Debian package, the RPM, the wheel and the source, are on
   with macros…) are not opened from a link or an attachment. A SyncTeX
   file is followed only to a source that is a file on this computer.
 
+- Building and publishing: the Python and the appimagetool that make the
+  AppImage are fixed versions, checked by their SHA-256 each time (until
+  now they were downloaded unchecked); the AppImage, the Flatpak and the
+  Windows and macOS installers install the exact versions of `uv.lock`,
+  checked by their hashes; the tokens of AMO and Zenodo go only to their
+  own sites, also when redirected; the RPM's check of its signature fails
+  for an RPM without one, and the key it checks with is the one
+  published; the actions of the CI are pinned to their commits.
+- The installer for Linux and macOS writes the menu entry's command as
+  desktop entries want it, whatever the folder's name, and on macOS
+  removes only the application it made.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide

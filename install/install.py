@@ -170,12 +170,31 @@ def link_command(command: str, where: dict[str, Path]) -> None:
         echo(f"  ({folder} is not on your PATH: add it, or run {target})")
 
 
+def exec_argument(path: Path) -> str:
+    """PATH as a quoted argument of Exec=, escaped as the Desktop Entry spec asks."""
+    text = str(path)
+    # un salto de línea u otro carácter de control no cabe en una línea del archivo
+    if any(ord(c) < 32 or ord(c) == 127 for c in text):
+        die(f"the path {text!r} has a control character, which a menu entry can't hold")
+    # Inside the quotes, \ " ` and $ take a backslash; then the value, as any string
+    # of the file, doubles every backslash; and % is doubled for the field codes
+    for c in '\\"`$':
+        text = text.replace(c, "\\" + c)
+    text = text.replace("\\", "\\\\").replace("%", "%%")
+    return f'"{text}"'
+
+
+def exec_line(venv: Path) -> str:
+    """The line Exec= of the menu entry: the window of the environment VENV."""
+    return f"Exec={exec_argument(venv / 'bin' / f'{NAME}-gui')} %f"
+
+
 def desktop_entry(venv: Path) -> str:
     """The menu entry of packaging/, with the window of the environment as its Exec."""
     text = (ROOT / "packaging" / f"{NAME}.desktop").read_text(encoding="utf-8")
-    exec_line = f'Exec="{venv}/bin/{NAME}-gui" %f'
+    line = exec_line(venv)
     # every line Exec=, as sed did (a lambda, so the path is not read as a pattern)
-    return re.sub(r"(?m)^Exec=.*$", lambda m: exec_line, text)
+    return re.sub(r"(?m)^Exec=.*$", lambda m: line, text)
 
 
 def menu_linux(where: dict[str, Path]) -> None:
@@ -237,9 +256,23 @@ ICONSET = [(f"icon_{s}x{s}.png", s) for s in (16, 32, 128, 256, 512)] + [
     ("icon_256x256@2x.png", 512)]
 
 
+def app_is_ours(app: Path, venv: Path) -> bool:
+    """Whether APP is the one this made: its starter runs the Python of VENV."""
+    starter = app / "Contents" / "MacOS" / NAME
+    try:
+        text = starter.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+    return f'exec "{venv}/bin/python" ' in text
+
+
 def app_macos(where: dict[str, Path], version: str | None = None) -> None:
     """~/Applications/py-pdftools.app: a script that starts the window, its Info.plist and its icon."""
     app, venv = where["app"], where["venv"]
+    # otra py-pdftools.app (la de la imagen de disco, copiada aquí) no se toca
+    if (app.exists() or app.is_symlink()) and not app_is_ours(app, venv):
+        echo(f"  {app} exists and is not the one of this environment: it was left as it is.", error=True)
+        return
     if version is None:
         version = subprocess.run([str(venv / "bin" / "python"), "-c",
                                   "import py_pdftools; print(py_pdftools.__version__)"],
@@ -332,7 +365,8 @@ def uninstall() -> None:
         pass  # (on macOS, the settings are there too: kept)
     if kind == "macos":
         app = where["app"]
-        if app.is_dir():
+        # (only the application this made, whose starter runs this environment)
+        if app.is_dir() and not app.is_symlink() and app_is_ours(app, venv):
             if os.access(LSREGISTER, os.X_OK):
                 subprocess.run([str(LSREGISTER), "-u", str(app)])
             shutil.rmtree(app)
@@ -340,7 +374,7 @@ def uninstall() -> None:
     else:
         # (only the menu entry this made, which runs the program of its environment, and its icons)
         entry = where["applications"] / f"{NAME}.desktop"
-        if entry.is_file() and f"{venv}/bin/{NAME}-gui" in entry.read_text(encoding="utf-8", errors="replace"):
+        if entry.is_file() and exec_line(venv) in entry.read_text(encoding="utf-8", errors="replace"):
             entry.unlink()
             echo(f"  {entry}")
             for icon in [*where["hicolor"].glob(f"*/apps/{NAME}.png"), *where["hicolor"].glob(f"*/apps/{NAME}.svg")]:

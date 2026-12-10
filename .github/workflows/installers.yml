@@ -25,6 +25,8 @@ on:
     - cron: "17 6 * * 1"
   workflow_dispatch:
 
+# The actions are pinned by the commit of their tag (named beside it): a tag can be moved, a commit can't.
+
 permissions:
   contents: read
 
@@ -47,8 +49,8 @@ jobs:
       # on Ubuntu's runners, they start an X server and Qt's xcb plugin, which lacks libraries there and aborts)
       PY_PDFTOOLS_TEST_DISPLAY: offscreen
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.14"
       - name: Libraries for Qt, and the tools the tests use (qpdf, pdftotext, tesseract)
@@ -82,7 +84,7 @@ jobs:
           echo "VENV=$venv" >> "$GITHUB_ENV"
       - name: Tests, against the program installed
         run: |
-          "$VENV/bin/python" -m pip install --quiet pytest
+          "$VENV/bin/python" -m pip install --quiet pytest==9.2.0  # (the version of uv.lock)
           "$VENV/bin/python" -m pytest -q -p no:cacheprovider tests --ignore=tests/test_packaging.py
       - name: Uninstall
         run: |
@@ -103,8 +105,8 @@ jobs:
       # on Ubuntu's runners, they start an X server and Qt's xcb plugin, which lacks libraries there and aborts)
       PY_PDFTOOLS_TEST_DISPLAY: offscreen
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.14"
       - name: Install (through install.bat, as a user would)
@@ -130,7 +132,7 @@ jobs:
       - name: Tests, against the program installed
         shell: pwsh
         run: |
-          & "$env:VENV\Scripts\python.exe" -m pip install --quiet pytest
+          & "$env:VENV\Scripts\python.exe" -m pip install --quiet pytest==9.2.0  # (the version of uv.lock)
           & "$env:VENV\Scripts\python.exe" -m pytest -q -p no:cacheprovider tests --ignore=tests/test_packaging.py
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: An unknown option is said to be one (not taken as the Python to use)
@@ -156,16 +158,16 @@ jobs:
       PYTHONUTF8: "1"
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.14"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
       - name: Inno Setup
         shell: pwsh
         run: |
           $found = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue
-          if (-not $found) { choco install innosetup -y --no-progress }
+          if (-not $found) { choco install innosetup --version 6.7.4 -y --no-progress }
       - name: Build the installer
         run: python tools/bundle-installer.py --system windows
       - name: Install it, try it and remove it
@@ -200,7 +202,7 @@ jobs:
         if: always()
         shell: pwsh
         run: if (Test-Path install.log) { Get-Content install.log -Tail 60 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: installer-windows
           path: build/installers/*.exe
@@ -213,11 +215,11 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: "3.14"
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e  # v6.8.0
       - name: Build the installer
         run: python3 tools/bundle-installer.py --system macos --arch arm64
       - name: Install it, try it and remove it
@@ -238,7 +240,7 @@ jobs:
           "$app/Contents/Resources/python/bin/python3" -s packaging/installer/check.py
           "$app/Contents/Resources/python/bin/python3" -s -m py_pdftools --version | grep -q py-pdftools
           rm -rf "$app"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: installer-macos-arm64
           path: build/installers/*.dmg

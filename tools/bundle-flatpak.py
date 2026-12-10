@@ -7,7 +7,8 @@ El paquete es build/release/py-pdftools-VERSION-x86_64.flatpak (la versión de
 pyproject.toml; --output da otra carpeta). Corre sobre el runtime
 org.freedesktop.Platform 26.08, que trae Python 3.14; py-pdftools y lo que
 necesita (PyMuPDF, pikepdf, reportlab, PySide6, pyHanko, pypdfium2) se instalan
-en /app desde PyPI, así que hace falta la red. Se instala con
+en /app desde PyPI, en las versiones de uv.lock y comprobados con sus sumas
+SHA-256, así que hace falta la red. Se instala con
 
     flatpak install --user py-pdftools-VERSION-x86_64.flatpak
 
@@ -45,6 +46,8 @@ RUNTIME = "org.freedesktop.Platform"
 SDK = "org.freedesktop.Sdk"
 RUNTIME_VERSION = "26.08"
 FLATHUB = "https://dl.flathub.org/repo/flathub.flatpakrepo"
+# (with pyHanko, to sign, and pypdfium2, the engine PDFium, as in the AppImage)
+EXTRAS = ("signatures", "pdfium")
 
 # What the box lets the program reach
 FINISH_ARGS = [
@@ -124,8 +127,24 @@ def wheel(folder: Path) -> Path:
     return found[0]
 
 
-def manifest(whl: Path, launcher: Path) -> dict:
-    """The manifest of flatpak-builder, for the wheel WHL and the command LAUNCHER (the text of LAUNCHER)."""
+def locked_requirements(folder: Path) -> Path:
+    """The versions of uv.lock for the Flatpak, each with the SHA-256 of its files (requirements.txt for pip)."""
+    command = ["uv", "export", "--frozen", "--no-dev", "--no-emit-project", "--no-header", "--format",
+               "requirements-txt"]
+    for extra in EXTRAS:
+        command += ["--extra", extra]
+    r = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise OSError(f"uv export failed:\n{r.stderr.strip()}")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "requirements.txt"
+    path.write_text(r.stdout, encoding="utf-8")
+    return path
+
+
+def manifest(whl: Path, launcher: Path, requirements: Path) -> dict:
+    """The manifest of flatpak-builder, for the wheel WHL, the command LAUNCHER (the text of LAUNCHER) and the
+    locked versions of REQUIREMENTS."""
     site = "/app/lib/python3.14/site-packages"
     prune = [f"rm -rf {site}/PySide6/{rel}" for rel in PRUNE]
     prune += [f"rm -rf {site}/PySide6/{pattern}" for pattern in PRUNE_GLOBS]
@@ -148,15 +167,18 @@ def manifest(whl: Path, launcher: Path) -> dict:
             "build-options": {"build-args": ["--share=network"], "no-debuginfo": True, "strip": False},
             "sources": [
                 {"type": "file", "path": str(whl)},
+                {"type": "file", "path": str(requirements), "dest-filename": "requirements.txt"},
                 {"type": "file", "path": str(ROOT / "packaging" / "py-pdftools.desktop")},
                 {"type": "file", "path": str(ROOT / "packaging" / f"{APP_ID}.metainfo.xml")},
                 {"type": "dir", "path": str(ROOT / icons), "dest": "hicolor"},
                 {"type": "file", "path": str(launcher), "dest-filename": "py-pdftools-run"},
             ],
             "build-commands": [
-                # (with pyHanko, to sign, and pypdfium2, the engine PDFium, as in the AppImage)
-                f"pip3 install --prefix=/app --no-cache-dir --no-warn-script-location "
-                f"--disable-pip-version-check '{whl.name}[signatures,pdfium]'",
+                # Las versiones de uv.lock, cada archivo con su suma; luego el programa, sin buscar más
+                "pip3 install --prefix=/app --no-cache-dir --no-warn-script-location --disable-pip-version-check "
+                "--no-deps --require-hashes -r requirements.txt",
+                f"pip3 install --prefix=/app --no-cache-dir --no-warn-script-location --disable-pip-version-check "
+                f"--no-deps '{whl.name}'",
                 *prune,
                 "install -Dm755 py-pdftools-run /app/bin/py-pdftools-run",
                 "install -Dm644 py-pdftools.desktop /app/share/applications/py-pdftools.desktop",
@@ -202,7 +224,8 @@ def bundle(output: Path) -> Path:
     launcher.write_text(LAUNCHER, encoding="utf-8", newline="\n")
     whl = wheel(work / "wheel")
     manifest_path = work / f"{APP_ID}.json"
-    manifest_path.write_text(json.dumps(manifest(whl, launcher), indent=2) + "\n", encoding="utf-8")
+    requirements = locked_requirements(work / "lock")
+    manifest_path.write_text(json.dumps(manifest(whl, launcher, requirements), indent=2) + "\n", encoding="utf-8")
     build_dir, repo = work / "build-dir", work / "repo"
     # (a new repository each time: the bundle has only this version)
     shutil.rmtree(repo, ignore_errors=True)

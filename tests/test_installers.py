@@ -74,3 +74,46 @@ def test_workflow_only_by_hand():
     # (y las pruebas en Windows y macOS solo a mano: un push o el lunes, solo Linux)
     assert "  windows:\n    # (Windows solo a mano, como macOS)\n    if: github.event_name == 'workflow_dispatch'\n" in workflow
     assert "          - ${{ github.event_name == 'workflow_dispatch' }}" in workflow
+
+
+def test_the_installers_install_the_locked_versions(tmp_path, monkeypatch):
+    """On its own system (pip) and with --stage-only (uv), the installer takes the versions of uv.lock with their
+    sums (all systems' files: the markers and the wheels' tags choose), then the program, adding nothing."""
+    bundle = tool("bundle-installer")
+    calls, asked = [], []
+
+    class Lock:
+        @staticmethod
+        def locked_requirements(folder, extras):
+            asked.append(tuple(extras))
+            return folder / "requirements.txt"
+
+    monkeypatch.setattr(bundle, "_appimage_tool", lambda: Lock)
+    monkeypatch.setattr(bundle, "prune", lambda site, system: None)
+    monkeypatch.setattr(bundle.subprocess, "run", lambda command, **kw: calls.append(command))
+    whl = tmp_path / "wheel" / "py_pdftools-1-py3-none-any.whl"
+    for native in (True, False):
+        calls.clear()
+        bundle.install_packages(tmp_path / "python", "windows", "x64", whl, native)
+        first, second = calls
+        assert first[-3:] == ["--require-hashes", "-r", str(tmp_path / "wheel" / "lock" / "requirements.txt")]
+        assert second[-1] == str(whl) and "--no-deps" in first and "--no-deps" in second
+        assert "--only-binary" in first and "--only-binary" in second
+    assert asked == [("signatures", "pdfium", "spelling")] * 2
+
+
+def test_the_workflow_pins_what_it_runs():
+    """installers.yml runs actions by the commit of a tag (named beside it), and pytest and Inno Setup in fixed
+    versions (pytest, that of uv.lock)."""
+    import tomllib
+
+    workflow = (ROOT / ".github" / "workflows" / "installers.yml").read_text()
+    uses = re.findall(r"uses: (\S+)(.*)", workflow)
+    assert uses
+    for action, comment in uses:
+        assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", action) and re.fullmatch(r"  # v[\d.]+", comment), action
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    pytest_version = next(p["version"] for p in lock["package"] if p["name"] == "pytest")
+    installs = re.findall(r"pip install --quiet (\S+)", workflow)
+    assert installs and all(i == f"pytest=={pytest_version}" for i in installs)
+    assert re.search(r"choco install innosetup --version [\d.]+ ", workflow)

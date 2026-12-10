@@ -122,3 +122,58 @@ def test_options(installer, capsys):
         installer.main(["--unisntall"])
     with pytest.raises(SystemExit, match="needs Python 3.14 or later"):
         installer.install("/nonexistent/python")
+
+
+def test_exec_is_escaped(installer, tmp_path, monkeypatch):
+    """A path with quotes, $, ` , backslashes or % goes into Exec= escaped as the Desktop Entry spec asks, and
+    reads back as the same path; uninstall still knows the entry as its own."""
+    import re
+
+    home = tmp_path / 'h"o$m`e\\x %u'
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    where = installer.places("linux")
+    line = installer.exec_line(where["venv"])
+    assert line.startswith('Exec="') and line.endswith('" %f')
+    # lo que haría un lector del archivo: el escape de las cadenas, luego las comillas y %%
+    value = line.removeprefix("Exec=")
+    unescaped = re.sub(r"\\(.)", r"\1", value)  # (\\ -> \, the string rule)
+    quoted = re.match(r'"((?:[^"\\]|\\.)*)"', unescaped).group(1)
+    argument = re.sub(r'\\([\\"`$])', r"\1", quoted).replace("%%", "%")
+    assert argument == str(where["venv"] / "bin/py-pdftools-gui")
+    assert value.count("%%") == 1 and "%u" not in value.replace("%%", "")
+    # (an ordinary path is written as before)
+    assert installer.exec_line(Path("/home/a/venv")) == 'Exec="/home/a/venv/bin/py-pdftools-gui" %f'
+    with pytest.raises(SystemExit, match="control character"):
+        installer.exec_line(Path("/home/a\nb/venv"))
+    installer.menu_linux(where)
+    entry = where["applications"] / "py-pdftools.desktop"
+    assert f"\n{line}\n" in entry.read_text()
+    installer.uninstall()
+    assert not entry.exists()
+
+
+def test_uninstall_on_macos_leaves_another_app(installer, monkeypatch, capsys):
+    """On macOS, uninstall and install leave alone a py-pdftools.app whose starter doesn't run this
+    environment (the one of the disk image, copied into ~/Applications); this one's own is removed."""
+    monkeypatch.setattr(installer, "system", lambda: "macos")
+    where = installer.places("macos")
+    app = where["app"]
+    starter = app / "Contents/MacOS/py-pdftools"
+    starter.parent.mkdir(parents=True)
+    starter.write_text('#!/bin/sh\nexec "$here/python/bin/python3" -m py_pdftools.gui "$@"\n')
+    installer.uninstall()
+    assert starter.exists()
+    installer.app_macos(where, version="1.2.3")
+    assert "is not the one of this environment" in capsys.readouterr().err
+    assert starter.read_text().startswith('#!/bin/sh\nexec "$here')
+    # the one this made goes
+    import shutil
+
+    shutil.rmtree(app)
+    installer.app_macos(where, version="1.2.3")
+    assert installer.app_is_ours(app, where["venv"])
+    installer.app_macos(where, version="1.2.4")  # (an update replaces it)
+    assert plistlib.loads((app / "Contents/Info.plist").read_bytes())["CFBundleVersion"] == "1.2.4"
+    installer.uninstall()
+    assert not app.exists()

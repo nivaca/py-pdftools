@@ -81,6 +81,19 @@ AppImage, el RPM, la rueda y el código fuente, están en
   adjunto. Un archivo de SyncTeX solo lleva a una fuente que sea un
   archivo de este computador.
 
+- Construcción y publicación: el Python y el appimagetool con que se hace
+  la AppImage son versiones fijas, comprobadas por su SHA-256 cada vez
+  (hasta ahora se bajaban sin comprobar); la AppImage, el Flatpak y los
+  instaladores de Windows y macOS instalan las versiones exactas de
+  `uv.lock`, comprobadas por sus sumas; las claves de AMO y Zenodo solo
+  van a sus propios sitios, también tras una redirección; la comprobación
+  de la firma del RPM falla con un RPM sin firma, y la clave con que
+  comprueba es la publicada; las acciones de la integración continua
+  están fijadas a sus commits.
+- El instalador de Linux y macOS escribe la orden de la entrada del menú
+  como la quieren las entradas de escritorio, sea cual sea el nombre de la
+  carpeta, y en macOS solo quita la aplicación que hizo él.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

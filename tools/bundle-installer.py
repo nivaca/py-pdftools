@@ -21,8 +21,9 @@ recortado como en la AppImage):
 Desde diciembre de 2026 ninguna publicación los trae: quien necesite uno lo hace con este guion en su sistema,
 desde el código (necesita uv e internet), y no lleva firma alguna (ni GPG ni de Microsoft o Apple).
 
-Los paquetes de Python se instalan con el Python del instalador cuando este corre en el sistema para el que
-es (así se hace en GitHub, en .github/workflows/installers.yml); en otro sistema, con --stage-only, uv los
+Los paquetes de Python son las versiones de uv.lock, cada archivo comprobado con su suma SHA-256 (uv export
+--frozen, y pip --require-hashes). Se instalan con el Python del instalador cuando este corre en el sistema
+para el que es (así se hace en GitHub, en .github/workflows/installers.yml); en otro sistema, con --stage-only, uv los
 instala para esa plataforma, y queda solo la carpeta del instalador, para revisarla (y para las pruebas). El
 Python se descarga la primera vez, se comprueba con su SHA-256 y se guarda en ~/.cache/py-pdftools-build.
 """
@@ -72,6 +73,8 @@ PBS_SHA256 = {
     "aarch64-apple-darwin": "f4b4683e628b86490baccd466d9fb9d4f1e73d57c96690634b6a1c0e91f3c5f7",
 }
 PYTHON_MINOR = ".".join(PYTHON_VERSION.split(".")[:2])
+# Los extras que se instalan con el programa: pyHanko (firmar), pypdfium2 (el motor PDFium), pyenchant (ortografía)
+EXTRAS = ("signatures", "pdfium", "spelling")
 
 # Lo que se quita del Python: las pruebas, IDLE, Tk (la ventana es de Qt), los archivos para compilar...
 STDLIB_LEFT_OUT = ("test", "idlelib", "turtledemo", "tkinter", "turtle.py", "ensurepip", "lib2to3")
@@ -186,20 +189,26 @@ def wheel(folder: Path) -> Path:
 def install_packages(python: Path, system: str, arch: str, whl: Path, native: bool):
     """py-pdftools and the packages it needs, into the Python of the installer."""
     site = site_packages(python, system)
+    # The versions of uv.lock, with the sums of all their files (those of every system: the right ones are
+    # chosen by the markers and the tags of the wheels), and the program after them, with nothing more
+    requirements = _appimage_tool().locked_requirements(whl.parent / "lock", EXTRAS)
     if native:
         # En su propio sistema: el pip del Python del instalador elige los paquetes justos.
         env = clean_env()
         # (--only-binary: nunca compilar un paquete; sin uno hecho para este sistema, pip lo dice y se para)
-        subprocess.run([str(interpreter(python, system)), "-s", "-m", "pip", "install", "--isolated",
-                        "--no-cache-dir", "--no-warn-script-location", "--disable-pip-version-check", "--quiet",
-                        "--only-binary", ":all:", f"{whl}[signatures,pdfium,spelling]"], check=True, env=env)
+        pip = [str(interpreter(python, system)), "-s", "-m", "pip", "install", "--isolated", "--no-cache-dir",
+               "--no-warn-script-location", "--disable-pip-version-check", "--quiet", "--only-binary", ":all:",
+               "--no-deps"]
+        subprocess.run(pip + ["--require-hashes", "-r", str(requirements)], check=True, env=env)
+        subprocess.run(pip + [str(whl)], check=True, env=env)
     else:
         # En otro sistema (--stage-only), uv los elige para el de destino.
         # (MACOSX_DEPLOYMENT_TARGET: los paquetes hechos para el macOS mínimo de la aplicación)
-        subprocess.run(["uv", "pip", "install", "--quiet", "--target", str(site), "--python-platform",
-                        TRIPLES[system, arch], "--python-version", PYTHON_MINOR, "--only-binary", ":all:",
-                        f"{whl}[signatures,pdfium,spelling]"], check=True,
-                       env={**os.environ, "MACOSX_DEPLOYMENT_TARGET": MACOS_MINIMUM})
+        uv = ["uv", "pip", "install", "--quiet", "--target", str(site), "--python-platform", TRIPLES[system, arch],
+              "--python-version", PYTHON_MINOR, "--only-binary", ":all:", "--no-deps"]
+        env = {**os.environ, "MACOSX_DEPLOYMENT_TARGET": MACOS_MINIMUM}
+        subprocess.run(uv + ["--require-hashes", "-r", str(requirements)], check=True, env=env)
+        subprocess.run(uv + [str(whl)], check=True, env=env)
     prune(site, system)
     remove(site / "bin")  # (las órdenes que uv --target deja, para otro sistema)
     for path in (python / "Scripts" if system == "windows" else python / "bin").glob("pip*"):
@@ -222,13 +231,19 @@ QT_LEFT_OUT = {
 }
 
 
-def prune(site: Path, system: str):
-    """Out with the parts of PySide6 the program doesn't use (the lists of the AppImage)."""
+def _appimage_tool():
+    """tools/bundle-appimage.py, read from its file: its lists of what Qt leaves out, and uv.lock read for pip."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("bundle_appimage", ROOT / "tools" / "bundle-appimage.py")
     appimage = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(appimage)
+    return appimage
+
+
+def prune(site: Path, system: str):
+    """Out with the parts of PySide6 the program doesn't use (the lists of the AppImage)."""
+    appimage = _appimage_tool()
     for rel in appimage.PRUNE:
         remove(site / rel)
     for pattern in appimage.PRUNE_GLOBS + list(QT_LEFT_OUT[system]):

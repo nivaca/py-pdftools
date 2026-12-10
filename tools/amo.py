@@ -30,6 +30,7 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 import zipfile
@@ -101,19 +102,53 @@ def token(issuer: str, secret: str, now: float | None = None) -> str:
 
 # --- Las peticiones ---
 
+def at_home(url: str, api: str) -> bool:
+    """Whether URL may carry the token: https (plain http only on this computer, for the tests) and the same
+    host and port as the API."""
+    there, home = urllib.parse.urlsplit(url), urllib.parse.urlsplit(api)
+    if there.scheme != home.scheme or (there.hostname or "").lower() != (home.hostname or "").lower():
+        return False
+    try:
+        if there.port != home.port:
+            return False
+    except ValueError:
+        return False  # (un puerto que no es un número)
+    return there.scheme == "https" or (there.scheme == "http" and there.hostname in ("127.0.0.1", "localhost"))
+
+
+class _TokenStaysHome(urllib.request.HTTPRedirectHandler):
+    """Follows redirects, but drops the Authorization header when one leads away from the API's host."""
+
+    def __init__(self, api: str):
+        super().__init__()
+        self.api = api
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        # urllib copia las cabeceras a la petición nueva: la del token, solo si sigue en casa
+        if new is not None and not at_home(new.full_url, self.api):
+            new.remove_header("Authorization")
+        return new
+
+
 class Amo:
     def __init__(self, issuer: str, secret: str, api: str = API):
         self.issuer, self.secret, self.api = issuer, secret, api.rstrip("/") + "/"
+        self.opener = urllib.request.build_opener(_TokenStaysHome(self.api))
 
     def request(self, method: str, path: str, data: bytes | None = None, kind: str | None = None,
                 raw: bool = False):
-        url = path if path.startswith("http") else self.api + path
-        headers = {"Authorization": f"JWT {token(self.issuer, self.secret)}", "Accept": "application/json"}
+        # (a full URL comes from AMO's answers: the signed file, for one)
+        url = path if path.startswith(("https://", "http://")) else self.api + path
+        headers = {"Accept": "application/json"}
+        # El token va solo al servidor de la API (el archivo firmado también lo pide, y está allí)
+        if at_home(url, self.api):
+            headers["Authorization"] = f"JWT {token(self.issuer, self.secret)}"
         if kind:
             headers["Content-Type"] = kind
         request = urllib.request.Request(url, data=data, headers=headers, method=method)
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
+            with self.opener.open(request, timeout=TIMEOUT) as answer:
                 body = answer.read()
         except urllib.error.HTTPError as e:
             said = e.read().decode("utf-8", "replace")[:2000]

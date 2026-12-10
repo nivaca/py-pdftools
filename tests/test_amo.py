@@ -192,3 +192,57 @@ def test_refused_and_a_wrong_secret(amo_server, tmp_path, monkeypatch):
     with pytest.raises(amo.Failed, match="401"):
         amo.sign(xpi(tmp_path), tmp_path / "a.xpi", amo.Amo(ISSUER, "wrong", url), lambda *a, **k: None)
     assert not (tmp_path / "a.xpi").exists()
+
+
+def recorder(seen: list, redirects: dict | None = None):
+    """A server that notes (path, Authorization) of each request; REDIRECTS sends some paths elsewhere."""
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append((self.path, self.headers.get("Authorization")))
+            if redirects and self.path in redirects:
+                self.send_response(302)
+                self.send_header("Location", redirects[self.path])
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            data = b"{}"
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def test_the_token_goes_only_to_the_api():
+    """The JWT goes with the API's requests and redirects that stay on its host; never to a URL of another host
+    (given by an answer, or reached by a redirect), nor over plain http to anyone but this computer."""
+    amo = load()
+    away_seen, home_seen = [], []
+    away = recorder(away_seen)
+    away_url = f"http://127.0.0.1:{away.server_address[1]}"
+    home = recorder(home_seen, {"/api/v5/go/": f"{away_url}/stolen", "/api/v5/stay/": "/api/v5/ok/"})
+    try:
+        client = amo.Amo(ISSUER, SECRET, f"http://127.0.0.1:{home.server_address[1]}/api/v5/")
+        client.request("GET", "stay/")
+        assert [p for p, a in home_seen if a and a.startswith("JWT ")] == ["/api/v5/stay/", "/api/v5/ok/"]
+        client.request("GET", "go/")
+        client.request("GET", f"{away_url}/file.xpi", raw=True)
+        assert away_seen == [("/stolen", None), ("/file.xpi", None)]
+    finally:
+        for server in (away, home):
+            server.shutdown()
+            server.server_close()
+    api = "https://addons.mozilla.org/api/v5/"
+    assert amo.at_home("https://addons.mozilla.org/firefox/downloads/file/1/x.xpi", api)
+    assert amo.at_home("https://ADDONS.mozilla.org/api/v5/addons/", api)
+    for url in ("http://addons.mozilla.org/api/v5/", "https://addons.mozilla.org.evil.example/",
+                "https://addons.mozilla.org:8443/", "https://evil.example/?addons.mozilla.org",
+                "ftp://addons.mozilla.org/"):
+        assert not amo.at_home(url, api), url
+    assert not amo.at_home("http://example.org/api/v5/", "http://example.org/api/v5/")  # (plain http, not local)

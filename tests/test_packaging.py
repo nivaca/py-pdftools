@@ -222,9 +222,155 @@ def test_the_flatpak_starts_the_window_or_the_command_line(tmp_path):
     for command in ("impose", "combine", "ocr", "--help", "--version"):
         assert module(command, "x") == "py_pdftools", command
     # Manifest: the app id is the metainfo's, and every file it takes from the tree is there
-    made = bundle.manifest(tmp_path / "py_pdftools-0-py3-none-any.whl", launcher)
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("")
+    made = bundle.manifest(tmp_path / "py_pdftools-0-py3-none-any.whl", launcher, requirements)
     assert made["app-id"] == bundle.APP_ID and (ROOT / "packaging" / f"{bundle.APP_ID}.metainfo.xml").is_file()
     assert f"<id>{bundle.APP_ID}</id>" in (ROOT / "packaging" / f"{bundle.APP_ID}.metainfo.xml").read_text()
     for source in made["modules"][0]["sources"][1:]:
         assert Path(source["path"]).exists(), source
     assert made["command"] == "py-pdftools-run" and "--share=network" in made["finish-args"]
+    # (the locked versions, each file checked by its sum; the program after them, adding nothing)
+    commands = made["modules"][0]["build-commands"]
+    assert "--no-deps --require-hashes -r requirements.txt" in commands[0]
+    assert commands[1].endswith("--no-deps 'py_pdftools-0-py3-none-any.whl'")
+
+
+def load_tool(name: str):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), ROOT / "tools" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_appimage_downloads_are_pinned_and_checked(tmp_path, monkeypatch):
+    """The Python and appimagetool of the AppImage are fixed files with their SHA-256 (no moving
+    "continuous"); the sum is checked on every use: a cached file that changed is downloaded again, and a
+    download that is not the file expected stops the build, says how to change the pin, and leaves nothing."""
+    import hashlib
+
+    bundle = load_tool("bundle-appimage")
+    assert "/continuous/" not in bundle.APPIMAGETOOL and f"/{bundle.APPIMAGETOOL_VERSION}/" in bundle.APPIMAGETOOL
+    for digest in (bundle.PYTHON_SHA256, bundle.APPIMAGETOOL_SHA256):
+        assert re.fullmatch(r"[0-9a-f]{64}", digest)
+    assert bundle.PYTHON_URL.endswith("/" + bundle.PYTHON_APPIMAGE)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    source = tmp_path / "upstream.AppImage"
+    source.write_bytes(b"the real one")
+    good = hashlib.sha256(b"the real one").hexdigest()
+    cached = bundle.cache_dir() / "tool.AppImage"
+    url = source.as_uri()
+    # (in the cache, but changed: deleted, downloaded again, checked)
+    cached.write_bytes(b"tampered")
+    assert bundle.download(url, cached, good, "update it").read_bytes() == b"the real one"
+    # (in the cache and right: no download)
+    source.unlink()
+    assert bundle.download(url, cached, good, "update it") == cached and cached.stat().st_mode & 0o100
+    # (upstream made it again: refused, with the way to update the pin)
+    source.write_bytes(b"rebuilt")
+    cached.write_bytes(b"tampered")
+    with pytest.raises(OSError, match="its SHA-256 is .*: it was deleted. If it was made again upstream, update it"):
+        bundle.download(url, cached, good, "update it")
+    assert not cached.exists() and not list(bundle.cache_dir().glob("*.tmp"))
+    source.unlink()
+    with pytest.raises(OSError, match="if the file is no longer there, update it"):
+        bundle.download(url, cached, good, "update it")
+
+
+@pytest.mark.skipif(not shutil.which("uv"), reason="uv not installed")
+def test_the_bundles_install_the_locked_versions(tmp_path, monkeypatch):
+    """The AppImage installs the versions of uv.lock, every one with its sums, and then the program with
+    --no-deps; the program itself is not in the list."""
+    bundle = load_tool("bundle-appimage")
+    path = bundle.locked_requirements(tmp_path)
+    lines = [line for line in path.read_text().splitlines() if line and not line.lstrip().startswith("#")]
+    names = [line.split("==")[0] for line in lines if not line.startswith(" ")]
+    assert {"pymupdf", "pikepdf", "reportlab", "pyside6-essentials", "pyhanko", "pypdfium2", "pyenchant"} <= set(names)
+    assert "py-pdftools" not in names
+    assert all("==" in line for line in lines if not line.startswith(" "))
+    assert all("--hash=sha256:" in line for line in lines if line.startswith(" "))
+    lock = tomllib.loads((ROOT / "uv.lock").read_text())
+    versions = {p["name"]: p["version"] for p in lock["package"]}
+    for line in lines:
+        if not line.startswith(" "):
+            name, version = line.split(";")[0].split(" ")[0].split("==")
+            assert versions[name] == version, name
+    # pip: first the list, every file checked; then the wheel, adding nothing
+    appdir = tmp_path / "appdir"
+    python = appdir / "opt/python3.14/bin/python3.14"
+    python.parent.mkdir(parents=True)
+    python.write_text("")
+    (appdir / "opt/python3.14/lib/python3.14/site-packages").mkdir(parents=True)
+    calls = []
+    monkeypatch.setattr(bundle.subprocess, "run", lambda command, **kw: calls.append(command))
+    monkeypatch.setattr(bundle, "ROOT", tmp_path)  # (no icons there: it stops after pip, which is enough here)
+    with pytest.raises(FileNotFoundError):
+        bundle.make_appdir(appdir, tmp_path / "py_pdftools-1-py3-none-any.whl", path)
+    assert calls[0][-3:] == ["--require-hashes", "-r", str(path)] and "--no-deps" in calls[0]
+    assert calls[1][-1] == str(tmp_path / "py_pdftools-1-py3-none-any.whl") and "--no-deps" in calls[1]
+
+
+@pytest.mark.skipif(not all(shutil.which(t) for t in ("rpmbuild", "rpmkeys", "rpmsign", "gpg")),
+                    reason="rpm-build, rpm-sign or gpg not installed")
+def test_an_unsigned_rpm_does_not_pass_the_check(tmp_path):
+    """build-rpm.sh's check of the signed RPMs (verify_rpms, run on its own): an RPM signed by the key passes;
+    one with no signature, or signed by another key, stops it (rpm 4 says "digests OK" of an unsigned one, and
+    exits 0)."""
+    script = (ROOT / "packaging/build-rpm.sh").read_text()
+    die = re.search(r"(?m)^die\(\) \{.*\}$", script).group(0)
+    verify = re.search(r"(?ms)^verify_rpms\(\) \{.*?^\}$", script).group(0)
+    top = tmp_path / "top"
+    (top / "SPECS").mkdir(parents=True)
+    spec = top / "SPECS/tiny.spec"
+    spec.write_text("Name: tiny\nVersion: 1\nRelease: 1\nSummary: tiny\nLicense: GPL-3.0-or-later\n"
+                    "BuildArch: noarch\n%description\ntiny\n%install\nmkdir -p %{buildroot}/usr/share/tiny\n"
+                    "echo hi > %{buildroot}/usr/share/tiny/x\n%files\n/usr/share/tiny/x\n"
+                    "%changelog\n* Thu Dec 10 2026 Test <t@example.org> - 1-1\n- test\n")
+    r = subprocess.run(["rpmbuild", "--define", f"_topdir {top}", "-bb", str(spec)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    unsigned = next(top.glob("RPMS/noarch/*.rpm"))
+    # (a key made for the test, in a GNUPGHOME of its own; never the user's)
+    home = Path(__import__("tempfile").mkdtemp(prefix="rpm-test-", dir="/tmp"))
+    home.chmod(0o700)
+    env = {"GNUPGHOME": str(home), "PATH": "/usr/bin:/bin", "HOME": str(tmp_path)}
+    try:
+        keys = []
+        for name in ("Good", "Other"):
+            subprocess.run(["gpg", "--batch", "--passphrase", "", "--quick-gen-key", f"{name} <{name}@example.org>",
+                            "ed25519", "sign", "never"], env=env, check=True, capture_output=True)
+        out = subprocess.run(["gpg", "--batch", "--with-colons", "--list-secret-keys"], env=env, check=True,
+                             capture_output=True, text=True).stdout
+        keys = [line.split(":")[9] for line in out.splitlines() if line.startswith("fpr")]
+        public = tmp_path / "KEY"
+        public.write_bytes(subprocess.run(["gpg", "--batch", "--armor", "--export", keys[0]], env=env, check=True,
+                                          capture_output=True).stdout)
+        signed = {}
+        for fpr in keys:
+            signed[fpr] = tmp_path / f"{fpr}.rpm"
+            shutil.copy(unsigned, signed[fpr])
+            subprocess.run(["rpmsign", "--define", f"_gpg_name {fpr}", "--define", f"_gpg_path {home}",
+                            "--addsign", str(signed[fpr])], env=env, check=True, capture_output=True)
+
+        def check(rpm: Path):
+            return subprocess.run(["bash", "-c", f'set -euo pipefail\n{die}\n{verify}\nverify_rpms "$@"', "x",
+                                   str(public), str(rpm)], capture_output=True, text=True, env=env)
+
+        assert check(signed[keys[0]]).returncode == 0
+        r = check(unsigned)
+        assert r.returncode == 1 and "tiny-1-1.noarch.rpm" in r.stderr
+        r = check(signed[keys[1]])
+        assert r.returncode == 1 and "does not verify" in r.stderr
+    finally:
+        subprocess.run(["gpgconf", "--kill", "all"], env=env, capture_output=True)
+        shutil.rmtree(home, ignore_errors=True)
+
+
+def test_the_rpm_ships_the_key_it_was_checked_with():
+    """With the project's key, build-rpm.sh puts packaging/'s own key file beside the RPMs (not a new export) and
+    checks them with it."""
+    script = (ROOT / "packaging/build-rpm.sh").read_text()
+    assert 'cp "$DIR/packaging/RPM-GPG-KEY-py-pdftools" "$TOP/RPM-GPG-KEY-py-pdftools"' in script
+    assert 'verify_rpms "$TOP/RPM-GPG-KEY-py-pdftools" "${RPMS[@]}"' in script
+    assert "_pkgverify_level signature" in script and "' signatures OK$'" in script

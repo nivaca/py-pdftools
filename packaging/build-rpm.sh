@@ -21,8 +21,9 @@
 # from, with the project's signing key, SIGNING_KEY below (the same on all
 # the author's machines; a copy of its public key is in
 # packaging/RPM-GPG-KEY-py-pdftools). --sign=KEY, or $SIGNING_KEY, names
-# another key for an exceptional build. The public key is exported next to them as
-# build/rpm/RPM-GPG-KEY-py-pdftools, for people to import before installing
+# another key for an exceptional build. The public key is put next to them as
+# build/rpm/RPM-GPG-KEY-py-pdftools (packaging/'s copy; another key is
+# exported from gpg), for people to import before installing
 # (sudo rpm --import RPM-GPG-KEY-py-pdftools). gpg asks for the key's
 # passphrase as usual. Needs rpm-sign; RPMSIGN names another rpmsign.
 #
@@ -44,6 +45,30 @@ TOP="$DIR/build/rpm"
 RPMSIGN="${RPMSIGN:-rpmsign}"
 
 die() { echo "build-rpm: $*" >&2; exit 1; }
+
+# Prove the RPMs the way a user's dnf will: in a keyring of its own, holding
+# only KEYFILE, every package must carry a signature that verifies.
+#   verify_rpms KEYFILE RPM...
+verify_rpms() {
+    local keyfile="$1" rpm out
+    shift
+    keyring="$(mktemp -d)"
+    trap 'rm -rf "$keyring"' EXIT
+    # (_pkgverify_level signature: un paquete sin firma no pasa)
+    local check=(--dbpath "$keyring" --define "_keyring fs"
+                 --define "_keyringpath $keyring/pubkeys/"
+                 --define "_pkgverify_level signature")
+    rpmkeys "${check[@]}" --import "$keyfile" ||
+        die "the key $(basename "$keyfile") could not be read"
+    for rpm in "$@"; do
+        out="$(rpmkeys "${check[@]}" -K "$rpm" 2>&1)" ||
+            die "$(basename "$rpm") does not verify with $(basename "$keyfile"): $out"
+        # rpm 4 dice "digests OK" de un paquete sin firma, y sale con 0:
+        # solo vale "signatures OK"
+        grep -q ' signatures OK$' <<<"$out" ||
+            die "$(basename "$rpm") is not signed: $out"
+    done
+}
 
 SIGN=0
 KEY=""
@@ -119,29 +144,22 @@ if [ "$SIGN" = 1 ]; then
     # rpm looks for gpg's keys in ~/.gnupg unless told otherwise.
     "$RPMSIGN" --define "_gpg_name $FPR" \
         ${GNUPGHOME:+--define "_gpg_path $GNUPGHOME"} --addsign "${RPMS[@]}"
-    gpg --batch --armor --export "$FPR" > "$TOP/RPM-GPG-KEY-py-pdftools"
     # The key published with the RPMs must be the project's, the one in
-    # packaging/ (unless another was asked for).
+    # packaging/ (unless another was asked for): that very file is put next
+    # to them and the check below uses it, so what users import is what
+    # was proved.
     if [ "$KEY" = "$SIGNING_KEY" ] && [ -f "$DIR/packaging/RPM-GPG-KEY-py-pdftools" ]; then
         shipped="$(gpg --batch --with-colons --show-keys "$DIR/packaging/RPM-GPG-KEY-py-pdftools" |
             awk -F: '$1 == "fpr" { print $10; exit }')"
         [ "$shipped" = "$FPR" ] ||
             die "packaging/RPM-GPG-KEY-py-pdftools is not the key that signed ($FPR)"
+        cp "$DIR/packaging/RPM-GPG-KEY-py-pdftools" "$TOP/RPM-GPG-KEY-py-pdftools"
+    else
+        # Otra clave, para una construcción excepcional: la del anillo local
+        gpg --batch --armor --export "$FPR" > "$TOP/RPM-GPG-KEY-py-pdftools"
     fi
-    # Prove it the way a user's dnf will: in a keyring of its own, holding
-    # only the exported key, every package must verify. That checks the
-    # signatures and that the key file published with them is the right
-    # one, without touching the system's keys.
-    keyring="$(mktemp -d)"
-    trap 'rm -rf "$keyring"' EXIT
-    check=(--dbpath "$keyring" --define "_keyring fs"
-           --define "_keyringpath $keyring/pubkeys/")
-    rpmkeys "${check[@]}" --import "$TOP/RPM-GPG-KEY-py-pdftools" ||
-        die "the exported key could not be read back"
-    for rpm in "${RPMS[@]}"; do
-        rpmkeys "${check[@]}" -K "$rpm" >/dev/null ||
-            die "$(basename "$rpm") does not verify with the exported key"
-    done
+    # Sin tocar las claves del sistema: un anillo aparte, solo con esa clave
+    verify_rpms "$TOP/RPM-GPG-KEY-py-pdftools" "${RPMS[@]}"
 fi
 
 # The latest RPM in dist/ too (after signing, so that it is the signed one),
