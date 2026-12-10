@@ -80,5 +80,16 @@
   },
   "opening": {
     "message": "Sending it to py-pdftools…"
+  },
+  "notLocal": {
+    "message": "py-pdftools opens only files of this computer, not of $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "expired": {
+    "message": "There is nothing to open here: this page is no longer valid."
   }
 }

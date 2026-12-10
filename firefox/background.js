@@ -40,7 +40,7 @@ async function openUrl(url, incognito, answer) {
     }
     const address = new URL(url);
     if (address.protocol === "file:") {
-      await send(decodeURIComponent(address.pathname));
+      await send(localPath(address));
       return "window";
     }
     if (address.protocol !== "http:" && address.protocol !== "https:") {
@@ -76,6 +76,16 @@ async function openUrl(url, incognito, answer) {
     notify(error.message || String(error));
     return null;
   }
+}
+
+// La ruta de una dirección file:, solo si es de este equipo (file://servidor/... no se toma por un archivo local)
+function localPath(address) {
+  if (address.host && address.host.toLowerCase() !== "localhost") {
+    throw new Error(_("notLocal", address.host));
+  }
+  const path = decodeURIComponent(address.pathname);
+  // (on Windows the path comes as /C:/x.pdf: without the first slash)
+  return /^\/[A-Za-z]:(\/|$)/.test(path) ? path.slice(1) : path;
 }
 
 // The download, once complete (or the reason it stopped)
@@ -198,12 +208,61 @@ browser.storage.onChanged.addListener((changes, area) => {
   }
 });
 
-function openedPage(url, by, seconds) {
-  const query = {url, by};
-  if (seconds) {
-    query.seconds = String(seconds);
+// La página opened.html recibe solo una ficha al azar: la dirección y lo demás se quedan aquí, y un sitio que
+// la abra con una consulta suya no consigue nada (es una página accesible desde la web).
+const TOKEN_LIFE = 5 * 60 * 1000;  // (ms; then the page can no longer use it)
+const tokens = new Map();
+
+function newToken(record) {
+  const now = Date.now();
+  for (const [key, old] of tokens) {
+    if (old.until < now) {
+      tokens.delete(key);
+    }
   }
-  return browser.runtime.getURL("opened.html") + "?" + new URLSearchParams(query).toString();
+  const token = crypto.randomUUID();
+  tokens.set(token, {...record, until: now + TOKEN_LIFE});
+  return token;
+}
+
+// The record of TOKEN, if it is still good and is asked for by its own tab; TAKE uses it up
+function tokenRecord(token, tab, take) {
+  const record = typeof token === "string" ? tokens.get(token) : undefined;
+  if (!record || record.until < Date.now() || (record.tabId >= 0 && (!tab || tab.id !== record.tabId))) {
+    return null;
+  }
+  if (take) {
+    tokens.delete(token);
+  }
+  return record;
+}
+
+// TAB_ID: la pestaña que lo muestra (solo ella puede usar la ficha); INCOGNITO, si es de una ventana privada
+function openedPage(url, by, seconds, tabId = -1, incognito = false) {
+  const token = newToken({url, by, seconds: seconds || 0, tabId, incognito: Boolean(incognito)});
+  return browser.runtime.getURL("opened.html") + "?" + new URLSearchParams({token}).toString();
+}
+
+// "Open every PDF": a page can't hand off more than HAND_OFFS PDFs a minute from one tab; the rest Firefox shows
+const HAND_OFFS = 3;
+const handedOff = new Map();
+
+function mayHandOff(tabId) {
+  const now = Date.now();
+  for (const [key, times] of handedOff) {
+    const recent = times.filter((t) => now - t < 60000);
+    if (recent.length) {
+      handedOff.set(key, recent);
+    } else {
+      handedOff.delete(key);
+    }
+  }
+  const times = handedOff.get(tabId) || [];
+  if (times.length >= HAND_OFFS) {
+    return false;
+  }
+  handedOff.set(tabId, [...times, now]);
+  return true;
 }
 
 // La espera antes de abrir (la otra opción): segundos enteros, de 0 (nada) a MAX_WAIT
@@ -244,10 +303,16 @@ async function watch(details) {
   if (isLeftToFirefox(details.url, leftToFirefox) || isLeftToFirefox(details.originUrl, leftToFirefox)) {
     return {};
   }
+  // (demasiados seguidos en la pestaña: una página que abre PDF sin parar no llena la pantalla de ventanas)
+  if (!mayHandOff(details.tabId)) {
+    return {};
+  }
+  const page = (by, seconds) => ({redirectUrl: openedPage(details.url, by, seconds, details.tabId,
+                                                          details.incognito)});
   // Con espera: la página cuenta hacia atrás y luego lo pide (openNow, abajo); aún no se pregunta al puente
   await waitRead;
   if (wait > 0) {
-    return {redirectUrl: openedPage(details.url, "wait", wait)};
+    return page("wait", wait);
   }
   let answer;
   try {
@@ -256,14 +321,14 @@ async function watch(details) {
     return {};  // (py-pdftools not installed: Firefox shows it, as without the extension)
   }
   if (answer.ok) {
-    return {redirectUrl: openedPage(details.url, "window")};
+    return page("window");
   }
   if (!answer.fallback) {
     return {};
   }
   // (pide iniciar sesión: lo baja Firefox, con la sesión, y se lo da a py-pdftools)
   openUrl(details.url, false, answer);
-  return {redirectUrl: openedPage(details.url, "firefox")};
+  return page("firefox");
 }
 
 // El vigilante, si la opción da los permisos (sin ellos, browser.webRequest no existe)
@@ -292,15 +357,42 @@ browser.permissions.onRemoved.addListener(() => {
   watching = false;
 });
 
-// From opened.html: show this address in Firefox once; or, the wait over, open it in py-pdftools (the answer
-// says who downloads it, or null)
-browser.runtime.onMessage.addListener((message) => {
-  if (message && typeof message.showInFirefox === "string") {
-    shownInFirefox.add(message.showInFirefox);
-    return Promise.resolve(true);
+// Solo la página opened.html de la extensión, como pestaña (no dentro de otra página), manda mensajes
+function fromOpenedPage(sender) {
+  return Boolean(sender && sender.id === browser.runtime.id && sender.frameId === 0 && sender.tab &&
+                 typeof sender.url === "string" && sender.url.startsWith(browser.runtime.getURL("opened.html")));
+}
+
+// From opened.html, each with the token of its query: what to show (address, by, seconds); show the address in
+// Firefox once (the answer is the address to go to); or, the wait over, open it in py-pdftools (the answer says
+// who downloads it, or null)
+function answerMessage(message, sender) {
+  if (!message || !fromOpenedPage(sender)) {
+    return undefined;
   }
-  if (message && typeof message.openNow === "string" && /^https?:/i.test(message.openNow)) {
-    return openUrl(message.openNow, false);
+  if (message.shown !== undefined) {
+    const record = tokenRecord(message.shown, sender.tab, false);
+    return Promise.resolve(record && {url: record.url, by: record.by, seconds: record.seconds});
+  }
+  if (message.showInFirefox !== undefined) {
+    const record = tokenRecord(message.showInFirefox, sender.tab, true);
+    if (record && /^https?:/i.test(record.url)) {
+      shownInFirefox.add(record.url);
+      return Promise.resolve(record.url);
+    }
+    return Promise.resolve(null);
+  }
+  if (message.openNow !== undefined) {
+    // (opened once only; the token stays for "Show it in Firefox instead")
+    const record = tokenRecord(message.openNow, sender.tab, false);
+    if (record && record.by === "wait" && !record.opened && /^https?:/i.test(record.url)) {
+      record.opened = true;
+      // (la ventana privada sigue siéndolo: Firefox lo baja en ella, sin pasar por la ventana de py-pdftools)
+      return openUrl(record.url, record.incognito || Boolean(sender.tab.incognito));
+    }
+    return Promise.resolve(null);
   }
   return undefined;
-});
+}
+
+browser.runtime.onMessage.addListener(answerMessage);

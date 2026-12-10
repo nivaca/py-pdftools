@@ -14,6 +14,22 @@ Debian package, the RPM, the wheel and the source, are on
   document's folder are used. Until now a line of LaTeX in such a file
   could put any file the user can read inside the PDF made of it.
 
+- The Firefox extension and its bridge take only PDFs: a file must be
+  named `.pdf` as well as start like one, and a PDF asked for from
+  elsewhere (the bridge, the command line, another window) is downloaded
+  only if it is one, even when the site answers differently the second
+  time. Until now a web page could send a document of another kind that
+  started with the line of a PDF. With *Open every PDF in py-pdftools*,
+  more than three PDFs in a minute from one tab are left to Firefox. The
+  page that counts down before opening a PDF acts only on a token of its
+  own, used once, so no other page can drive it; a `file:` link to another
+  computer is refused.
+- Downloads: a redirection from `https` to `http` is refused, a name too
+  long for the disk is shortened, and a name that can't be written stops
+  the download with a message instead of an error. The bridge's launcher
+  starts Python with `-P`, in the home folder, so that no module of
+  Firefox's folder is taken for one of Python's.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide

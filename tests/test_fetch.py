@@ -41,6 +41,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_response(302)
             self.send_header("Location", "file:///etc/passwd")
             self.end_headers()
+        elif self.path == "/notes":
+            self._send(b"# Notes\n\nA document.\n", "text/markdown",
+                       {"Content-Disposition": 'attachment; filename="report.md"'})
+        elif self.path == "/long":
+            self._send(pdf_bytes(), "application/pdf",
+                       {"Content-Disposition": "attachment; filename*=UTF-8''" + "%C3%A9" * 200 + ".pdf"})
         elif self.path == "/big":
             self._send(pdf_bytes() + b"\0" * 4096, "application/pdf")
         else:
@@ -99,6 +105,62 @@ def test_only_http_and_https(site, tmp_path):
     with pytest.raises(fetch.FetchError):
         fetch.download("file:///etc/passwd", str(tmp_path))
     assert list(tmp_path.iterdir()) == []
+
+
+def test_only_a_pdf_from_elsewhere(site, tmp_path):
+    """A document is downloaded from the menu (to be converted), but not for the command line or Firefox."""
+    with pytest.raises(fetch.FetchError):
+        fetch.download(f"{site}/notes", str(tmp_path), pdf_only=True)
+    assert list(tmp_path.iterdir()) == []
+    assert os.path.basename(fetch.download(f"{site}/notes", str(tmp_path))) == "report.md"
+    assert os.path.basename(fetch.download(f"{site}/paper.pdf", str(tmp_path), True)) == "paper.pdf"
+
+
+def test_the_window_takes_only_a_pdf_from_elsewhere(site, tmp_path, monkeypatch):
+    from py_pdftools.gui import window as window_module
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    tmp_path = tmp_path / "Downloads"
+    tmp_path.mkdir()
+    monkeypatch.setattr(window_module, "downloads_folder", lambda: tmp_path)
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a: None)
+    w = MainWindow()
+    try:
+        assert not w.open_url(f"{site}/notes", pdf_only=True) and w.path is None
+        assert list(tmp_path.iterdir()) == []
+    finally:
+        w.close()
+
+
+def test_a_long_name_is_cut(site, tmp_path):
+    path = fetch.download(f"{site}/long", str(tmp_path))
+    name = os.path.basename(path)
+    assert name.endswith(".pdf") and name.startswith("é") and len(name.encode()) <= fetch.NAME_BYTES
+    assert not list(tmp_path.glob("tmp*"))
+
+
+def test_a_name_that_cannot_be_written(site, tmp_path, monkeypatch):
+    """An error of the file system is a FetchError, and nothing is left behind."""
+    def refuse(folder, name):
+        raise OSError(36, "File name too long")
+
+    monkeypatch.setattr(fetch, "unique", refuse)
+    with pytest.raises(fetch.FetchError, match="too long"):
+        fetch.download(f"{site}/paper.pdf", str(tmp_path))
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_no_redirection_from_https_to_http():
+    import urllib.request
+
+    handler = fetch._WebOnly()
+    request = urllib.request.Request("https://example.org/a.pdf")
+    with pytest.raises(fetch.FetchError):
+        handler.redirect_request(request, None, 302, "Found", {}, "http://example.org/a.pdf")
+    assert handler.redirect_request(request, None, 302, "Found", {}, "https://example.org/b.pdf") is not None
+    plain = urllib.request.Request("http://example.org/a.pdf")
+    assert handler.redirect_request(plain, None, 302, "Found", {}, "http://example.org/b.pdf") is not None
 
 
 def test_too_large(site, tmp_path, monkeypatch):
@@ -185,10 +247,10 @@ def test_the_command_line_takes_an_address(monkeypatch):
 
     QApplication.instance() or QApplication([])
     asked = []
-    monkeypatch.setattr(MainWindow, "open_url", lambda self, url: asked.append(url) or True)
+    monkeypatch.setattr(MainWindow, "open_url", lambda self, url, pdf_only=False: asked.append((url, pdf_only)) or True)
     monkeypatch.setattr(QApplication.instance(), "exec", lambda: (QApplication.processEvents(), 0)[1])
     assert gui.main(["--no-tray", "https://example.org/paper.pdf"]) == 0
-    assert asked == ["https://example.org/paper.pdf"]
+    assert asked == [("https://example.org/paper.pdf", True)]  # (only a PDF from there)
 
 
 def test_a_copy_downloaded_before_is_found(site, tmp_path):

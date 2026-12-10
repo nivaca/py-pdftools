@@ -326,7 +326,10 @@ Options), every PDF a tab is about to show goes to py-pdftools in the same
 way, before Firefox downloads it, except those of the sites listed there
 (`*microsoft*`, `example.org`), which Firefox shows; a number of seconds set
 there makes the tab count down first, with buttons to open it at once or to
-show it in Firefox instead. The extension,
+show it in Firefox instead. Only PDFs go this way: a file Firefox
+downloaded must be named `.pdf` and be one, and an address must give one;
+and more than three PDFs in a minute from one tab are left to Firefox. The
+extension,
 `py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
 Firefox to install it. It needs the bridge, the small program Firefox gives
 the files to: the RPM and the .deb install it for everyone; with the

@@ -14,6 +14,22 @@ AppImage, el RPM, la rueda y el código fuente, están en
   carpeta del documento. Hasta ahora, una línea de LaTeX en un archivo así
   podía poner en el PDF cualquier archivo que el usuario pudiera leer.
 
+- La extensión de Firefox y su puente solo aceptan PDF: un archivo tiene
+  que llamarse `.pdf` además de empezar como uno, y un PDF pedido desde
+  fuera (el puente, la línea de comandos, otra ventana) solo se baja si lo
+  es, aunque el sitio responda otra cosa la segunda vez. Hasta ahora una
+  página web podía mandar un documento de otra clase que empezara con la
+  línea de un PDF. Con *Abrir todos los PDF en py-pdftools*, si una
+  pestaña manda más de tres PDF en un minuto, los demás quedan para
+  Firefox. La página que cuenta hacia atrás antes de abrir un PDF solo
+  obedece a una clave propia, de un solo uso, así que ninguna otra
+  página puede manejarla; un enlace `file:` a otro computador se rechaza.
+- Descargas: se rechaza una redirección de `https` a `http`, un nombre
+  demasiado largo para el disco se acorta, y un nombre que no se puede
+  escribir detiene la descarga con un mensaje en lugar de un error. El
+  lanzador del puente arranca Python con `-P`, en la carpeta personal,
+  para que ningún módulo de la carpeta de Firefox pase por uno de Python.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

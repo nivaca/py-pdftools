@@ -2288,8 +2288,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         if ok and url.strip():
             self.open_url(url.strip())
 
-    def open_url(self, url: str) -> bool:
-        """Download the PDF at URL (http or https) into the Downloads folder and open it here. Whether it opened."""
+    def open_url(self, url: str, pdf_only: bool = False) -> bool:
+        """Download the PDF at URL (http or https) into the Downloads folder and open it here. Whether it opened.
+        PDF_ONLY: nothing but a PDF (an address from the command line or from Firefox)."""
         from ..core import fetch
         from .redact import background
 
@@ -2299,6 +2300,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         folder = downloads_folder()
         # Ya bajado antes: abrir esa copia, o bajarlo otra vez (en línea pudo cambiar)
         copy = fetch.already(url, str(folder))
+        if pdf_only and copy is not None and copy.suffix.lower() != ".pdf":
+            copy = None  # (a document downloaded before, from the menu: not from here)
         if copy is not None:
             choice = self._ask_downloaded(copy)
             if choice is None:
@@ -2309,8 +2312,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                 return self.open_path(copy)
         try:
             # (en un proceso aparte, con Cancelar: lo bajado a medias, un tmp….pdf, se quita)
-            path = background.run(self, tr("Downloading the PDF…"), fetch.download, url, str(folder), cancel=True,
-                                  made=str(folder / "download.pdf"))
+            path = background.run(self, tr("Downloading the PDF…"), fetch.download, url, str(folder), pdf_only,
+                                  cancel=True, made=str(folder / "download.pdf"))
         except background.Cancelled:
             return False
         except fetch.FetchError as e:
@@ -3260,6 +3263,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                           tr("{name} is a program, or a file that starts one (a script, an installer…): "
                              "py-pdftools doesn't open it, since it could do anything on this computer.",
                              name=name), parent=self)
+        # (el nombre viene del documento: texto plano, nunca HTML)
+        box.setTextFormat(Qt.TextFormat.PlainText)
         save = None
         if can_save:
             box.setInformativeText(tr("If you trust it, save it and open it yourself."))

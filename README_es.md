@@ -334,7 +334,10 @@ mostrar va a py-pdftools del mismo modo, antes de que Firefox lo baje,
 salvo los de los sitios de la lista que hay allí (`*microsoft*`,
 `example.org`), que muestra Firefox; unos segundos puestos allí hacen que
 la pestaña cuente antes hacia atrás, con botones para abrirlo enseguida o
-para verlo en Firefox. La extensión,
+para verlo en Firefox. Por aquí solo pasan PDF: un archivo que bajó
+Firefox tiene que llamarse `.pdf` y serlo, y una dirección tiene que dar
+uno; y si una pestaña manda más de tres PDF en un minuto, los demás quedan
+para Firefox. La extensión,
 `py-pdftools-firefox-VERSIÓN.xpi`, viene con cada versión publicada: se
 abre en Firefox para instalarla. Necesita el puente, el pequeño programa al
 que Firefox da los archivos: el RPM y el .deb lo instalan para todos; con la

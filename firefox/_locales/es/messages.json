@@ -80,5 +80,16 @@
   },
   "opening": {
     "message": "Enviándolo a py-pdftools…"
+  },
+  "notLocal": {
+    "message": "py-pdftools abre solo archivos de este equipo, no de $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "expired": {
+    "message": "No hay nada que abrir aquí: esta página ya no vale."
   }
 }

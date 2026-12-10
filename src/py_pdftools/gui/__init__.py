@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         # (después de mostrarse la ventana: la descarga muestra su avance sobre ella)
         from PySide6.QtCore import QTimer
 
-        QTimer.singleShot(0, lambda url=files[0]: win.open_url(url))
+        QTimer.singleShot(0, lambda url=files[0]: win.open_url(url, pdf_only=True))
     elif files:
         path, place = split_place(files[0])
         win.open_path(Path(path), place)
@@ -205,7 +205,7 @@ def open_window(path=None):
     # Una dirección de la web: una ventana vacía (o una pestaña), y en ella la descarga
     if path is not None and is_url(str(path)):
         win = open_window(None)
-        win.open_url(str(path))
+        win.open_url(str(path), pdf_only=True)
         return win
     if path is not None:
         # (un lugar de SyncTeX en un documento que ya está abierto: allí, sin abrirlo otra vez)

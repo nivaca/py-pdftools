@@ -44,7 +44,8 @@ def read_message(stream) -> dict | None:
     data = stream.read(length)
     try:
         message = json.loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
+    # (RecursionError: listas dentro de listas, miles de veces)
+    except (UnicodeDecodeError, ValueError, RecursionError):
         raise BridgeError(tr("The message is not JSON")) from None
     return message if isinstance(message, dict) else {}
 
@@ -67,6 +68,9 @@ def checked(message: dict) -> Path:
     if not text or "\0" in text or len(text) > 4096 or not os.path.isabs(text):
         raise BridgeError(tr("Not the path of a file: {path}", path=text[:200]))
     path = Path(text)
+    # (la ventana abre por la extensión: un .md con %PDF- dentro se convertiría como documento)
+    if path.suffix.lower() != ".pdf":
+        raise BridgeError(tr("{name} is not a PDF", name=path.name))
     try:
         if not path.is_file():
             raise BridgeError(tr("There is no such file: {path}", path=text))
@@ -110,7 +114,16 @@ def window_command(path: Path | str) -> list[str]:
     # (con las opciones de este Python: el RPM corre el puente con -sP, y sin -s la ventana leería ~/.local)
     from .programs import python
 
-    return python() + ["-m", "py_pdftools.gui", str(path)]
+    return _safe_path(python()) + ["-m", "py_pdftools.gui", str(path)]
+
+
+def _safe_path(command: list[str]) -> list[str]:
+    """COMMAND (a Python and its options) with -P: without it, python -m looks first in the current folder,
+    which is Firefox's (Downloads, perhaps), and a json.py there would run."""
+    if any(part.startswith("-") and not part.startswith("--") and ("P" in part or "I" in part)
+           for part in command[1:]):
+        return command
+    return [command[0], "-P", *command[1:]]
 
 
 def open_in_window(path: Path | str) -> None:
@@ -122,7 +135,8 @@ def open_in_window(path: Path | str) -> None:
     else:
         options["start_new_session"] = True
     # (la salida, nunca la de este programa: es la tubería de los mensajes con Firefox)
-    subprocess.Popen(window_command(path), **options)  # noqa: S603
+    # In the home folder, not in Firefox's: what lies there is not imported.
+    subprocess.Popen(window_command(path), cwd=Path.home(), **options)  # noqa: S603
 
 
 def web_address(message: dict) -> str:
@@ -210,7 +224,9 @@ def _launcher_text() -> tuple[str, str]:
     """(name, text) of the small program Firefox runs, which starts this module as it runs now."""
     appimage = os.environ.get("APPIMAGE")
     if os.name == "nt":
-        return "firefox-host.bat", f'@echo off\r\n"{sys.executable}" -m py_pdftools.core.bridge %*\r\n'
+        # (-P y la carpeta del usuario: nada de la carpeta en que Firefox corre se importa)
+        return "firefox-host.bat", (f'@echo off\r\ncd /d "%USERPROFILE%"\r\n'
+                                    f'"{sys.executable}" -P -m py_pdftools.core.bridge %*\r\n')
     from .programs import flatpak, flatpak_run
 
     if flatpak():
@@ -222,8 +238,9 @@ def _launcher_text() -> tuple[str, str]:
         return "firefox-host", f'#!/bin/sh\nexec "{appimage}" --firefox-host "$@"\n'
     from .programs import python
 
-    command = " ".join(f'"{part}"' for part in python())
-    return "firefox-host", f'#!/bin/sh\nexec {command} -m py_pdftools.core.bridge "$@"\n'
+    # Con -P y desde la carpeta del usuario: python -m buscaría antes en la de Firefox.
+    command = " ".join(f'"{part}"' for part in _safe_path(python()))
+    return "firefox-host", f'#!/bin/sh\ncd "$HOME" || cd /\nexec {command} -m py_pdftools.core.bridge "$@"\n'
 
 
 def _program_folder() -> Path:

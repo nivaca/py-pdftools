@@ -56,6 +56,40 @@ def test_only_the_path_of_a_pdf(pdf, tmp_path):
             bridge.checked(wrong)
 
 
+def test_only_a_pdf_by_its_name_too(pdf, tmp_path):
+    """A document with %PDF- near its start is still a document: the window would convert it by its name."""
+    notes = tmp_path / "notes.md"
+    notes.write_text("<!-- %PDF-1.7 -->\n# Notes\n")
+    with pytest.raises(bridge.BridgeError):
+        bridge.checked({"open": str(notes)})
+    shouted = tmp_path / "PAPER.PDF"
+    shutil.copyfile(pdf, shouted)
+    assert bridge.checked({"open": str(shouted)}) == shouted
+
+
+def test_deeply_nested_json(monkeypatch):
+    """Lists within lists, thousands of times: where the decoder gives up (RecursionError), an error like others."""
+    def deep(text):
+        raise RecursionError("maximum recursion depth exceeded")
+
+    monkeypatch.setattr(bridge.json, "loads", deep)
+    out = io.BytesIO()
+    data = b"[" * 60000 + b"]" * 60000
+    assert bridge.host(io.BytesIO(struct.pack("=I", len(data)) + data), out) == 1
+    monkeypatch.undo()  # (answers reads JSON too)
+    assert answers(out.getvalue())[0]["ok"] is False
+
+
+def test_the_window_starts_in_the_home_folder(pdf, monkeypatch):
+    """Not in Firefox's folder (Downloads, perhaps), and with -P: a json.py there is not imported."""
+    started = {}
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    monkeypatch.setattr(bridge.subprocess, "Popen", lambda args, **kw: started.update(args=args, **kw))
+    bridge.open_in_window(pdf)
+    assert started["cwd"] == Path.home()
+    assert re.fullmatch(r"-[a-zA-Z]*[PI][a-zA-Z]*", started["args"][1])
+
+
 def test_the_host_answers_each_message(pdf, tmp_path, monkeypatch):
     opened = []
     monkeypatch.setattr(bridge, "open_in_window", opened.append)
@@ -95,8 +129,11 @@ def test_scanned_first_when_the_settings_ask(pdf, monkeypatch):
 
 
 def test_the_window_command(pdf, monkeypatch, tmp_path):
+    from py_pdftools.core import programs
+
     monkeypatch.delenv("APPIMAGE", raising=False)
-    assert bridge.window_command(pdf) == [sys.executable, "-m", "py_pdftools.gui", str(pdf)]
+    assert bridge.window_command(pdf) == [*bridge._safe_path(programs.python()), "-m", "py_pdftools.gui", str(pdf)]
+    assert bridge._safe_path([sys.executable]) == [sys.executable, "-P"]
     image = tmp_path / "py-pdftools.AppImage"
     image.write_bytes(b"")
     monkeypatch.setenv("APPIMAGE", str(image))
@@ -132,6 +169,8 @@ def test_install_and_uninstall(tmp_path, monkeypatch):
     assert found["name"] == bridge.NAME and found["allowed_extensions"] == [bridge.EXTENSION]
     program = Path(found["path"])
     assert program.is_file() and os.access(program, os.X_OK) and "py_pdftools.core.bridge" in program.read_text()
+    # (con -P, desde la carpeta del usuario: la de Firefox puede ser Descargas)
+    assert 'cd "$HOME"' in program.read_text() and re.search(r'"-[a-zA-Z]*[PI][a-zA-Z]*" -m', program.read_text())
     assert bridge.installed() == [target] and bridge_cli.main(["status"]) == 0
     assert set(bridge.uninstall()) == {target, program} and bridge.installed() == []
 
@@ -303,8 +342,9 @@ console.log(JSON.stringify({waits: cases.map(waitOf), page: openedPage("https://
     assert done.returncode == 0, done.stderr
     found = json.loads(done.stdout)
     assert found["waits"] == [0, 5, 7, 3, 0, 60, 0, 0, 0]
-    assert found["page"] == "moz-extension://x/opened.html?url=https%3A%2F%2Fa.org%2Fx.pdf&by=wait&seconds=5"
-    assert "seconds" not in found["plain"]
+    # (la página recibe solo una ficha; la dirección y los segundos se quedan en el script de fondo)
+    assert re.fullmatch(r"moz-extension://x/opened\.html\?token=[0-9a-f-]{36}", found["page"])
+    assert "a.org" not in found["page"] and "seconds" not in found["plain"]
     # (la página de la cuenta atrás tiene su botón, y la de opciones su campo de segundos)
     assert 'id="now"' in (FIREFOX / "opened.html").read_text()
     assert 'id="wait"' in (FIREFOX / "options.html").read_text()
@@ -315,7 +355,7 @@ def test_the_window_keeps_the_options_of_python():
     """The RPM runs the bridge with python3 -sP: the window it starts keeps -sP, or Python would also read
     ~/.local, where a PySide6 from pip --user can abort it (a shiboken6 of another version)."""
     code = "from py_pdftools.core import bridge; print(bridge.window_command('x.pdf'))"
-    for options, expected in (([], []), (["-s"], ["-s"]), (["-sP"], ["-sP"])):
+    for options, expected in (([], ["-P"]), (["-s"], ["-P", "-s"]), (["-sP"], ["-sP"])):
         done = subprocess.run([sys.executable, *options, "-c", code], capture_output=True, text=True, timeout=60,
                               cwd=ROOT)
         assert done.returncode == 0, done.stderr

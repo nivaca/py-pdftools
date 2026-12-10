@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .. import __version__
 from . import progress
+from .replacing import replace
 from .interface import tr
 
 TIMEOUT = 60  # seconds without an answer from the server
@@ -28,6 +29,7 @@ HEAD = 1024
 ASKED = "user.py-pdftools.url"
 ORIGIN = "user.xdg.origin.url"  # where it came from, as browsers keep it
 LIMIT = 2 << 30  # bytes: more than this is not downloaded (a server that never ends would fill the disk)
+NAME_BYTES = 200  # (a name longer than this, in UTF-8, is cut: most file systems take 255)
 
 
 class FetchError(Exception):
@@ -36,10 +38,14 @@ class FetchError(Exception):
 
 class _WebOnly(urllib.request.HTTPRedirectHandler):
     """Redirections followed only to http and https: urllib also follows them to ftp, and a page should not send a
-    download anywhere else."""
+    download anywhere else. Nor from https to http (where anyone on the way could change what comes)."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         if not is_url(newurl):
+            raise FetchError(tr("The address sent the download elsewhere: {url}", url=newurl))
+        # De una conexión cifrada a otra que no lo es: no.
+        if (urllib.parse.urlsplit(req.full_url).scheme == "https"
+                and urllib.parse.urlsplit(newurl.strip()).scheme != "https"):
             raise FetchError(tr("The address sent the download elsewhere: {url}", url=newurl))
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -73,7 +79,21 @@ def _name(url: str, disposition: str | None) -> str:
         name = urllib.parse.unquote(Path(urllib.parse.urlsplit(url).path).name)
     # Sin carpetas ni caracteres que los sistemas de archivos no admiten
     name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name).strip(" .")
-    return name or "download.pdf"
+    return _shortened(name) or "download.pdf"
+
+
+def _shortened(name: str) -> str:
+    """NAME cut to NAME_BYTES bytes of UTF-8, keeping its extension (a short one) and whole characters."""
+    if len(name.encode("utf-8")) <= NAME_BYTES:
+        return name
+    suffix = Path(name).suffix
+    if len(suffix.encode("utf-8")) > 16:  # (no es una extensión de verdad)
+        suffix = ""
+    stem = name[: len(name) - len(suffix)] if suffix else name
+    room = NAME_BYTES - len(suffix.encode("utf-8"))
+    # (errors="ignore": sin el carácter que quedaría partido por la mitad)
+    stem = stem.encode("utf-8")[:room].decode("utf-8", errors="ignore").rstrip(" .")
+    return stem + suffix
 
 
 def unique(folder: Path, name: str) -> Path:
@@ -121,9 +141,10 @@ def probe(url: str) -> bool:
     return b"%PDF-" in head
 
 
-def download(url: str, folder: str) -> str:
-    """Download URL into FOLDER and return the path of the file (a PDF, or a book the program opens). Written
-    first to a tmp….pdf beside it, removed if the work is cancelled. FetchError says what went wrong."""
+def download(url: str, folder: str, pdf_only: bool = False) -> str:
+    """Download URL into FOLDER and return the path of the file (a PDF, or a book the program opens; only a PDF
+    with PDF_ONLY, for addresses that come from elsewhere: the command line, Firefox). Written first to a tmp….pdf
+    beside it, removed if the work is cancelled. FetchError says what went wrong."""
     if not is_url(url):
         raise FetchError(tr("That is not a web address: {url}", url=url))
     folder_path = Path(folder)
@@ -171,6 +192,9 @@ def download(url: str, folder: str) -> str:
             Path(part).unlink(missing_ok=True)
             raise FetchError(tr("The download stopped: {error}", error=e)) from None
     kind = _kind(head, name)
+    # Lo que llega de fuera solo se abre si es un PDF: un documento se convertiría en uno.
+    if pdf_only and kind == "other":
+        kind = "unknown"
     if kind in ("page", "unknown"):
         Path(part).unlink(missing_ok=True)
         if kind == "page":
@@ -179,8 +203,14 @@ def download(url: str, folder: str) -> str:
         raise FetchError(tr("The address doesn't give a PDF"))
     if kind == "pdf" and Path(name).suffix.lower() != ".pdf":
         name += ".pdf"  # (un PDF sin la extensión: download.php, o una dirección que no la lleva)
-    target = unique(folder_path, name)
-    os.replace(part, target)
+    try:
+        target = unique(folder_path, name)
+        # Los permisos de un archivo nuevo, no los 0600 de mkstemp
+        replace(part, target)
+    except OSError as e:
+        # (un nombre que el sistema de archivos no admite, o la carpeta que ya no se puede escribir)
+        Path(part).unlink(missing_ok=True)
+        raise FetchError(tr("The download stopped: {error}", error=e)) from None
     # De dónde vino, como lo guardan los navegadores (un atributo del archivo; donde no se puede, nada)
     for key, value in ((ORIGIN, answer.geturl()), (ASKED, url)):
         try:

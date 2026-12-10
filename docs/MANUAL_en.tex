@@ -528,7 +528,10 @@ came from, or closes if it was opened for the PDF. Its button
 Firefox asks for permission to see the answers of every site when the
 setting is turned on (the extension only looks at whether they are PDFs),
 and takes it back when it is turned off. Private windows and PDFs shown
-inside a page are left to Firefox.
+inside a page are left to Firefox, and so are the PDFs of a tab that
+sends more than three in a minute. Only PDFs are opened this way: a file
+Firefox downloaded must be named \texttt{.pdf} and be one, and an address
+must give one.
 
 \menu{Seconds before a PDF is opened in py-pdftools} (0 at first) makes
 that tab wait first: it says ``py-pdftools opens this PDF in 5 s.'',
