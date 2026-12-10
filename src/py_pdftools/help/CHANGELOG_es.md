@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.53.0 — 2026-12-10
 
 - Un documento convertido en PDF (Markdown, LaTeX, HTML, reStructuredText,
   Org, un cuaderno…) ya no puede leer otros archivos del computador ni
@@ -13,7 +13,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   archivos se muestra como código, y solo se usan las imágenes de la
   carpeta del documento. Hasta ahora, una línea de LaTeX en un archivo así
   podía poner en el PDF cualquier archivo que el usuario pudiera leer.
-
 - La extensión de Firefox y su puente solo aceptan PDF: un archivo tiene
   que llamarse `.pdf` además de empezar como uno, y un PDF pedido desde
   fuera (el puente, la línea de comandos, otra ventana) solo se baja si lo
@@ -29,7 +28,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   escribir detiene la descarga con un mensaje en lugar de un error. El
   lanzador del puente arranca Python con `-P`, en la carpeta personal,
   para que ningún módulo de la carpeta de Firefox pase por uno de Python.
-
 - Las exportaciones a CSV (anotaciones, datos de formularios) ponen un `'`
   delante de una celda que empieza por `=`, `+`, `-` o `@`, para que una
   hoja de cálculo no tome el texto de un documento por una fórmula; al
@@ -39,7 +37,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Skim podían congelar la ventana con un texto enriquecido largo, o
   detenerla con notas que se contienen a sí mismas. Ahora se leen en un
   momento, o se rechazan.
-
 - La contraseña de un PDF protegido ya no va en la línea de comandos de
   pdf2iso, Ghostscript, k2pdfopt ni qpdf (copias PDF/A y PDF/X, fuentes
   incrustadas, copias para una pantalla pequeña, las comprobaciones para
@@ -50,7 +47,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   uno que solo su dueño podía leer (0600) quedaba legible para todos
   (0644), y uno compartido con un grupo dejaba de estarlo. Cada archivo
   que el programa reemplaza conserva ahora sus permisos.
-
 - Sin `XDG_RUNTIME_DIR` (tras `su`, en algunas sesiones de ssh, y siempre
   en Windows), el socket por el que un segundo arranque da sus archivos al
   programa que ya corre tenía un nombre que otro usuario del computador
@@ -63,7 +59,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   usarla, en lugar de carpetas de nombre fijo en `/tmp`; las copias se
   escriben sin seguir enlaces. La entrada que arranca el programa con la
   sesión cita su orden como piden las entradas de escritorio.
-
 - El texto de un documento se muestra como texto plano en todas partes:
   títulos, autores, asuntos y palabras clave en las propiedades,
   etiquetas de página, marcadores, campos de formularios, autores y
@@ -80,7 +75,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
   `.vhd`, documentos con macros…) no se abren desde un enlace ni desde un
   adjunto. Un archivo de SyncTeX solo lleva a una fuente que sea un
   archivo de este computador.
-
 - Construcción y publicación: el Python y el appimagetool con que se hace
   la AppImage son versiones fijas, comprobadas por su SHA-256 cada vez
   (hasta ahora se bajaban sin comprobar); la AppImage, el Flatpak y los

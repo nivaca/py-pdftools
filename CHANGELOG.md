@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.53.0 — 2026-12-10
 
 - A document turned into a PDF (Markdown, LaTeX, HTML, reStructuredText,
   Org, a notebook…) can no longer read other files of the computer, nor
@@ -13,7 +13,6 @@ Debian package, the RPM, the wheel and the source, are on
   that reads files is shown as code, and only the pictures in the
   document's folder are used. Until now a line of LaTeX in such a file
   could put any file the user can read inside the PDF made of it.
-
 - The Firefox extension and its bridge take only PDFs: a file must be
   named `.pdf` as well as start like one, and a PDF asked for from
   elsewhere (the bridge, the command line, another window) is downloaded
@@ -29,7 +28,6 @@ Debian package, the RPM, the wheel and the source, are on
   the download with a message instead of an error. The bridge's launcher
   starts Python with `-P`, in the home folder, so that no module of
   Firefox's folder is taken for one of Python's.
-
 - Exports to CSV (annotations, form data) put a `'` before a cell that
   starts with `=`, `+`, `-` or `@`, so that a spreadsheet doesn't take
   text of a document for a formula; reading form data from CSV takes it
@@ -38,7 +36,6 @@ Debian package, the RPM, the wheel and the source, are on
   keep the program busy for hours; Skim's notes could freeze the window
   with long rich text, or stop it with notes that contain themselves.
   Both are now read in a moment, or refused.
-
 - The password of a protected PDF no longer goes on the command line of
   pdf2iso, Ghostscript, k2pdfopt or qpdf (PDF/A and PDF/X copies, fonts
   embedded, copies for a small screen, the checks for print), where any
@@ -48,7 +45,6 @@ Debian package, the RPM, the wheel and the source, are on
   one only its owner could read (0600) became readable by everyone
   (0644), and one shared with a group lost that. Every file the program
   replaces now keeps its permissions.
-
 - Without `XDG_RUNTIME_DIR` (after `su`, in some ssh sessions, and always
   on Windows), the socket through which a second start hands its files to
   the program already running had a name another user of the computer
@@ -61,7 +57,6 @@ Debian package, the RPM, the wheel and the source, are on
   folders of fixed names in `/tmp`; the copies are written without
   following links. The entry that starts the program with the session
   quotes its command as desktop entries want.
-
 - Text of a document is shown as plain text everywhere: titles, authors,
   subjects and keywords in the properties, page labels, bookmarks, form
   fields, notes' authors and replies, object values, attachments' names.
@@ -76,7 +71,6 @@ Debian package, the RPM, the wheel and the source, are on
   kinds of files that run something (`.chm`, `.iso`, `.vhd`, documents
   with macros…) are not opened from a link or an attachment. A SyncTeX
   file is followed only to a source that is a file on this computer.
-
 - Building and publishing: the Python and the appimagetool that make the
   AppImage are fixed versions, checked by their SHA-256 each time (until
   now they were downloaded unchecked); the AppImage, the Flatpak and the
