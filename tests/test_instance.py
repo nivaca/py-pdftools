@@ -419,7 +419,7 @@ def test_the_exec_line_of_the_desktop_entry():
               "k.load_from_data(d, len(d.encode()), GLib.KeyFileFlags.NONE)\n"
               "line = k.get_string('Desktop Entry', 'Exec').replace('%%', '%')\n"
               "print(json.dumps(GLib.shell_parse_argv(line)[1]))\n")
-    if python is None or sp.run([python, "-c", "import gi"], capture_output=True).returncode:
+    if python is None or sp.run([python, "-c", "from gi.repository import GLib"], capture_output=True).returncode:
         return
     import json
 
