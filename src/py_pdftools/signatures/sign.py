@@ -14,6 +14,7 @@ from pathlib import Path
 import pymupdf
 
 from ..core.interface import N_, tr
+from ..core.replacing import replace
 from .ids import IdError, read_id
 
 # (clave, nombre): lo que una firma que certifica aún permite
@@ -218,7 +219,7 @@ def _sign_with(source: Path, target: Path, options: Options, password: str, sign
             _resolve_executor()
             with open(tmp, "wb") as out:
                 pdf_signer.sign_pdf(writer, output=out)
-        os.replace(tmp, target)
+        replace(tmp, target)  # (y con los permisos del original)
     except (OSError, ValueError) as e:
         Path(tmp).unlink(missing_ok=True)
         raise SignError(tr("{path} cannot be signed: {error}", path=source, error=e)) from None

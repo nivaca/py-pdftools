@@ -18,6 +18,7 @@ from pikepdf import Dictionary, Name
 
 from ..core import progress as steps
 from ..core.interface import tr
+from ..core.replacing import replace
 from .stamps import matrix_text, number, shown_frame
 
 
@@ -108,5 +109,5 @@ def write(source: Path, target: Path, text: int, paper: int, spare_pictures: boo
             raise ReadingCopyError(tr("{path} cannot be written: {error}", path=target, error=e)) from None
     if doc is not None:
         doc.close()
-    os.replace(tmp, target)
+    replace(tmp, target)  # (the usual permissions, not those of mkstemp)
     return count

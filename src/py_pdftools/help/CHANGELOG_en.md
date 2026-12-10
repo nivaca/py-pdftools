@@ -39,6 +39,16 @@ Debian package, the RPM, the wheel and the source, are on
   with long rich text, or stop it with notes that contain themselves.
   Both are now read in a moment, or refused.
 
+- The password of a protected PDF no longer goes on the command line of
+  pdf2iso, Ghostscript, k2pdfopt or qpdf (PDF/A and PDF/X copies, fonts
+  embedded, copies for a small screen, the checks for print), where any
+  user of the computer could read it: they get a decrypted copy, made in
+  a folder only the user can enter and deleted at once.
+- A file saved whole kept by mistake only the permissions of a new file:
+  one only its owner could read (0600) became readable by everyone
+  (0644), and one shared with a group lost that. Every file the program
+  replaces now keeps its permissions.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide

@@ -151,14 +151,21 @@ def convert(source: Path, target: Path, standard: str, password: str = "") -> st
         raise ConformError(ghostscript())
     if standard not in [s for s, _ in STANDARDS]:
         raise ConformError(standard)
+    import pikepdf  # (aquí y no arriba: el módulo se carga al abrir la ventana)
+
+    from . import plaincopy
+
     # The temporary file is made in the target's folder, so that os.replace is a rename on one file system.
     fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
     os.close(fd)
-    args = [*exe, "-t", standard, "-o", tmp] + (["-p", password] if password else []) + [str(source)]
     try:
-        # (another pdf2iso runs without this program's Python, which hasn't its libraries; the own one, with it)
-        r = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT,
-                           env=dict(os.environ) if own else clean_env())
+        # La contraseña nunca va en la línea de comandos (ps la mostraría): pdf2iso recibe una copia ya
+        # descifrada, en una carpeta privada que se borra al terminar. Un PDF/A o PDF/X no va cifrado.
+        with plaincopy.plain(source, password, prefix="py-pdftools-conform-") as given:
+            args = [*exe, "-t", standard, "-o", tmp, str(given)]
+            # (another pdf2iso runs without this program's Python, which hasn't its libraries; the own one, with it)
+            r = subprocess.run(args, capture_output=True, text=True, timeout=TIMEOUT,
+                               env=dict(os.environ) if own else clean_env())
         # pdf2iso may end with 0 and still leave an empty file: both are failures.
         if r.returncode != 0 or not Path(tmp).stat().st_size:
             raise ConformError(tr("{command} could not make {standard}: {error}", command=COMMAND,
@@ -167,7 +174,7 @@ def convert(source: Path, target: Path, standard: str, password: str = "") -> st
         replace(tmp, target)
     except subprocess.TimeoutExpired:
         raise ConformError(tr("{command} took too long", command=COMMAND)) from None
-    except OSError as e:
+    except (OSError, pikepdf.PdfError) as e:
         raise ConformError(str(e)) from None
     finally:
         # Si os.replace ya movió el archivo, no queda nada que borrar (missing_ok).

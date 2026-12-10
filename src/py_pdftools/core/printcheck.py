@@ -30,6 +30,8 @@ from pathlib import Path
 import pikepdf
 import pymupdf
 
+from . import plaincopy
+
 # (filters whose data is compared as it is: pikepdf doesn't decode them)
 LOSSY = {"/DCTDecode", "/JPXDecode", "/JBIG2Decode", "/CCITTFaxDecode"}
 # (keys left out of every dictionary: links up the tree, and how a stream is stored)
@@ -348,12 +350,12 @@ def _plates(path: Path | str, folder: Path, dpi: int, password: str,
         command = [gs, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=tiffsep", f"-r{dpi}",
                    "-dShowAnnots=false", f"-dFirstPage={number}", f"-dLastPage={number}",
                    "-o", str(folder / f"p{number:06d}.tif")]
-        if password:
-            command.append(f"-sPDFPassword={password}")
-        subprocess.run(command + [str(path)], check=True, capture_output=True, timeout=600)
+        subprocess.run(command + [str(plainfile)], check=True, capture_output=True, timeout=600)
 
     numbers = sorted(set(numbers))
-    with ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
+    # Ghostscript recibe una copia descifrada (privada, borrada al final), no -sPDFPassword: ps la mostraría
+    with plaincopy.plain(path, password, prefix="printcheck-plain-") as plainfile, \
+            ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2) // 2))) as pool:
         list(pool.map(draw, numbers))
     out: dict[int, dict[str, Path]] = {}
     for f in folder.glob("p*(*).tif"):
@@ -426,8 +428,10 @@ def qpdf_check(path: Path | str, password: str = "") -> int | None:
     qpdf = shutil.which("qpdf")
     if not qpdf:
         return None
-    command = [qpdf, "--check"] + ([f"--password={password}"] if password else []) + [str(path)]
-    return subprocess.run(command, capture_output=True, timeout=600).returncode
+    # The password goes by stdin (its first line), never on the command line
+    command = [qpdf, "--check"] + (["--password-file=-"] if password else []) + [str(path)]
+    return subprocess.run(command, input=(password + "\n").encode() if password else None, capture_output=True,
+                          timeout=600).returncode
 
 
 # --------------------------------------------------------------------- all

@@ -127,7 +127,7 @@ class StorageMixin:
         bad = self.kept_file
         if self._kept_unreadable and bad is not None and bad.is_file():
             # (el archivo que no se pudo leer queda al lado, por si se quiere: antes de que tidy borre los viejos)
-            replace(bad, bad.with_name(bad.name + ".unreadable"))
+            replace(bad, bad.with_name(bad.name + ".unreadable"), keep=False)
             self._kept_unreadable = False
         sidecar.write(place, self.doc, pdf.name, items, base, self.layers, self.kept_raws)
         sidecar.tidy(pdf, place)  # (one file only: that of the other name, or the configuration's, goes)

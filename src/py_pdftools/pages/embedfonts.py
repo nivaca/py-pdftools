@@ -10,13 +10,16 @@ from __future__ import annotations
 import os
 import subprocess
 import tempfile
+from contextlib import ExitStack
 from pathlib import Path
 
 import pikepdf
 import pymupdf
 
+from ..core import plaincopy
 from ..core import progress as steps
 from ..core.interface import tr
+from ..core.replacing import replace
 
 
 class EmbedError(ValueError):
@@ -64,17 +67,22 @@ def embed(source: Path, target: Path, password: str = "") -> tuple[list[str], li
         texts, annotations, count = _texts(before), _annotations(before), before.page_count
     gs = _ghostscript()
     steps.report(1, 3, tr("Ghostscript embeds the fonts"))
-    with tempfile.TemporaryDirectory(prefix="py-pdftools-fonts-") as work:
+    with tempfile.TemporaryDirectory(prefix="py-pdftools-fonts-") as work, ExitStack() as stack:
         made = Path(work) / "embedded.pdf"
+        # Ghostscript lee una copia ya descifrada (privada, borrada al final), no la contraseña en su línea
+        # de comandos, que cualquiera vería con ps
+        try:
+            given = stack.enter_context(plaincopy.plain(source, password, prefix="py-pdftools-fonts-plain-"))
+        except (pikepdf.PdfError, OSError) as e:
+            raise EmbedError(tr("{path} cannot be read as a PDF: {error}", path=source, error=e)) from None
         cmd = [gs, "-dBATCH", "-dNOPAUSE", "-dSAFER", "-q", "-sDEVICE=pdfwrite", "-dEmbedAllFonts=true",
                "-dSubsetFonts=true", "-dAutoRotatePages=/None", "-dCompatibilityLevel=1.7",
                # (las imágenes como estaban: ni reducidas ni comprimidas de nuevo)
                "-dDownsampleColorImages=false", "-dDownsampleGrayImages=false", "-dDownsampleMonoImages=false",
                "-dPassThroughJPEGImages=true", "-dPassThroughJPXImages=true",
-               *([f"-sPDFPassword={password}"] if password else []),
                f"-sOutputFile={made}",
                # (las 14 fuentes de siempre también: Ghostscript no las incrusta si no)
-               "-c", "<< /NeverEmbed [ ] >> setdistillerparams", "-f", str(source)]
+               "-c", "<< /NeverEmbed [ ] >> setdistillerparams", "-f", str(given)]
         try:
             done = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
         except OSError as e:
@@ -101,7 +109,8 @@ def embed(source: Path, target: Path, password: str = "") -> tuple[list[str], li
         except OSError as e:
             Path(tmp).unlink(missing_ok=True)
             raise EmbedError(tr("{path} cannot be written: {error}", path=target, error=e)) from None
-    os.replace(tmp, target)
+    # (with the permissions of the file it replaces)
+    replace(tmp, target)
     return [n for n in named if n not in still], still
 
 

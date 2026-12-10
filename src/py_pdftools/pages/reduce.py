@@ -19,6 +19,7 @@ import pymupdf
 from ..core import pdfdoc
 from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import N_, tr
+from ..core.replacing import replace
 
 
 class ReduceError(Exception):
@@ -383,7 +384,7 @@ def reduce(source: Path, target: Path, options: Options, password: str = "") -> 
             if target.resolve() != source.resolve():
                 target.write_bytes(source.read_bytes())
             return before, before
-        os.replace(tmp, target)
+        replace(tmp, target)  # (con los permisos de antes)
         return before, after
     except BaseException as e:
         if not doc.is_closed:

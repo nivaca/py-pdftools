@@ -100,9 +100,10 @@ class ThisFileMixin:
         # las páginas lo sueltan en un momento: replace lo reintenta); si falla, vuelve a abrirse donde estaba
         self._close_doc()
         try:
-            replace(old, new)
+            # (un cambio de nombre: cada archivo conserva sus propios permisos)
+            replace(old, new, keep=False)
             for side in self._side_files(old):
-                replace(side, side.with_name(side.name.replace(old.name, new.name, 1)))
+                replace(side, side.with_name(side.name.replace(old.name, new.name, 1)), keep=False)
         except OSError as e:
             self.path = None
             self.open_path(old if old.exists() else new)

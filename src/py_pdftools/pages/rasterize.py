@@ -17,6 +17,7 @@ from ..core import pdfdoc
 from ..core.pagesel import PageError, parse_pages
 from ..core import progress as steps  # (otro nombre: algunas funciones reciben un progress suyo)
 from ..core.interface import tr
+from ..core.replacing import replace
 
 # Una página muy grande (un plano, un cartel) a 600 ppp pasaría de los mil millones de píxeles: por encima de
 # este número se dibuja a la resolución que cabe en él.
@@ -110,7 +111,7 @@ def rasterize(source: Path, target: Path, options: Options, pages: list[int] | s
         # garbage=3: las fuentes, imágenes y flujos que ya nadie usa salen del archivo (con ellas, el texto).
         doc.save(tmp, garbage=3, deflate=True, encryption=keep)
         doc.close()
-        os.replace(tmp, target)
+        replace(tmp, target)  # (con los permisos de antes)
         return len(chosen)
     except BaseException as e:
         if not doc.is_closed:

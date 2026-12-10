@@ -171,13 +171,20 @@ def _k2pdfopt(source: Path, target: Path, w: float, h: float, password: str) -> 
     if program is None:
         raise ReflowError(tr("The document is scanned, without text: read its text first (OCR), or install "
                              "k2pdfopt to set its lines again as pictures"))
+    import pikepdf
+
+    from ..core import plaincopy
+
     dpi = 167  # (la de un lector de 6 pulgadas)
-    cmd = [program, "-ui-", "-x", "-a-", "-w", str(round(w / 72 * dpi)), "-h", str(round(h / 72 * dpi)),
-           "-dpi", str(dpi), "-o", str(target), str(source)]
-    if password:
-        cmd[1:1] = ["-pw", password]
     try:
-        done = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=3600)
+        # Sin -pw: la contraseña se vería en la lista de procesos. k2pdfopt lee una copia ya descifrada,
+        # privada, que se borra al terminar
+        with plaincopy.plain(source, password, prefix="py-pdftools-reflow-") as given:
+            cmd = [program, "-ui-", "-x", "-a-", "-w", str(round(w / 72 * dpi)), "-h", str(round(h / 72 * dpi)),
+                   "-dpi", str(dpi), "-o", str(target), str(given)]
+            done = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=3600)
+    except pikepdf.PdfError as e:
+        raise ReflowError(tr("{path} cannot be read as a PDF: {error}", path=source, error=e)) from None
     except (OSError, subprocess.SubprocessError) as e:
         raise ReflowError(tr("k2pdfopt could not be run: {error}", error=e)) from None
     if done.returncode != 0 or not target.is_file():

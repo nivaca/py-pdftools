@@ -14,6 +14,7 @@ from pikepdf import Pdf
 
 from . import arrange, headfoot, labels
 from ..core.interface import tr
+from ..core.replacing import replace  # (keeps the target's permissions)
 from .labels import LabelError, Range
 from .view import View, write_view
 
@@ -95,7 +96,7 @@ def write_copy(source: Path, ranges: list[Range], target: Path, password: str = 
         with pikepdf.open(source, password=password) as pdf:
             apply_all(pdf, ranges, view, changes, source)
             _save(pdf, tmp)
-        os.replace(tmp, target)
+        replace(tmp, target)
     # BaseException, not Exception: an interrupt while saving must also remove the temporary file.
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
@@ -153,7 +154,7 @@ def batch(sources: list[Path], change, *, folder: Path | None = None, prefix: st
                     # Bates numbers continue across files: the next file starts where this one ended.
                     offset += change.bates_pages(len(pdf.pages))
                     _save(pdf, tmp)
-                os.replace(tmp, target)
+                replace(tmp, target)
             except BaseException:
                 Path(tmp).unlink(missing_ok=True)
                 raise
@@ -191,7 +192,7 @@ def write_parts(source: Path, ranges: list[Range], parts: list[tuple[Path, list[
             os.close(fd)
             try:
                 _save(part, tmp)
-                os.replace(tmp, target)
+                replace(tmp, target)
             except BaseException:
                 Path(tmp).unlink(missing_ok=True)
                 raise

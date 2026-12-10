@@ -40,6 +40,17 @@ AppImage, el RPM, la rueda y el código fuente, están en
   detenerla con notas que se contienen a sí mismas. Ahora se leen en un
   momento, o se rechazan.
 
+- La contraseña de un PDF protegido ya no va en la línea de comandos de
+  pdf2iso, Ghostscript, k2pdfopt ni qpdf (copias PDF/A y PDF/X, fuentes
+  incrustadas, copias para una pantalla pequeña, las comprobaciones para
+  la imprenta), donde cualquier usuario del computador podía leerla:
+  reciben una copia descifrada, hecha en una carpeta en la que solo entra
+  el usuario y borrada enseguida.
+- Un archivo guardado entero tomaba por error los permisos de uno nuevo:
+  uno que solo su dueño podía leer (0600) quedaba legible para todos
+  (0644), y uno compartido con un grupo dejaba de estarlo. Cada archivo
+  que el programa reemplaza conserva ahora sus permisos.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

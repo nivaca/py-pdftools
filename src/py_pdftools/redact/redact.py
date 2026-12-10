@@ -23,6 +23,7 @@ from typing import NamedTuple
 import pymupdf
 
 from ..core import pdfdoc
+from ..core.replacing import replace  # (con los permisos del archivo que reemplaza)
 from ..core.interface import tr
 from ..core.pdfdoc import nearest_word, normalized, rgb  # noqa: F401  (also redact.rgb ... for the others)
 from ..core.pagesel import parse_pages
@@ -233,7 +234,7 @@ def write_redacted(source: Path, boxes: list[Box], target: Path, password: str =
         # páginas censuradas ya las reescribe apply_redactions, y las demás quedan como estaban
         doc.save(tmp, garbage=4, deflate=True, encryption=pdfdoc.kept_encryption(doc))
         doc.close()
-        os.replace(tmp, target)
+        replace(tmp, target)
     except BaseException as e:
         if not doc.is_closed:  # (it may fail after closing: the renaming, on Windows)
             doc.close()
@@ -516,7 +517,7 @@ def sanitize(source: Path, target: Path, password: str = "", kinds: set[str] | N
         doc.save(tmp, garbage=4 if "unused" in kinds else 1, deflate=True, clean="unused" in kinds,
                  encryption=pdfdoc.kept_encryption(doc))
         doc.close()
-        os.replace(tmp, target)
+        replace(tmp, target)
     except BaseException as e:
         if not doc.is_closed:  # (it may fail after closing: the renaming, on Windows)
             doc.close()
@@ -622,7 +623,7 @@ def remove_bookmarks(path: Path, which: set[int] | None = None, password: str = 
         doc.save(tmp, garbage=4, deflate=True,
                  encryption=pdfdoc.kept_encryption(doc))
         doc.close()
-        os.replace(tmp, path)
+        replace(tmp, path)
     except BaseException as e:
         if not doc.is_closed:  # (it may fail after closing: the renaming, on Windows)
             doc.close()
