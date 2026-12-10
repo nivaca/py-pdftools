@@ -4,6 +4,7 @@ RPM and the AppImage are sound."""
 from __future__ import annotations
 
 import os
+import inspect
 import re
 import shutil
 import subprocess
@@ -246,14 +247,18 @@ def load_tool(name: str):
 
 
 def test_the_appimage_downloads_are_pinned_and_checked(tmp_path, monkeypatch):
-    """The Python and appimagetool of the AppImage are fixed files with their SHA-256 (no moving
+    """The Python, appimagetool and the runtime of the AppImage are fixed files with their SHA-256 (no moving
     "continuous"); the sum is checked on every use: a cached file that changed is downloaded again, and a
     download that is not the file expected stops the build, says how to change the pin, and leaves nothing."""
     import hashlib
 
     bundle = load_tool("bundle-appimage")
     assert "/continuous/" not in bundle.APPIMAGETOOL and f"/{bundle.APPIMAGETOOL_VERSION}/" in bundle.APPIMAGETOOL
-    for digest in (bundle.PYTHON_SHA256, bundle.APPIMAGETOOL_SHA256):
+    # (the runtime too: appimagetool would take the one of "continuous", unchecked)
+    assert "/continuous/" not in bundle.RUNTIME and f"/{bundle.RUNTIME_VERSION}/" in bundle.RUNTIME
+    source_of_bundle = inspect.getsource(bundle.bundle)
+    assert "runtime()" in source_of_bundle and '"--runtime-file"' in source_of_bundle
+    for digest in (bundle.PYTHON_SHA256, bundle.APPIMAGETOOL_SHA256, bundle.RUNTIME_SHA256):
         assert re.fullmatch(r"[0-9a-f]{64}", digest)
     assert bundle.PYTHON_URL.endswith("/" + bundle.PYTHON_APPIMAGE)
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))

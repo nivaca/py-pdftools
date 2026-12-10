@@ -14,9 +14,10 @@ posterior: Ubuntu 22.04, Debian 12, Fedora 35 y posteriores) sin instalar nada.
     py-pdftools.AppImage impose booklet book.pdf    una orden de la línea de comandos
 
 Lo que necesita se descarga la primera vez y se guarda en la carpeta de caché del
-usuario (~/.cache/py-pdftools-build): el Python y appimagetool
-(https://github.com/AppImage/appimagetool), dos archivos fijos cuya suma SHA-256
-se comprueba cada vez que se usan. La rueda del programa la hace "uv build", y
+usuario (~/.cache/py-pdftools-build): el Python, appimagetool
+(https://github.com/AppImage/appimagetool) y el runtime que este pone al principio
+de la AppImage (https://github.com/AppImage/type2-runtime), tres archivos fijos cuya
+suma SHA-256 se comprueba cada vez que se usan. La rueda del programa la hace "uv build", y
 sus dependencias son las versiones de uv.lock, bajadas de PyPI y comprobadas con
 sus sumas (por eso hace falta la red).
 """
@@ -54,6 +55,10 @@ APPIMAGETOOL_VERSION = "1.9.1"
 APPIMAGETOOL_SHA256 = "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
 APPIMAGETOOL = (f"https://github.com/AppImage/appimagetool/releases/download/{APPIMAGETOOL_VERSION}/"
                 f"appimagetool-{ARCH}.AppImage")
+# El runtime de la AppImage: appimagetool bajaría el de "continuous", sin comprobarlo; este, fechado y con su suma
+RUNTIME_VERSION = "20251108"
+RUNTIME_SHA256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
+RUNTIME = f"https://github.com/AppImage/type2-runtime/releases/download/{RUNTIME_VERSION}/runtime-{ARCH}"
 # The extras installed with the program: pyHanko, to sign; pypdfium2, the engine
 # PDFium; pyenchant, the spelling
 EXTRAS = ("signatures", "pdfium", "spelling")
@@ -301,9 +306,17 @@ def open_to_all(appdir: Path):
     appdir.chmod(0o755)
 
 
+def runtime() -> Path:
+    """The AppImage runtime, the release pinned in RUNTIME_VERSION (downloaded once, checked every time)."""
+    return download(RUNTIME, cache_dir() / f"runtime-{RUNTIME_VERSION}-{ARCH}", RUNTIME_SHA256,
+                    "choose a release of https://github.com/AppImage/type2-runtime/releases, check it, and put "
+                    "its tag and SHA-256 in RUNTIME_VERSION and RUNTIME_SHA256 (tools/bundle-appimage.py)")
+
+
 def bundle(output: Path, python: Path | None = None, tool: Path | None = None) -> Path:
     python = python or python_appimage()
     tool = tool or appimagetool()
+    start = runtime()
     path = output / name()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -316,8 +329,10 @@ def bundle(output: Path, python: Path | None = None, tool: Path | None = None) -
         # (without FUSE, as in a container, the tool runs extracted)
         env = dict(os.environ, ARCH=ARCH, APPIMAGE_EXTRACT_AND_RUN="1")
         tmp_out = path.with_name(path.name + ".tmp")
-        subprocess.run([str(tool.resolve()), "--no-appstream", "--comp", "zstd", str(appdir),
-                        str(tmp_out)], check=True, env=env, stdout=subprocess.DEVNULL)
+        # (el runtime fijado: sin él, appimagetool lo baja de la red sin comprobar nada)
+        subprocess.run([str(tool.resolve()), "--no-appstream", "--comp", "zstd", "--runtime-file",
+                        str(start.resolve()), str(appdir), str(tmp_out)], check=True, env=env,
+                       stdout=subprocess.DEVNULL)
     os.replace(tmp_out, path)
     smoke_test(path)
     return path

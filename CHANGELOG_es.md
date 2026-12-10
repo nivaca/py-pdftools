@@ -4,6 +4,12 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- El runtime de la AppImage (el pequeño programa de su comienzo) también es
+  ahora una versión fija, comprobada por su SHA-256 cada vez; appimagetool
+  lo tomaba de la versión cambiante "continuous", sin comprobarlo.
+
 ## 1.53.0 — 2026-12-10
 
 - Un documento convertido en PDF (Markdown, LaTeX, HTML, reStructuredText,

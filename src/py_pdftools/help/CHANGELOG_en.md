@@ -4,6 +4,12 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The AppImage's runtime (the small program at its start) is now a fixed
+  release too, checked by its SHA-256 each time; appimagetool took it
+  from the moving "continuous" release, unchecked.
+
 ## 1.53.0 — 2026-12-10
 
 - A document turned into a PDF (Markdown, LaTeX, HTML, reStructuredText,
