@@ -4,6 +4,16 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- A document turned into a PDF (Markdown, LaTeX, HTML, reStructuredText,
+  Org, a notebook…) can no longer read other files of the computer, nor
+  fetch anything from the network: Pandoc reads it in its sandbox, the
+  raw LaTeX and HTML it carries are left out, a formula with a command
+  that reads files is shown as code, and only the pictures in the
+  document's folder are used. Until now a line of LaTeX in such a file
+  could put any file the user can read inside the PDF made of it.
+
 ## 1.52.0 — 2026-12-09
 
 - Settings > Scrolling, a new page: the speed of the mouse wheel, its glide

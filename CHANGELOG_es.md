@@ -4,6 +4,16 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Un documento convertido en PDF (Markdown, LaTeX, HTML, reStructuredText,
+  Org, un cuaderno…) ya no puede leer otros archivos del computador ni
+  traer nada de la red: Pandoc lo lee en su caja de arena, se deja fuera el
+  LaTeX y el HTML en bruto que traiga, una fórmula con una orden que lee
+  archivos se muestra como código, y solo se usan las imágenes de la
+  carpeta del documento. Hasta ahora, una línea de LaTeX en un archivo así
+  podía poner en el PDF cualquier archivo que el usuario pudiera leer.
+
 ## 1.52.0 — 2026-12-09
 
 - Configuración > Desplazamiento, una página nueva: la velocidad de la rueda

@@ -16,17 +16,29 @@ márgenes, las fuentes y los estilos de un archivo de Word no se conservan).
 
 Todo corre en una carpeta temporal propia: los archivos auxiliares de LaTeX
 y las imágenes sacadas de un .docx no quedan junto a los documentos.
+
+Un documento que llega de fuera no debe poder leer otros archivos ni la red al
+convertirse. Por eso se convierte en dos pasos: Pandoc lo lee primero con
+--sandbox (sin incluir otros archivos, como hacen LaTeX, Org o RST, ni traer
+iframes o imágenes de la red) y da su árbol en JSON; aquí se le quita el código
+en crudo (TeX, HTML, Typst), las fórmulas con órdenes de TeX que abren archivos
+o crean otras, y las imágenes que no estén junto al documento (las que sí, se
+copian a la carpeta temporal). Solo entonces hace Pandoc el PDF, del árbol ya
+limpio. LaTeX no puede ejecutar programas ni escribir fuera de su carpeta.
 """
 
 from __future__ import annotations
 
 import functools
+import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from urllib.parse import unquote
 
 from .interface import N_, tr
 
@@ -122,12 +134,12 @@ def _run(args: list[str], timeout: float = TIMEOUT, **kw) -> subprocess.Complete
                           timeout=timeout, creationflags=flags, **kw)
 
 
-def _convert(args: list[str], cwd: Path, text: str | None = None) -> None:
+def _convert(args: list[str], cwd: Path, text: str | None = None, env: dict[str, str] | None = None) -> None:
     exe = program()
     if exe is None:
         raise PandocError(tr("Needs {command}: install it", command=COMMAND))
     try:
-        r = _run([exe, *args], cwd=cwd, input=text)
+        r = _run([exe, *args], cwd=cwd, input=text, env=env)
     except subprocess.TimeoutExpired:
         raise PandocError(tr("{command} took too long, and was stopped", command=COMMAND)) from None
     except OSError as e:
@@ -184,10 +196,145 @@ def _place(made: Path, target: Path) -> None:
     os.close(fd)
     try:
         shutil.copyfile(made, tmp)
+        # Los permisos del que se reemplaza (mkstemp da 0600); si es nuevo, los de costumbre (umask).
+        try:
+            mode = stat.S_IMODE(target.stat().st_mode)
+        except FileNotFoundError:
+            mode = 0o666 & ~_umask()
+        os.chmod(tmp, mode)
         os.replace(tmp, target)
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
+
+
+def _umask() -> int:
+    """The umask of this process: read in /proc where there is one (setting it, even for an instant, would
+    change it for the other threads too)."""
+    try:
+        with open("/proc/self/status", encoding="ascii") as f:
+            for line in f:
+                if line.startswith("Umask:"):
+                    return int(line.split()[1], 8)
+    except (OSError, ValueError, IndexError):
+        pass
+    # Elsewhere, set and put back at once
+    mask = os.umask(0o022)
+    os.umask(mask)
+    return mask
+
+
+@functools.cache
+def _extensions(kind: str) -> frozenset[str]:
+    """The extensions of Pandoc's reader KIND (with or without a sign: raw_tex, raw_html...)."""
+    try:
+        out = _run([program() or "pandoc", f"--list-extensions={kind}"], timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return frozenset()
+    return frozenset(line.strip().lstrip("+-") for line in out.splitlines() if line.strip())
+
+
+def _reader(kind: str) -> str:
+    """KIND without the extensions that let code in crude pass to LaTeX (where the reader has them)."""
+    have = _extensions(kind)
+    return kind + "".join(f"-{ext}" for ext in ("raw_tex", "raw_attribute") if ext in have)
+
+
+# Órdenes de TeX que una fórmula no puede traer: las que leen o escriben archivos, corren Lua o crean otras
+# órdenes (y con ellas cualquiera de las primeras). Por partes del nombre, en minúsculas...
+_UNSAFE_PARTS = ("input", "include", "csname", "catcode", "lua", "dump", "mdfive", "file", "scantokens",
+                 "scantext", "expl", "makeat", "usename", "csuse", "expandargs", "special", "literal", "open",
+                 "write", "immediate", "shell", "image", "graphic", "package", "documentclass", "font",
+                 "command", "environment", "primitive", "everyeof", "endlinechar", "lccode", "uccode", "readline",
+                 "newread", "def", "pdf", "xetex", "picture", "attach", "resource", "jobname")
+# ...and whole names (these as parts would catch \bullet or \triangleleft).
+_UNSAFE_NAMES = frozenset({"let", "glet", "futurelet", "read", "cs", "uppercase", "lowercase", "endinput",
+                           "afterassignment", "string"})
+# Entornos de fórmulas: \begin{NAME} llama a la orden NAME (\begin{input} sería \input).
+_MATH_ENVIRONMENTS = re.compile(r"(?:[pbBvV]?|small)matrix|array|subarray|cases|[dr]cases|aligned|alignedat|"
+                                r"gathered|split|align|alignat|gather|multline|equation|eqnarray|CD")
+
+
+def _safe_math(text: str) -> bool:
+    """Whether the formula TEXT can go to LaTeX as it is (see _UNSAFE_PARTS)."""
+    if "^^" in text:  # (^^5c is a backslash for TeX)
+        return False
+    for name in re.findall(r"\\([A-Za-z@]+)", text):
+        low = name.lower()
+        if low in _UNSAFE_NAMES or any(part in low for part in _UNSAFE_PARTS):
+            return False
+    for env in re.findall(r"\\(?:begin|end)\s*\{([^}]*)\}", text):
+        if not _MATH_ENVIRONMENTS.fullmatch(env.strip().rstrip("*")):
+            return False
+    # Un \begin o \end sin llaves claras ({ hecho de otro modo): fuera también.
+    return len(re.findall(r"\\(?:begin|end)\b", text)) == len(re.findall(r"\\(?:begin|end)\s*\{[^}]*\}", text))
+
+
+_DROP = object()  # (what _Cleaner.clean gives for a piece left out)
+
+
+class _Cleaner:
+    """The tree of a document (Pandoc's JSON) made safe to turn into a PDF: no code in crude, no unsafe
+    formulas, and only the pictures beside the source (copied into WORK) or taken out of it by Pandoc."""
+
+    def __init__(self, folder: Path, work: Path):
+        self.folder = folder.resolve()
+        self.work = work.resolve()
+        self.copies: dict[Path, str] = {}
+
+    def picture(self, src: str) -> str | None:
+        """Where the picture SRC is for the second step (in WORK), or None if it can't be used."""
+        if src.startswith("data:"):
+            return src  # (inside the document itself)
+        # Nada de URL (http:, file:...) ni de rutas absolutas o que suban de carpeta.
+        if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", src) or src.startswith(("/", "\\")):
+            return None
+        for name in dict.fromkeys((src, unquote(src))):
+            parts = PureWindowsPath(name).parts if "\\" in name else PurePosixPath(name).parts
+            if not parts or any(p in ("..", "") or p.startswith(".") for p in parts):
+                continue
+            # Lo que Pandoc sacó de un .docx o un .epub (en WORK/media) se queda donde está.
+            extracted = (self.work / Path(*parts)).resolve()
+            if extracted.is_relative_to(self.work / "media") and extracted.is_file():
+                return extracted.relative_to(self.work).as_posix()
+            beside = (self.folder / Path(*parts)).resolve()
+            if beside.is_relative_to(self.folder) and beside.is_file():
+                if beside not in self.copies:
+                    folder = self.work / "pictures"
+                    folder.mkdir(exist_ok=True)
+                    copy = folder / f"{len(self.copies) + 1}{beside.suffix.lower()}"
+                    shutil.copyfile(beside, copy)
+                    self.copies[beside] = copy.relative_to(self.work).as_posix()
+                return self.copies[beside]
+        return None
+
+    def clean(self, node):
+        """NODE (any piece of the tree) made safe; _DROP to leave it out."""
+        if isinstance(node, list):
+            # (JSON's null is a value of its own: the short caption missing, for one)
+            return [c for c in (self.clean(n) for n in node) if c is not _DROP]
+        if not isinstance(node, dict):
+            return node
+        kind = node.get("t")
+        if kind in ("RawBlock", "RawInline"):
+            return _DROP
+        if kind == "Math":
+            _style, text = node["c"]
+            if not _safe_math(text):
+                # (the formula shown as code, as it was written)
+                return {"t": "Code", "c": [["", [], []], text]}
+        if kind == "Image":
+            attr, alt, (src, title) = node["c"]
+            where = self.picture(src)
+            if where is None:
+                return {"t": "Span", "c": [["", [], []], self.clean(alt)]}
+            return {"t": "Image", "c": [attr, self.clean(alt), [where, title]]}
+        return {k: self.clean(v) for k, v in node.items()}
+
+
+def _engine_env() -> dict[str, str]:
+    """The environment of the program that makes the PDF: TeX writes only in its folder, and runs nothing."""
+    return {**os.environ, "openin_any": "p", "openout_any": "p", "shell_escape": "f"}
 
 
 def to_pdf(source: Path, target: Path) -> str:
@@ -203,10 +350,25 @@ def to_pdf(source: Path, target: Path) -> str:
     with tempfile.TemporaryDirectory(prefix="py-pdftools-pandoc-") as tmp:
         work = Path(tmp)
         out = work / "out.pdf"
-        # Las imágenes de un .docx, un .odt o un .epub, sacadas aquí; las que el documento cita, buscadas junto a él.
-        args = ["--from", kind, str(source.resolve()), "--standalone", "--output", str(out),
-                f"--pdf-engine={_engine_path(maker)}", "--extract-media=media", "--resource-path",
-                os.pathsep.join([str(source.resolve().parent), "."])]
+        # Primer paso, en la caja de arena: el documento leído, como árbol (las imágenes de un .docx, un .odt o
+        # un .epub, sacadas aquí).
+        tree = work / "tree.json"
+        _convert(["--sandbox", "--from", _reader(kind), str(source.resolve()), "--to", "json",
+                  "--output", str(tree), "--extract-media=media"], work)
+        try:
+            doc = json.loads(tree.read_text(encoding="utf-8"))
+            tree.write_text(json.dumps(_Cleaner(source.parent, work).clean(doc)), encoding="utf-8")
+        except (OSError, ValueError, TypeError, KeyError) as e:
+            raise PandocError(tr("{command} failed: {error}", command=COMMAND, error=e)) from None
+        # Segundo paso: el PDF, del árbol limpio; las imágenes, las de la carpeta temporal.
+        args = ["--from", "json", str(tree), "--standalone", "--output", str(out),
+                f"--pdf-engine={_engine_path(maker)}", "--resource-path", "."]
+        if maker == "lualatex":
+            args.append("--pdf-engine-opt=--nosocket")
+        elif maker == "wkhtmltopdf":
+            # Sin JavaScript ni archivos locales, salvo los de la carpeta temporal.
+            args += ["--pdf-engine-opt=--disable-javascript", "--pdf-engine-opt=--disable-local-file-access",
+                     "--pdf-engine-opt=--allow", f"--pdf-engine-opt={work}"]
         if maker in LATEX:
             # Márgenes razonables (los de LaTeX son anchos), y los enlaces en color, no en recuadros.
             args += ["--variable", "geometry:margin=2.5cm", "--variable", "colorlinks=true"]
@@ -216,8 +378,9 @@ def to_pdf(source: Path, target: Path) -> str:
         title = _title(source, kind)
         if title:
             args += ["--metadata", f"pagetitle={title}"]
-        _convert(args, work)
-        if not out.is_file():
+        _convert(args, work, env=_engine_env())
+        # (un documento vacío deja un PDF de cero bytes: LaTeX no hizo ninguna página)
+        if not out.is_file() or out.stat().st_size == 0:
             raise PandocError(tr("{command} failed: {error}", command=COMMAND, error=tr("no PDF was made")))
         try:
             _place(out, target)

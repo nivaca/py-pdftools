@@ -109,6 +109,129 @@ def test_to_pdf(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["in.md", "out.pdf"]
 
 
+def _pdf_text(path):
+    with pymupdf.open(path) as d:
+        return "".join(page.get_text() for page in d), sum(len(page.get_images()) for page in d)
+
+
+def _picture(path):
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 20), 0)
+    pix.clear_with(90)
+    pix.save(path)
+
+
+@needs_engine
+def test_to_pdf_reads_no_other_files(tmp_path):
+    secret = tmp_path / "private" / "secret.txt"
+    secret.parent.mkdir()
+    secret.write_text("SECRET-LINE-42\n", encoding="utf-8")
+    folder = tmp_path / "doc"
+    folder.mkdir()
+    _picture(folder / "pic.png")
+    _picture(secret.parent / "away.png")
+    # Código de TeX en crudo, en fórmulas y en bloques, Lua, e imágenes fuera de la carpeta.
+    source = folder / "evil.md"
+    source.write_text(f"# Title\n\n\\input{{{secret}}}\n\n"
+                      f'\\directlua{{tex.print(io.open("{secret}"):read("a"))}}\n\n'
+                      f"Math $\\input{{{secret}}}$ and $\\begin{{input}}{{{secret}}}\\end{{input}}$ "
+                      f"and $x^2 + \\alpha$\n\n"
+                      f"```{{=latex}}\n\\input{{{secret}}}\n```\n\n"
+                      f"![beside](pic.png) ![far]({secret.parent / 'away.png'}) ![up](../private/away.png)\n",
+                      encoding="utf-8")
+    pandoc.to_pdf(source, tmp_path / "out.pdf")
+    text, images = _pdf_text(tmp_path / "out.pdf")
+    assert "SECRET-LINE-42" not in text and "Title" in text
+    assert images == 1  # (the picture beside the document, not the others)
+    # Lo mismo con Org y RST, que incluyen archivos por sí mismos.
+    (folder / "o.org").write_text(f'* T\n#+INCLUDE: "{secret}"\n', encoding="utf-8")
+    (folder / "r.rst").write_text(f"T\n=\n\n.. include:: {secret}\n\n.. raw:: latex\n\n   \\input{{{secret}}}\n",
+                                  encoding="utf-8")
+    for name in ("o.org", "r.rst"):
+        pandoc.to_pdf(folder / name, tmp_path / f"{name}.pdf")
+        assert "SECRET-LINE-42" not in _pdf_text(tmp_path / f"{name}.pdf")[0]
+    # Un .tex que solo incluye el archivo: queda vacío, y no hay PDF (ni uno de cero bytes).
+    (folder / "t.tex").write_text(f"\\documentclass{{article}}\\begin{{document}}\n\\input{{{secret}}}\n"
+                                  f"\\end{{document}}\n", encoding="utf-8")
+    with pytest.raises(pandoc.PandocError):
+        pandoc.to_pdf(folder / "t.tex", tmp_path / "t.pdf")
+    assert not (tmp_path / "t.pdf").exists()
+
+
+@needs_engine
+def test_to_pdf_fetches_nothing(tmp_path):
+    import http.server
+    import threading
+
+    asked = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            body = b"<p>FRAME-CONTENT</p>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        source = tmp_path / "page.html"
+        source.write_text(f'<html><body><p>Hello</p><iframe src="{url}/frame.html"></iframe>'
+                          f'<img src="{url}/beacon.png"></body></html>', encoding="utf-8")
+        pandoc.to_pdf(source, tmp_path / "out.pdf")
+        (tmp_path / "web.md").write_text(f"Hi ![x]({url}/pic.png)\n", encoding="utf-8")
+        pandoc.to_pdf(tmp_path / "web.md", tmp_path / "web.pdf")
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert asked == []
+    assert "FRAME-CONTENT" not in _pdf_text(tmp_path / "out.pdf")[0]
+
+
+@needs_engine
+def test_to_pdf_with_pictures(tmp_path):
+    folder = tmp_path / "doc"
+    (folder / "figs").mkdir(parents=True)
+    _picture(folder / "figs" / "pic one.png")
+    (folder / "in.md").write_text("# Pictures\n\n![A picture](figs/pic%20one.png)\n", encoding="utf-8")
+    pandoc.to_pdf(folder / "in.md", tmp_path / "md.pdf")
+    assert _pdf_text(tmp_path / "md.pdf")[1] == 1
+    # Un .docx con la imagen dentro: Pandoc la saca en la carpeta temporal.
+    pandoc.from_markdown("# Pictures\n\n![A picture](figs/pic%20one.png)\n", tmp_path / "in.docx",
+                         resources=folder)
+    pandoc.to_pdf(tmp_path / "in.docx", tmp_path / "docx.pdf")
+    text, images = _pdf_text(tmp_path / "docx.pdf")
+    assert images == 1 and "Pictures" in text
+
+
+def test_safe_math():
+    assert pandoc._safe_math(r"x^2 + \alpha \bullet \triangleleft \begin{pmatrix} 1 \end{pmatrix}")
+    for bad in (r"\input{/etc/hostname}", r"\begin{input}{/x}\end{input}", r"^^5cinput{/x}",
+                r"\directlua{}", r"\csname input\endcsname", r"\ExplSyntaxOn", r"\let\x", r"\begin x",
+                r"\includegraphics{/x.png}", r"\pdffiledump{x}", r"\UseName{input}"):
+        assert not pandoc._safe_math(bad), bad
+
+
+def test_place_keeps_permissions(tmp_path):
+    made = tmp_path / "made.pdf"
+    made.write_bytes(b"%PDF-1.7 new")
+    target = tmp_path / "out.pdf"
+    target.write_bytes(b"old")
+    target.chmod(0o640)
+    pandoc._place(made, target)
+    assert target.read_bytes() == b"%PDF-1.7 new" and (target.stat().st_mode & 0o777) == 0o640
+    # Uno nuevo, con los permisos de costumbre (no los 0600 de mkstemp).
+    fresh = tmp_path / "fresh.pdf"
+    pandoc._place(made, fresh)
+    assert (fresh.stat().st_mode & 0o777) == 0o666 & ~pandoc._umask()
+
+
 @pytest.fixture
 def win(doc, tmp_path, monkeypatch):
     from PySide6.QtWidgets import QApplication
