@@ -29,7 +29,7 @@ earlier programs of mine did apart:
   printed on them (the page labels), as lines ready for an index.
 
 The window and the command line are in English and in Spanish. It runs on
-Linux, Windows and macOS. This is version 1.53.0.
+Linux, Windows and macOS. This is version 1.54.0.
 
 The user manual, with pictures of the window and its dialogs, explains it
 all at length: [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf) (in Spanish,

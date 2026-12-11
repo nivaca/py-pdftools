@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.54.0 — 2026-12-11
 
 - The copy for small screens of a scan with OCR: the scan under the text
   is no longer put in as a picture, and the very tall spaces some OCR

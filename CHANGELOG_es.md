@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.54.0 — 2026-12-11
 
 - La copia para pantallas pequeñas de un escaneo con OCR: el escaneo que hay
   bajo el texto ya no se pone como imagen, y los espacios altísimos que

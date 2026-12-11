@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.53.0
+Version:        1.54.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,11 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Fri Dec 11 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.54.0-1
+- Text selected in order on pages stored on their side; a setting for
+  the default tool (Select text at first); the copy for small screens of
+  scans with OCR mended; the AppImage runtime pinned
+
 * Thu Dec 10 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.53.0-1
 - Security: documents converted in Pandoc's sandbox, the Firefox bridge
   only for PDFs, passwords off command lines, saved files keep their
