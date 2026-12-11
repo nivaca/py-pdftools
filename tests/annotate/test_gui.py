@@ -584,7 +584,7 @@ def test_text_written_on_the_page(window):
         assert canvas.editing(), tool
         QTest.keyClicks(canvas.viewport(), "Kept")
         QTest.keyClick(canvas.viewport(), Qt.Key.Key_Escape)
-        assert not canvas.editing() and canvas.mode == "select", tool
+        assert not canvas.editing() and canvas.mode == "selecttext", tool  # (the default tool)
         assert window.annotations[-1].contents == "Kept", tool
     count = len(window.annotations)
     window.set_tool("note")
@@ -603,7 +603,7 @@ def test_escape_steps_back(window):
     window.escape_step()
     assert window.selected == [] and window.canvas.mode == "ellipse"
     window.escape_step()
-    assert window.canvas.mode == "select"
+    assert window.canvas.mode == "selecttext"  # (back to the default tool: Settings > Documents)
 
 
 def test_escape_in_the_panel(window, app):

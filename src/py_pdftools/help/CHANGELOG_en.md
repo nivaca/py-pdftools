@@ -6,6 +6,11 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- A setting chooses the default tool (Settings > Documents > Default tool):
+  the one a document opens with, in the mode Read, and on entering another
+  mode, and the one Escape goes back to from a tool that draws. It is
+  Select text at first; Select and Hand are the others. Read used to give
+  the Hand, and Escape, Select.
 - Text is now selected in the right order on pages stored on their side
   and shown upright (/Rotate), as scans with OCR often are: the columns
   were found in the file's own coordinates, where the lines run down the

@@ -62,6 +62,7 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             # (la ortografía de lo escrito en las anotaciones, core/spelling.py; "": el diccionario más cercano al
             # idioma de la interfaz)
             "spell_check": True, "spell_language": "",
+            "default_tool": "selecttext",  # (default_tool: the tool of a mode entered and after Escape: gui/window.py)
             "text_order": "columns",  # (text_order: words by columns, XY cut, or as the file has them: core/readingorder.py)
             "start_screen": False,
             "scan_downloads": False,  # (scan_downloads: PDFs from the web scanned with ClamAV first: core/virus.py)  # (start_screen: the recent documents when a window has none: gui/startscreen.py)

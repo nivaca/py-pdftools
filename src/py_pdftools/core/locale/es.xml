@@ -19706,4 +19706,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>This is not a web or mail address: it would be opened by the program of this computer that handles it, which could do anything. Open it only if you trust the document.</en>
     <tr>Esta no es una dirección web ni de correo: la abriría el programa de este computador que se ocupa de ella, y ese programa podría hacer cualquier cosa. Ábrala solo si confía en el documento.</tr>
   </text>
+  <text>
+    <en>Default tool:</en>
+    <tr>Herramienta de siempre:</tr>
+  </text>
+  <text>
+    <en>The tool chosen when a document opens or a mode is entered, and after Escape leaves a tool that draws (in Read, Select gives the Hand; Redact and Foliate choose their own)</en>
+    <tr>La herramienta que se elige al abrirse un documento o al entrar en un modo, y cuando Esc deja una herramienta que dibuja (en Leer, Seleccionar da la Mano; Censurar y Foliar eligen la suya)</tr>
+  </text>
 </interface>

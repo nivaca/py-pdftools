@@ -142,6 +142,8 @@ READ_ON_OPEN = True  # (a document opened goes to the mode Read, unless Settings
 # the toolbar of each group of TOOLS (object name, title)
 TOOL_BARS = [("selection", N_("Selection")), ("markup", N_("Text markup")), ("notes", N_("Notes and text")),
              ("shapes", N_("Shapes")), ("drawing", N_("Drawing"))]
+# The tools that can be the default one (Settings > Documents > Default tool)
+DEFAULT_TOOLS = ("select", "selecttext", "hand")
 TOOL_NAMES = {"select": N_("Select"), "selecttext": N_("Select text"), "hand": N_("Hand"),
               "zoomarea": N_("Zoom to area"), "magnifier": N_("Magnifier"), "snapshot": N_("Picture of an area"),
               "objects": N_("Select objects"), "link": N_("Link"), "eraser": N_("Eraser"), "replace": N_("Replace text"),
@@ -1752,7 +1754,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                                  if tool not in ("select", "hand", "selecttext", "zoomarea", "magnifier", "snapshot",
                                                  "objects", "link")])
         # Leer: solo las páginas y sus miniaturas; nada es suyo, y el ratón mueve las páginas (la mano).
-        read = Mode("read", lambda a: False, without=("edit",), entered=lambda: self.set_tool("hand"))
+        read = Mode("read", lambda a: False, without=("edit",), entered=lambda: self.set_tool(self.default_tool()))
         self.hints["read"] = tr("Scroll through the pages, or drag them with the mouse; Ctrl and the mouse wheel "
                                 "zoom. Choose another mode, above, to annotate, redact, foliate or impose the "
                                 "document.")
@@ -1895,11 +1897,12 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.canvas.touchable = mode.owns
         # A selection kept across modes must not include annotations the new mode doesn't own.
         self.selected = [i for i in self.selected if mode.owns(self.annotations[i])]
-        # Se vuelve a Seleccionar: la herramienta anterior podía ser de otro modo, cuyas acciones quedan desactivadas.
-        self.set_tool("select")
         # (la herramienta que el modo elige no dice su consejo: lo dice el modo)
         self._quiet_tool_hint = True
         try:
+            # Se vuelve a la herramienta de siempre: la anterior podía ser de otro modo, cuyas acciones quedan
+            # desactivadas; el modo puede luego elegir la suya (Censurar, Páginas)
+            self.set_tool(self.default_tool())
             mode.entered()
         finally:
             self._quiet_tool_hint = False
@@ -3349,10 +3352,20 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.change(self.annotations + [annotation], [len(self.annotations)])
         self._after_making(annotation.kind)
 
+    def default_tool(self) -> str:
+        """The tool chosen on entering a mode and after Escape (Settings > Documents > Default tool): Select,
+        Select text or Hand; Select if that one can't be used here. In Read, where nothing is selected, Select
+        gives the Hand."""
+        tool = appearance.value("default_tool")
+        act = self.tool_actions.get(tool) if tool in DEFAULT_TOOLS else None
+        tool = tool if act is not None and act.isEnabled() else "select"
+        # (en Leer no hay anotaciones que tocar: Seleccionar sería no hacer nada)
+        return "hand" if tool == "select" and getattr(self, "mode", None) == "read" else tool
+
     def leave_tool(self):
-        """Back to Select from a tool that makes annotations (Escape: see escape_step and TextEditor)."""
+        """Back to the default tool from a tool that makes annotations (Escape: see escape_step and TextEditor)."""
         if self.canvas.mode in LEFT_WITH_ESCAPE:
-            self.set_tool("select")
+            self.set_tool(self.default_tool())
 
     def escape_step(self):
         """Escape (Edit > Deselect all): the selection cleared; with nothing selected, the tool that makes

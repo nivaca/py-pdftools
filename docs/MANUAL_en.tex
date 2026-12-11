@@ -1783,7 +1783,8 @@ annotation selected, or adds a note if none is.
 The text of a note, a text box, a callout or a caret is written on the
 page itself. \key{Ctrl+Return}, \key{Esc} or a click elsewhere keeps it
 (\menu{Undo} takes it back; a new one with nothing written is not made);
-\key{Esc} also leaves the tool, back to Select. With nothing being
+\key{Esc} also leaves the tool, back to the default one (\menu{Settings\then
+Documents\then Default tool}: Select text at first). With nothing being
 written, \key{Esc} goes one step back each time: it clears the selection
 first, and then leaves the tool. In the panel, \key{Esc} in the comment, the
 tags or a reply also keeps what was typed (the reply is added) and takes
@@ -3206,6 +3207,11 @@ section~\ref{sec:files-kept}).
 \item[Default zoom] the zoom of a document opened for the
   first time: as the document asks, the whole page, the width of the page,
   or actual size.
+\item[Default tool] the tool chosen when a document opens (in the mode
+  Read) or another mode is entered, and the one \key{Esc} goes back to
+  from a tool that draws: \menu{Select text} (at first), \menu{Select} or
+  \menu{Hand}. In Read, where nothing can be selected, \menu{Select} gives
+  the Hand; Redact and Foliate still choose their own tool.
 \item[Restore the last page, zoom and layout of each document] its page
   and zoom, and how its pages were laid out.
 \item[Ask before opening a web or mail address] clicked in a document.

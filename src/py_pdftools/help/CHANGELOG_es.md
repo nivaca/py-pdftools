@@ -6,6 +6,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Un ajuste elige la herramienta de siempre (Configuración > Documentos >
+  Herramienta de siempre): con la que se abre un documento, en el modo Leer,
+  y la de entrar en otro modo, y a la que vuelve Esc desde una herramienta
+  que dibuja. Al principio es Seleccionar texto; las otras son Seleccionar y
+  Mano. Leer daba la Mano, y Esc, Seleccionar.
 - El texto ahora se elige en su orden en las páginas guardadas de lado y
   mostradas derechas (/Rotate), como suelen estar los escaneos con OCR: las
   columnas se buscaban con las coordenadas del archivo, en las que las

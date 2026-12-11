@@ -935,6 +935,15 @@ class SettingsDialog(QDialog):
                                       "By columns: a page in two columns reads one column, then the other, "
                                       "whatever order the file keeps its text in"))
         form.addRow(tr("Order of the text:"), self.text_order)
+        # La herramienta al entrar en un modo y tras Esc (window.default_tool)
+        self.default_tool = QComboBox()
+        for tool in ("selecttext", "select", "hand"):
+            self.default_tool.addItem(tr(ACTION_NAMES[tool]), tool)
+        self.default_tool.setCurrentIndex(max(0, self.default_tool.findData(appearance.value("default_tool"))))
+        self.default_tool.setToolTip(tr("The tool chosen when a document opens or a mode is entered, and after "
+                                        "Escape leaves a tool that draws (in Read, Select gives the Hand; Redact "
+                                        "and Foliate choose their own)"))
+        form.addRow(tr("Default tool:"), self.default_tool)
         from . import lookup
 
         # Los sitios donde buscar el texto seleccionado, uno por línea: nombre | dirección con {q}
@@ -1206,6 +1215,7 @@ class SettingsDialog(QDialog):
                   "overlap": self.overlap.value(), "lookup": self._lookup_value(),
                   "keep_offset": self.keep_offset.isChecked(),
                   "link_preview": self.link_preview.isChecked(), "text_order": self.text_order.currentData(),
+                  "default_tool": self.default_tool.currentData(),
                   "recent": self.recent.value(), "dialogs": self.dialogs.currentData(),
                   "start_screen": self.start_screen.isChecked(), "scan_downloads": self.scan_downloads.isChecked(), "synctex_editor": self._synctex_value(),
                   "ask_enabled": self.ask_enabled.isChecked(),

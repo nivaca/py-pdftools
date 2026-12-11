@@ -55,8 +55,8 @@ def test_the_modes_in_order(app, sample, monkeypatch):
                                                            "Edit PDF"]
     # (Ctrl+1 ... Ctrl+6; Edit PDF, Ctrl+E: Ctrl+7 fits the visible content)
     assert [a.shortcut().toString() for a in w.mode_actions.values()] == [f"Ctrl+{n}" for n in range(1, 7)] + ["Ctrl+E"]
-    # (the first time, Read: only the pages, the hand, and the toolbars of every mode but Edit)
-    assert w.mode == "read" and w.canvas.mode == "hand"
+    # (the first time, Read: only the pages, the default tool (Select text), and the toolbars of every mode but Edit)
+    assert w.mode == "read" and w.canvas.mode == "selecttext"
     assert not any(shown(b) for m in w.modes.values() for b in m.bars + m.docks)
     assert [b.objectName() for b in w.common_bars if shown(b)] == ["file", "mousetools", "navigation", "pagenav", "zoom",
                                                                    "pagezoom", "find", "tools"]
@@ -154,5 +154,38 @@ def test_documents_open_in_the_mode_read(app, sample, tmp_path, monkeypatch):
         assert w.open_path(sample) and w.mode == "annotate"
         config.set("open_mode", "read")
         assert w.open_path(other) and w.mode == "read"
+    finally:
+        close(w)
+
+
+def test_the_default_tool(app, sample, monkeypatch):
+    """Settings > Documents > Default tool: the tool of a mode entered (Read too: documents open in it) and the
+    one Escape goes back to from a tool that draws. Select text at first; Select, in Read, gives the Hand.
+    (Redact and Pages then choose their own tool, as before.)"""
+    from py_pdftools.core import config
+
+    w = make(app, sample)
+    try:
+        assert config.get("default_tool") == "selecttext"
+        for mode in ("read", "annotate"):
+            w.set_mode(mode)
+            assert w.canvas.mode == "selecttext", mode
+        w.set_mode("annotate")
+        w.set_tool("rect")
+        w.escape_step()
+        assert w.canvas.mode == "selecttext"
+        config.set("default_tool", "hand")
+        w.set_tool("ink")
+        w.escape_step()
+        assert w.canvas.mode == "hand"
+        config.set("default_tool", "select")
+        w.set_mode("read")
+        assert w.canvas.mode == "hand"  # (nothing to select in Read)
+        w.set_mode("annotate")
+        assert w.canvas.mode == "select"
+        config.set("default_tool", "nonsense")
+        w.set_mode("read")
+        w.set_mode("annotate")
+        assert w.canvas.mode == "select"
     finally:
         close(w)
