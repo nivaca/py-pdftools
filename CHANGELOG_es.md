@@ -6,6 +6,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- La copia para pantallas pequeñas de un escaneo con OCR: el escaneo que hay
+  bajo el texto ya no se pone como imagen, y los espacios altísimos que
+  escriben algunos programas de OCR ya no hacen de cada línea un título. Las
+  páginas cuyas líneas cruzan ambas columnas se leen una columna tras otra, y
+  los encabezados también se reconocen en las páginas giradas.
 - Un ajuste elige la herramienta de siempre (Configuración > Documentos >
   Herramienta de siempre): con la que se abre un documento, en el modo Leer,
   y la de entrar en otro modo, y a la que vuelve Esc desde una herramienta

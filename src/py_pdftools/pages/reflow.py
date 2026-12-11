@@ -29,6 +29,7 @@ SIZES = {"phone": (N_("Phone"), (68, 120)), "reader": (N_("E-reader, 6 inches"),
 MARGIN = 3 * MM
 EDGE = 0.1  # (the share of a page, at its top and foot, where running heads and page numbers are)
 ROMAN = set("ivxlcdm")
+SCAN_SHARE = 0.85  # (a picture covering this share of a page with text is the scan under its OCR: left out)
 
 
 class ReflowError(ValueError):
@@ -46,11 +47,18 @@ def _repeated(doc: pymupdf.Document) -> set[str]:
     their digits taken out, so «12» and «13» are one)."""
     seen: dict[str, int] = {}
     for page in doc:
-        h = page.rect.height
-        for b in page.get_text("blocks"):
-            if b[6] == 0 and (b[3] < h * EDGE or b[1] > h * (1 - EDGE)):
-                key = "".join(c for c in b[4] if not c.isdigit()).strip().lower()
-                seen[key] = seen.get(key, 0) + 1
+        h, turn = page.rect.height, page.rotation_matrix
+        for b in page.get_text("dict")["blocks"]:
+            if b["type"] != 0:
+                continue
+            # Las mismas partes que lee to_html (ver _pieces), medidas en la página como se muestra: una página
+            # girada tiene arriba otro borde del archivo
+            for piece in _pieces(b, turn):
+                _x0, y0, _x1, y1 = piece["bbox"]
+                if y1 < h * EDGE or y0 > h * (1 - EDGE):
+                    text = _paragraph(["".join(s["text"] for s in line) for line in piece["lines"]])
+                    key = "".join(c for c in text if not c.isdigit()).strip().lower()
+                    seen[key] = seen.get(key, 0) + 1
     return {k for k, n in seen.items() if n >= max(3, doc.page_count // 3)}
 
 
@@ -67,6 +75,59 @@ def _paragraph(lines: list[str]) -> str:
     return out
 
 
+def _shown(bbox, turn: pymupdf.Matrix) -> tuple[float, float, float, float]:
+    """BBOX, as MuPDF gives it, on the page as it is shown (TURN: its rotation_matrix)."""
+    return tuple((pymupdf.Rect(bbox) * turn).normalize())
+
+
+def _pieces(block: dict, turn: pymupdf.Matrix) -> list[dict]:
+    """The text BLOCK (of get_text('dict')) as the parts to read one after the other: itself, or, when a blank band
+    runs down all of it (a gutter: some programs write a page line across both its columns, and MuPDF then makes
+    one block of each pair of lines), a part for each column. Each part: {'bbox', 'lines': [[spans]]}, on the page
+    as shown."""
+    segments = []  # (línea, sus spans, su caja): una línea se corta donde hay un hueco del ancho de un canal
+    for n, line in enumerate(block["lines"]):
+        spans = [dict(s, bbox=_shown(s["bbox"], turn)) for s in line["spans"]]
+        if not spans:
+            continue
+        gutter = max(2 * (spans[0]["bbox"][3] - spans[0]["bbox"][1]), 8.0)
+        run = [spans[0]]
+        for s in spans[1:]:
+            if s["bbox"][0] - run[-1]["bbox"][2] > gutter:
+                segments.append((n, run))
+                run = []
+            run.append(s)
+        segments.append((n, run))
+
+    def box(spans):
+        # (por las letras que se ven: los espacios del OCR, más altos que el texto, harían que las líneas se tocaran)
+        seen = [s for s in spans if s["text"].strip()] or spans
+        return (min(s["bbox"][0] for s in seen), min(s["bbox"][1] for s in seen),
+                max(s["bbox"][2] for s in seen), max(s["bbox"][3] for s in seen))
+
+    boxes = [box(run) for _, run in segments]
+    if not boxes:
+        return []
+    heights = sorted(b[3] - b[1] for b in boxes)
+    gutter = max(2 * heights[len(heights) // 2], 8.0)
+    # Las columnas: los tramos a lo ancho que ocupan los segmentos, unidos salvo donde los separa un canal
+    columns: list[list[float]] = []
+    for x0, _y0, x1, _y1 in sorted(boxes):
+        if columns and x0 - columns[-1][1] <= gutter:
+            columns[-1][1] = max(columns[-1][1], x1)
+        else:
+            columns.append([x0, x1])
+    out = []
+    for c0, c1 in columns:
+        lines: dict[int, list] = {}
+        for (n, run), b in zip(segments, boxes):
+            if c0 <= b[0] and b[2] <= c1:
+                lines.setdefault(n, []).extend(run)
+        spans = [s for run in lines.values() for s in run]
+        out.append({"bbox": box(spans), "lines": list(lines.values())})
+    return out
+
+
 def to_html(doc: pymupdf.Document, archive: pymupdf.Archive) -> str:
     """DOC's text and pictures as HTML, page after page, in reading order; the pictures put in ARCHIVE."""
     sizes = [round(s["size"], 1) for page in doc for b in page.get_text("dict")["blocks"] if b["type"] == 0
@@ -76,23 +137,35 @@ def to_html(doc: pymupdf.Document, archive: pymupdf.Archive) -> str:
     parts = []
     for n, page in enumerate(doc):
         steps.report(n + 1, doc.page_count, tr("page {number}", number=n + 1))
-        h = page.rect.height
-        blocks = {i: b for i, b in enumerate(page.get_text("dict")["blocks"])}
-        # The order, and what lies at the top or the foot, as the page is shown (turned, if it has /Rotate)
+        h, area = page.rect.height, page.rect.width * page.rect.height
+        # The order, and what lies at the top or the foot, as the page is shown (turned, if it has /Rotate); a text
+        # block across two columns is read as one part for each (see _pieces)
         turn = page.rotation_matrix
-        boxes = {i: tuple((pymupdf.Rect(b["bbox"]) * turn).normalize()) for i, b in blocks.items()}
-        order = xy_cut(boxes)
-        for i in order:
-            b = blocks[i]
-            x0, y0, x1, y1 = boxes[i]
-            if b["type"] == 1:  # (una imagen: a lo ancho de la pantalla, si no es una mota)
+        pieces: dict[str, dict] = {}
+        found = page.get_text("dict")["blocks"]
+        has_text = any(b["type"] == 0 for b in found)
+        for i, b in enumerate(found):
+            if b["type"] == 1:
+                pieces[f"{i}"] = {"bbox": _shown(b["bbox"], turn), "image": b}
+                continue
+            for j, piece in enumerate(_pieces(b, turn)):
+                pieces[f"{i}.{j}"] = piece
+        for key in xy_cut({k: piece["bbox"] for k, piece in pieces.items()}):
+            piece = pieces[key]
+            x0, y0, x1, y1 = piece["bbox"]
+            if "image" in piece:  # (una imagen: a lo ancho de la pantalla, si no es una mota)
+                b = piece["image"]
                 if (x1 - x0) * (y1 - y0) < 400 or not b.get("image"):
                     continue
-                name = f"p{n}-{i}.{b.get('ext', 'png')}"
+                # Una imagen que cubre casi toda una página con texto es el escaneo mismo, bajo su OCR: el texto ya
+                # está en la copia
+                if has_text and (x1 - x0) * (y1 - y0) >= SCAN_SHARE * area:
+                    continue
+                name = f"p{n}-{key}.{b.get('ext', 'png')}"
                 archive.add(b["image"], name)
                 parts.append(f'<p class="pic"><img src="{name}"/></p>')
                 continue
-            lines = ["".join(s["text"] for s in line["spans"]) for line in b["lines"]]
+            lines = ["".join(s["text"] for s in line) for line in piece["lines"]]
             text = _paragraph(lines)
             if not text:
                 continue
@@ -101,7 +174,8 @@ def to_html(doc: pymupdf.Document, archive: pymupdf.Archive) -> str:
             if at_edge and (bare.isdigit() or (bare and set(bare) <= ROMAN)
                             or "".join(c for c in bare if not c.isdigit()).strip() in repeated):
                 continue  # (un encabezado o un número de página, que vuelve en cada página)
-            biggest = max((s["size"] for line in b["lines"] for s in line["spans"]), default=body)
+            # (solo las letras que se ven: el OCR de ABBYY da a los espacios un cuerpo mucho mayor que el del texto)
+            biggest = max((s["size"] for line in piece["lines"] for s in line if s["text"].strip()), default=body)
             if biggest >= body * 1.25 and len(text) < 200:
                 parts.append(f"<h2>{html.escape(text)}</h2>")
             elif parts and parts[-1].startswith("<p>") and text[:1].islower() \

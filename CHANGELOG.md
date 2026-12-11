@@ -6,6 +6,11 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- The copy for small screens of a scan with OCR: the scan under the text
+  is no longer put in as a picture, and the very tall spaces some OCR
+  programs write no longer make every line a heading. Pages whose lines run
+  across both columns are read one column after the other, and running heads
+  are found on turned pages too.
 - A setting chooses the default tool (Settings > Documents > Default tool):
   the one a document opens with, in the mode Read, and on entering another
   mode, and the one Escape goes back to from a tool that draws. It is

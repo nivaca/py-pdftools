@@ -45,6 +45,9 @@ def test_the_parts_of_a_page():
     first = pymupdf.open()
     first.insert_pdf(doc, to_page=0)  # (only the page with columns, the one turned)
     upright = to_html(first, pymupdf.Archive())
+    # (each line of the page runs across both columns, one block of MuPDF: the gutter parts it, a column after the
+    # other)
+    assert upright.index("left column line 29") < upright.index("right column line 0")
     assert to_html(side, pymupdf.Archive()) == upright
 
 
