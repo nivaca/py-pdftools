@@ -368,7 +368,7 @@ class NavigationMixin:
         key = (id(self.doc), n)
         if key not in cache:
             try:
-                found = page_regions(self.doc[n].get_text("words"))
+                found = page_regions(self.doc[n].get_text("words"), self.doc[n].rotation_matrix)
             except (RuntimeError, ValueError):
                 found = []
             r = self.doc[n].rect

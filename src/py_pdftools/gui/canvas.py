@@ -2063,7 +2063,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             # Por columnas (el corte XY de core/readingorder.py): la selección y el cursor van columna tras columna
             from ..core.readingorder import by_columns
 
-            found = by_columns(list(found))
+            # (en la página como se muestra: girada, sus líneas no van a lo ancho del archivo)
+            found = by_columns(list(found), self.doc[number].rotation_matrix)
         # Las cajas se pasan a la página tal como se muestra, como todo lo que dibuja la ventana (ver annots.words).
         turn = self.doc[number].rotation_matrix
         boxes = []

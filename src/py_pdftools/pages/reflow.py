@@ -78,10 +78,13 @@ def to_html(doc: pymupdf.Document, archive: pymupdf.Archive) -> str:
         steps.report(n + 1, doc.page_count, tr("page {number}", number=n + 1))
         h = page.rect.height
         blocks = {i: b for i, b in enumerate(page.get_text("dict")["blocks"])}
-        order = xy_cut({i: tuple(b["bbox"]) for i, b in blocks.items()})
+        # The order, and what lies at the top or the foot, as the page is shown (turned, if it has /Rotate)
+        turn = page.rotation_matrix
+        boxes = {i: tuple((pymupdf.Rect(b["bbox"]) * turn).normalize()) for i, b in blocks.items()}
+        order = xy_cut(boxes)
         for i in order:
             b = blocks[i]
-            x0, y0, x1, y1 = b["bbox"]
+            x0, y0, x1, y1 = boxes[i]
             if b["type"] == 1:  # (una imagen: a lo ancho de la pantalla, si no es una mota)
                 if (x1 - x0) * (y1 - y0) < 400 or not b.get("image"):
                     continue

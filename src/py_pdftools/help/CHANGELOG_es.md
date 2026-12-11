@@ -6,6 +6,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- El texto ahora se elige en su orden en las páginas guardadas de lado y
+  mostradas derechas (/Rotate), como suelen estar los escaneos con OCR: las
+  columnas se buscaban con las coordenadas del archivo, en las que las
+  líneas van hacia abajo, y una selección tomaba una línea sí y otra no.
+  Leer por columnas y la copia para pantallas pequeñas tenían el mismo error.
 - El runtime de la AppImage (el pequeño programa de su comienzo) también es
   ahora una versión fija, comprobada por su SHA-256 cada vez; appimagetool
   lo tomaba de la versión cambiante "continuous", sin comprobarlo.

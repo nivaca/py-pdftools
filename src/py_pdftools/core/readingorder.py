@@ -2,7 +2,8 @@
 bloques de texto se parten una y otra vez por la franja en blanco más ancha, a lo ancho o a lo alto, y se leen de
 arriba abajo y de izquierda a derecha. Así una página de dos columnas se lee columna tras columna, y un título que
 las cruza, antes, aunque el archivo guarde su texto en otro orden. Dentro de cada bloque, las palabras siguen el
-orden que tienen."""
+orden que tienen. Todo se mide en la página tal como se muestra: en una página girada (/Rotate), las cajas que da
+MuPDF se giran antes con su rotation_matrix (ver shown)."""
 
 from __future__ import annotations
 
@@ -44,6 +45,20 @@ def xy_cut(boxes: dict) -> list:
     return xy_cut(first) + xy_cut(rest)
 
 
+def shown(words: list, turn=None) -> list:
+    """WORDS (as get_text('words') gives them) with their rectangles as the page is shown: turned by TURN, the
+    page's rotation_matrix (None, or a page not turned: as they are)."""
+    if turn is None or (turn.a, turn.b, turn.c, turn.d) == (1, 0, 0, 1):
+        return words
+    out = []
+    for x0, y0, x1, y1, *rest in words:
+        # (las cuatro esquinas giradas: la caja que las contiene)
+        xs = [turn.a * x + turn.c * y + turn.e for x in (x0, x1) for y in (y0, y1)]
+        ys = [turn.b * x + turn.d * y + turn.f for x in (x0, x1) for y in (y0, y1)]
+        out.append((min(xs), min(ys), max(xs), max(ys), *rest))
+    return out
+
+
 def runs(words: list) -> list[int]:
     """For each of WORDS, the run it belongs to: the words of a line, cut where two are far apart (a gutter is much
     wider than a space: more than twice the height of the line), so that a line written across two columns
@@ -58,12 +73,14 @@ def runs(words: list) -> list[int]:
     return out
 
 
-def by_columns(words: list) -> list:
+def by_columns(words: list, turn=None) -> list:
     """WORDS (as get_text('words') gives them: x0, y0, x1, y1, text, block, line, word) in the order of the XY
-    cut of their runs (see runs); the words of each run in their order."""
-    of = runs(words)
+    cut of their runs (see runs); the words of each run in their order. TURN: the page's rotation_matrix, so
+    that the columns are those of the page as shown (the words come back as they were given)."""
+    seen = shown(words, turn)
+    of = runs(seen)
     boxes: dict[int, list[float]] = {}
-    for (x0, y0, x1, y1, *_), r in zip(words, of):
+    for (x0, y0, x1, y1, *_), r in zip(seen, of):
         b = boxes.setdefault(r, [x0, y0, x1, y1])
         b[0], b[1], b[2], b[3] = min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1)
     order = {r: i for i, r in enumerate(xy_cut({k: tuple(v) for k, v in boxes.items()}))}
@@ -126,9 +143,10 @@ def regions(boxes: list) -> list[tuple[float, float, float, float]]:
     return cut([tuple(b) for b in boxes])
 
 
-def page_regions(words: list) -> list[tuple[float, float, float, float]]:
+def page_regions(words: list, turn=None) -> list[tuple[float, float, float, float]]:
     """The parts of a page to read one after the other (see regions), from its WORDS as get_text('words')
-    gives them."""
+    gives them, as the page is shown (TURN: its rotation_matrix, see shown)."""
+    words = shown(words, turn)
     of = runs(words)
     boxes: dict[int, list[float]] = {}
     for (x0, y0, x1, y1, *_), r in zip(words, of):

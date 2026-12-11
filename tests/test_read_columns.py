@@ -32,6 +32,20 @@ def test_the_parts_of_a_page():
         one.insert_text((72, 72 + 30 * i), f"a paragraph {i}")
     assert len(page_regions(one.get_text("words"))) == 1  # (no columns: one part, its paragraphs together)
     assert page_regions([]) == []
+    # Una página guardada de lado y mostrada derecha (/Rotate 90): las mismas partes, en la página como se ve
+    side = pymupdf.open()
+    page = side.new_page(width=800, height=600)
+    page.show_pdf_page(page.rect, doc, 0, rotate=90)
+    page.set_rotation(90)
+    turned = page_regions(page.get_text("words"), page.rotation_matrix)
+    assert len(turned) == 4 and all(abs(a - b) < 2 for r, s in zip(turned, parts) for a, b in zip(r, s))
+    # (and the copy for small screens, made from its blocks, is the same as that of the page upright)
+    from py_pdftools.pages.reflow import to_html
+
+    first = pymupdf.open()
+    first.insert_pdf(doc, to_page=0)  # (only the page with columns, the one turned)
+    upright = to_html(first, pymupdf.Archive())
+    assert to_html(side, pymupdf.Archive()) == upright
 
 
 @pytest.fixture

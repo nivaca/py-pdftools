@@ -6,6 +6,11 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Text is now selected in the right order on pages stored on their side
+  and shown upright (/Rotate), as scans with OCR often are: the columns
+  were found in the file's own coordinates, where the lines run down the
+  page, so a selection took every other line. Reading by columns and the
+  copy for small screens had the same mistake.
 - The AppImage's runtime (the small program at its start) is now a fixed
   release too, checked by its SHA-256 each time; appimagetool took it
   from the moving "continuous" release, unchecked.
