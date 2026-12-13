@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and eighty stages.
+I explain how it was made, in a hundred and eighty-two stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5302,10 +5302,59 @@ first one now, as I mostly want to copy from what I read; Select and Hand
 are the others (Select gives the Hand in Read, and Redact and Foliate keep
 their own tools).
 
+182. A smaller copy, as PDFCraft makes it, and a bar that tells the truth
+------------------------------------------------------------------------
+
+Saving a smaller copy of a scanned book, the bar stood at 7 % for half a
+minute and then ran to the end at once. Two faults lay under it. The
+bar only counted the pictures: the fonts, the page contents and the
+writing of the file came after, said nothing, and the bar waited full.
+And before the first picture, the resolution each one is shown at was
+measured with PyMuPDF's `get_image_info(xrefs=True)`, which decodes every
+picture only to tell which one it is: 3 s for a test book of 120 pages,
+thirty for that scan. The pictures are now matched to the page's own list
+of them by their size, without decoding (two of one size on a page both
+take the lower of their resolutions, which can only keep more pixels).
+
+Long work then got steps. A job announces them, with a weight each, and
+passes from one to the next; the window says in which it is ("Step 4 of
+6: Writing the file"), its bar counts the whole job, and a step that can't
+be measured, as MuPDF writing a file, says so, its bar moving to and fro.
+After two seconds the time taken shows, and the time the step still needs
+once it can be guessed, again every second so that it doesn't flicker.
+Fixed weights were not enough: in a scan the pictures take nearly all the
+time, in a file of photographs left as they are, the writing. The smaller
+copy now reckons the seconds of each step before starting, from the sizes
+its objects declare, never reading them: 3.5 ns for each sample of a
+picture made smaller, 3.5 for a pixel of black and white coded again, 3 for
+a byte written with Flate, and so on, measured on a scanned book, a scan in
+one bit, uncompressed photographs and the manual. On long work the bar
+keeps within 2 % of the time really gone by. The pictures count by their
+pixels inside their step, so that a large scan weighs more than an icon.
+Pages as pictures, text as outlines, combining files, the reading copy,
+embedding fonts and the copy for small screens got their steps too.
+
+Reading again how PDFCraft reduces a file (its crate `optimize`, read, not
+copied) showed a fault of my own: a picture shown twice was measured where
+it was smallest, and so drawn again too small for where it was larger; it
+is now measured at its largest showing. From it came also: pictures of one
+bit, and those whose pixels are only black and white, kept as CCITT G4
+without loss, and drawn at 300 dpi when shown above 450, each new pixel the
+sample that covers more of it, but not halftones, which that would turn
+solid (more than half of the new pixels mixed, or a square of four);
+tiny pictures not made JPEGs, which would blur them, and CMYK ones left
+with their colours; JPEGs written by Pillow with their own Huffman tables,
+after a bicubic resizing; the thumbnails of the pages, the alternate
+pictures and the pictures a page lists but never draws taken out; streams
+in LZW, or written out in ASCII, stored with Flate; and the PNG predictors
+for pictures kept without loss, when they make them smaller. With all
+that, and JPEGs no longer decoded only to see whether they were black and
+white, the lossless level ran fourteen times faster on the test book.
+
 Testing
 -------
 
-The program has 1,508 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,521 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5317,7 +5366,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the steps of long work and their time, the smaller copy as PDFCraft makes it (black and white without loss, every picture measured without decoding it, the weight of each step), the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redactions are also applied
 in a process of its own, as the window does it, and imposition runs its
@@ -5327,5 +5376,5 @@ sentence, with the menus, the keys and the dialogs of the program. The RPM runs 
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test, and
 compared there with the one in bash it replaced (stage 178). The
-program has 288 files of Python, around 79,900 lines (some 15 % of them
-comments and docstrings), and 4,883 texts of the interface in Spanish.
+program has 288 files of Python, around 80,600 lines (some 15 % of them
+comments and docstrings), and 4,898 texts of the interface in Spanish.

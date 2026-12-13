@@ -1,4 +1,4 @@
-# py-pdftools 1.54.0: descripción
+# py-pdftools 1.55.0: descripción
 
 ## Análisis
 
@@ -86,7 +86,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee e
 
 ## Validación
 
-Hay 1508 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1521 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. Las censuras se aplican también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había debajo de los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 
@@ -98,11 +98,11 @@ Las ventanas se revisaron a ojo, con capturas de cada modo en los dos idiomas, y
 
 Para la imprenta, `tools/printcheck.py` compara un PDF antes y después de cada cambio que no debe tocar sus páginas (estructura, dibujo en CMYK, planchas de Ghostscript, qpdf). En 59 PDF del autor halló cinco fallos, corregidos: el XMP reescrito, los flujos vacíos de un cifrado, un Info que MuPDF no lee, campos duplicados fuera del formulario y un árbol de páginas plano que Ghostscript no dibuja.
 
-Las pruebas corren también en GitHub, en Ubuntu y en Windows, contra el programa instalado; allí aparecieron dos fallos que solo Windows mostraba (los CSV de formularios con renglones vacíos y proteger un documento abierto), ya corregidos.
+Las pruebas corren también en GitHub, en Ubuntu y en Windows, contra el programa instalado; allí aparecieron dos fallos que solo Windows mostraba, ya corregidos.
 
 En la versión 1.53 se revisó la seguridad de todo el código, por partes: los documentos abiertos, la red, el puente con Firefox, los programas externos, los archivos escritos y la publicación. Un documento convertido con Pandoc podía leer cualquier archivo del usuario y ponerlo en el PDF; ahora Pandoc lo lee en su caja de arena y el árbol se limpia antes de LaTeX. Se corrigió también lo menor: el puente, las contraseñas, los permisos y las carpetas temporales. Cada corrección tiene su prueba.
 
-En la 1.54, un escaneo guardado de lado (`/Rotate 90`) se seleccionaba a renglones alternos, porque el corte XY medía las palabras en las coordenadas del archivo; ahora las mide en la página tal como se muestra.
+En la 1.55, la barra de una copia más pequeña se quedaba quieta medio minuto: medir la resolución de las imágenes las decodificaba todas. Ahora se miden sin decodificarlas, y cada paso pesa lo que se calcula que tardará: la barra va a menos del 2 % del tiempo real.
 
 ## Plataforma
 
