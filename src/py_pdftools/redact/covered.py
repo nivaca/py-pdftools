@@ -16,7 +16,8 @@ from pathlib import Path
 
 import pymupdf
 
-from ..core.interface import N_
+from ..core import progress as steps
+from ..core.interface import N_, tr
 
 OPAQUE = 0.9  # (un relleno al menos así de opaco esconde lo que tiene debajo)
 DARK = 0.25  # (así de oscuro, o más, esconde el texto negro aun multiplicado encima, como los resaltados)
@@ -160,7 +161,9 @@ def find(source: Path | pymupdf.Document, password: str = "", pages: list[int] |
         doc, own = open_pdf(source, password), True
     try:
         out = []
-        for n in range(doc.page_count) if pages is None else pages:
+        numbers = list(range(doc.page_count)) if pages is None else list(pages)
+        for k, n in enumerate(numbers):
+            steps.report(k, len(numbers), tr("page {number}", number=n + 1))  # (ver core/progress.py)
             out += find_on_page(doc[n], n)
         return out
     finally:

@@ -4,6 +4,16 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Applying redactions, and checking them, count the pages, and the file
+  being written is a step of its own; removing hidden information names its
+  two steps; changing the colours and looking for text only covered count
+  the pages. Each step weighs what it should take with that document (the
+  boxes and the pictures under them, the objects of the file), measured on
+  the manual and a scanned book: the bar keeps within a few per cent of the
+  time.
+
 ## 1.55.0 — 2026-12-13
 
 - A smaller copy, as PDFCraft makes it: a picture shown more than once is

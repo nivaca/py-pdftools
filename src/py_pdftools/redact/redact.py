@@ -23,6 +23,7 @@ from typing import NamedTuple
 import pymupdf
 
 from ..core import pdfdoc
+from ..core import progress as steps  # (cuánto lleva: ver core/progress.py)
 from ..core.replacing import replace  # (con los permisos del archivo que reemplaza)
 from ..core.interface import tr
 from ..core.pdfdoc import nearest_word, normalized, rgb  # noqa: F401  (also redact.rgb ... for the others)
@@ -180,9 +181,12 @@ def redact(doc: pymupdf.Document, boxes: list[Box], clean: bool = False, images:
     drop_marks(doc)
     done = 0
     # Page by page, in order; a repeated box is applied once on each page it covers.
-    for number, here in sorted(boxes_by_page(boxes, doc.page_count).items()):
+    pages = sorted(boxes_by_page(boxes, doc.page_count).items())
+    for k, (number, here) in enumerate(pages):
+        steps.report(k, len(pages), tr("page {number}", number=number + 1))
         done += redact_page(doc[number], here, images, drawings)
     if clean:
+        steps.step(measured=False)  # (scrub no dice cuánto lleva)
         # scrub() sin argumentos lo quita todo (metadatos, JavaScript, adjuntos, texto oculto...);
         # set_metadata({}) vacía además el diccionario Info.
         # TODO: CLEAN usa scrub() con todo activado, mientras sanitize elige por clases (hidden.remove);
@@ -198,6 +202,41 @@ def redact(doc: pymupdf.Document, boxes: list[Box], clean: bool = False, images:
 def open_pdf(path: Path, password: str = "") -> pymupdf.Document:
     """The PDF at PATH, opened with PASSWORD if it needs one (raises RedactError)."""
     return pdfdoc.open_pdf(path, password, RedactError, PasswordError)
+
+
+# Cuánto tarda cada cosa, en segundos (medido con el manual y con un libro escaneado, un recuadro en cada página):
+# el peso de cada paso
+PAGE_BOX = 0.012  # (a box applied, on a page of text)
+PICTURE_PIXEL = 1.7e-9  # (a pixel of a picture under a box, made blank: images "pixels")
+SCRUB_OBJECT = 3e-4  # (an object of the file gone through by scrub)
+LEAST = 0.002  # seconds: the least a step is given, so that each shows
+
+
+def _cleaning_and_writing(doc: pymupdf.Document) -> tuple[float, float]:
+    """The seconds scrub and the writing of DOC should take (see progress.writing)."""
+    return LEAST + doc.xref_length() * SCRUB_OBJECT, steps.writing(doc)
+
+
+def _estimate(doc: pymupdf.Document, boxes: list[Box], clean: bool, images: str) -> dict[str, float]:
+    """The seconds each step of write_redacted should take: the boxes, and the pixels of the pictures they
+    cover (blanked one by one), for the pages; the objects of the file, for cleaning and writing it."""
+    pages = 0.0
+    for number, here in boxes_by_page(boxes, doc.page_count).items():
+        pages += PAGE_BOX * len(here)
+        if images != "pixels":
+            continue
+        page = doc[number]
+        areas = [a for a in (page_rect(page, box.rect) for box in here) if a is not None]
+        try:
+            infos = page.get_image_info()  # (sin xrefs: no decodifica las imágenes)
+        except (RuntimeError, ValueError):
+            continue
+        for info in infos:
+            # (solo las imágenes que algún recuadro toca: las demás no se tocan)
+            if any(pymupdf.Rect(info["bbox"]).intersects(a) for a in areas):
+                pages += info["width"] * info["height"] * PICTURE_PIXEL
+    cleaning, writing = _cleaning_and_writing(doc)
+    return {"pages": LEAST + pages, "clean": cleaning, "write": writing}
 
 
 def write_redacted(source: Path, boxes: list[Box], target: Path, password: str = "",
@@ -222,7 +261,13 @@ def write_redacted(source: Path, boxes: list[Box], target: Path, password: str =
     else:
         tmp = str(part)
     try:
+        # Los pasos, cada uno con lo que se calcula que tardará (ver _estimate): la barra cuenta el trabajo entero
+        guess = _estimate(doc, boxes, clean, images)
+        steps.plan((tr("Redacting the pages"), guess["pages"]), *([(tr("Cleaning up"), guess["clean"])] if clean else []),
+                   (tr("Writing the file"), guess["write"]))
+        steps.step()
         done = redact(doc, boxes, clean, images, drawings)
+        steps.step(measured=False)  # (MuPDF guarda sin decir cuánto lleva)
         if meta is not None:
             from . import metadata
 
@@ -468,7 +513,9 @@ def check_redacted(source: Path, target: Path, boxes: list[Box], password: str =
     try:
         count = min(before.page_count, after.page_count)
         # (each page's words are read once, in both copies, for all its boxes)
-        for number, here in sorted(boxes_by_page(boxes, before.page_count).items()):
+        pages = sorted(boxes_by_page(boxes, before.page_count).items())
+        for k, (number, here) in enumerate(pages):
+            steps.report(k, len(pages), tr("page {number}", number=number + 1))
             if number >= count:
                 continue
             page = before[number]
@@ -512,7 +559,12 @@ def sanitize(source: Path, target: Path, password: str = "", kinds: set[str] | N
     fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
     os.close(fd)
     try:
+        # Dos pasos que no se pueden medir (scrub y guardar no dicen cuánto llevan): la ventana dice en cuál va
+        cleaning, writing = _cleaning_and_writing(doc)
+        steps.plan((tr("Removing hidden information"), cleaning), (tr("Writing the file"), writing))
+        steps.step(measured=False)
         hidden.remove(doc, kinds)
+        steps.step(measured=False)
         # Sin «unused», garbage=1 y sin clean: el resto del archivo cambia lo menos posible.
         doc.save(tmp, garbage=4 if "unused" in kinds else 1, deflate=True, clean="unused" in kinds,
                  encryption=pdfdoc.kept_encryption(doc))

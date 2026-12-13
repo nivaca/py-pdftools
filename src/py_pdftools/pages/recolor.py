@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pymupdf
 
+from ..core import progress as steps  # (cuánto lleva: ver core/progress.py)
 from ..core.interface import N_, tr
 from ..core.pdfdoc import kept_encryption, open_pdf
 from ..core.replacing import replace
@@ -100,6 +101,25 @@ def _annotations(doc: pymupdf.Document, components: int) -> int:
     return changed
 
 
+# Medido con el manual, un libro escaneado y unas fotografías: una página, más las muestras de sus imágenes (tres por
+# píxel en RGB), que se convierten
+PAGE = 0.0035  # seconds
+SAMPLE = 2.3e-9  # seconds
+
+
+def _pages_time(doc: pymupdf.Document) -> float:
+    """The seconds the pages of DOC should take to change colours: each page, and the samples of its pictures
+    (as the pages list them, without decoding any)."""
+    samples = 0
+    for page in doc:
+        try:
+            samples += sum(i[2] * i[3] * {"DeviceGray": 1, "DeviceCMYK": 4}.get(i[5], 3)
+                           for i in page.get_images(full=True))
+        except (RuntimeError, ValueError):
+            continue
+    return steps.LEAST + doc.page_count * PAGE + samples * SAMPLE
+
+
 def recolor(source: Path, target: Path, components: int = 1, password: str = "") -> None:
     """SOURCE saved as TARGET (which may be SOURCE) with its colours in grey (COMPONENTS 1), RGB (3) or CMYK (4):
     the pages, their pictures and the annotations."""
@@ -110,9 +130,15 @@ def recolor(source: Path, target: Path, components: int = 1, password: str = "")
         # (antes de cambiar nada: si estaba protegido, la copia lo está igual)
         encryption = kept_encryption(doc)
         try:
+            # Las páginas, una a una (como doc.recolor, pero contando: ver core/progress.py), y luego escribir
+            steps.plan((tr("Pages"), _pages_time(doc)), (tr("Writing the file"), steps.writing(doc, thorough=False, raw=False)))
+            steps.step()
             _prefix(doc)
-            doc.recolor(components)
+            for n in range(doc.page_count):
+                steps.report(n, doc.page_count, tr("page {number}", number=n + 1))
+                doc.load_page(n).recolor(components)
             _annotations(doc, components)
+            steps.step(measured=False)  # (MuPDF guarda sin decir cuánto lleva)
         except (RuntimeError, ValueError) as e:
             raise RecolorError(tr("The colours could not be changed: {error}", error=e)) from None
         fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)

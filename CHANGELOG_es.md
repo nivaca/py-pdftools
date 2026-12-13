@@ -4,6 +4,15 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Aplicar las censuras, y comprobarlas, cuenta las páginas, y escribir el
+  archivo es un paso propio; quitar la información oculta nombra sus dos
+  pasos; cambiar los colores y buscar texto solo cubierto cuentan las
+  páginas. Cada paso pesa lo que debería tardar con ese documento (los
+  recuadros y las imágenes bajo ellos, los objetos del archivo), medido con
+  el manual y un libro escaneado: la barra va a pocos puntos del tiempo.
+
 ## 1.55.0 — 2026-12-13
 
 - Una copia más pequeña, como la hace PDFCraft: una imagen que se ve más de

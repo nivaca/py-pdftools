@@ -100,3 +100,34 @@ def _send(news: Report, force: bool = False) -> None:
         _reporter(news)
     except (OSError, ValueError, BrokenPipeError):  # (the window stopped listening: the work goes on)
         pass
+
+
+# ----------------------------------------------------------------- what writing a file should take
+
+# Medido con el manual (1636 objetos, 7 MB), un libro escaneado (485 objetos, 84 MB) y unas fotografías sin comprimir:
+# guardar con MuPDF va sobre todo por los objetos (con garbage=4 compara cada uno con los demás), algo por los bytes,
+# y por lo que haya que comprimir
+THOROUGH = (5.4e-4, 2.3e-10)  # seconds an object, a byte: garbage=4
+PLAIN = (2.6e-4, 1.8e-9)  # garbage=3 or less
+RAW_BYTE = 3e-9  # (a byte of a stream without compression, compressed when written)
+LEAST = 0.002  # seconds: the least a step is given, so that each shows
+
+
+def writing(doc, thorough: bool = True, raw: bool = True) -> float:
+    """The seconds MuPDF should take to write DOC (a pymupdf.Document), with garbage=4 (THOROUGH) or less: by
+    its objects and bytes, and, with RAW, the bytes of its streams without compression (read in their
+    dictionaries, never decoded), which it compresses. The weight of a step "Writing the file"."""
+    size, uncompressed = 0, 0
+    for xref in range(1, doc.xref_length()):
+        try:
+            if not doc.xref_is_stream(xref):
+                continue
+            length = doc.xref_get_key(xref, "Length")[1]
+            length = int(length) if length.isdigit() else 0
+            size += length
+            if doc.xref_get_key(xref, "Filter")[0] == "null":
+                uncompressed += length
+        except (RuntimeError, ValueError):
+            continue
+    per_object, per_byte = THOROUGH if thorough else PLAIN
+    return LEAST + doc.xref_length() * per_object + size * per_byte + (uncompressed * RAW_BYTE if raw else 0)
