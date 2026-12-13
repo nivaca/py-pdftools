@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.55.0 — 2026-12-13
 
 - Una copia más pequeña, como la hace PDFCraft: una imagen que se ve más de
   una vez se mide donde se ve más grande (se medía donde se veía más

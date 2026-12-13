@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.54.0
+Version:        1.55.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,12 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Sun Dec 13 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.55.0-1
+- Long work tells its steps and its time, its bar true to the time; a
+  smaller copy as PDFCraft makes it: black and white kept as CCITT G4
+  without loss, pictures measured at their largest showing and without
+  decoding them, what nothing needs taken out
+
 * Fri Dec 11 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.54.0-1
 - Text selected in order on pages stored on their side; a setting for
   the default tool (Select text at first); the copy for small screens of

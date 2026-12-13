@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.55.0 — 2026-12-13
 
 - A smaller copy, as PDFCraft makes it: a picture shown more than once is
   measured at its largest showing (it was at its smallest, and came out
