@@ -136,7 +136,7 @@ def to_html(doc: pymupdf.Document, archive: pymupdf.Archive) -> str:
     repeated = _repeated(doc)
     parts = []
     for n, page in enumerate(doc):
-        steps.report(n + 1, doc.page_count, tr("page {number}", number=n + 1))
+        steps.report(n, doc.page_count, tr("page {number}", number=n + 1))
         h, area = page.rect.height, page.rect.width * page.rect.height
         # The order, and what lies at the top or the foot, as the page is shown (turned, if it has /Rotate); a text
         # block across two columns is read as one part for each (see _pieces)
@@ -203,6 +203,9 @@ def reflow(source: Path, target: Path, size: str = "reader", font_size: float = 
         if not _has_text(doc):
             return _k2pdfopt(source, target, w, h, password)
         archive = pymupdf.Archive()
+        # (leer las páginas, medido; componer las nuevas, cuyo número no se sabe hasta el final, no)
+        steps.plan((tr("Reading the pages"), 3), (tr("Setting the text in pages"), 2))
+        steps.step()
         body = to_html(doc, archive)
     if not body.strip():
         raise ReflowError(tr("The document has no text to set again"))
@@ -214,6 +217,7 @@ def reflow(source: Path, target: Path, size: str = "reader", font_size: float = 
     page_box = pymupdf.Rect(0, 0, w, h)
     where = page_box + (MARGIN, MARGIN, -MARGIN, -MARGIN)
     count = 0
+    steps.step(measured=False)
     # En memoria: en Windows, el archivo de DocumentWriter seguía abierto tras close() y no se podía mover
     buffer = io.BytesIO()
     try:
@@ -225,6 +229,7 @@ def reflow(source: Path, target: Path, size: str = "reader", font_size: float = 
             story.draw(device)
             writer.end_page()
             count += 1
+            steps.report(0, 0, tr("page {number}", number=count))  # (sin total: cuántas lleva)
         writer.close()
     except (RuntimeError, ValueError, OSError) as e:
         raise ReflowError(tr("{path} cannot be written: {error}", path=target, error=e)) from None

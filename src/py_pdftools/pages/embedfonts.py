@@ -66,7 +66,10 @@ def embed(source: Path, target: Path, password: str = "") -> tuple[list[str], li
             raise EmbedError(tr("Every font of {name} is embedded already", name=Path(source).name))
         texts, annotations, count = _texts(before), _annotations(before), before.page_count
     gs = _ghostscript()
-    steps.report(1, 3, tr("Ghostscript embeds the fonts"))
+    # Tres pasos que no se pueden medir (Ghostscript no dice cuánto lleva): la ventana dice en cuál va
+    steps.plan((tr("Ghostscript embeds the fonts"), 8), (tr("The copy compared with the original"), 1),
+               (tr("The bookmarks and the page labels given back"), 1))
+    steps.step(measured=False)
     with tempfile.TemporaryDirectory(prefix="py-pdftools-fonts-") as work, ExitStack() as stack:
         made = Path(work) / "embedded.pdf"
         # Ghostscript lee una copia ya descifrada (privada, borrada al final), no la contraseña en su línea
@@ -89,7 +92,7 @@ def embed(source: Path, target: Path, password: str = "") -> tuple[list[str], li
             raise EmbedError(tr("Ghostscript could not be run: {error}", error=e)) from None
         if done.returncode != 0 or not made.is_file() or made.stat().st_size == 0:
             raise EmbedError(tr("Ghostscript failed: {error}", error=(done.stdout + done.stderr).strip()[:400]))
-        steps.report(2, 3, tr("The copy compared with the original"))
+        steps.step(measured=False)
         with pymupdf.open(made) as after:
             # Lo que Ghostscript no debe cambiar: si cambió, la copia no sirve
             if after.page_count != count:
@@ -99,7 +102,7 @@ def embed(source: Path, target: Path, password: str = "") -> tuple[list[str], li
             if _annotations(after) != annotations:
                 raise EmbedError(tr("Ghostscript changed the annotations; nothing was saved"))
             still = missing(after)
-        steps.report(3, 3, tr("The bookmarks and the page labels given back"))
+        steps.step(measured=False)
         fixed = Path(work) / "fixed.pdf"
         _give_back(source, made, fixed, password)
         fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)

@@ -80,8 +80,10 @@ def write(source: Path, target: Path, text: int, paper: int, spare_pictures: boo
         states = {name: pdf.make_indirect(Dictionary(Type=Name.ExtGState, BM=Name(mode)))
                   for name, mode in (("/RCDif", "/Difference"), ("/RCMul", "/Multiply"), ("/RCScr", "/Screen"))}
         count = len(pdf.pages)
+        steps.plan((tr("Pages"), 2), (tr("Writing the file"), 1))
+        steps.step()
         for i, page in enumerate(pdf.pages):
-            steps.report(i + 1, count, tr("page {number}", number=i + 1))
+            steps.report(i, count, tr("page {number}", number=i + 1))
             width, height, frame = shown_frame(page)
             holes = _picture_boxes(doc, i, height) if doc is not None else ()
             # (los estados, con nombres propios en los recursos de la página)
@@ -100,6 +102,7 @@ def write(source: Path, target: Path, text: int, paper: int, spare_pictures: boo
             sheet = f"q {matrix_text(frame)} cm 1 1 1 rg 0 0 {number(width)} {number(height)} re f Q\nq\n"
             page.contents_add(pdf.make_stream(sheet.encode()), prepend=True)
             page.contents_add(pdf.make_stream(f"Q\nq {matrix_text(frame)} cm\n{body}\nQ\n".encode()))
+        steps.step(measured=False)  # (pikepdf guarda sin decir cuánto lleva)
         fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
         os.close(fd)
         try:

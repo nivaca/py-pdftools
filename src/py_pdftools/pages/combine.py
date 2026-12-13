@@ -209,9 +209,12 @@ def combine(parts: list[Part], target: Path, bookmarks: str = "files", labels: b
     toc: list = []
     all_labels: list[str] = []
     names: list[str] = []  # (the file of each page, for FOOTER)
+    # (añadir los archivos, medido; guardar el resultado, no)
+    steps.plan((tr("Files"), 3), (tr("Writing the file"), 1))
+    steps.step()
     try:
         for done, part in enumerate(parts):
-            steps.report(done + 1, len(parts), Path(part.path).name)  # (el archivo que se añade)
+            steps.report(done, len(parts), Path(part.path).name)  # (el archivo que se añade)
             with _open(part.path, part.password) as doc:
                 pages = chosen_pages(part, doc.page_count)
                 if not pages:
@@ -271,6 +274,7 @@ def combine(parts: list[Part], target: Path, bookmarks: str = "files", labels: b
                 page.insert_textbox(pymupdf.Rect(r.x0 + 20, r.y1 - 18, r.x1 - 20, r.y1 - 4), name, fontsize=7,
                                     color=(0.4, 0.4, 0.4), align=pymupdf.TEXT_ALIGN_CENTER, **kw)
         count = out.page_count
+        steps.step(measured=False)  # (MuPDF guarda sin decir cuánto lleva)
         _save(out, target)
         return count
     finally:
@@ -317,9 +321,11 @@ def from_images(images: list[Path], target: Path, paper: str = "", landscape: bo
     if not images:
         raise CombineError(tr("There are no pictures"))
     out = pymupdf.open()
+    steps.plan((tr("Pictures"), 3), (tr("Writing the file"), 1))
+    steps.step()
     try:
         for done, path in enumerate(images):
-            steps.report(done + 1, len(images), Path(path).name)
+            steps.report(done, len(images), Path(path).name)
             # (la foto de una página, enderezada: con sus esquinas dadas, o halladas; si no se hallan, como está)
             flat = None
             given = (corners or {}).get(str(path))
@@ -350,6 +356,7 @@ def from_images(images: list[Path], target: Path, paper: str = "", landscape: bo
             if progress is not None:
                 progress(done + 1, len(images))
         count = out.page_count
+        steps.step(measured=False)  # (MuPDF guarda sin decir cuánto lleva)
         _save(out, target)
         return count
     finally:

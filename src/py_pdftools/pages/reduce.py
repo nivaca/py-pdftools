@@ -164,6 +164,26 @@ def _kept_keys(doc: pymupdf.Document, xref: int) -> str:
     return out
 
 
+def _pixels(doc: pymupdf.Document, xrefs) -> dict[int, int]:
+    """The pixels of each picture XREFS (at least 1): what the time of drawing it again goes by."""
+    out = {}
+    for xref in xrefs:
+        try:
+            out[xref] = max(1, int(_key(doc, xref, "Width")[1]) * int(_key(doc, xref, "Height")[1]))
+        except (ValueError, TypeError):  # (un tamaño que no es un número: cuenta como una imagen pequeña)
+            out[xref] = 1
+    return out
+
+
+def _report_picture(i: int, count: int, xref: int, pixels: dict[int, int], done: list[int]) -> None:
+    """Picture I + 1 of COUNT begins: the count for the text, the pixels done for the bar. DONE, kept by the
+    caller: [the pixels done so far, those of all the pictures]."""
+    if len(done) == 1:
+        done.append(sum(pixels.values()))
+    steps.report(i, count, tr("picture {number}", number=i + 1), amount=(done[0], done[1]))
+    done[0] += pixels[xref]
+
+
 def _rewrite_pictures(doc: pymupdf.Document, options: Options) -> None:
     """The pictures shown above 1.5 times OPTIONS.dpi drawn again at that resolution, as JPEG; the others
     stored as JPEG too, only when that is smaller (none of that with dpi 0); all in grey if OPTIONS.gray
@@ -177,8 +197,10 @@ def _rewrite_pictures(doc: pymupdf.Document, options: Options) -> None:
     shown = _shown_dpi(doc)
     masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
     threshold = options.dpi * 1.5
+    # (la barra avanza por los píxeles: unas imágenes toman segundos y otras nada)
+    pixels, done = _pixels(doc, shown), [0]
     for i, (xref, dpi) in enumerate(shown.items()):
-        steps.report(i + 1, len(shown), tr("picture {number}", number=i + 1))
+        _report_picture(i, len(shown), xref, pixels, done)
         if xref in masks or _key(doc, xref, "ImageMask")[1] == "true" or _key(doc, xref, "Mask")[0] == "array":
             continue
         bits = _key(doc, xref, "BitsPerComponent")[1]
@@ -279,8 +301,9 @@ def _make_bitonal(doc: pymupdf.Document, options: Options) -> int:
     shown = _shown_dpi(doc)
     masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
     made = 0
+    pixels, done = _pixels(doc, shown), [0]
     for i, (xref, dpi) in enumerate(shown.items()):
-        steps.report(i + 1, len(shown), tr("picture {number}", number=i + 1))
+        _report_picture(i, len(shown), xref, pixels, done)
         if dpi < BITONAL_DPI or xref in masks or _key(doc, xref, "ImageMask")[1] == "true" or \
                 _key(doc, xref, "Mask")[0] == "array" or _key(doc, xref, "BitsPerComponent")[1] == "1" or \
                 _key(doc, xref, "SMask")[0] == "xref":
@@ -335,7 +358,8 @@ def _recompress_contents(doc: pymupdf.Document) -> None:
     """The content streams of the pages compressed again (as they are, byte for byte: never parsed and
     rewritten, see _rewrite_pictures), each kept only if it gets smaller."""
     done = set()
-    for page in doc:
+    for n, page in enumerate(doc):
+        steps.report(n, doc.page_count, tr("page {number}", number=n + 1))
         for xref in page.get_contents():
             if xref in done:
                 continue
@@ -360,6 +384,11 @@ def reduce(source: Path, target: Path, options: Options, password: str = "") -> 
     fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
     os.close(fd)
     try:
+        # Los pasos, con su peso (cuánto tarda cada uno, más o menos, en un libro escaneado): la barra cuenta el
+        # trabajo entero, y la ventana dice en cuál va
+        steps.plan((tr("Pictures"), 6), *([(tr("Fonts"), 1)] if options.fonts else []), (tr("Page contents"), 1),
+                   (tr("Writing the file"), 2))
+        steps.step()
         # Se mide la resolución con que la imagen se ve en la página: solo se reducen las que pasan de 1,5 veces
         # la resolución pedida (por debajo, el ahorro no compensa la pérdida).
         if options.bitonal:  # (los escaneos de texto, en blanco y negro; las demás imágenes, como estaban)
@@ -367,12 +396,15 @@ def reduce(source: Path, target: Path, options: Options, password: str = "") -> 
         else:
             _rewrite_pictures(doc, options)
         if options.fonts:
+            steps.step(measured=False)  # (subset_fonts no dice cuánto lleva)
             try:
                 doc.subset_fonts()
             except (RuntimeError, ValueError):  # (a font it can't read is left whole)
                 pass
+        steps.step()
         _recompress_contents(doc)
         keep = pdfdoc.kept_encryption(doc)
+        steps.step(measured=False)  # (MuPDF guarda sin decir cuánto lleva)
         # Los flujos de objetos no se combinan bien con el cifrado de MuPDF (el archivo sale dañado): solo sin él.
         doc.save(tmp, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True,
                  use_objstms=int(keep == pymupdf.PDF_ENCRYPT_NONE), encryption=keep)

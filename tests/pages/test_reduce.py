@@ -51,6 +51,27 @@ def test_levels(heavy, tmp_path):
     assert widths(tmp_path / "lossless.pdf") == [1200, 1200]
 
 
+
+def test_its_steps_are_reported_in_order(heavy, tmp_path, monkeypatch):
+    """The window learns which step it is in (core/progress.py): the pictures, by their pixels; the fonts and
+    the writing, which can't be measured, said as such; the bar never going back."""
+    from py_pdftools.core import progress
+
+    heard = []
+    monkeypatch.setattr(progress, "EVERY", 0)
+    progress.listen(heard.append)
+    try:
+        reduce.reduce(heavy, tmp_path / "o.pdf", reduce.options_of("medium"))
+    finally:
+        progress.listen(None)
+    names = list(dict.fromkeys(r.name for r in heard))
+    assert names == ["Pictures", "Fonts", "Page contents", "Writing the file"]
+    assert {r.whole() for r in heard if r.name in ("Fonts", "Writing the file")} == {-1}
+    measured = [r.whole() for r in heard if r.whole() >= 0]
+    assert measured == sorted(measured) and measured[-1] < 1
+    # (two pictures of the same size: the second begins at half the pixels)
+    assert [r.share for r in heard if r.name == "Pictures" and r.total] == [0, 0.5]
+
 def test_page_content_untouched(tmp_path):
     """A fill colour set by 'sc' without a 'cs' before it (the starting colour space, DeviceGray: legal) stays.
     MuPDF's rewrite_images, used before, passed the page through its filter, which dropped it: a white box

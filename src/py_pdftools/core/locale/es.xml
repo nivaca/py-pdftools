@@ -19714,4 +19714,56 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>The tool chosen when a document opens or a mode is entered, and after Escape leaves a tool that draws (in Read, Select gives the Hand; Redact and Foliate choose their own)</en>
     <tr>La herramienta que se elige al abrirse un documento o al entrar en un modo, y cuando Esc deja una herramienta que dibuja (en Leer, Seleccionar da la Mano; Censurar y Foliar eligen la suya)</tr>
   </text>
+  <text>
+    <en>(how long this step takes can't be measured)</en>
+    <tr>(no se puede medir cuánto tarda este paso)</tr>
+  </text>
+  <text>
+    <en>Page contents</en>
+    <tr>Contenido de las páginas</tr>
+  </text>
+  <text>
+    <en>Reading the pages</en>
+    <tr>Lectura de las páginas</tr>
+  </text>
+  <text>
+    <en>Setting the text in pages</en>
+    <tr>Composición del texto en páginas</tr>
+  </text>
+  <text>
+    <en>Step {step} of {steps}: {name}</en>
+    <tr>Paso {step} de {steps}: {name}</tr>
+  </text>
+  <text>
+    <en>Writing the file</en>
+    <tr>Escritura del archivo</tr>
+  </text>
+  <text>
+    <en>about {hours} h</en>
+    <tr>cerca de {hours} h</tr>
+  </text>
+  <text>
+    <en>about {hours} h {minutes} min</en>
+    <tr>cerca de {hours} h {minutes} min</tr>
+  </text>
+  <text>
+    <en>about {minutes} min</en>
+    <tr>cerca de {minutes} min</tr>
+  </text>
+  <text>
+    <en>about {seconds} s</en>
+    <tr>cerca de {seconds} s</tr>
+  </text>
+  <text>
+    <en>{left} left</en>
+    <tr>quedan {left}</tr>
+  </text>
+  <text>
+    <en>{left} left in this step</en>
+    <tr>quedan {left} en este paso</tr>
+  </text>
+  <text>
+    <en>{time} so far</en>
+    <tr>{time} transcurridos</tr>
+  </text>
 </interface>

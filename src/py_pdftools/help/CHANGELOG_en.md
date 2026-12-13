@@ -4,6 +4,16 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- Long work (a smaller copy, pages as pictures, text as outlines, combining,
+  the reading copy, fonts embedded, the copy for small screens) names the
+  step it is in, and its bar counts the whole work, each step by its weight,
+  instead of filling up with the first step and then standing still while
+  the file is written. A smaller copy's pictures count by their pixels. The
+  box shows the time taken and an estimate of the time the step still
+  needs; a step that can't be measured says so.
+
 ## 1.54.0 — 2026-12-11
 
 - The copy for small screens of a scan with OCR: the scan under the text

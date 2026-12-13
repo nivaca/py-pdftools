@@ -4,6 +4,17 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Los trabajos largos (una copia más pequeña, las páginas como imágenes, el
+  texto como contornos, combinar, la copia de lectura, las fuentes
+  incrustadas, la copia para pantallas pequeñas) dicen en qué paso van, y su
+  barra cuenta el trabajo entero, cada paso con su peso, en lugar de llenarse
+  con el primer paso y quedarse quieta mientras se escribe el archivo. Las
+  imágenes de una copia más pequeña cuentan por sus píxeles. El recuadro
+  muestra el tiempo transcurrido y una estimación de lo que le falta al
+  paso; un paso que no se puede medir lo dice.
+
 ## 1.54.0 — 2026-12-11
 
 - La copia para pantallas pequeñas de un escaneo con OCR: el escaneo que hay

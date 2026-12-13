@@ -13,8 +13,10 @@ started, the work is done in the window's own, as before.
 
 from __future__ import annotations
 
+import math
 import multiprocessing
 import threading
+import time
 
 from PySide6.QtCore import QEventLoop, Qt, QTimer
 from PySide6.QtWidgets import QProgressDialog
@@ -42,10 +44,10 @@ def run(parent, text: str, func, *args, cancel: bool = False, thread: bool = Fal
     if not ENABLED:
         return func(*args)
     before = _leftovers(made)  # (what is there already: a cancelled work removes only what it left)
-    reports: list = []  # (el último aviso de cuánto lleva: (hechos, total, qué))
+    reports: list = []  # (los avisos de cuánto lleva: un progress.Report cada uno)
     if thread:
         answer: list = []
-        progress.listen(lambda done, total, what: reports.append((done, total, what)))
+        progress.listen(reports.append)
 
         def work():
             try:
@@ -135,15 +137,79 @@ def _leftovers(made) -> set:
 
 
 def counted(text: str, done: int, total: int, what: str = "") -> str:
-    """TEXT with how far the work is: «3 of 40», and the part being done, if known."""
+    """TEXT with how far the work is: “3 of 40”, and the part being done, if known."""
     count = tr("{done} of {total}", done=done, total=total)
-    # (un aviso que ya trae la cuenta, como «120 of 800 KB» de una descarga, no la repite)
+    # (un aviso que ya trae la cuenta, como “120 of 800 KB” de una descarga, no la repite)
     if what.startswith(count):
         return f"{text}\n{what}"
     lines = [text, count]
     if what:
         lines.append(what)
     return "\n".join(lines)
+
+
+def clock(seconds: float) -> str:
+    """SECONDS as a time to read: '0:07', '12:40', '1:02:05'."""
+    seconds = int(seconds)
+    hours, rest = divmod(seconds, 3600)
+    minutes, secs = divmod(rest, 60)
+    return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
+
+
+def left_text(seconds: float) -> str:
+    """The time left, rounded as an estimate deserves: 'about 15 s', 'about 3 min'."""
+    if seconds < 60:
+        # (de cinco en cinco: los segundos exactos de una estimación saltarían sin sentido)
+        return tr("about {seconds} s", seconds=max(5, 5 * math.ceil(seconds / 5)))
+    minutes = math.ceil(seconds / 60)
+    if minutes < 60:
+        return tr("about {minutes} min", minutes=minutes)
+    if minutes % 60 == 0:  # (no “1 h 0 min”)
+        return tr("about {hours} h", hours=minutes // 60)
+    return tr("about {hours} h {minutes} min", hours=minutes // 60, minutes=minutes % 60)
+
+
+SHOW_TIME = 2.0  # seconds: before this, no time is shown (quick work needs none)
+ESTIMATE_AFTER = 1.5  # seconds of a step, and...
+ESTIMATE_SHARE = 0.03  # ...this much of it done, before its time left is guessed
+
+
+def guess_left(news, step_elapsed: float) -> float | None:
+    """The seconds left of the step NEWS (a progress.Report) is in, from STEP_ELAPSED, how long it has taken
+    so far; None if it can't be guessed yet (too early, or a step that can't be measured)."""
+    if news is None or not ESTIMATE_SHARE <= news.share < 1 or step_elapsed < ESTIMATE_AFTER:
+        return None
+    return step_elapsed * (1 - news.share) / news.share
+
+
+def described(text: str, news, elapsed: float, left: float | None = None) -> str:
+    """The dialog's text: TEXT; the step, if the work has some (“Step 2 of 4: Fonts”); how far it is (NEWS, a
+    progress.Report, or None); and the time, ELAPSED since the work began, with LEFT, the seconds the step
+    still needs, if they were guessed (see guess_left)."""
+    lines = [text]
+    if news is not None:
+        if news.steps > 1:
+            lines.append(tr("Step {step} of {steps}: {name}", step=news.step, steps=news.steps, name=news.name))
+        if news.total > 0:
+            lines += counted("", news.done, news.total, news.what).split("\n")[1:]
+        elif news.what:
+            lines.append(news.what)
+        elif news.share < 0 and news.steps:
+            lines.append(tr("(how long this step takes can't be measured)"))
+    if elapsed >= SHOW_TIME:
+        time_line = tr("{time} so far", time=clock(elapsed))
+        if left is not None:
+            # (el tiempo que queda es del paso en curso: el de los siguientes no se sabe aún)
+            if news.steps > 1 and news.step < news.steps:
+                time_line += " · " + tr("{left} left in this step", left=left_text(left))
+            else:
+                time_line += " · " + tr("{left} left", left=left_text(left))
+        lines.append(time_line)
+    return "\n".join(lines)
+
+
+GUESS_EVERY = 1.0  # seconds: the time left guessed again at most this often (else it would flicker)
+BAR = 1000  # (the bar's steps: the share of the whole work, in thousandths)
 
 
 def _wait(parent, text: str, done, receive, stop, news=lambda: None):
@@ -156,6 +222,8 @@ def _wait(parent, text: str, done, receive, stop, news=lambda: None):
     dialog.setWindowModality(Qt.WindowModality.WindowModal)
     dialog.setAutoReset(False)
     dialog.setAutoClose(False)
+    # (un ancho fijo en letras, no en píxeles: el texto cambia de líneas sin que el diálogo salte de tamaño)
+    dialog.setMinimumWidth(dialog.fontMetrics().horizontalAdvance("M") * 34)
     if stop is None:
         dialog.setCancelButton(None)
     dialog.hide()
@@ -173,20 +241,37 @@ def _wait(parent, text: str, done, receive, stop, news=lambda: None):
     shower.timeout.connect(dialog.show)
     shower.start(SHOW_AFTER)
     # WaitForMoreEvents sleeps until something happens; the POLL timer makes that at most 20 ms.
+    began = time.monotonic()
+    last = None  # (el último aviso: el texto lo repite mientras no llega otro, con el tiempo al día)
+    step_began, step_seen = began, 0
+    shown = ""
+    left, guessed, guessed_step = None, 0.0, 0  # (lo que queda del paso, y cuándo y en qué paso se estimó)
     while not cancelled and not done():
         flags = QEventLoop.ProcessEventsFlag.AllEvents if dialog.isVisible() \
             else QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents
         loop.processEvents(flags | QEventLoop.ProcessEventsFlag.WaitForMoreEvents)
         heard = news()
+        now = time.monotonic()
         if heard is not None:
-            # Con avisos, la barra deja de ir y venir: cuenta, y dice cuánto lleva
-            count, total, what = heard
-            if total > 0:
-                dialog.setMaximum(total)
-                dialog.setValue(min(count, total))
-                dialog.setLabelText(counted(text, count, total, what))
-            elif what:  # (sin total, como una descarga sin tamaño: la barra va y viene, y se dice cuánto lleva)
-                dialog.setLabelText(f"{text}\n{what}")
+            last = heard
+            if heard.step != step_seen:  # (otro paso: su tiempo cuenta desde aquí)
+                step_began, step_seen = now, heard.step
+            # Con avisos, la barra deja de ir y venir: cuenta el trabajo entero (con pasos, cada uno con su peso)
+            whole = heard.whole()
+            if whole < 0:
+                dialog.setMaximum(0)  # (un paso que no se puede medir: va y viene, pero se dice cuál es)
+            else:
+                dialog.setMaximum(BAR)
+                dialog.setValue(round(BAR * whole))
+        # La estimación, una vez por segundo (y en cuanto cambia de paso); el texto, también sin avisos nuevos:
+        # el tiempo sigue
+        if now - guessed >= GUESS_EVERY or (last is not None and last.step != guessed_step):
+            left = guess_left(last, now - step_began)
+            guessed, guessed_step = now, (last.step if last is not None else 0)
+        label = described(text, last, now - began, left)
+        if label != shown:
+            dialog.setLabelText(label)
+            shown = label
     # (los avisos que llegaron con el final: el trabajo pudo terminar entre dos miradas)
     news()
     timer.stop()

@@ -1,35 +1,102 @@
 """Cuánto lleva un trabajo largo (combinar, reducir, rasterizar, exportar...): el trabajo llama a report(hechos,
 total, qué) en su bucle, sin cambiar lo que recibe; en el proceso aparte donde lo corre la ventana (ver
-gui/redact/background.py), cada aviso sube a ella, que muestra «3 de 40» y una barra. En otro sitio (la línea de
-comandos, las pruebas) no hace nada."""
+gui/redact/background.py), cada aviso sube a ella, que muestra “3 de 40”, una barra y el tiempo. En otro sitio
+(la línea de comandos, las pruebas) no hace nada.
+
+Un trabajo de varias partes (las imágenes, las fuentes, escribir el archivo) las anuncia antes con plan() y
+pasa a cada una con step(): la barra cuenta entonces el trabajo entero, con el peso de cada parte, y la
+ventana dice en qué paso va. Una parte que no se puede medir (MuPDF guardando el archivo) lo dice también: la
+barra va y viene mientras dura, en lugar de quedarse quieta y llena."""
 
 from __future__ import annotations
 
 import time
+from typing import NamedTuple
 
-EVERY = 0.05  # seconds: the reports sent at most this often (the last one always)
+EVERY = 0.05  # seconds: the reports sent at most this often (the last one, and a new step, always)
+
+
+class Report(NamedTuple):
+    """One report: DONE of TOTAL (TOTAL 0: not counted), WHAT is being done; SHARE, how much of the step is done
+    (0-1; -1: it can't be measured); STEP of STEPS, its NAME, and the share of the whole work it covers, from
+    START to END (without steps: step 0 of 0, from 0 to 1)."""
+    done: int
+    total: int
+    what: str
+    share: float
+    step: int = 0
+    steps: int = 0
+    name: str = ""
+    start: float = 0.0
+    end: float = 1.0
+
+    def whole(self) -> float:
+        """How much of the whole work is done (0-1); -1 if this step can't be measured."""
+        if self.share < 0:
+            return -1.0
+        return self.start + (self.end - self.start) * min(1.0, self.share)
+
 
 _reporter = None  # (the function that takes them, where someone listens)
 _last = 0.0
+_plan: list[tuple[str, float]] = []  # (los pasos anunciados: su nombre y su peso)
+_step = 0  # (el paso en curso, desde 1; 0 sin pasos)
 
 
 def listen(reporter) -> None:
-    """REPORTER(done, total, what) takes the reports from now on (None: nobody)."""
-    global _reporter, _last
-    _reporter, _last = reporter, 0.0
+    """REPORTER(report) takes the reports (a Report each) from now on (None: nobody). The steps of the work
+    before are forgotten."""
+    global _reporter, _last, _plan, _step
+    _reporter, _last, _plan, _step = reporter, 0.0, [], 0
 
 
-def report(done: int, total: int, what: str = "") -> None:
-    """DONE of TOTAL done (WHAT: the part being done, a file's name, for example)."""
+def plan(*steps: tuple[str, float]) -> None:
+    """The work is made of STEPS, (name, weight) each, the weight how long it takes against the others (a
+    guess: 6 and 2, the first takes about three times longer). Each is begun with step()."""
+    global _plan, _step
+    _plan, _step = [(name, max(0.0, float(weight))) for name, weight in steps], 0
+
+
+def step(measured: bool = True) -> None:
+    """The next step of the plan begins. MEASURED: its reports will say how far it is (False: it can't
+    say; the window shows it is going on, not how far)."""
+    global _step
+    if not _plan:
+        return
+    _step = min(_step + 1, len(_plan))
+    _send(Report(0, 0, "", 0.0 if measured else -1.0), force=True)
+
+
+def report(done: int, total: int, what: str = "", amount: tuple[float, float] | None = None) -> None:
+    """DONE of TOTAL done (WHAT: the part being done, a file's name, for example). AMOUNT: (done, total) of what
+    the time goes by, when it is not the count (the pixels of the pictures, of which some take seconds and
+    others nothing); the bar and the time left follow it, the text follows the count."""
+    if _reporter is None:
+        return
+    if amount is not None and amount[1] > 0:
+        share = amount[0] / amount[1]
+    else:
+        share = done / total if total > 0 else -1.0
+    _send(Report(done, total, what, max(-1.0, min(1.0, share))), force=done >= total > 0)
+
+
+def _send(news: Report, force: bool = False) -> None:
+    """NEWS, with its step, to whoever listens (not more often than EVERY, but when FORCE)."""
     global _last
     if _reporter is None:
         return
     now = time.monotonic()
     # (no se manda cada uno: con miles de páginas, la tubería se llenaría de avisos)
-    if done < total and now - _last < EVERY:
+    if not force and now - _last < EVERY:
         return
     _last = now
+    if _plan and _step:
+        weights = [w for _, w in _plan]
+        whole = sum(weights) or 1.0
+        before = sum(weights[:_step - 1])
+        news = news._replace(step=_step, steps=len(_plan), name=_plan[_step - 1][0], start=before / whole,
+                             end=(before + weights[_step - 1]) / whole)
     try:
-        _reporter(done, total, what)
+        _reporter(news)
     except (OSError, ValueError, BrokenPipeError):  # (the window stopped listening: the work goes on)
         pass

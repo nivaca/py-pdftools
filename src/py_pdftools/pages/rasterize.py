@@ -104,10 +104,14 @@ def rasterize(source: Path, target: Path, options: Options, pages: list[int] | s
     try:
         if any(not 0 <= i < doc.page_count for i in chosen):
             raise RasterizeError(tr("The document has only {count} pages", count=doc.page_count))
+        # (dibujar las páginas, medido; guardar, no: MuPDF no dice cuánto lleva)
+        steps.plan((tr("Pages"), 5), (tr("Writing the file"), 1))
+        steps.step()
         for k, i in enumerate(chosen):
-            steps.report(k + 1, len(chosen), tr("page {number}", number=i + 1))
+            steps.report(k, len(chosen), tr("page {number}", number=i + 1))
             rasterize_page(doc, i, options)
         keep = pdfdoc.kept_encryption(doc)
+        steps.step(measured=False)
         # garbage=3: las fuentes, imágenes y flujos que ya nadie usa salen del archivo (con ellas, el texto).
         doc.save(tmp, garbage=3, deflate=True, encryption=keep)
         doc.close()

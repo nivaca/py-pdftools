@@ -15,7 +15,7 @@ def run_and_send(conn, language: str, func, args: tuple, progress_conn=None) -> 
     from ..core import interface, progress
 
     if progress_conn is not None:  # (cada aviso, una tupla por la otra tubería)
-        progress.listen(lambda done, total, what: progress_conn.send((done, total, what)))
+        progress.listen(progress_conn.send)  # (un Report: una tupla con nombre, que se puede enviar)
 
     # El proceso nuevo arranca con el idioma por omisión; se fija el de la ventana para que el
     # texto de un error llegue en ese idioma.

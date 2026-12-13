@@ -28,13 +28,17 @@ def outline_text(source: Path, target: Path, password: str = "", pages: list[int
     with doc:
         encryption = kept_encryption(doc)
         numbers = list(range(doc.page_count)) if pages is None else [n for n in pages if 0 <= n < doc.page_count]
+        # (las páginas, medidas; guardar, no)
+        steps.plan((tr("Pages"), 4), (tr("Writing the file"), 1))
+        steps.step()
         try:
             for i, n in enumerate(numbers):
-                steps.report(i + 1, len(numbers), tr("page {number}", number=n + 1))
+                steps.report(i, len(numbers), tr("page {number}", number=n + 1))
                 # (la página de PDF bajo la de MuPDF: vectorize trabaja sobre ella, y escribe su contenido nuevo)
                 pymupdf.mupdf.pdf_vectorize_page(pymupdf.mupdf.pdf_page_from_fz_page(doc[n].this))
         except (RuntimeError, ValueError) as e:
             raise OutlinesError(tr("The text could not be made outlines: {error}", error=e)) from None
+        steps.step(measured=False)
         fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=Path(target).parent)
         os.close(fd)
         try:

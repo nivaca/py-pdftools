@@ -131,7 +131,7 @@ def export_pages(source: Path, folder: Path, pages: list[int] | None = None, fmt
         stem = stem or source.stem
         out = []
         for i, n in enumerate(pages):
-            steps.report(i + 1, len(pages), tr("page {number}", number=n + 1))
+            steps.report(i, len(pages), tr("page {number}", number=n + 1))
             path = resolve(folder / f"{stem}-{names[n]}.{fmt}", existing)
             if path is None:  # (ya estaba, y se pidió dejarlo)
                 if progress is not None:
