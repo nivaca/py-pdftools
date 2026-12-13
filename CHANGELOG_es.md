@@ -13,6 +13,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   después se llenan los marcadores y las miniaturas (los marcadores antes,
   si algo los necesita); un documento cuyas únicas anotaciones son enlaces
   se dibuja desde su archivo, sin una copia a la que se le quitan.
+- La ventana se construye antes: lo que nota un lápiz cerca de una pantalla
+  táctil se instala un momento después del arranque, y no mira los miles de
+  eventos de construir la ventana.
 
 ## 1.56.0 — 2026-12-13
 

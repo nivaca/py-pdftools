@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QApplication, QScroller
 
 SWIPE_MS = 600  # a swipe is quicker than this
 SWIPE_SHARE = 0.25  # and goes at least this share of the width of the view sideways
+LATER_MS = 1500  # the pen's filter is installed this long after the first window (see _Proximity.watch)
 
 
 def is_swipe(dx: float, dy: float, ms: float, width: float) -> int:
@@ -89,8 +90,17 @@ class _Proximity(QObject):
             return
         if cls._one is None:
             cls._one = cls()
-            app.installEventFilter(cls._one)
+            # Instalado un momento después: un filtro de la aplicación ve cada evento, y mientras se construye la
+            # ventana son miles (unos 12 ms de arranque); en ese segundo y medio nadie acerca el lápiz.
+            from PySide6.QtCore import QTimer
+
+            QTimer.singleShot(LATER_MS, cls._one._install)
         cls._one.touches.add(touch)
+
+    def _install(self):
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self)
 
     def eventFilter(self, obj, event):
         kind = event.type()

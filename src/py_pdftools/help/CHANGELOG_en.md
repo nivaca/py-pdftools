@@ -13,6 +13,9 @@ Debian package, the RPM, the wheel and the source, are on
   bookmarks and thumbnails are filled after that (the bookmarks before, if
   something needs them); a document whose only annotations are links is
   drawn from its file, without a copy taken out of its annotations.
+- The window is built sooner: what notices a pen near a touch screen is
+  set up a moment after the start, so it doesn't look at the thousands of
+  events of building the window.
 
 ## 1.56.0 — 2026-12-13
 
