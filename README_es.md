@@ -338,8 +338,9 @@ para verlo en Firefox. Por aquí solo pasan PDF: un archivo que bajó
 Firefox tiene que llamarse `.pdf` y serlo, y una dirección tiene que dar
 uno; y si una pestaña manda más de tres PDF en un minuto, los demás quedan
 para Firefox. La extensión,
-`py-pdftools-firefox-VERSIÓN.xpi`, viene con cada versión publicada: se
-abre en Firefox para instalarla. Necesita el puente, el pequeño programa al
+`py-pdftools-firefox-VERSIÓN.xpi`, viene con las versiones publicadas en
+que cambió (las notas de las demás dicen cuál tiene la última): se abre en
+Firefox para instalarla. Necesita el puente, el pequeño programa al
 que Firefox da los archivos: el RPM y el .deb lo instalan para todos; con la
 AppImage, pip o el código fuente, se ejecuta una vez
 

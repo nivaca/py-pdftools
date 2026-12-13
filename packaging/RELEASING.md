@@ -1,8 +1,9 @@
 # Releasing py-pdftools
 
-1. Set the new version in `pyproject.toml`, `src/py_pdftools/__init__.py` and
-   `firefox/manifest.json` (the extension has the program's version), then in the
-   spec, with a changelog entry:
+1. Set the new version in `pyproject.toml` and `src/py_pdftools/__init__.py`,
+   then in the spec, with a changelog entry (and in `firefox/manifest.json`
+   only if the extension changed since its version was last raised: it keeps
+   its own version, see step 2):
 
    ```bash
    rpmdev-bumpspec -n 0.2.0 -c "What changed" \
@@ -22,7 +23,10 @@
    which needs flatpak-builder and the SDK: `flatpak install --user flathub
    org.freedesktop.Sdk//26.08`; `--no-flatpak` leaves it out), the Firefox extension signed by
    Mozilla (`tools/amo.py`: sent to addons.mozilla.org as an unlisted version,
-   with the API keys kept in the keyring; `--no-firefox` leaves it out) and
+   with the API keys kept in the keyring; `--no-firefox` leaves it out), only
+   when its version is that of the release: unchanged, it isn't sent again, and
+   the notes say which release has the latest; changed since its version was
+   raised, without a new one, it stops before starting, and names the files) and
    the signed RPM (always now; `--no-rpm` leaves it out); signs every file (`FILE.asc`), with
    `SHA256SUMS` and its signature, and checks each signature with only the
    public key that is published (`tools/sign_release.py`); sends the signed
@@ -151,7 +155,7 @@ token of sandbox.zenodo.org in the keyring as `service zenodo-sandbox` (or in
 
 Firefox installs only extensions signed by Mozilla. `tools/amo.py` sends the
 `.xpi` to addons.mozilla.org through its API, as an unlisted version (not in
-the catalogue: it is published with each release), waits for the signature
+the catalogue: it is published with the releases where it changed), waits for the signature
 and downloads the signed file. The API keys are made at
 https://addons.mozilla.org/developers/addon/api/key/ and kept in the desktop
 keyring (KWallet on KDE), never in a file:

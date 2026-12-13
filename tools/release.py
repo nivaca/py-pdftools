@@ -28,8 +28,10 @@ En orden, y cada paso solo si hace falta:
    fuente (git archive de HEAD), la AppImage (tools/bundle-appimage.py)
    y el paquete de Debian que sale de ella (tools/bundle-deb.py), salvo con --no-flatpak el Flatpak
    (tools/bundle-flatpak.py, sobre el runtime de freedesktop),
-   en build/release/, y, salvo con --no-firefox, la extensión de Firefox
-   (tools/bundle-firefox.py), que Mozilla firma (tools/amo.py: se manda a
+   en build/release/, y, salvo con --no-firefox, la extensión de Firefox si cambió
+   (su versión, en firefox/manifest.json, es entonces la de esta entrega; si cambió
+   sin versión nueva, se detiene antes de empezar; sin cambios no sale, y las notas
+   dicen en qué entrega está la última) (tools/bundle-firefox.py), que Mozilla firma (tools/amo.py: se manda a
    addons.mozilla.org como versión sin listar, se espera la firma y se baja;
    las claves de la API, del llavero), salvo con --no-build (entonces usa los que haya en
    build/release/); salvo con --no-rpm, también el RPM firmado en build/rpm/
@@ -136,6 +138,28 @@ def signing_key() -> str:
     return m.group(1) if m else ""
 
 
+MANIFEST = "firefox/manifest.json"
+
+
+def extension_version() -> str:
+    """The version of the Firefox extension: its own, raised only when its code changes (see extension_news)."""
+    import json
+
+    return json.loads((ROOT / MANIFEST).read_text(encoding="utf-8"))["version"]
+
+
+def extension_news() -> str:
+    """What changed in firefox/ since its version was last raised (the commit that last touched the "version"
+    line of its manifest): '' if nothing, else the names of the files changed. Then the extension needs a
+    new version, that of this release: Mozilla takes each number once, and only a new one is sent to it."""
+    raised = subprocess.run(["git", "log", "-1", "--format=%H", "-G", '"version"', "--", MANIFEST], cwd=ROOT,
+                            capture_output=True, text=True).stdout.strip()
+    if not raised:
+        return ""
+    return subprocess.run(["git", "diff", "--name-only", raised, "HEAD", "--", "firefox"], cwd=ROOT,
+                          capture_output=True, text=True).stdout.strip().replace("\n", ", ")
+
+
 def init_version() -> str:
     m = re.search(r'^__version__ = "([^"]+)"', (ROOT / "src/py_pdftools/__init__.py").read_text(), re.M)
     return m.group(1) if m else ""
@@ -229,7 +253,13 @@ class Release:
             sys.exit(f"release.py: the signing key {key or '(none pinned)'} is not in this machine's gpg "
                      "keyring; import it first (see packaging/RELEASING.md)")
         # Las claves de addons.mozilla.org, antes de empezar: sin ellas la extensión no se firma
-        if not self.args.no_firefox and not self.args.no_build:
+        # (una extensión cambiada sin versión nueva no saldría: se dice antes de empezar)
+        if not self.args.no_firefox and extension_version() != VERSION:
+            changed = extension_news()
+            if changed:
+                sys.exit(f"release.py: the Firefox extension changed since its version {extension_version()} "
+                         f"({changed}): set \"version\" in {MANIFEST} to {VERSION}, or --no-firefox")
+        if XPI in self.files and not self.args.no_build:
             keys = subprocess.run([sys.executable, str(ROOT / "tools" / "amo.py"), "check-keys"], capture_output=True,
                                   text=True)
             if keys.returncode != 0:
@@ -320,10 +350,16 @@ class Release:
         self.plan(f"Push the tag to {remote}", "git", "push", remote, f"refs/tags/{TAG}")
 
     def notes(self) -> list[str]:
+        # (sin extensión nueva, las notas dicen dónde está la última)
+        tail = "" if XPI in self.files or self.args.no_firefox else (
+            f"\n\nThe Firefox extension did not change: its latest version, {extension_version()}, is attached to "
+            f"the release v{'.'.join(extension_version().split('.')[:3])}.\n")
         if self.args.notes_file:
-            return ["--notes-file", self.args.notes_file]
+            if not tail:
+                return ["--notes-file", self.args.notes_file]
+            return ["--notes", Path(self.args.notes_file).read_text(encoding="utf-8").rstrip("\n") + tail]
         if self.args.notes:
-            return ["--notes", self.args.notes]
+            return ["--notes", self.args.notes + tail]
         return ["--generate-notes"]
 
     def github(self, repo: str):
@@ -378,7 +414,8 @@ class Release:
         self.files = [WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE, DEB])
         if not a.no_flatpak:
             self.files += [FLATPAK]
-        if not a.no_firefox:
+        # La extensión de Firefox, solo si cambió: su versión es entonces la de esta entrega (ver extension_news)
+        if not a.no_firefox and extension_version() == VERSION:
             self.files += [XPI]
         if a.rpm:
             self.files += [rpm()]

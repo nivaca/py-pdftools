@@ -330,7 +330,8 @@ show it in Firefox instead. Only PDFs go this way: a file Firefox
 downloaded must be named `.pdf` and be one, and an address must give one;
 and more than three PDFs in a minute from one tab are left to Firefox. The
 extension,
-`py-pdftools-firefox-VERSION.xpi`, comes with each release: open it in
+`py-pdftools-firefox-VERSION.xpi`, comes with the releases where it
+changed (the notes of the others say which one has the latest): open it in
 Firefox to install it. It needs the bridge, the small program Firefox gives
 the files to: the RPM and the .deb install it for everyone; with the
 AppImage, pip or the source, run once

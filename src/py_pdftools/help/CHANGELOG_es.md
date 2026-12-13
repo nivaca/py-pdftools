@@ -4,6 +4,12 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- La extensión de Firefox tiene una versión propia, que sube solo cuando
+  cambia su código, y viene solo con las versiones publicadas en que
+  cambió; las notas de las demás dicen cuál tiene la última.
+
 ## 1.56.0 — 2026-12-13
 
 - Herramientas > Aplicar pasos a varios archivos: la barra avanza dentro de

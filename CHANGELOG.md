@@ -4,6 +4,12 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The Firefox extension keeps a version of its own, raised only when its
+  code changes, and comes only with the releases where it changed; the
+  notes of the others say which release has the latest.
+
 ## 1.56.0 — 2026-12-13
 
 - Tools > Run steps on several files: the bar moves within each step of
