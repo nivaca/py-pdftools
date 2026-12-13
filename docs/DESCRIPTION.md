@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and eighty-two stages.
+I explain how it was made, in a hundred and eighty-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5351,10 +5351,47 @@ for pictures kept without loss, when they make them smaller. With all
 that, and JPEGs no longer decoded only to see whether they were black and
 white, the lossless level ran fourteen times faster on the test book.
 
+183. Every long work with its bar
+--------------------------------
+
+After the smaller copy I looked at the other bars of the program, and
+found three kinds of fault. Some jobs said nothing at all: applying
+redactions, and checking them afterwards, removing hidden information,
+changing the colours, looking for text only covered. They now count their
+pages, and writing the file is a step of its own. The colours were changed
+by one call of PyMuPDF, `doc.recolor`; its source showed that it only goes
+through the pages, so I go through them myself and count. The time of
+writing a file goes mostly by its objects, not by its bytes (with
+`garbage=4` MuPDF compares them), more by the streams it has to compress:
+`progress.writing` reckons it from the dictionaries alone, and the jobs
+share it. Redaction weighs its pages by the boxes and by the pixels of the
+pictures they touch, which are blanked one by one; on the manual and on a
+scanned book the bar keeps within a few per cent of the time.
+
+The second fault was older. Four dialogs worked in the window itself, with
+a plain bar of their own: reading scanned pages with OCR, the searchable
+copy, measuring scans before cleaning them, and downloading OCR languages.
+The dialog of the long work in the background became a class, used by both:
+in the window it listens to the reports while the work goes on, and gives
+the work its callback, which also says when Stop was clicked. The
+searchable copy has three steps; reading weighs 1.65 s a page in each
+process, in as many rounds as the processes need, measured on pages of the
+manual scanned at 300 dpi (a scan of my own of a book turned out to be
+blank pages, which tesseract reads in no time). The download counts
+kilobytes, a step for each language.
+
+The last was in the steps on several files, whose bar moved only from one
+step of a file to the next. The steps done with the library now fill their
+slot as they report. That needed one change underneath: what a work reports
+was kept in the module, for the whole program, and the steps run in a
+thread while the window may run something else in another. Each thread now
+has its own listener and its own steps (`threading.local`), and the work
+run in a thread listens from that thread.
+
 Testing
 -------
 
-The program has 1,521 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,529 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5376,5 +5413,5 @@ sentence, with the menus, the keys and the dialogs of the program. The RPM runs 
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test, and
 compared there with the one in bash it replaced (stage 178). The
-program has 288 files of Python, around 80,600 lines (some 15 % of them
+program has 288 files of Python, around 80,800 lines (some 15 % of them
 comments and docstrings), and 4,898 texts of the interface in Spanish.
