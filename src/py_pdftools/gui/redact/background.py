@@ -47,13 +47,16 @@ def run(parent, text: str, func, *args, cancel: bool = False, thread: bool = Fal
     reports: list = []  # (los avisos de cuánto lleva: un progress.Report cada uno)
     if thread:
         answer: list = []
-        progress.listen(reports.append)
 
         def work():
+            # (los avisos son de cada hilo: se escuchan en el de la obra)
+            progress.listen(reports.append)
             try:
                 answer.append((True, func(*args)))
             except BaseException as e:  # noqa: BLE001
                 answer.append((False, e))
+            finally:
+                progress.listen(None)
 
         t = threading.Thread(target=work, daemon=True)
         t.start()
@@ -102,11 +105,7 @@ def run(parent, text: str, func, *args, cancel: bool = False, thread: bool = Fal
             process.terminate()
             process.join()
 
-    try:
-        ok, value = _wait(parent, text, done, receive, stop if cancel else None, news)
-    finally:
-        if thread:
-            progress.listen(None)
+    ok, value = _wait(parent, text, done, receive, stop if cancel else None, news)
     if not thread:
         process.join()
         here.close()

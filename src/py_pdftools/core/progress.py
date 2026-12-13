@@ -10,6 +10,7 @@ barra va y viene mientras dura, en lugar de quedarse quieta y llena."""
 
 from __future__ import annotations
 
+import threading
 import time
 from typing import NamedTuple
 
@@ -37,33 +38,42 @@ class Report(NamedTuple):
         return self.start + (self.end - self.start) * min(1.0, self.share)
 
 
-_reporter = None  # (the function that takes them, where someone listens)
-_last = 0.0
-_plan: list[tuple[str, float]] = []  # (los pasos anunciados: su nombre y su peso)
-_step = 0  # (el paso en curso, desde 1; 0 sin pasos)
+class _State(threading.local):
+    """What each thread knows of its work: who listens, when the last report went, the steps and the one in
+    course. Each thread its own: a work run in a thread (Tools > Steps) and another in the window don't mix
+    their reports, nor take each other's listener."""
+    reporter = None  # (the function that takes them, where someone listens)
+    last = 0.0
+    plan: list[tuple[str, float]] = []  # (los pasos anunciados: su nombre y su peso)
+    step = 0  # (el paso en curso, desde 1; 0 sin pasos)
+
+
+_here = _State()
 
 
 def listen(reporter) -> None:
-    """REPORTER(report) takes the reports (a Report each) from now on (None: nobody). The steps of the work
-    before are forgotten."""
-    global _reporter, _last, _plan, _step
-    _reporter, _last, _plan, _step = reporter, 0.0, [], 0
+    """REPORTER(report) takes the reports (a Report each) of the work of this thread from now on (None:
+    nobody). The steps of the work before are forgotten."""
+    _here.reporter, _here.last, _here.plan, _here.step = reporter, 0.0, [], 0
+
+
+def listener():
+    """Who takes the reports of this thread (None: nobody)."""
+    return _here.reporter
 
 
 def plan(*steps: tuple[str, float]) -> None:
     """The work is made of STEPS, (name, weight) each, the weight how long it takes against the others (a
     guess: 6 and 2, the first takes about three times longer). Each is begun with step()."""
-    global _plan, _step
-    _plan, _step = [(name, max(0.0, float(weight))) for name, weight in steps], 0
+    _here.plan, _here.step = [(name, max(0.0, float(weight))) for name, weight in steps], 0
 
 
 def step(measured: bool = True) -> None:
     """The next step of the plan begins. MEASURED: its reports will say how far it is (False: it can't
     say; the window shows it is going on, not how far)."""
-    global _step
-    if not _plan:
+    if not _here.plan:
         return
-    _step = min(_step + 1, len(_plan))
+    _here.step = min(_here.step + 1, len(_here.plan))
     _send(Report(0, 0, "", 0.0 if measured else -1.0), force=True)
 
 
@@ -71,7 +81,7 @@ def report(done: int, total: int, what: str = "", amount: tuple[float, float] | 
     """DONE of TOTAL done (WHAT: the part being done, a file's name, for example). AMOUNT: (done, total) of what
     the time goes by, when it is not the count (the pixels of the pictures, of which some take seconds and
     others nothing); the bar and the time left follow it, the text follows the count."""
-    if _reporter is None:
+    if _here.reporter is None:
         return
     if amount is not None and amount[1] > 0:
         share = amount[0] / amount[1]
@@ -82,22 +92,21 @@ def report(done: int, total: int, what: str = "", amount: tuple[float, float] | 
 
 def _send(news: Report, force: bool = False) -> None:
     """NEWS, with its step, to whoever listens (not more often than EVERY, but when FORCE)."""
-    global _last
-    if _reporter is None:
+    if _here.reporter is None:
         return
     now = time.monotonic()
-    # (no se manda cada uno: con miles de páginas, la tubería se llenaría de avisos)
-    if not force and now - _last < EVERY:
+    if not force and now - _here.last < EVERY:
         return
-    _last = now
-    if _plan and _step:
-        weights = [w for _, w in _plan]
+    _here.last = now
+    steps, current = _here.plan, _here.step
+    if steps and current:
+        weights = [w for _, w in steps]
         whole = sum(weights) or 1.0
-        before = sum(weights[:_step - 1])
-        news = news._replace(step=_step, steps=len(_plan), name=_plan[_step - 1][0], start=before / whole,
-                             end=(before + weights[_step - 1]) / whole)
+        before = sum(weights[:current - 1])
+        news = news._replace(step=current, steps=len(steps), name=steps[current - 1][0], start=before / whole,
+                             end=(before + weights[current - 1]) / whole)
     try:
-        _reporter(news)
+        _here.reporter(news)
     except (OSError, ValueError, BrokenPipeError):  # (the window stopped listening: the work goes on)
         pass
 

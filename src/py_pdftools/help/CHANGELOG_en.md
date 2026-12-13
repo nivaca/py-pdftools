@@ -6,6 +6,13 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Tools > Run steps on several files: the bar moves within each step of
+  each file, for the steps that can tell how far they are (the colours, the
+  outlines, the reading colours, the fonts), and names the part of the step
+  it is in. What a long work reports is now kept apart for each thread: work
+  run in the window meanwhile doesn't take the reports of the steps, nor
+  they its own.
+
 - Reading scanned pages with OCR, a searchable copy, measuring scanned pages
   before cleaning them and downloading OCR languages show the same box as
   the other long work: the steps (a searchable copy has three: reading,

@@ -241,3 +241,48 @@ def test_watching_from_the_dialog(tmp_path, monkeypatch):
         d.reject()
     finally:
         w.close()
+
+
+def test_the_bar_moves_within_each_step_of_each_file(tmp_path, monkeypatch):
+    """A step done with the library (changing the colours, outlines...) reports how far it is: the bar of the
+    dialog moves within the slot of that step of that file, and says the step inside it."""
+    from py_pdftools.core import progress
+    from py_pdftools.gui import steps_dialog
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(progress, "EVERY", 0)
+
+    def run(files, plan, folder, suffix, progress=None, stop=None):
+        # (two steps of one file; the first says its own steps, as recolor does)
+        progress(0, 2, "a.pdf: Colours")
+        core.plan(("Pages", 1), ("Writing the file", 1))
+        core.step()
+        core.report(1, 2)
+        core.step(measured=False)  # (not measured: the bar stays)
+        progress(1, 2, "a.pdf: Outlines")
+        progress(2, 2, "")
+        return []
+
+    core = progress
+    monkeypatch.setattr(steps_dialog.steps, "run", run)
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    d = steps_dialog.StepsDialog(w)
+    try:
+        got = []
+        d.signals.progress.connect(lambda *a: got.append(a))
+        d.add_paths([pdf(tmp_path / "a.pdf", "A")])
+        d.steps.item(0).setCheckState(Qt.CheckState.Checked)
+        d.folder.setText(str(tmp_path / "done"))
+        assert d.start()
+        d.thread.join(10)
+        QApplication.processEvents()
+        S = steps_dialog.SLOT
+        assert got == [(0, 2 * S, "a.pdf: Colours"), (0, 2 * S, "a.pdf: Colours · Pages"),
+                       (S // 4, 2 * S, "a.pdf: Colours · Pages"), (S, 2 * S, "a.pdf: Outlines"), (2 * S, 2 * S, "")]
+        assert progress.listener() is None  # (nobody listens in this thread: the work's own stopped)
+    finally:
+        d.close()
+        w.close()

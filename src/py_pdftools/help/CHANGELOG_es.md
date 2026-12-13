@@ -6,6 +6,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Herramientas > Aplicar pasos a varios archivos: la barra avanza dentro de
+  cada paso de cada archivo, en los pasos que pueden decir cuánto llevan
+  (los colores, los contornos, los colores de lectura, las fuentes), y
+  nombra la parte del paso en que va. Lo que dice un trabajo largo se guarda
+  ahora aparte en cada hilo: un trabajo hecho en la ventana a la vez no toma
+  los avisos de los pasos, ni ellos los suyos.
+
 - Leer páginas escaneadas con OCR, una copia con búsqueda, medir las páginas
   escaneadas antes de limpiarlas y descargar lenguas de OCR muestran el
   mismo recuadro que los demás trabajos largos: los pasos (una copia con

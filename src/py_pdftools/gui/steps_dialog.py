@@ -15,12 +15,16 @@ from PySide6.QtWidgets import (
     QPushButton, QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
 )
 
+from ..core import progress
 from ..core.interface import N_, ntr, tr
 from ..pages import steps
 
 STEP = Qt.ItemDataRole.UserRole  # (the Step of an item of the list of steps)
 LEVEL_NAMES = {"high": N_("Good quality"), "medium": N_("Medium"), "small": N_("Smallest"),
                "lossless": N_("Without touching the pictures")}
+
+
+SLOT = 1000  # (the bar's steps for each step of each file: thousandths)
 
 
 class _Signals(QObject):
@@ -387,12 +391,32 @@ class StepsDialog(QDialog):
         self.report.setPlainText(tr("Working…"))
         plan = [steps.Step(s.kind, dict(s.settings)) for s in chosen]  # (una copia: el hilo no ve más cambios)
 
+        # La barra, en milésimas de cada paso de cada archivo: los pasos hechos con la biblioteca (una copia más
+        # pequeña, rasterizar...) dicen cuánto llevan (core/progress.py), y la barra avanza dentro del suyo
+        slot = [0, 1, ""]  # (los pasos hechos, cuántos en total, el que va)
+
+        def outer(done: int, total: int, what: str) -> None:
+            slot[:] = [done, max(total, 1), what]
+            self.signals.progress.emit(done * SLOT, max(total, 1) * SLOT, what)
+
+        def inner(news) -> None:
+            done, total, what = slot
+            whole = news.whole()
+            if whole < 0:  # (un paso que no se puede medir: la barra se queda donde está)
+                return
+            # (el paso interno, si lo hay: “a.pdf: Smaller copy · Pictures”)
+            if news.steps > 1:
+                what = f"{what} · {news.name}"
+            self.signals.progress.emit(done * SLOT + round(SLOT * whole), total * SLOT, what)
+
         def work():
+            progress.listen(inner)  # (los avisos de este hilo, y solo de él)
             try:
-                result = steps.run(files, plan, folder, self.suffix.text(), progress=self.signals.progress.emit,
-                                   stop=self.stop)
+                result = steps.run(files, plan, folder, self.suffix.text(), progress=outer, stop=self.stop)
             except (steps.StepsError, OSError) as e:
                 result = e
+            finally:
+                progress.listen(None)
             self.signals.finished.emit(result)
 
         self.thread = threading.Thread(target=work, daemon=True)

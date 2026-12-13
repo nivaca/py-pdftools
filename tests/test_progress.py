@@ -153,4 +153,4 @@ def test_work_in_the_window_shows_the_same_dialog_and_stops_when_asked(monkeypat
         shown.dialog.canceled.emit()  # (as the button does)
         assert shown.cancelled and not shown.going(3, 4)
     # (closed, nobody listens any more)
-    assert progress._reporter is None
+    assert progress.listener() is None
