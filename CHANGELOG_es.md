@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.56.0 — 2026-12-13
 
 - Herramientas > Aplicar pasos a varios archivos: la barra avanza dentro de
   cada paso de cada archivo, en los pasos que pueden decir cuánto llevan

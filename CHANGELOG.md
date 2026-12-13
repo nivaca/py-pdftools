@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.56.0 — 2026-12-13
 
 - Tools > Run steps on several files: the bar moves within each step of
   each file, for the steps that can tell how far they are (the colours, the
