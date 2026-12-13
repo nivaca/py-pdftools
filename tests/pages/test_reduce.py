@@ -53,8 +53,8 @@ def test_levels(heavy, tmp_path):
 
 
 def test_its_steps_are_reported_in_order(heavy, tmp_path, monkeypatch):
-    """The window learns which step it is in (core/progress.py): the pictures, by their pixels; the fonts and
-    the writing, which can't be measured, said as such; the bar never going back."""
+    """The window learns which step it is in (core/progress.py): the pictures, by their pixels; the clean-up, the
+    fonts and the writing, which can't be measured, said as such; the bar never going back."""
     from py_pdftools.core import progress
 
     heard = []
@@ -65,8 +65,9 @@ def test_its_steps_are_reported_in_order(heavy, tmp_path, monkeypatch):
     finally:
         progress.listen(None)
     names = list(dict.fromkeys(r.name for r in heard))
-    assert names == ["Pictures", "Fonts", "Page contents", "Writing the file"]
-    assert {r.whole() for r in heard if r.name in ("Fonts", "Writing the file")} == {-1}
+    assert names == ["Cleaning up", "Pictures", "Black and white pictures", "Fonts", "Page contents",
+                     "Writing the file"]
+    assert {r.whole() for r in heard if r.name in ("Cleaning up", "Fonts", "Writing the file")} == {-1}
     measured = [r.whole() for r in heard if r.whole() >= 0]
     assert measured == sorted(measured) and measured[-1] < 1
     # (two pictures of the same size: the second begins at half the pixels)
@@ -94,7 +95,8 @@ def test_page_content_untouched(tmp_path):
 
 def test_soft_masks_and_shared_pictures(tmp_path):
     """A picture with a soft mask keeps it (made as small as the picture); one shown on two pages is reduced
-    once, at the sharpest of the two."""
+    once, for the larger of its two showings (as PDFCraft measures: drawn for the smaller one, at 150 pixels, it
+    would be at 75 dpi on the other page)."""
     path = tmp_path / "m.pdf"
     doc = pymupdf.open()
     pic = noisy(800, 800)
@@ -111,9 +113,9 @@ def test_soft_masks_and_shared_pictures(tmp_path):
     reduce.reduce(path, out, reduce.options_of("medium"))
     small = pymupdf.open(out)
     images = [img for p in small for img in p.get_images(full=True)]
-    assert {img[0] for img in images} == {images[0][0]} and images[0][2] == 150  # (1 in at 150 dpi)
+    assert {img[0] for img in images} == {images[0][0]} and images[0][2] == 300  # (2 in at 150 dpi)
     mask = images[0][1]
-    assert mask and small.xref_get_key(mask, "Width")[1] == "150"
+    assert mask and small.xref_get_key(mask, "Width")[1] == "300"
     for page, old in zip(small, before):
         new = page.get_pixmap(dpi=50)
         # (the masked half transparent, as before: the page shows white there)
@@ -260,3 +262,179 @@ def test_uneven_light(tmp_path):
     assert words_read(tmp_path / "otsu.pdf") > 0.3  # (a blot)
     assert 0.002 < words_read(tmp_path / "even.pdf") < 0.1
     assert pymupdf.open(tmp_path / "even.pdf")[0].search_for("fox") == []  # (still a picture: no text made)
+
+
+# ----------------------------------------------------------------- as PDFCraft does it
+
+def _bits(w, h, draw):
+    """A Pillow picture of one bit, white, with DRAW(image) on it."""
+    from PIL import Image
+
+    image = Image.new("1", (w, h), 1)
+    draw(image)
+    return image
+
+
+def _letters(image):
+    """Black bars like lines of text, with clean edges."""
+    from PIL import ImageDraw
+
+    d = ImageDraw.Draw(image)
+    for y in range(40, image.height - 40, 60):
+        d.rectangle((40, y, image.width - 40, y + 24), fill=0)
+
+
+def _one_bit_pdf(path, image, inches, flate=True, stencil=False):
+    """A page showing IMAGE (one bit) INCHES wide, stored with Flate (or with nothing)."""
+    import zlib
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    xref = doc.get_new_xref()
+    kind = "/ImageMask true" if stencil else "/ColorSpace/DeviceGray/BitsPerComponent 1"
+    doc.update_object(xref, f"<</Type/XObject/Subtype/Image/Width {image.width}/Height {image.height}{kind}>>")
+    data = image.tobytes()
+    doc.update_stream(xref, zlib.compress(data) if flate else data, compress=False)
+    if flate:
+        doc.xref_set_key(xref, "Filter", "/FlateDecode")
+    page.insert_image(pymupdf.Rect(72, 72, 72 + inches * 72, 72 + inches * 72 * image.height / image.width), xref=xref)
+    doc.save(path)
+    return xref
+
+
+def _same_look(a, b, dpi=72):
+    return all(x.get_pixmap(dpi=dpi).samples == y.get_pixmap(dpi=dpi).samples
+               for x, y in zip(pymupdf.open(a), pymupdf.open(b)))
+
+
+@pytest.mark.parametrize("stencil", [False, True])
+def test_one_bit_pictures_stored_as_g4_without_loss(tmp_path, stencil):
+    """A picture of one bit, or a stencil mask, kept with Flate or with nothing, becomes CCITT G4 (several times
+    smaller), and the page looks exactly as before; with the lossless level too."""
+    path = tmp_path / "bits.pdf"
+    _one_bit_pdf(path, _bits(800, 600, _letters), inches=4, flate=False, stencil=stencil)  # (200 dpi)
+    out = tmp_path / "o.pdf"
+    before, after = reduce.reduce(path, out, reduce.options_of("lossless"))
+    small = pymupdf.open(out)
+    xref = small[0].get_images()[0][0]
+    assert small.xref_get_key(xref, "Filter")[1] == "/CCITTFaxDecode" and after < before / 3
+    assert small.xref_get_key(xref, "Width")[1] == "800"
+    assert _same_look(path, out)
+
+
+def test_black_and_white_above_450_dpi_drawn_at_300_but_not_halftones(tmp_path):
+    """Black and white shown above 450 dpi is drawn at 300 (each new pixel the sample that covers more of it);
+    a halftone, which that would make solid, is left at its resolution."""
+    path = tmp_path / "fine.pdf"
+    _one_bit_pdf(path, _bits(2400, 1200, _letters), inches=4)  # (600 dpi)
+    out = tmp_path / "o.pdf"
+    reduce.reduce(path, out, reduce.options_of("medium"))
+    assert widths(out) == [1200]  # (4 in at 300 dpi)
+
+    def checkers(image):
+        for y in range(image.height):
+            for x in range(y % 2, image.width, 2):
+                image.putpixel((x, y), 0)
+
+    path = tmp_path / "halftone.pdf"
+    _one_bit_pdf(path, _bits(1200, 400, checkers), inches=2)  # (600 dpi)
+    reduce.reduce(path, out, reduce.options_of("medium"))
+    assert widths(out) == [1200]
+    # (and with the lossless level, nothing is drawn smaller)
+    path = tmp_path / "fine.pdf"
+    reduce.reduce(path, out, reduce.options_of("lossless"))
+    assert widths(out) == [2400]
+
+
+@pytest.mark.parametrize("mode", ["L", "RGB"])
+def test_pictures_of_only_black_and_white_packed_to_one_bit(tmp_path, mode):
+    """A grey or colour picture whose pixels are only black and white is stored in one bit, without loss."""
+    from PIL import Image
+
+    image = _bits(600, 400, _letters).convert(mode)
+    path = tmp_path / "bw.pdf"
+    doc = pymupdf.open()
+    out = io_bytes = __import__("io").BytesIO()
+    image.save(io_bytes, "PNG")
+    doc.new_page().insert_image(pymupdf.Rect(72, 72, 360, 264), stream=out.getvalue())  # (4 in: 150 dpi)
+    doc.save(path)
+    target = tmp_path / "o.pdf"
+    before, after = reduce.reduce(path, target, reduce.options_of("high"))
+    small = pymupdf.open(target)
+    xref = small[0].get_images()[0][0]
+    assert small.xref_get_key(xref, "BitsPerComponent")[1] == "1" and after < before
+    assert _same_look(path, target)
+    assert Image  # (Pillow is there)
+
+
+def test_tiny_and_cmyk_pictures_left_as_they_are(tmp_path):
+    """As in PDFCraft: an icon not drawn smaller is not made a JPEG (it would blur), and a CMYK picture is not
+    made RGB (its colours would change)."""
+    path = tmp_path / "t.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_image(pymupdf.Rect(72, 72, 112, 112), pixmap=noisy(40, 40))  # (72 dpi, 1600 pixels)
+    cmyk = pymupdf.Pixmap(pymupdf.csCMYK, noisy(600, 600))
+    page.insert_image(pymupdf.Rect(72, 200, 144, 272), pixmap=cmyk)  # (600 dpi)
+    doc.save(path)
+    out = tmp_path / "o.pdf"
+    reduce.reduce(path, out, reduce.options_of("small"))
+    assert sorted(widths(out)) == [40, 600]
+    assert _same_look(path, out)
+
+
+def test_lossless_grey_with_png_predictors_when_smaller(tmp_path):
+    """Pictures made grey without loss are kept with Flate and the PNG predictors when that is smaller (a smooth
+    gradient: far smaller), and look the same."""
+    path = tmp_path / "g.pdf"
+    doc = pymupdf.open()
+    w, h = 600, 400
+    data = bytes(v for y in range(h) for x in range(w) for v in ((x * 255 // w), (y * 255 // h), 128))
+    doc.new_page().insert_image(pymupdf.Rect(72, 72, 360, 264), pixmap=pymupdf.Pixmap(pymupdf.csRGB, w, h, data, 0))
+    doc.save(path)
+    out = tmp_path / "o.pdf"
+    reduce.reduce(path, out, Options(dpi=0, quality=0, gray=True))
+    small = pymupdf.open(out)
+    xref = small[0].get_images()[0][0]
+    assert "/Predictor 15" in small.xref_get_key(xref, "DecodeParms")[1]
+    grey = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.Pixmap(pymupdf.csRGB, w, h, data, 0))
+    assert pymupdf.Pixmap(small, xref).samples == grey.samples
+
+
+def test_what_nothing_needs_is_taken_out(tmp_path):
+    """Thumbnails, alternate pictures, a picture the page lists but never draws, and ASCII layers over streams go
+    (as PDFCraft does); what is drawn stays, and the page looks the same."""
+    import base64
+    import zlib
+
+    path = tmp_path / "c.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Kept text", fontsize=12)
+    page.insert_image(pymupdf.Rect(72, 100, 144, 172), pixmap=noisy(100, 100, 1))
+    drawn = page.get_images()[0][0]
+    unused = doc.get_new_xref()
+    doc.update_object(unused, "<</Type/XObject/Subtype/Image/Width 300/Height 300/ColorSpace/DeviceRGB"
+                              "/BitsPerComponent 8>>")
+    doc.update_stream(unused, noisy(300, 300, 2).samples)
+    resources = int(doc.xref_get_key(page.xref, "Resources")[1].split()[0])  # (an object of its own, as MuPDF does)
+    doc.xref_set_key(resources, "XObject/Unused", f"{unused} 0 R")
+    thumb = doc.get_new_xref()
+    doc.update_object(thumb, "<</Width 300/Height 300/ColorSpace/DeviceRGB/BitsPerComponent 8>>")
+    doc.update_stream(thumb, noisy(300, 300, 3).samples)
+    doc.xref_set_key(page.xref, "Thumb", f"{thumb} 0 R")
+    doc.xref_set_key(drawn, "Alternates", f"[<</Image {thumb} 0 R>>]")
+    # (the text of the page, in ASCII85 over Flate)
+    content = page.get_contents()[0]
+    doc.update_stream(content, base64.a85encode(zlib.compress(doc.xref_stream(content))) + b"~>", compress=False)
+    doc.xref_set_key(content, "Filter", "[/ASCII85Decode/FlateDecode]")
+    doc.save(path)
+    out = tmp_path / "o.pdf"
+    before, after = reduce.reduce(path, out, reduce.options_of("lossless"))
+    small = pymupdf.open(out)
+    assert small[0].get_text().strip() == "Kept text" and after < before / 3
+    assert small.xref_get_key(small[0].xref, "Thumb")[0] == "null"
+    assert [img[7] for img in small[0].get_images()] != [] and "Unused" not in [img[7] for img in small[0].get_images()]
+    assert all(small.xref_get_key(img[0], "Alternates")[0] == "null" for img in small[0].get_images())
+    assert small.xref_get_key(small[0].get_contents()[0], "Filter")[1] == "/FlateDecode"
+    assert _same_look(path, out)

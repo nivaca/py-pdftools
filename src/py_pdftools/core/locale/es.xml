@@ -19766,4 +19766,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>{time} so far</en>
     <tr>{time} transcurridos</tr>
   </text>
+  <text>
+    <en>Black and white pictures</en>
+    <tr>Imágenes en blanco y negro</tr>
+  </text>
+  <text>
+    <en>Cleaning up</en>
+    <tr>Limpieza</tr>
+  </text>
 </interface>

@@ -2995,6 +2995,19 @@ a los caracteres que se usan y quita lo que nada usa. \menu{Sin tocar las
 imágenes} hace solo esto último, y nada cambia en el aspecto del
 documento.
 
+Una imagen que se ve en varias páginas, o dos veces con tamaños distintos,
+se mide donde se ve más grande, para que ninguna salga borrosa. Las
+imágenes de solo blanco y negro se guardan en un bit, con la compresión de
+los faxes (CCITT grupo 4), mucho más pequeña y sin pérdida; las que pasan de
+450 ppp se dibujan a 300, salvo las tramas de semitono, que así se volverían
+macizas. Las imágenes diminutas (iconos, rayas) no se pasan a JPEG, que las
+emborronaría, y las CMYK conservan sus colores. Todos los niveles quitan
+además las miniaturas de las páginas, las versiones alternativas de las
+imágenes y las imágenes que una página nombra pero nunca dibuja, y guardan
+con Flate lo que estaba en LZW o escrito en ASCII. A las imágenes guardadas
+sin pérdida se les aplican los predictores de PNG cuando las hacen más
+pequeñas.
+
 \index{blanco y negro}\index{escaneos!en blanco y negro}%
 \menu{Escaneos de texto en blanco y negro} sirve para los artículos
 fotocopiados y los libros escaneados: sus páginas, imágenes de texto en

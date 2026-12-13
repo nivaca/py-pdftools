@@ -6,10 +6,12 @@ content, the rest), to know what is worth reducing."""
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 import io
 import math
 import os
+import re
 import tempfile
 import zlib
 from pathlib import Path
@@ -92,15 +94,17 @@ def where(path: Path, password: str = "") -> dict[str, int]:
 
 
 def _shown_dpi(doc: pymupdf.Document) -> dict[int, float]:
-    """{xref: the highest resolution it is shown at, in dots per inch} of the pictures drawn on the pages
-    (also inside forms). A picture shown twice counts at its sharpest; one never found (in a pattern, in an
-    annotation) is not there, and is left as it is."""
+    """{xref: the lowest resolution it is shown at, in dots per inch} of the pictures drawn on the pages (also
+    inside forms). A picture shown twice counts at its largest showing, so that none comes out blurred (as
+    PDFCraft measures); and each showing by its coarser side, for a picture stretched more one way than the
+    other. A picture never found (in a pattern, in an annotation) is not there, and is left as it is. If a
+    page can't be read, nothing is: a picture could be shown larger there."""
     found: dict[int, float] = {}
     for page in doc:
         try:
             infos = page.get_image_info(xrefs=True)
         except (RuntimeError, ValueError):
-            continue
+            return {}
         for info in infos:
             xref = info.get("xref") or 0
             if xref <= 0:  # (las imágenes en línea, dentro del contenido de la página, no se tocan)
@@ -109,8 +113,8 @@ def _shown_dpi(doc: pymupdf.Document) -> dict[int, float]:
             wide, high = math.hypot(a, b) / 72, math.hypot(c, d) / 72  # (shown, in inches)
             if wide <= 0 or high <= 0:
                 continue
-            dpi = max(info["width"] / wide, info["height"] / high)
-            found[xref] = max(found.get(xref, 0), dpi)
+            dpi = min(info["width"] / wide, info["height"] / high)
+            found[xref] = min(found.get(xref, dpi), dpi)
     return found
 
 
@@ -121,9 +125,30 @@ def _key(doc: pymupdf.Document, xref: int, name: str) -> tuple[str, str]:
         return "null", "null"
 
 
+def _filters(doc: pymupdf.Document, xref: int) -> list[str]:
+    """The filters of the stream XREF, in order ('/FlateDecode'...), with their short names made long."""
+    kind, value = _key(doc, xref, "Filter")
+    if kind == "name":
+        names = [value]
+    elif kind == "array":
+        names = ["/" + n for n in value.strip("[] ").replace("/", " /").split() if n.startswith("/") and n != "/"]
+        names = [n.replace("//", "/") for n in names]
+    else:
+        return []
+    return [SHORT_FILTERS.get(n, n) for n in names]
+
+
+# (los nombres cortos de los filtros, que solo se permiten en las imágenes en línea pero algunos programas escriben)
+SHORT_FILTERS = {"/Fl": "/FlateDecode", "/LZW": "/LZWDecode", "/A85": "/ASCII85Decode", "/AHx": "/ASCIIHexDecode",
+                 "/RL": "/RunLengthDecode", "/DCT": "/DCTDecode", "/CCF": "/CCITTFaxDecode"}
+TINY = 64 * 64  # pixels: a picture smaller than this is not stored again unless drawn smaller (JPEG blurs an icon)
+MAX_PIXELS = 80_000_000  # (a picture larger than this is left as it is: decoding it would take too much memory)
+
+
 def _picture(doc: pymupdf.Document, xref: int, gray: bool) -> pymupdf.Pixmap | None:
-    """The picture XREF decoded, without alpha, in RGB (grey if GRAY, or if it was grey); None if MuPDF can't
-    read it."""
+    """The picture XREF decoded, without alpha, in RGB or grey (grey if GRAY, or if it was grey); None if MuPDF
+    can't read it, or if it is in CMYK, Lab or another space and GRAY was not asked (as PDFCraft: made RGB, its
+    colours would change)."""
     try:
         pix = pymupdf.Pixmap(doc, xref)
     except (RuntimeError, ValueError):
@@ -132,25 +157,64 @@ def _picture(doc: pymupdf.Document, xref: int, gray: bool) -> pymupdf.Pixmap | N
         pix = pymupdf.Pixmap(pix, 0)
     if gray and pix.n != 1:
         pix = pymupdf.Pixmap(pymupdf.csGRAY, pix)
-    elif pix.colorspace is None or pix.n not in (1, 3):  # (CMYK, Lab, sin espacio de color: a RGB)
-        pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+    elif pix.colorspace is None or pix.n not in (1, 3):
+        return None
     return pix
 
 
-def _scaled(pix: pymupdf.Pixmap, factor: float) -> pymupdf.Pixmap:
-    return pymupdf.Pixmap(pix, max(1, round(pix.width * factor)), max(1, round(pix.height * factor)), None)
+def _image_of(pix: pymupdf.Pixmap):
+    """PIX as a Pillow picture (grey or RGB)."""
+    from PIL import Image
+
+    return Image.frombytes("L" if pix.n == 1 else "RGB", (pix.width, pix.height), pix.samples)
 
 
-def _write(doc: pymupdf.Document, xref: int, pix: pymupdf.Pixmap, data: bytes, jpeg: bool, keep: str) -> None:
-    """Replace the picture XREF by PIX, stored as DATA (a JPEG, or the samples to compress), keeping the keys
-    in KEEP ('/SMask 12 0 R/Interpolate true...')."""
-    space = "/DeviceGray" if pix.n == 1 else "/DeviceRGB"
-    doc.update_object(xref, f"<</Type/XObject/Subtype/Image/Width {pix.width}/Height {pix.height}"
-                            f"/ColorSpace{space}/BitsPerComponent 8{keep}>>")
-    # update_stream quita /Filter al no comprimir: el del JPEG se pone después.
-    doc.update_stream(xref, data, compress=not jpeg)
-    if jpeg:
-        doc.xref_set_key(xref, "Filter", "/DCTDecode")
+def _jpeg(image, quality: int) -> bytes:
+    """IMAGE (Pillow) as a JPEG of QUALITY, its Huffman tables made for it (a few per cent smaller), without
+    profile or metadata."""
+    out = io.BytesIO()
+    image.save(out, "JPEG", quality=quality, optimize=True)
+    return out.getvalue()
+
+
+def _flate(samples: bytes, width: int, height: int, mode: str) -> tuple[bytes, str]:
+    """SAMPLES (rows of a picture of Pillow's MODE: 'L', 'RGB' or '1') compressed with Flate, plain or with the
+    PNG predictors, whichever is smaller (as PDFCraft's predict.rs in its Auto mode): (the data, its
+    /DecodeParms, or 'null')."""
+    from PIL import Image
+
+    plain = zlib.compress(samples, 9)
+    try:
+        out = io.BytesIO()
+        Image.frombytes(mode, (width, height), samples).save(out, "PNG", compress_level=9)
+    except (ValueError, OSError):
+        return plain, "null"
+    # (los trozos IDAT de un PNG, juntos, son un flujo de zlib con un byte de predictor delante de cada fila: lo
+    # mismo que un flujo de PDF con /Predictor 15)
+    png, at, chunks = out.getvalue(), 8, []
+    while at + 8 <= len(png):
+        size = int.from_bytes(png[at:at + 4], "big")
+        if png[at + 4:at + 8] == b"IDAT":
+            chunks.append(png[at + 8:at + 8 + size])
+        at += 12 + size
+    predicted = b"".join(chunks)
+    if not predicted or len(predicted) >= len(plain):
+        return plain, "null"
+    colors, bits = {"L": (1, 8), "RGB": (3, 8), "1": (1, 1)}[mode]
+    return predicted, f"<</Predictor 15/Colors {colors}/BitsPerComponent {bits}/Columns {width}>>"
+
+
+def _write(doc: pymupdf.Document, xref: int, width: int, height: int, gray: bool, data: bytes, filter_: str,
+           parms: str, keep: str, bits: int = 8) -> None:
+    """Replace the picture XREF by one of WIDTH × HEIGHT, grey or RGB, of BITS per sample, stored as DATA with
+    FILTER_ and its PARMS, keeping the keys in KEEP ('/SMask 12 0 R/Interpolate true...')."""
+    space = "/DeviceGray" if gray else "/DeviceRGB"
+    doc.update_object(xref, f"<</Type/XObject/Subtype/Image/Width {width}/Height {height}"
+                            f"/ColorSpace{space}/BitsPerComponent {bits}{keep}>>")
+    # update_stream quita /Filter al no comprimir: el filtro se pone después.
+    doc.update_stream(xref, data, compress=False)
+    doc.xref_set_key(xref, "Filter", filter_)
+    doc.xref_set_key(xref, "DecodeParms", parms)
 
 
 def _kept_keys(doc: pymupdf.Document, xref: int) -> str:
@@ -184,53 +248,221 @@ def _report_picture(i: int, count: int, xref: int, pixels: dict[int, int], done:
     done[0] += pixels[xref]
 
 
-def _rewrite_pictures(doc: pymupdf.Document, options: Options) -> None:
-    """The pictures shown above 1.5 times OPTIONS.dpi drawn again at that resolution, as JPEG; the others
-    stored as JPEG too, only when that is smaller (none of that with dpi 0); all in grey if OPTIONS.gray
-    (without dpi, kept lossless).
+def _only_black_and_white(image) -> bool:
+    """Whether IMAGE (Pillow, grey or RGB) has only black and white pixels: then one bit says it all."""
+    colours = image.getcolors(2)
+    if colours is None:
+        return False
+    allowed = {0, 255} if image.mode == "L" else {(0, 0, 0), (255, 255, 255)}
+    return all(c in allowed for _, c in colours)
+
+
+def _one_bit(image):
+    """IMAGE (Pillow, of only black and white) in one bit, without dithering."""
+    from PIL import Image
+
+    return image.convert("L").point(lambda v: 255 if v else 0).convert("1", dither=Image.Dither.NONE)
+
+
+def _store_one_bit(doc: pymupdf.Document, xref: int, image, before: int, keep: str, packed: bool) -> bool:
+    """IMAGE (Pillow, mode '1') stored as the picture XREF, in grey of one bit, as CCITT G4, or, if PACKED (made
+    from a picture of more bits) or drawn smaller, as one bit with Flate, whichever is smaller; only if smaller
+    than BEFORE, the bytes it had. Whether it was."""
+    coded = g4(image)
+    flate, parms = _flate(image.tobytes(), image.width, image.height, "1") if packed else (b"", "null")
+    if packed and len(flate) < len(coded):
+        data, filter_ = flate, "/FlateDecode"
+    else:
+        data, filter_ = coded, "/CCITTFaxDecode"
+        parms = f"<</K -1/Columns {image.width}/Rows {image.height}/BlackIs1 true>>"
+    if len(data) >= before:
+        return False
+    _write(doc, xref, image.width, image.height, True, data, filter_, parms, keep, bits=1)
+    return True
+
+
+def _rewrite_pictures(doc: pymupdf.Document, options: Options, shown: dict[int, float]) -> int:
+    """The pictures shown above 1.5 times OPTIONS.dpi drawn again at that resolution (bicubic), as JPEG; the
+    others stored as JPEG too, only when that is smaller (none of that with dpi 0); all in grey if
+    OPTIONS.gray (without dpi, kept lossless, with Flate). A picture of only black and white pixels is stored
+    in one bit, without loss (see _black_and_white). Returns how many were stored again.
 
     Only the objects of the pictures are written: the pages' content is never touched. (MuPDF's own
     rewrite_images, used before, passes every content stream through its filter, which lost fill colours
-    that a 'Q' restored: a white box behind a logo came out black.) Left as they are: pictures in black and
-    white (one bit per sample: fax or JBIG2 does better), stencil masks, pictures with colour-key masking,
-    those used only as the soft mask of another, and those MuPDF can't read."""
-    shown = _shown_dpi(doc)
+    that a 'Q' restored: a white box behind a logo came out black.) Left as they are, as PDFCraft leaves them:
+    pictures in black and white (one bit: see _black_and_white), stencil masks, pictures with colour-key
+    masking or a decode array, those used only as the soft mask of another, those of more or less than eight
+    bits a sample, CMYK and Lab ones (unless made grey), JPEG 2000 and JBIG2, tiny ones that are not drawn
+    smaller, huge ones, and those MuPDF can't read."""
     masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
     threshold = options.dpi * 1.5
+    made = 0
     # (la barra avanza por los píxeles: unas imágenes toman segundos y otras nada)
     pixels, done = _pixels(doc, shown), [0]
     for i, (xref, dpi) in enumerate(shown.items()):
         _report_picture(i, len(shown), xref, pixels, done)
         if xref in masks or _key(doc, xref, "ImageMask")[1] == "true" or _key(doc, xref, "Mask")[0] == "array":
             continue
-        bits = _key(doc, xref, "BitsPerComponent")[1]
-        if bits == "1" or _key(doc, xref, "Subtype")[1] != "/Image":
+        if _key(doc, xref, "Subtype")[1] != "/Image" or _key(doc, xref, "BitsPerComponent")[1] != "8":
+            continue
+        if _key(doc, xref, "Decode")[0] != "null" or pixels[xref] > MAX_PIXELS:
+            continue
+        if {"/JPXDecode", "/JBIG2Decode"} & set(_filters(doc, xref)):
             continue
         try:
             before = len(doc.xref_stream_raw(xref))
         except (RuntimeError, ValueError):
             continue
-        smaller = bool(options.dpi) and dpi > threshold
-        if not options.dpi and not options.gray:
-            continue
         pix = _picture(doc, xref, options.gray)
         if pix is None:
             continue
-        was_gray = pix.n == 1 and not options.gray
+        image = _image_of(pix)
+        # Solo blanco y negro (un escaneo de texto ya limpio, un dibujo de líneas): un bit, sin pérdida
+        if _only_black_and_white(image):
+            made += _store_one_bit(doc, xref, _one_bit(image), before, _kept_keys(doc, xref), packed=True)
+            continue
+        if not options.dpi and not options.gray:
+            continue
+        smaller = bool(options.dpi) and dpi > threshold
         if smaller:
-            pix = _scaled(pix, options.dpi / dpi)
+            width = max(1, round(pix.width * options.dpi / dpi))
+            height = max(1, round(pix.height * options.dpi / dpi))
+            smaller = (width, height) != (pix.width, pix.height)
+        if not smaller and pixels[xref] < TINY:
+            continue  # (un icono, una raya: no gana nada, y el JPEG lo emborronaría)
+        if smaller:
+            from PIL import Image
+
+            image = image.resize((width, height), Image.Resampling.BICUBIC)
+        was_gray = pix.n == 1 and not options.gray
+        keep = _kept_keys(doc, xref)
         if options.dpi:
-            data = pix.tobytes("jpeg", jpg_quality=options.quality)
+            data = _jpeg(image, options.quality)
             # (una imagen que crecería se deja como está; la que se redujo, también si no ganó nada)
             if len(data) >= before:
                 continue
-            keep = _kept_keys(doc, xref)
             mask = _key(doc, xref, "SMask")
-            _write(doc, xref, pix, data, True, keep)
+            _write(doc, xref, image.width, image.height, image.mode == "L", data, "/DCTDecode", "null", keep)
             if smaller and mask[0] == "xref":
-                _shrink_mask(doc, int(mask[1].split()[0]), pix.width, pix.height)
-        elif not was_gray and pix.n == 1:  # (solo gris, sin pérdida)
-            _write(doc, xref, pix, pix.samples, False, _kept_keys(doc, xref))
+                _shrink_mask(doc, int(mask[1].split()[0]), image.width, image.height)
+            made += 1
+        elif not was_gray and image.mode == "L":  # (solo gris, sin pérdida)
+            data, parms = _flate(image.tobytes(), image.width, image.height, "L")
+            if len(data) < before:
+                _write(doc, xref, image.width, image.height, True, data, "/FlateDecode", parms, keep)
+                made += 1
+    return made
+
+
+# ----------------------------------------------------------------- black and white, without loss (PDFCraft)
+
+MONO_DPI = 300  # a black-and-white picture shown above MONO_ABOVE is drawn again at this resolution...
+MONO_ABOVE = 450  # ...(text in a scan stays sharp at 300)
+MONO_SKIPPED = {"/JBIG2Decode", "/JPXDecode", "/DCTDecode"}
+
+
+def _dark_is_one(doc: pymupdf.Document, xref: int) -> bool | None:
+    """Whether the sample 1 is the dark one (ink) in the black-and-white picture XREF: in grey (or a stencil
+    mask, whose 0 paints) with its decode array; None if that can't be known (another colour space)."""
+    stencil = _key(doc, xref, "ImageMask")[1] == "true"
+    space = _key(doc, xref, "ColorSpace")[1]
+    if not stencil and space not in ("/DeviceGray", "/CalGray", "/G"):
+        return None
+    decode = _key(doc, xref, "Decode")[1].strip("[] ").split()
+    return decode[:2] == ["1", "0"]
+
+
+def _downsampled_bits(image, width: int, height: int, dark_is_one: bool):
+    """IMAGE (Pillow, mode '1') at WIDTH × HEIGHT, each new pixel the sample that covers more of it (on a tie,
+    the dark one), as PDFCraft's downsample_bits; None if it is a halftone or a dither, which that would turn
+    solid: more than half of the new pixels cover both samples, or a square of four of them does."""
+    from PIL import Image, ImageChops
+
+    mean = image.convert("L").resize((width, height), Image.Resampling.BOX)
+    # (mezclado: ni todo 0 ni todo 1)
+    mixed = mean.point(lambda v: 255 if 0 < v < 255 else 0).convert("1", dither=Image.Dither.NONE)
+    histogram = mixed.histogram()
+    if histogram[-1] * 2 > width * height:
+        return None
+    if width > 1 and height > 1:
+        # (un cuadrado de cuatro mezclados: el y sus vecinos de la derecha, de abajo y de la diagonal)
+        square = ImageChops.logical_and(
+            ImageChops.logical_and(mixed.crop((0, 0, width - 1, height - 1)), mixed.crop((1, 0, width, height - 1))),
+            ImageChops.logical_and(mixed.crop((0, 1, width - 1, height)), mixed.crop((1, 1, width, height))))
+        if square.getbbox() is not None:
+            return None
+    # El 1 cuando cubre más que el 0 (la mitad, 127,5 de 255, redondeada: un empate va al oscuro)
+    limit = 127 if dark_is_one else 129
+    return mean.point(lambda v: 255 if v >= limit else 0).convert("1", dither=Image.Dither.NONE)
+
+
+def _black_and_white(doc: pymupdf.Document, options: Options, shown: dict[int, float]) -> int:
+    """Every picture of one bit (stencil masks, and the masks of pictures, too) stored again as CCITT G4 when that
+    is smaller, without loss: as fax, Flate, LZW or with nothing it is often several times larger. Those shown
+    above MONO_ABOVE are drawn at MONO_DPI first (not with dpi 0, nor those with a soft mask, nor halftones),
+    when it is known which sample is ink. JBIG2 and G4 pictures that are not drawn smaller are left as they are.
+    Returns how many were stored again."""
+    found = []
+    for xref in range(1, doc.xref_length()):
+        try:
+            if _key(doc, xref, "Subtype")[1] != "/Image" or not doc.xref_is_stream(xref):
+                continue
+        except (RuntimeError, ValueError):
+            continue
+        if _key(doc, xref, "BitsPerComponent")[1] == "1" or _key(doc, xref, "ImageMask")[1] == "true":
+            found.append(xref)
+    from PIL import Image
+
+    made = 0
+    pixels, done = _pixels(doc, found), [0]
+    for i, xref in enumerate(found):
+        _report_picture(i, len(found), xref, pixels, done)
+        filters = _filters(doc, xref)
+        if MONO_SKIPPED & set(filters) or pixels[xref] > MAX_PIXELS * 8:
+            continue
+        dpi = shown.get(xref, 0)
+        dark = _dark_is_one(doc, xref)
+        smaller = bool(options.dpi) and dpi > MONO_ABOVE and dark is not None and _key(doc, xref, "SMask")[0] == "null"
+        fax = filters == ["/CCITTFaxDecode"]
+        k = re.search(r"/K\s*(-?\d+)", _key(doc, xref, "DecodeParms")[1])
+        if fax and not smaller and k is not None and int(k.group(1)) < 0:
+            continue  # (ya es G4: solo se decodifica para dibujarla más pequeña)
+        try:
+            width, height = int(_key(doc, xref, "Width")[1]), int(_key(doc, xref, "Height")[1])
+            before = len(doc.xref_stream_raw(xref))
+            samples = doc.xref_stream(xref)
+        except (RuntimeError, ValueError):
+            continue
+        stride = (width + 7) // 8
+        if width <= 0 or height <= 0 or len(samples) < stride * height:
+            continue
+        image = Image.frombytes("1", (width, height), samples[:stride * height])
+        if smaller:
+            new = _downsampled_bits(image, max(1, round(width * MONO_DPI / dpi)), max(1, round(height * MONO_DPI / dpi)),
+                                    dark)
+            smaller = new is not None
+            if smaller:
+                image = new
+        coded = g4(image)
+        if smaller:  # (dibujada más pequeña, también con Flate, si es menor)
+            flate, parms = _flate(image.tobytes(), image.width, image.height, "1")
+        if smaller and len(flate) < len(coded):
+            data, filter_ = flate, "/FlateDecode"
+        else:
+            data, filter_ = coded, "/CCITTFaxDecode"
+            parms = f"<</K -1/Columns {image.width}/Rows {image.height}/BlackIs1 true>>"
+        if len(data) >= before:
+            continue
+        # Las demás claves se quedan (su espacio de color, su decode, si es una máscara): las muestras significan lo
+        # mismo
+        doc.update_stream(xref, data, compress=False)
+        doc.xref_set_key(xref, "Filter", filter_)
+        doc.xref_set_key(xref, "DecodeParms", parms)
+        if smaller:
+            doc.xref_set_key(xref, "Width", str(image.width))
+            doc.xref_set_key(xref, "Height", str(image.height))
+        made += 1
+    return made
 
 
 # ----------------------------------------------------------------- text scans in black and white (PDF4QT)
@@ -290,7 +522,7 @@ def g4(image) -> bytes:
     return out.getvalue()[offset:offset + length]
 
 
-def _make_bitonal(doc: pymupdf.Document, options: Options) -> int:
+def _make_bitonal(doc: pymupdf.Document, options: Options, shown: dict[int, float]) -> int:
     """The pictures of text scans (grey or colour, not photographs, shown at BITONAL_DPI at least) made black and
     white, each stored as CCITT G4 or as one bit compressed with Flate, whichever is smaller, and only if it is
     smaller than before. Returns how many."""
@@ -298,7 +530,6 @@ def _make_bitonal(doc: pymupdf.Document, options: Options) -> int:
         from PIL import Image
     except ImportError:
         raise ReduceError(tr("Making scans black and white needs Pillow")) from None
-    shown = _shown_dpi(doc)
     masks = {int(v.split()[0]) for x in shown for k, v in [_key(doc, x, "SMask")] if k == "xref"}
     made = 0
     pixels, done = _pixels(doc, shown), [0]
@@ -319,28 +550,17 @@ def _make_bitonal(doc: pymupdf.Document, options: Options) -> int:
         if photograph(image):
             continue
         bw = bitonal(image, options.bitonal)
-        # (el más pequeño de los dos: G4, o un bit por píxel con Flate)
-        coded = g4(bw)
-        packed = zlib.compress(bw.tobytes(), 9)
-        if min(len(coded), len(packed)) >= before:
-            continue
         keep = "".join(f"/{n} {v}" for n in ("Interpolate", "Intent") for k, v in [_key(doc, xref, n)] if k != "null")
-        head = f"<</Type/XObject/Subtype/Image/Width {bw.width}/Height {bw.height}/ColorSpace/DeviceGray" \
-               f"/BitsPerComponent 1{keep}"
-        doc.update_object(xref, head + ">>")
-        # (update_stream quita /Filter al no comprimir: el filtro se pone después, como con el JPEG)
-        if len(coded) <= len(packed):
-            doc.update_stream(xref, coded, compress=False)
-            doc.xref_set_key(xref, "Filter", "/CCITTFaxDecode")
-            doc.xref_set_key(xref, "DecodeParms", f"<</K -1/Columns {bw.width}/Rows {bw.height}/BlackIs1 true>>")
-        else:
-            doc.update_stream(xref, bw.tobytes(), compress=True)
+        # (el más pequeño de los dos: G4, o un bit por píxel con Flate, y solo si es menor que antes)
+        if not _store_one_bit(doc, xref, bw, before, keep, packed=True):
+            continue
         made += 1
     return made
 
 
 def _shrink_mask(doc: pymupdf.Document, xref: int, width: int, height: int) -> None:
-    """The soft mask XREF drawn again at WIDTH × HEIGHT (its picture's new size), if it was larger."""
+    """The soft mask XREF drawn again at WIDTH × HEIGHT (its picture's new size), if it was larger; kept
+    without loss, with Flate (and the PNG predictors, when smaller)."""
     try:
         mask = pymupdf.Pixmap(doc, xref)
     except (RuntimeError, ValueError):
@@ -349,9 +569,148 @@ def _shrink_mask(doc: pymupdf.Document, xref: int, width: int, height: int) -> N
         return
     small = pymupdf.Pixmap(mask, width, height, None)
     keep = "".join(f"/{n} {v}" for n in ("Matte", "Interpolate") for k, v in [_key(doc, xref, n)] if k != "null")
+    data, parms = _flate(small.samples, width, height, "L")
     doc.update_object(xref, f"<</Type/XObject/Subtype/Image/Width {width}/Height {height}"
                             f"/ColorSpace/DeviceGray/BitsPerComponent 8{keep}>>")
-    doc.update_stream(xref, small.samples, compress=True)
+    doc.update_stream(xref, data, compress=False)
+    doc.xref_set_key(xref, "Filter", "/FlateDecode")
+    doc.xref_set_key(xref, "DecodeParms", parms)
+
+
+# ----------------------------------------------------------------- what nothing needs (PDFCraft)
+
+GENERAL = {"/FlateDecode", "/LZWDecode", "/ASCII85Decode", "/ASCIIHexDecode", "/RunLengthDecode"}
+ASCII = {"/ASCII85Decode", "/ASCIIHexDecode"}
+NAME = re.compile(rb"/([^\s/\[\]()<>{}%]+)")  # (un nombre de PDF, tal como está escrito)
+
+
+def _ascii_decoded(data: bytes, filter_: str) -> bytes:
+    """DATA undone of FILTER_, ASCII85 or ASCIIHex (as PDF writes them: ending in '~>' or '>')."""
+    data = bytes(b for b in data if b not in b" \t\r\n\f\0")
+    if filter_ == "/ASCIIHexDecode":
+        data = data.split(b">")[0]
+        if len(data) % 2:
+            data += b"0"  # (una cifra sola al final vale como seguida de un 0)
+        return bytes.fromhex(data.decode("ascii"))
+    data = data.split(b"~>")[0]
+    if data.startswith(b"<~"):
+        data = data[2:]
+    return base64.a85decode(data)
+
+
+def _plain_streams(doc: pymupdf.Document) -> int:
+    """The streams in LZW or ASCII (ASCII85, ASCIIHex: a quarter or the whole of them again in letters) stored
+    with Flate instead, as PDFCraft does: those whose filters are all general ones, decoded and compressed again;
+    those with an ASCII layer before a picture's own compression (JPEG, fax), without that layer. Each only if
+    smaller; XMP metadata and the file's own tables are left. Returns how many."""
+    made = 0
+    for xref in range(1, doc.xref_length()):
+        try:
+            if not doc.xref_is_stream(xref):
+                continue
+        except (RuntimeError, ValueError):
+            continue
+        filters = _filters(doc, xref)
+        if not ({"/LZWDecode"} | ASCII) & set(filters):
+            continue
+        if _key(doc, xref, "Type")[1] in ("/Metadata", "/XRef", "/ObjStm"):
+            continue
+        try:
+            raw = doc.xref_stream_raw(xref)
+            if set(filters) <= GENERAL:
+                # (todo general: decodificado entero, predictores incluidos, y comprimido de nuevo)
+                data, filter_, parms = zlib.compress(doc.xref_stream(xref), 9), "/FlateDecode", "null"
+            else:
+                # Solo las capas ASCII de delante, si después no hay otro filtro general (que no se decodifica aquí)
+                leading = 0
+                while leading < len(filters) and filters[leading] in ASCII:
+                    leading += 1
+                rest = filters[leading:]
+                if not leading or set(rest) & GENERAL or _key(doc, xref, "DecodeParms")[0] == "array":
+                    continue
+                data = raw
+                for f in filters[:leading]:
+                    data = _ascii_decoded(data, f)
+                filter_ = rest[0] if len(rest) == 1 else "[" + "".join(rest) + "]"
+                parms = _key(doc, xref, "DecodeParms")[1] if _key(doc, xref, "DecodeParms")[0] != "null" else "null"
+        except (RuntimeError, ValueError):
+            continue
+        if len(data) >= len(raw):
+            continue
+        doc.update_stream(xref, data, compress=False)
+        doc.xref_set_key(xref, "Filter", filter_)
+        doc.xref_set_key(xref, "DecodeParms", parms)
+        made += 1
+    return made
+
+
+def _thumbnails_and_alternates(doc: pymupdf.Document) -> int:
+    """The thumbnails of the pages (any viewer draws its own) and the alternate versions of pictures (for
+    printing, which no viewer of today uses) taken out, as PDFCraft does by default. Returns how many."""
+    made = 0
+    for page in doc:
+        if _key(doc, page.xref, "Thumb")[0] != "null":
+            doc.xref_set_key(page.xref, "Thumb", "null")
+            made += 1
+    for xref in range(1, doc.xref_length()):
+        if _key(doc, xref, "Subtype")[1] == "/Image" and _key(doc, xref, "Alternates")[0] != "null":
+            doc.xref_set_key(xref, "Alternates", "null")
+            made += 1
+    return made
+
+
+def _unused_names(doc: pymupdf.Document) -> int:
+    """The pictures and forms a page lists in its own resources but nothing draws (a picture deleted from the
+    page, still listed) taken out of the list, as PDFCraft's unused.rs: the file then drops them when it is
+    written. A name counts as used if any stream of the file (not a picture) has it; if one can't be read,
+    nothing is taken out. Only resources of a page's own are touched (in the page, or in an object only it
+    names), never shared ones. Returns how many."""
+    used: set[bytes] = set()
+    for xref in range(1, doc.xref_length()):
+        try:
+            if not doc.xref_is_stream(xref) or _key(doc, xref, "Subtype")[1] == "/Image":
+                continue
+            data = doc.xref_stream(xref)
+        except (RuntimeError, ValueError):
+            return 0
+        used.update(NAME.findall(data or b""))
+    # Cuántas veces se nombra cada objeto: unos recursos (o su lista de imágenes) nombrados una sola vez son de su
+    # página, y no de otras ni de un formulario
+    named: dict[int, int] = {}
+    for xref in range(1, doc.xref_length()):
+        try:
+            text = doc.xref_object(xref, compressed=True)
+        except (RuntimeError, ValueError):
+            return 0
+        for found in re.findall(r"(\d+) 0 R", text):
+            named[int(found)] = named.get(int(found), 0) + 1
+    made = 0
+    for page in doc:
+        # (dónde está la lista: el objeto y la clave con que se llega a ella)
+        holder, path = page.xref, "Resources"
+        kind, value = _key(doc, holder, path)
+        if kind == "xref":
+            holder, path = int(value.split()[0]), ""
+            if named.get(holder, 0) != 1:
+                continue  # (recursos compartidos: no se tocan)
+        elif kind != "dict":
+            continue
+        inner = f"{path}/XObject" if path else "XObject"
+        kind, value = _key(doc, holder, inner)
+        if kind == "xref":
+            holder, inner = int(value.split()[0]), ""
+            if named.get(holder, 0) != 1:
+                continue
+            listed = doc.xref_object(holder, compressed=True)
+        elif kind == "dict":
+            listed = value
+        else:
+            continue
+        for name in re.findall(r"/([^\s/\[\]()<>{}%]+)\s*\d+\s+\d+\s+R", listed):
+            if name.encode("latin-1") not in used:
+                doc.xref_set_key(holder, f"{inner}/{name}" if inner else name, "null")
+                made += 1
+    return made
 
 
 def _recompress_contents(doc: pymupdf.Document) -> None:
@@ -386,15 +745,24 @@ def reduce(source: Path, target: Path, options: Options, password: str = "") -> 
     try:
         # Los pasos, con su peso (cuánto tarda cada uno, más o menos, en un libro escaneado): la barra cuenta el
         # trabajo entero, y la ventana dice en cuál va
-        steps.plan((tr("Pictures"), 6), *([(tr("Fonts"), 1)] if options.fonts else []), (tr("Page contents"), 1),
+        steps.plan((tr("Cleaning up"), 1), (tr("Pictures"), 6), (tr("Black and white pictures"), 2),
+                   *([(tr("Fonts"), 1)] if options.fonts else []), (tr("Page contents"), 1),
                    (tr("Writing the file"), 2))
+        # Primero lo que nadie usa (miniaturas, imágenes que ninguna página dibuja): así no se trabaja en ello
+        steps.step(measured=False)
+        _thumbnails_and_alternates(doc)
+        _unused_names(doc)
+        _plain_streams(doc)
         steps.step()
-        # Se mide la resolución con que la imagen se ve en la página: solo se reducen las que pasan de 1,5 veces
-        # la resolución pedida (por debajo, el ahorro no compensa la pérdida).
+        # Se mide la resolución con que la imagen se ve en la página (la más baja, si se ve varias veces): solo se
+        # reducen las que pasan de 1,5 veces la resolución pedida (por debajo, el ahorro no compensa la pérdida).
+        shown = _shown_dpi(doc)
         if options.bitonal:  # (los escaneos de texto, en blanco y negro; las demás imágenes, como estaban)
-            _make_bitonal(doc, options)
+            _make_bitonal(doc, options, shown)
         else:
-            _rewrite_pictures(doc, options)
+            _rewrite_pictures(doc, options, shown)
+        steps.step()
+        _black_and_white(doc, options, shown)  # (sin pérdida: G4)
         if options.fonts:
             steps.step(measured=False)  # (subset_fonts no dice cuánto lleva)
             try:

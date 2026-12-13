@@ -6,6 +6,15 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- A smaller copy, as PDFCraft makes it: a picture shown more than once is
+  measured at its largest showing (it was at its smallest, and came out
+  blurred where it was shown larger); black-and-white pictures, and those of
+  only black and white pixels, are kept as CCITT G4, without loss, and drawn
+  at 300 dpi above 450 (not halftones); tiny pictures are not made JPEGs,
+  CMYK ones keep their colours, and JPEGs are written with their own Huffman
+  tables; thumbnails, alternate pictures, pictures listed but never drawn,
+  and LZW and ASCII streams go; lossless pictures get the PNG predictors
+  when smaller.
 - Long work (a smaller copy, pages as pictures, text as outlines, combining,
   the reading copy, fonts embedded, the copy for small screens) names the
   step it is in, and its bar counts the whole work, each step by its weight,

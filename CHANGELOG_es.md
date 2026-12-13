@@ -6,6 +6,16 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Una copia más pequeña, como la hace PDFCraft: una imagen que se ve más de
+  una vez se mide donde se ve más grande (se medía donde se veía más
+  pequeña, y salía borrosa donde se veía mayor); las imágenes en blanco y
+  negro, y las de solo píxeles blancos y negros, se guardan en CCITT G4, sin
+  pérdida, y se dibujan a 300 ppp por encima de 450 (no las tramas de
+  semitono); las imágenes diminutas no se pasan a JPEG, las CMYK conservan
+  sus colores, y los JPEG se escriben con sus propias tablas de Huffman; se
+  quitan las miniaturas, las imágenes alternativas, las imágenes nombradas
+  pero nunca dibujadas, y los flujos en LZW y en ASCII; las imágenes sin
+  pérdida llevan los predictores de PNG cuando las hacen más pequeñas.
 - Los trabajos largos (una copia más pequeña, las páginas como imágenes, el
   texto como contornos, combinar, la copia de lectura, las fuentes
   incrustadas, la copia para pantallas pequeñas) dicen en qué paso van, y su

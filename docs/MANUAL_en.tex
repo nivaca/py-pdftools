@@ -2834,6 +2834,18 @@ make them grey; it reduces the fonts to the characters used, and takes out
 what nothing uses. \menu{Without touching the pictures} does only the
 latter, and nothing changes in how the document looks.
 
+A picture shown on several pages, or twice at different sizes, is measured
+at its largest showing, so that none comes out blurred. Pictures of only
+black and white are kept in one bit, with the compression of fax machines
+(CCITT group 4), which is far smaller and loses nothing; those shown above
+450 dpi are drawn at 300, unless they are halftones, which that would make
+solid. Tiny pictures (icons, rules) are not made JPEGs, which would blur
+them, and CMYK pictures keep their colours. Every level also takes out the
+thumbnails of the pages, the alternate versions of pictures, and the
+pictures a page lists but never draws, and stores again with Flate what was
+in LZW or written out in ASCII. Pictures kept without loss get the PNG
+predictors when they make them smaller.
+
 \index{black and white}\index{scans!black and white}%
 \menu{Text scans in black and white} is for photocopied articles and
 scanned books: their pages, pictures of text in grey or colour, are made

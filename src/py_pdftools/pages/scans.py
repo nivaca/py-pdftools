@@ -278,7 +278,7 @@ def clean_images(doc: pymupdf.Document, pages: list[int], specks: bool = False) 
     it was one, else losslessly. Returns (pictures cleaned, pictures left as they were)."""
     from PIL import Image
 
-    from .reduce import _kept_keys, _key, _write
+    from .reduce import _flate, _kept_keys, _key, _write
 
     done = left = 0
     seen: set[int] = set()
@@ -302,16 +302,14 @@ def clean_images(doc: pymupdf.Document, pages: list[int], specks: bool = False) 
                 continue
             mode = "L" if pix.n == 1 else "RGB"
             image = even(Image.frombytes(mode, (pix.width, pix.height), pix.samples), specks)
-            new = pymupdf.Pixmap(pymupdf.csGRAY if mode == "L" else pymupdf.csRGB, pix.width, pix.height,
-                                 image.tobytes(), 0)
-            jpeg = "DCT" in _key(doc, xref, "Filter")[1]
-            if jpeg:
+            if "DCT" in _key(doc, xref, "Filter")[1]:
                 out = io.BytesIO()
                 image.save(out, "JPEG", quality=85)
-                data = out.getvalue()
-            else:
-                data = image.tobytes()
-            _write(doc, xref, new, data, jpeg, _kept_keys(doc, xref))
+                data, filter_, parms = out.getvalue(), "/DCTDecode", "null"
+            else:  # (sin pérdida: con Flate, y los predictores de PNG si la hacen más pequeña)
+                data, parms = _flate(image.tobytes(), image.width, image.height, mode)
+                filter_ = "/FlateDecode"
+            _write(doc, xref, image.width, image.height, mode == "L", data, filter_, parms, _kept_keys(doc, xref))
             done += 1
     return done, left
 
