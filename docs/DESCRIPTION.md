@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and eighty-three stages.
+I explain how it was made, in a hundred and eighty-four stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5388,10 +5388,48 @@ thread while the window may run something else in another. Each thread now
 has its own listener and its own steps (`threading.local`), and the work
 run in a thread listens from that thread.
 
+184. The extension's own version, and a quicker start
+-----------------------------------------------------
+
+Every release came with a new Firefox extension, sent to Mozilla to be
+signed, even when nothing in it had changed: its version was raised with the
+program's. The extension now keeps a version of its own, raised only when
+its code changes. The release script packs it and has it signed only when
+that version is the release's; if `firefox/` changed since the version was
+last raised (git tells which commit raised it, and what changed after), it
+stops before building and names the files. The notes of the other releases
+say which one has the latest extension. The test of the bridge asks only
+that the extension is not newer than the program.
+
+Then I measured the start again, from launch to the first page drawn, with
+the manual open. The harness now wraps the window and the canvas when the
+program itself imports them, so that its own order of imports is what is
+measured, and compares several versions in alternate runs, since this
+computer is seldom idle. Three things went in. The bookmarks (some 20 ms
+for three hundred of them) and the thumbnails now wait until the pages in
+view have been asked for; if something reads the bookmarks before (going
+to one, the chapter in the status bar), the tree is filled at that moment.
+A document whose only annotations are links is drawn from its file, with no
+copy taken out of its annotations, since links are never drawn by the
+window. And the filter that notices a pen near a touch screen is set up a
+moment after the start: it saw every one of the thousands of events of
+building the window, some 12 ms.
+
+Other ideas were measured and left out. Starting the drawing processes
+before loading the window gained nothing, because they are now ready before
+the first page is asked for, and starting them made the imports slower.
+Computing the boxes of the links without PyMuPDF's objects saved 2 ms, but
+MuPDF works in single precision, and one box in fifty came out a hundredth
+of a point apart. pikepdf could not leave the start either: it reads the
+page labels and the view the document asks to be opened in. What remains
+is mostly fixed: loading Qt, PyMuPDF and pikepdf, the enumerations PySide
+makes the first time each class of Qt is used, and the widgets and the
+nearly two hundred actions of the window.
+
 Testing
 -------
 
-The program has 1,529 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,530 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5403,7 +5441,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the steps of long work and their time, the smaller copy as PDFCraft makes it (black and white without loss, every picture measured without decoding it, the weight of each step), the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the three to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the steps of long work and their time, the version of the Firefox extension and the files changed since it was raised, the smaller copy as PDFCraft makes it (black and white without loss, every picture measured without decoding it, the weight of each step), the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redactions are also applied
 in a process of its own, as the window does it, and imposition runs its
