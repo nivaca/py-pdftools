@@ -438,3 +438,44 @@ def test_what_nothing_needs_is_taken_out(tmp_path):
     assert all(small.xref_get_key(img[0], "Alternates")[0] == "null" for img in small[0].get_images())
     assert small.xref_get_key(small[0].get_contents()[0], "Filter")[1] == "/FlateDecode"
     assert _same_look(path, out)
+
+
+def test_measuring_decodes_no_picture(heavy, monkeypatch):
+    """The resolutions are measured without decoding any picture: get_image_info(xrefs=True) decodes each one to
+    know which it is, and a scanned book spent half a minute there, its bar standing still."""
+    real = pymupdf.Page.get_image_info
+
+    def checked(page, *args, **kwargs):
+        assert not kwargs.get("xrefs") and not kwargs.get("hashes")
+        return real(page, *args, **kwargs)
+
+    monkeypatch.setattr(pymupdf.Page, "get_image_info", checked)
+    doc = pymupdf.open(heavy)
+    assert sorted(round(v) for v in reduce._shown_dpi(doc).values()) == [600, 600]
+
+
+def test_the_bar_weighs_each_step_by_its_time_in_this_document(tmp_path, monkeypatch):
+    """Each step's share of the bar is what it should take with this document: in a scan of one bit, the black
+    and white pictures nearly all of it; in a book of grey pictures, the pictures."""
+    from py_pdftools.core import progress
+
+    def shares(path, level):
+        heard = []
+        monkeypatch.setattr(progress, "EVERY", 0)
+        progress.listen(heard.append)
+        try:
+            reduce.reduce(path, tmp_path / "o.pdf", reduce.options_of(level))
+        finally:
+            progress.listen(None)
+        return {r.name: r.end - r.start for r in heard if r.steps}
+
+    path = tmp_path / "bits.pdf"
+    _one_bit_pdf(path, _bits(4800, 6800, _letters), inches=8)  # (600 dpi)
+    assert shares(path, "medium")["Black and white pictures"] > 0.8
+    path = tmp_path / "grey.pdf"
+    doc = pymupdf.open()
+    for i in range(3):
+        doc.new_page().insert_image(pymupdf.Rect(0, 0, 300, 300), pixmap=noisy(1500, 1500, i))
+    doc.save(path)
+    weights = shares(path, "medium")
+    assert weights["Pictures"] > 0.6 and weights["Pictures"] == max(weights.values())

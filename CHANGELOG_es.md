@@ -20,8 +20,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   texto como contornos, combinar, la copia de lectura, las fuentes
   incrustadas, la copia para pantallas pequeñas) dicen en qué paso van, y su
   barra cuenta el trabajo entero, cada paso con su peso, en lugar de llenarse
-  con el primer paso y quedarse quieta mientras se escribe el archivo. Las
-  imágenes de una copia más pequeña cuentan por sus píxeles. El recuadro
+  con el primer paso y quedarse quieta mientras se escribe el archivo. Una
+  copia más pequeña pesa cada paso por lo que debería tardar con ese
+  documento (por el tamaño de sus imágenes y flujos), y sus imágenes cuentan
+  por sus píxeles; ya no decodifica todas las imágenes solo para medir su
+  resolución, lo que dejaba la barra quieta medio minuto con un libro
+  escaneado. El recuadro
   muestra el tiempo transcurrido y una estimación de lo que le falta al
   paso; un paso que no se puede medir lo dice.
 

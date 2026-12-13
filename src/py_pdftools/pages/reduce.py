@@ -98,23 +98,33 @@ def _shown_dpi(doc: pymupdf.Document) -> dict[int, float]:
     inside forms). A picture shown twice counts at its largest showing, so that none comes out blurred (as
     PDFCraft measures); and each showing by its coarser side, for a picture stretched more one way than the
     other. A picture never found (in a pattern, in an annotation) is not there, and is left as it is. If a
-    page can't be read, nothing is: a picture could be shown larger there."""
+    page can't be read, nothing is: a picture could be shown larger there.
+
+    Each showing is matched to its picture by its size among those the page lists, without decoding any:
+    get_image_info(xrefs=True) decodes every picture to know which it is (half a minute for a scanned book).
+    Two pictures of one size on a page both take the lower resolution of their showings: they may keep more
+    pixels than they need, never fewer."""
     found: dict[int, float] = {}
     for page in doc:
         try:
-            infos = page.get_image_info(xrefs=True)
+            infos = page.get_image_info()
+            listed = page.get_images(full=True)
         except (RuntimeError, ValueError):
             return {}
+        sizes: dict[tuple[int, int], list[int]] = {}
+        for item in listed:
+            sizes.setdefault((item[2], item[3]), []).append(item[0])
         for info in infos:
-            xref = info.get("xref") or 0
-            if xref <= 0:  # (las imágenes en línea, dentro del contenido de la página, no se tocan)
+            xrefs = sizes.get((info["width"], info["height"]))
+            if not xrefs:  # (una imagen en línea, dentro del contenido de la página: no se toca)
                 continue
             a, b, c, d = info["transform"][:4]
             wide, high = math.hypot(a, b) / 72, math.hypot(c, d) / 72  # (shown, in inches)
             if wide <= 0 or high <= 0:
                 continue
             dpi = min(info["width"] / wide, info["height"] / high)
-            found[xref] = min(found.get(xref, dpi), dpi)
+            for xref in xrefs:
+                found[xref] = min(found.get(xref, dpi), dpi)
     return found
 
 
@@ -309,6 +319,9 @@ def _rewrite_pictures(doc: pymupdf.Document, options: Options, shown: dict[int, 
             continue
         if {"/JPXDecode", "/JBIG2Decode"} & set(_filters(doc, xref)):
             continue
+        jpeg = "/DCTDecode" in _filters(doc, xref)
+        if not options.dpi and not options.gray and jpeg:
+            continue  # (un JPEG nunca es solo blanco y negro: sus bordes dejan grises; no se decodifica en balde)
         try:
             before = len(doc.xref_stream_raw(xref))
         except (RuntimeError, ValueError):
@@ -318,7 +331,7 @@ def _rewrite_pictures(doc: pymupdf.Document, options: Options, shown: dict[int, 
             continue
         image = _image_of(pix)
         # Solo blanco y negro (un escaneo de texto ya limpio, un dibujo de líneas): un bit, sin pérdida
-        if _only_black_and_white(image):
+        if not jpeg and _only_black_and_white(image):
             made += _store_one_bit(doc, xref, _one_bit(image), before, _kept_keys(doc, xref), packed=True)
             continue
         if not options.dpi and not options.gray:
@@ -735,6 +748,77 @@ def _recompress_contents(doc: pymupdf.Document) -> None:
                 doc.xref_set_key(xref, "DecodeParms", "null")
 
 
+# Cuánto tarda cada cosa, medido en un libro escaneado, unas fotografías sin comprimir y el manual (en segundos):
+# el peso de cada paso de la barra es lo que se calcula que tardará en este documento
+PICTURE_SAMPLE = 3.5e-9  # (a sample, one of the three of an RGB pixel: decoded, drawn smaller, made a JPEG)
+LOOKED_SAMPLE = 1.2e-9  # (a sample only decoded, to see whether the picture is black and white)
+BITS_PIXEL = 3.5e-9  # (one bit decoded and coded as G4)
+BITONAL_PIXEL = 1.65e-8  # (a text scan made grey, tested, made black and white)
+RAW_BYTE = 3e-9  # (written with Flate when the file is saved)
+FILE_BYTE = 1.5e-9  # (the rest of the file, copied as it is)
+STREAM_BYTE = 2e-8  # (a content stream or a font, decoded and compressed again)
+LEAST = 0.002  # seconds: the least a step is given, so that each shows
+
+
+def _samples(doc: pymupdf.Document, xref: int) -> int:
+    """How many samples a pixel of the picture XREF has (by its colour space: 1, 3 or 4; 3 if unknown)."""
+    space = _key(doc, xref, "ColorSpace")[1]
+    if space in ("/DeviceGray", "/CalGray", "/G"):
+        return 1
+    if space in ("/DeviceCMYK", "/CMYK"):
+        return 4
+    return 3
+
+
+def _estimates(doc: pymupdf.Document, options: Options, shown: dict[int, float], size: int) -> dict[str, float]:
+    """The seconds each step of reduce() should take with DOC (of SIZE bytes): from the sizes of its pictures and
+    streams, read in their dictionaries, never decoded. Writing goes by what will be written: the pictures made
+    JPEGs leave the file nearly empty of their bytes."""
+    pictures = bits = raw = streams = fonts = 0.0
+    written = float(size)
+    changes = bool(options.dpi or options.gray or options.bitonal)
+    for xref in range(1, doc.xref_length()):
+        try:
+            if not doc.xref_is_stream(xref):
+                continue
+        except (RuntimeError, ValueError):
+            continue
+        filters = _filters(doc, xref)
+        length = _key(doc, xref, "Length")[1]
+        length = int(length) if length.isdigit() else 0
+        if not filters:
+            raw += length
+        if _key(doc, xref, "Subtype")[1] == "/Image":
+            pixels = _pixels(doc, [xref])[xref]
+            one_bit = _key(doc, xref, "BitsPerComponent")[1] == "1" or _key(doc, xref, "ImageMask")[1] == "true"
+            if one_bit:
+                if not MONO_SKIPPED & set(filters) and filters != ["/CCITTFaxDecode"]:
+                    bits += pixels
+            elif xref in shown and options.bitonal:
+                if shown[xref] < BITONAL_DPI or _key(doc, xref, "SMask")[0] == "xref":
+                    continue  # (se dejan sin decodificar: ver _make_bitonal)
+                # (gris, y la prueba de si es una fotografía: lo mismo por píxel en color o en gris; una fotografía
+                # se queda, y no se sabe cuáles lo son: todas cuentan como escritas enteras)
+                pictures += pixels * BITONAL_PIXEL
+            elif xref in shown and changes:
+                pictures += pixels * _samples(doc, xref) * PICTURE_SAMPLE
+                # (pasará a JPEG, o a un bit: sus bytes casi no se escriben)
+                written -= length
+                if not filters:
+                    raw -= length
+            elif xref in shown and "/DCTDecode" not in filters:
+                pictures += pixels * _samples(doc, xref) * LOOKED_SAMPLE
+        elif _key(doc, xref, "Length1")[0] != "null" or _key(doc, xref, "Subtype")[1] in ("/Type1C", "/CIDFontType0C",
+                                                                                            "/OpenType"):
+            fonts += length
+        else:
+            streams += length
+    return {"clean": LEAST + streams * STREAM_BYTE / 4, "pictures": LEAST + pictures,
+            "bits": LEAST + bits * BITS_PIXEL, "fonts": LEAST + fonts * STREAM_BYTE,
+            "contents": LEAST + streams * STREAM_BYTE,
+            "write": LEAST + max(0.0, raw) * RAW_BYTE + max(0.0, written) * FILE_BYTE}
+
+
 def reduce(source: Path, target: Path, options: Options, password: str = "") -> tuple[int, int]:
     """SOURCE made smaller with OPTIONS, saved as TARGET (which may be SOURCE). Returns (bytes before,
     after). Its protection, if it has one, is kept."""
@@ -743,20 +827,22 @@ def reduce(source: Path, target: Path, options: Options, password: str = "") -> 
     fd, tmp = tempfile.mkstemp(suffix=".pdf", dir=target.parent)
     os.close(fd)
     try:
-        # Los pasos, con su peso (cuánto tarda cada uno, más o menos, en un libro escaneado): la barra cuenta el
-        # trabajo entero, y la ventana dice en cuál va
-        steps.plan((tr("Cleaning up"), 1), (tr("Pictures"), 6), (tr("Black and white pictures"), 2),
-                   *([(tr("Fonts"), 1)] if options.fonts else []), (tr("Page contents"), 1),
-                   (tr("Writing the file"), 2))
+        # Se mide la resolución con que la imagen se ve en la página (la más baja, si se ve varias veces): solo se
+        # reducen las que pasan de 1,5 veces la resolución pedida (por debajo, el ahorro no compensa la pérdida).
+        shown = _shown_dpi(doc)
+        # Los pasos, cada uno con lo que se calcula que tardará en este documento: la barra cuenta el trabajo entero,
+        # y la ventana dice en cuál va
+        guess = _estimates(doc, options, shown, before)
+        steps.plan((tr("Cleaning up"), guess["clean"]), (tr("Pictures"), guess["pictures"]),
+                   (tr("Black and white pictures"), guess["bits"]),
+                   *([(tr("Fonts"), guess["fonts"])] if options.fonts else []), (tr("Page contents"), guess["contents"]),
+                   (tr("Writing the file"), guess["write"]))
         # Primero lo que nadie usa (miniaturas, imágenes que ninguna página dibuja): así no se trabaja en ello
         steps.step(measured=False)
         _thumbnails_and_alternates(doc)
         _unused_names(doc)
         _plain_streams(doc)
         steps.step()
-        # Se mide la resolución con que la imagen se ve en la página (la más baja, si se ve varias veces): solo se
-        # reducen las que pasan de 1,5 veces la resolución pedida (por debajo, el ahorro no compensa la pérdida).
-        shown = _shown_dpi(doc)
         if options.bitonal:  # (los escaneos de texto, en blanco y negro; las demás imágenes, como estaban)
             _make_bitonal(doc, options, shown)
         else:

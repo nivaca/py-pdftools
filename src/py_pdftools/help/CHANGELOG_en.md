@@ -19,7 +19,11 @@ Debian package, the RPM, the wheel and the source, are on
   the reading copy, fonts embedded, the copy for small screens) names the
   step it is in, and its bar counts the whole work, each step by its weight,
   instead of filling up with the first step and then standing still while
-  the file is written. A smaller copy's pictures count by their pixels. The
+  the file is written. A smaller copy weighs each step by how long it should
+  take with that document (from the sizes of its pictures and streams), and
+  its pictures count by their pixels; it no longer decodes every picture
+  only to measure its resolution, which kept the bar still for half a minute
+  with a scanned book. The
   box shows the time taken and an estimate of the time the step still
   needs; a step that can't be measured says so.
 
