@@ -9,6 +9,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - La extensión de Firefox tiene una versión propia, que sube solo cuando
   cambia su código, y viene solo con las versiones publicadas en que
   cambió; las notas de las demás dicen cuál tiene la última.
+- Un documento se abre antes: primero se piden sus páginas a la vista, y
+  después se llenan los marcadores y las miniaturas (los marcadores antes,
+  si algo los necesita); un documento cuyas únicas anotaciones son enlaces
+  se dibuja desde su archivo, sin una copia a la que se le quitan.
 
 ## 1.56.0 — 2026-12-13
 

@@ -2582,8 +2582,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self._disk_tried: set[int] = set()  # (pages whose thumbnail was looked for on disk: see _draw_thumbnails)
         self.redact_texts = {}
         self._by_page = [[] for _ in range(self.count)]
-        # Bare only if there are annotations to take out: else the renderers can use the file as it is.
-        self.canvas.source = self._source(path, password, bool(found))
+        # Bare only if there are annotations to take out: else the renderers can use the file as it is. (Links and
+        # the other kinds only listed stay in the file: a book with links only needs no bare copy.)
+        self.canvas.source = self._source(path, password, any(a.kind != annots.OTHER for a in found))
         # (las capas cambiadas en el panel Capas, si el documento sigue teniendo las mismas)
         self.layers_on_load(carry)
         if self.layer_overrides and self.canvas.source is not None:
@@ -2600,7 +2601,8 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         if carry:
             self._keep_view()
         self._fill_pages()
-        self.outline_refresh()
+        # El índice espera a que se pidan las páginas a la vista: llenarlo tarda (unos 20 ms con 300 marcadores)
+        self.outline_later()
         self.results_clear()
         self.find_bar.document_changed()
         self.attachments_refresh()
@@ -5645,7 +5647,11 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             return
         remote = renderer()
         remote = remote if self.canvas.source is not None and remote.available() else None
-        # Primero las páginas: mientras se dibujan las que se ven, las miniaturas esperan.
+        # Primero las páginas: mientras se piden y se dibujan las que se ven, las miniaturas esperan.
+        if self.canvas.render_timer.isActive():
+            self.thumb_timer.stop()
+            self.canvas.after_asking(self.thumb_timer.start)
+            return
         if (remote is not None and remote.busy("view")) or self.canvas._here:
             self.thumb_timer.start(50)
             return

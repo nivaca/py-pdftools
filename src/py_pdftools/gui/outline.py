@@ -44,7 +44,7 @@ class OutlineMixin:
         self.outline_filter.setPlaceholderText(tr("Find a bookmark…"))
         self.outline_filter.setClearButtonEnabled(True)
         self.outline_filter.textChanged.connect(self._filter_outline)
-        self.outline_tree = tree = QTreeWidget()
+        self._outline_widget = tree = QTreeWidget()
         tree.setAccessibleName(tr("Bookmarks"))
         tree.setColumnCount(2)
         tree.setHeaderLabels([tr("Bookmark"), tr("Page")])
@@ -111,9 +111,29 @@ class OutlineMixin:
         self.a_prev_bookmark.setToolTip(tr("The place of the last bookmark before the place shown"))
         self.a_prev_bookmark.triggered.connect(lambda: self.go_bookmark(-1))
 
+    @property
+    def outline_tree(self) -> QTreeWidget:
+        """The tree of bookmarks, filled first if its filling waits (see outline_later): whoever reads it finds
+        it as the document has it."""
+        if self.__dict__.get("_outline_pending"):
+            self.outline_refresh()
+        return self._outline_widget
+
+    def outline_later(self):
+        """Fill the tree once the pages in view of a document just opened are asked for (see
+        PageCanvas.after_asking): filling it takes some 20 ms with 300 bookmarks, which the first page needn't
+        wait. Read before that, it is filled then (see outline_tree)."""
+        self._outline_pending = True
+        self.canvas.after_asking(self._outline_due)
+
+    def _outline_due(self):
+        if self.__dict__.get("_outline_pending"):
+            self.outline_refresh()
+
     def outline_refresh(self):
         """The tree, as the document's outline is now."""
-        tree = self.outline_tree
+        self._outline_pending = False  # (antes de leer el árbol: ya no espera)
+        tree = self._outline_widget
         tree.blockSignals(True)
         try:
             self._outline_fill()
@@ -289,6 +309,8 @@ class OutlineMixin:
 
     def _outline_mark(self, page: int):
         """Mark the bookmark of PAGE (the last one at or before it, the deepest shown), without moving to it."""
+        if self.__dict__.get("_outline_pending"):
+            return  # (el árbol aún espera: al llenarse marca la página de entonces)
         best = None
 
         def walk(item: QTreeWidgetItem):

@@ -885,6 +885,8 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # del último, no en cada uno.
         self.render_timer = QTimer(self, singleShot=True, interval=RENDER_MS)
         self.render_timer.timeout.connect(self._render_visible)
+        # Lo que espera a que se pidan las páginas a la vista (ver after_asking): el índice, las miniaturas
+        self._after_asking: list = []
         # Interval 0: one page rendered here per turn of the event loop, so the window stays responsive.
         self.local_timer = QTimer(self, singleShot=True, interval=0)
         self.local_timer.timeout.connect(self._render_next_here)
@@ -1548,8 +1550,27 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
                  if item.sceneBoundingRect().intersects(view)]
         return sorted(found, key=lambda n: abs(n - self.page))
 
+    def after_asking(self, work) -> None:
+        """WORK() once the pages in view have been asked for (at once if they have been): what can wait for
+        them (the outline, the thumbnails) doesn't keep the first page of a document waiting. The other
+        processes draw it meanwhile."""
+        if self.render_timer.isActive() and self.doc is not None:
+            if work not in self._after_asking:
+                self._after_asking.append(work)
+        else:
+            work()
+
     def _render_visible(self):
-        """Render the pages in view at the zoom of now: from the cache, in the other process, or here."""
+        """Render the pages in view at the zoom of now: from the cache, in the other process, or here; then what
+        waited for that (see after_asking), each at a turn of the event loop of its own."""
+        try:
+            self._ask_visible()
+        finally:
+            waiting, self._after_asking = self._after_asking, []
+            for work in waiting:
+                QTimer.singleShot(0, work)
+
+    def _ask_visible(self):
         self.render_timer.setInterval(RENDER_MS)
         if self.doc is None:
             return

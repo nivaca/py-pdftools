@@ -9,6 +9,10 @@ Debian package, the RPM, the wheel and the source, are on
 - The Firefox extension keeps a version of its own, raised only when its
   code changes, and comes only with the releases where it changed; the
   notes of the others say which release has the latest.
+- A document opens sooner: its pages in view are asked for first, and the
+  bookmarks and thumbnails are filled after that (the bookmarks before, if
+  something needs them); a document whose only annotations are links is
+  drawn from its file, without a copy taken out of its annotations.
 
 ## 1.56.0 — 2026-12-13
 
