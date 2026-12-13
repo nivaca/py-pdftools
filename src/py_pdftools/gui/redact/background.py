@@ -19,7 +19,7 @@ import threading
 import time
 
 from PySide6.QtCore import QEventLoop, Qt, QTimer
-from PySide6.QtWidgets import QProgressDialog
+from PySide6.QtWidgets import QApplication, QProgressDialog
 
 from ...core import interface, progress
 from ...redact import worker
@@ -212,50 +212,52 @@ GUESS_EVERY = 1.0  # seconds: the time left guessed again at most this often (el
 BAR = 1000  # (the bar's steps: the share of the whole work, in thousandths)
 
 
-def _wait(parent, text: str, done, receive, stop, news=lambda: None):
-    """Let the window draw itself until DONE(), with a dialog after SHOW_AFTER;
-    then RECEIVE(). Until the dialog shows, clicks and keys wait (they would
-    change the boxes being saved); then the dialog keeps them from the window."""
-    loop = QEventLoop()
-    dialog = QProgressDialog(text, tr("Cancel"), 0, 0, parent)
-    dialog.setWindowTitle("py-pdftools")
-    dialog.setWindowModality(Qt.WindowModality.WindowModal)
-    dialog.setAutoReset(False)
-    dialog.setAutoClose(False)
-    # (un ancho fijo en letras, no en píxeles: el texto cambia de líneas sin que el diálogo salte de tamaño)
-    dialog.setMinimumWidth(dialog.fontMetrics().horizontalAdvance("M") * 34)
-    if stop is None:
-        dialog.setCancelButton(None)
-    dialog.hide()
-    cancelled = []
+class Shown:
+    """The dialog that tells how far a long work is (see described): the text, a bar out of BAR (going to and
+    fro while a step can't be measured) and the time, with what is left. _wait shows it for work in the
+    background; work done in the window (OCR in its own processes, a download) uses it as a context, which
+    listens to core/progress.py meanwhile, and gives going() to the work as its callback."""
 
-    def cancel():
-        cancelled.append(True)
-        stop()
+    def __init__(self, parent, text: str, cancel: str | None = None, can_stop: bool = True,
+                 after: int = SHOW_AFTER):
+        dialog = QProgressDialog(text, cancel or tr("Cancel"), 0, 0, parent)
+        dialog.setWindowTitle("py-pdftools")
+        dialog.setWindowModality(Qt.WindowModality.WindowModal)
+        dialog.setAutoReset(False)
+        dialog.setAutoClose(False)
+        # (un ancho fijo en letras, no en píxeles: el texto cambia de líneas sin que el diálogo salte de tamaño)
+        dialog.setMinimumWidth(dialog.fontMetrics().horizontalAdvance("M") * 34)
+        if not can_stop:
+            dialog.setCancelButton(None)
+        dialog.hide()
+        self.dialog, self.text = dialog, text
+        self.cancelled = False
+        self.on_cancel = None  # (what stops the work, for _wait: the process killed)
+        dialog.canceled.connect(self._cancel)
+        # Quick work shows no dialog: it shows after AFTER milliseconds
+        self.shower = QTimer()
+        self.shower.setSingleShot(True)
+        self.shower.timeout.connect(dialog.show)
+        self.shower.start(after)
+        self.began = time.monotonic()
+        self.last = None  # (el último aviso: el texto lo repite mientras no llega otro, con el tiempo al día)
+        self.step_began, self.step_seen = self.began, 0
+        self.shown = ""
+        self.left, self.guessed, self.guessed_step = None, 0.0, 0  # (lo que queda del paso, y cuándo y en cuál)
 
-    dialog.canceled.connect(cancel)
-    timer = QTimer()  # (it wakes the loop below, to look at the work again)
-    timer.start(POLL)
-    shower = QTimer()
-    shower.setSingleShot(True)
-    shower.timeout.connect(dialog.show)
-    shower.start(SHOW_AFTER)
-    # WaitForMoreEvents sleeps until something happens; the POLL timer makes that at most 20 ms.
-    began = time.monotonic()
-    last = None  # (el último aviso: el texto lo repite mientras no llega otro, con el tiempo al día)
-    step_began, step_seen = began, 0
-    shown = ""
-    left, guessed, guessed_step = None, 0.0, 0  # (lo que queda del paso, y cuándo y en qué paso se estimó)
-    while not cancelled and not done():
-        flags = QEventLoop.ProcessEventsFlag.AllEvents if dialog.isVisible() \
-            else QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents
-        loop.processEvents(flags | QEventLoop.ProcessEventsFlag.WaitForMoreEvents)
-        heard = news()
+    def _cancel(self) -> None:
+        self.cancelled = True
+        if self.on_cancel is not None:
+            self.on_cancel()
+
+    def update(self, heard=None) -> None:
+        """The dialog brought up to date: with HEARD, a new progress.Report, if there is one; the time anyway."""
         now = time.monotonic()
+        dialog = self.dialog
         if heard is not None:
-            last = heard
-            if heard.step != step_seen:  # (otro paso: su tiempo cuenta desde aquí)
-                step_began, step_seen = now, heard.step
+            self.last = heard
+            if heard.step != self.step_seen:  # (otro paso: su tiempo cuenta desde aquí)
+                self.step_began, self.step_seen = now, heard.step
             # Con avisos, la barra deja de ir y venir: cuenta el trabajo entero (con pasos, cada uno con su peso)
             whole = heard.whole()
             if whole < 0:
@@ -263,23 +265,73 @@ def _wait(parent, text: str, done, receive, stop, news=lambda: None):
             else:
                 dialog.setMaximum(BAR)
                 dialog.setValue(round(BAR * whole))
+        last = self.last
         # La estimación, una vez por segundo (y en cuanto cambia de paso); el texto, también sin avisos nuevos:
         # el tiempo sigue
-        if now - guessed >= GUESS_EVERY or (last is not None and last.step != guessed_step):
-            left = guess_left(last, now - step_began)
-            guessed, guessed_step = now, (last.step if last is not None else 0)
-        label = described(text, last, now - began, left)
-        if label != shown:
+        if now - self.guessed >= GUESS_EVERY or (last is not None and last.step != self.guessed_step):
+            self.left = guess_left(last, now - self.step_began)
+            self.guessed, self.guessed_step = now, (last.step if last is not None else 0)
+        label = described(self.text, last, now - self.began, self.left)
+        if label != self.shown:
             dialog.setLabelText(label)
-            shown = label
+            self.shown = label
+
+    def events(self) -> None:
+        """Let the window draw itself and take the click on Stop. Until the dialog shows, clicks and keys
+        wait (they would change what the work uses); then the dialog keeps them from the window."""
+        flags = QEventLoop.ProcessEventsFlag.AllEvents if self.dialog.isVisible() \
+            else QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents
+        QApplication.processEvents(flags)
+
+    def tell(self, news) -> None:
+        """(In the window: core/progress.py's listener) NEWS, a progress.Report, shown at once."""
+        self.update(news)
+        self.events()
+
+    def going(self, done: int | None = None, total: int | None = None, what: str = "") -> bool:
+        """The callback of work done in the window: DONE of TOTAL, if given, reported (core/progress.py, in
+        the step of the plan the work is in, if any); whether to go on (not if Stop was clicked)."""
+        if done is not None and total is not None:
+            progress.report(done, total, what)
+        self.tell(None)
+        return not self.cancelled
+
+    def __enter__(self) -> Shown:
+        progress.listen(self.tell)
+        return self
+
+    def __exit__(self, *exc) -> None:
+        progress.listen(None)
+        self.close()
+
+    def close(self) -> None:
+        self.shower.stop()
+        # Se desconecta antes de cerrar: cerrar el diálogo también emite canceled.
+        self.dialog.canceled.disconnect(self._cancel)
+        self.dialog.close()
+        self.dialog.deleteLater()
+
+
+def _wait(parent, text: str, done, receive, stop, news=lambda: None):
+    """Let the window draw itself until DONE(), with a dialog after SHOW_AFTER (see Shown); then RECEIVE().
+    STOP, if given, stops the work when Cancel is clicked."""
+    loop = QEventLoop()
+    shown = Shown(parent, text, can_stop=stop is not None)
+    shown.on_cancel = stop
+    dialog = shown.dialog
+    timer = QTimer()  # (it wakes the loop below, to look at the work again)
+    timer.start(POLL)
+    # WaitForMoreEvents sleeps until something happens; the POLL timer makes that at most 20 ms.
+    while not shown.cancelled and not done():
+        flags = QEventLoop.ProcessEventsFlag.AllEvents if dialog.isVisible() \
+            else QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents
+        loop.processEvents(flags | QEventLoop.ProcessEventsFlag.WaitForMoreEvents)
+        shown.update(news())
     # (los avisos que llegaron con el final: el trabajo pudo terminar entre dos miradas)
     news()
     timer.stop()
-    shower.stop()
-    # Se desconecta antes de cerrar: cerrar el diálogo también emite canceled.
-    dialog.canceled.disconnect(cancel)
-    dialog.close()
-    dialog.deleteLater()
+    cancelled = shown.cancelled
+    shown.close()
     if cancelled:
         return False, Cancelled()
     return receive()

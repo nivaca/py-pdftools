@@ -2908,10 +2908,6 @@
     <tr>Leyendo las páginas escaneadas…</tr>
   </text>
   <text>
-    <en>Reading page {done} of {of}…</en>
-    <tr>Leyendo la página {done} de {of}…</tr>
-  </text>
-  <text>
     <en>{count} page read</en>
     <tr>{count} página leída</tr>
   </text>
@@ -9711,10 +9707,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>No se escribió nada</tr>
   </text>
   <text>
-    <en>Reading the scanned pages: {done} of {of}…</en>
-    <tr>Leyendo las páginas escaneadas: {done} de {of}…</tr>
-  </text>
-  <text>
     <en>Recognise text (OCR)</en>
     <tr>Reconocer el texto (OCR)</tr>
   </text>
@@ -9793,10 +9785,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Tick the languages to download, to download several at once.</en>
     <tr>Marque los idiomas que quiera descargar, para descargar varios a la vez.</tr>
-  </text>
-  <text>
-    <en>Downloading {name} ({number} of {count})…</en>
-    <tr>Descargando {name} ({number} de {count})…</tr>
   </text>
   <text>
     <en>Downloading {name}…</en>
@@ -19781,5 +19769,9 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>Removing hidden information</en>
     <tr>Eliminación de la información oculta</tr>
+  </text>
+  <text>
+    <en>Writing the text read</en>
+    <tr>Escritura del texto leído</tr>
   </text>
 </interface>

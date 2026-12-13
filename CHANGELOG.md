@@ -6,6 +6,13 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Reading scanned pages with OCR, a searchable copy, measuring scanned pages
+  before cleaning them and downloading OCR languages show the same box as
+  the other long work: the steps (a searchable copy has three: reading,
+  writing the text read, writing the file, each weighed by what it should
+  take), the count, the time and the time left. A download counts its
+  kilobytes, and with several languages each is a step.
+
 - Applying redactions, and checking them, count the pages, and the file
   being written is a step of its own; removing hidden information names its
   two steps; changing the colours and looking for text only covered count

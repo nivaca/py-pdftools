@@ -12,8 +12,8 @@ import datetime
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QMessageBox, QProgressDialog, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout,
+    QAbstractItemView, QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout,
 )
 
 from ..core import ocr
@@ -170,34 +170,37 @@ class LanguagesDialog(QDialog):
         names = self.to_download()
         if not names:
             return False
-        progress = QProgressDialog(tr("Downloading…"), tr("Stop"), 0, 0, self)
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setMinimumDuration(300)
+        from ..core import progress as steps
+        from .redact.background import Shown
 
-        def step(done: int, total: int) -> bool:
-            progress.setMaximum(total)
-            progress.setValue(min(done, total) if total else 0)
-            QApplication.processEvents()
-            return not progress.wasCanceled()
-
+        labels = [tr(ocr.NAMES[name]) if name in ocr.NAMES else name for name in names]
         failed, done = [], []
         try:
-            for number, name in enumerate(names, 1):
-                if progress.wasCanceled():
-                    break
-                label = tr(ocr.NAMES[name]) if name in ocr.NAMES else name
-                progress.setLabelText(tr("Downloading {name} ({number} of {count})…", name=label, number=number,
-                                         count=len(names)) if len(names) > 1 else tr("Downloading {name}…", name=name))
-                try:
-                    ocr.download([name], step)
-                except ocr.OcrError as e:
-                    if progress.wasCanceled():  # (Stop: the rest stay in the list)
+            # El diálogo de los trabajos largos: con varias lenguas, cada una es un paso (“Paso 2 de 3: Latín”); de
+            # cada una, los KB bajados, el tiempo y lo que queda
+            with Shown(self, tr("Downloading…") if len(names) > 1 else tr("Downloading {name}…", name=labels[0]),
+                       tr("Stop"), after=300) as shown:
+                if len(names) > 1:
+                    steps.plan(*[(label, 1) for label in labels])
+
+                def step(got: int, total: int) -> bool:
+                    # (en KB: “120 de 800 KB”; sin el total, la barra va y viene)
+                    kb, of = got // 1024, total // 1024
+                    return shown.going(kb, of, tr("{done} of {total} KB", done=kb, total=of) if of else "")
+
+                for name in names:
+                    if shown.cancelled:
                         break
-                    failed.append(str(e))
-                else:
-                    done.append(name)
+                    steps.step()
+                    try:
+                        ocr.download([name], step)
+                    except ocr.OcrError as e:
+                        if shown.cancelled:  # (Stop: the rest stay in the list)
+                            break
+                        failed.append(str(e))
+                    else:
+                        done.append(name)
         finally:
-            progress.close()
             self.tick(done, False)  # (out of the list, before the table is made again)
             self.ticked = [n for n in self.ticked if n not in done]
             self.fill()

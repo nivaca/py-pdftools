@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QApplication, QDialog, QDockWidget, QLabel, QMenu, QProgressDialog, QPushButton, QVBoxLayout, QWidget,
+    QDialog, QDockWidget, QLabel, QMenu, QPushButton, QVBoxLayout, QWidget,
 )
 
 from ..core import ocr
@@ -214,25 +214,17 @@ class OcrMixin:
         if not pages:
             self.status(tr("No page of those chosen is a scan without text"), error=True)
             return None
-        progress = QProgressDialog(tr("Reading the scanned pages…"), tr("Stop"), 0, len(pages), self)
-        # Window-modal: the document cannot be changed while its pages are being read.
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setMinimumDuration(500)
+        from .redact.background import Shown
 
-        def step(done: int, of: int) -> bool:
-            progress.setValue(done)
-            progress.setLabelText(tr("Reading the scanned pages: {done} of {of}…", done=done, of=of))
-            QApplication.processEvents()
-            return not progress.wasCanceled()
-
-        try:
-            return ocr.run(self.file, self.password, pages, language, rotate=rotate, doubtful=doubtful,
-                           progress=step)
-        except ocr.OcrError as e:
-            self.status(str(e), error=True)
-            return None
-        finally:
-            progress.close()
+        # Window-modal: the document cannot be changed while its pages are being read. El diálogo es el de los
+        # trabajos largos: cuántas van, el tiempo y lo que queda
+        with Shown(self, tr("Reading the scanned pages…"), tr("Stop")) as shown:
+            try:
+                return ocr.run(self.file, self.password, pages, language, rotate=rotate, doubtful=doubtful,
+                               progress=shown.going)
+            except ocr.OcrError as e:
+                self.status(str(e), error=True)
+                return None
 
     def write_recognised(self, results: list[ocr.PageResult],
                          corrections: dict[int, dict[int, str]] | None = None, force: bool = False) -> bool:

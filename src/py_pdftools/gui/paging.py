@@ -932,9 +932,6 @@ class PagesMixin:
     def clean_scans_dialog(self, given=None) -> bool:
         """Pages > Clean scanned pages: see pages/scans.py. The turning, cropping and splitting are one step of the
         history; making the background even, another."""
-        from PySide6.QtCore import Qt
-        from PySide6.QtWidgets import QApplication, QProgressDialog
-
         from ..pages import scans
 
         if self.path is None or self.doc is None:
@@ -946,20 +943,12 @@ class PagesMixin:
             return False
         options, only = answer
         pages = chosen if only and chosen else list(range(self.count))
-        progress = QProgressDialog(tr("Measuring the pages…"), tr("Stop"), 0, len(pages), self)
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setMinimumDuration(500)
+        from .redact.background import Shown
 
-        def step(done, of):
-            progress.setValue(done)
-            QApplication.processEvents()
-            return not progress.wasCanceled()
-
-        try:
-            found = scans.plans(self.work or self.path, self.password, pages, options, step) \
+        # (el diálogo de los trabajos largos: cuántas páginas van, el tiempo y lo que queda)
+        with Shown(self, tr("Measuring the pages…"), tr("Stop")) as shown:
+            found = scans.plans(self.work or self.path, self.password, pages, options, shown.going) \
                 if options.straighten or options.crop or options.split else []
-        finally:
-            progress.close()
         if found is None:
             self.status(tr("Nothing was changed"))
             return False

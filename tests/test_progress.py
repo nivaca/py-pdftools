@@ -3,6 +3,7 @@ quita Cancelar: lo escrito a medias, nunca un original."""
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 
@@ -125,3 +126,31 @@ def test_cancel_removes_what_the_work_left_and_never_an_original(tmp_path, monke
     with pytest.raises(background.Cancelled):
         background.run(None, "Writing…", over, original, cancel=True, thread=True, made=original)
     assert original.read_bytes() == b"the original" and not (tmp_path / "tmpw3x4.pdf").exists()
+
+
+def test_work_in_the_window_shows_the_same_dialog_and_stops_when_asked(monkeypatch):
+    """Shown, for work done in the window (OCR, a download): it listens to core/progress.py while it is open,
+    says the steps, the count and the time like the work in the background, and going() says whether to go on."""
+    monkeypatch.setattr(progress, "EVERY", 0)
+    with background.Shown(None, "Reading the scanned pages…", "Stop", after=0) as shown:
+        progress.plan(("Reading the pages", 3), ("Writing the file", 1))
+        progress.step()
+        assert shown.going(1, 4) and shown.going(2, 4)
+        assert shown.dialog.labelText() == "Reading the scanned pages…\nStep 1 of 2: Reading the pages\n2 of 4"
+        assert shown.dialog.maximum() == background.BAR
+        assert shown.dialog.value() == round(background.BAR * 0.75 * 2 / 4)
+        # (the time, once it has taken a while, with what is left of the step)
+        shown.began -= 10
+        shown.step_began -= 10
+        shown.guessed = 0
+        shown.going()
+        # (half the step in 10 s: about 10 s more, rounded up to five)
+        assert re.search(r"\n0:10 so far · about 1[05] s left in this step$", shown.dialog.labelText())
+        # A step that can't be measured: the bar goes to and fro
+        progress.step(measured=False)
+        assert shown.dialog.maximum() == 0 and "Step 2 of 2: Writing the file" in shown.dialog.labelText()
+        # Stop: the work is told not to go on
+        shown.dialog.canceled.emit()  # (as the button does)
+        assert shown.cancelled and not shown.going(3, 4)
+    # (closed, nobody listens any more)
+    assert progress._reporter is None

@@ -13,6 +13,7 @@ from test_annots import one_of_each
 
 from py_pdftools.annotate import annots, exchange, recovery, settings
 from py_pdftools.annotate.annots import Annotation
+from py_pdftools.core import progress
 
 
 def test_json_round_trip(sample, tmp_path):
@@ -216,10 +217,17 @@ def test_ocr(tmp_path, rotation):
     doc = annots.open_pdf(source)
     assert ocr.scanned(doc[0]) and annots.words(doc[0]) == []
     note = Annotation("rect", 0, (60, 600 if not rotation else 400, 120, 640 if not rotation else 440), "#ff0000")
-    seen = []
-    pages, words = ocr.save_searchable(source, [note], tmp_path / "out.pdf", "", "eng",
-                                       lambda done, of: seen.append((done, of)) or True)
+    seen, heard = [], []
+    # (its steps, as the window shows them: reading, writing the text read, writing the file)
+    progress.listen(heard.append)
+    try:
+        pages, words = ocr.save_searchable(source, [note], tmp_path / "out.pdf", "", "eng",
+                                           lambda done, of: seen.append((done, of)) or True)
+    finally:
+        progress.listen(None)
     assert pages == 1 and words >= 8 and seen[0] == (0, 1) and seen[-1] == (1, 1)
+    assert list(dict.fromkeys(r.name for r in heard)) == ["Reading the pages", "Writing the text read",
+                                                          "Writing the file"]
     out = annots.open_pdf(tmp_path / "out.pdf")
     assert not ocr.scanned(out[0])
     found = annots.page_text(out[0])

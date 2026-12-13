@@ -550,6 +550,12 @@ def read_page(path: str, password: str, number: int, language: str, tessdata: st
         doc.close()
 
 
+def processes(count: int) -> int:
+    """How many pages run() reads at once, of COUNT: as Settings > OCR says, or half the processors (tesseract
+    uses two threads of its own)."""
+    return max(1, min(count, setting("ocr_workers", 0) or (os.cpu_count() or 2) // 2))
+
+
 def run(path: Path, password: str, pages: list[int], language: str, *, rotate: bool = False,
         doubtful: float = DOUBTFUL, workers: int | None = None, dpi: int | None = None, psm: int | None = None,
         progress: Callable[[int, int], bool] | None = None) -> list[PageResult]:
@@ -574,7 +580,7 @@ def run(path: Path, password: str, pages: list[int], language: str, *, rotate: b
                           "(it can be downloaded with the settings, or py-pdftools ocr --download osd)"))
     if not pages:
         return []
-    workers = workers or max(1, min(len(pages), (os.cpu_count() or 2) // 2))
+    workers = workers or processes(len(pages))
     results: dict[int, PageResult] = {}
     with tempfile.TemporaryDirectory(prefix="py-pdftools-tessdata-") as folder:
         tessdata = str(tessdata_for(names, Path(folder), osd=rotate))

@@ -6,6 +6,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Leer páginas escaneadas con OCR, una copia con búsqueda, medir las páginas
+  escaneadas antes de limpiarlas y descargar lenguas de OCR muestran el
+  mismo recuadro que los demás trabajos largos: los pasos (una copia con
+  búsqueda tiene tres: leer, escribir el texto leído, escribir el archivo,
+  cada uno con lo que debería tardar), la cuenta, el tiempo y lo que queda.
+  Una descarga cuenta sus kilobytes, y con varias lenguas cada una es un
+  paso.
+
 - Aplicar las censuras, y comprobarlas, cuenta las páginas, y escribir el
   archivo es un paso propio; quitar la información oculta nombra sus dos
   pasos; cambiar los colores y buscar texto solo cubierto cuentan las

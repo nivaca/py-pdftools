@@ -1037,36 +1037,23 @@ class FilesMixin:
         return self.save_searchable(target)
 
     def save_searchable(self, target: Path) -> bool:
-        from PySide6.QtWidgets import QProgressDialog
-
         from ..annotate import ocr
+        from ..core import config
+        from .redact.background import Shown
 
         self.canvas.commit_text()
         self.keep_comment()
-        progress = QProgressDialog(tr("Reading the scanned pages…"), tr("Stop"), 0, 1, self)
-        # Window-modal: the document cannot be changed while its pages are being read.
-        progress.setWindowModality(Qt.WindowModality.WindowModal)
-        progress.setMinimumDuration(500)
-
-        # Llamada por ocr.save_searchable tras cada página; devolver False detiene la lectura.
-        def step(done: int, of: int) -> bool:
-            progress.setMaximum(of)
-            progress.setValue(done)
-            progress.setLabelText(tr("Reading page {done} of {of}…", done=done + 1, of=of))
-            QApplication.processEvents()
-            return not progress.wasCanceled()
-
-        try:
-            from ..core import config
-
-            # (las páginas de lado, giradas antes si Configuración > OCR lo pide)
-            pages, words = ocr.save_searchable(self.file, self.unmarked(), target, self.password,
-                                               self.prefs.ocr_language, step, rotate=bool(config.get("ocr_rotate")))
-        except AnnotateError as e:
-            self.status(str(e), error=True)
-            return False
-        finally:
-            progress.close()
+        # Window-modal: the document cannot be changed while its pages are being read. Los pasos (leer, escribir
+        # el texto, escribir el archivo) los dice ocr.save_searchable; shown.going la detiene si se pide
+        with Shown(self, tr("Reading the scanned pages…"), tr("Stop")) as shown:
+            try:
+                # (las páginas de lado, giradas antes si Configuración > OCR lo pide)
+                pages, words = ocr.save_searchable(self.file, self.unmarked(), target, self.password,
+                                                   self.prefs.ocr_language, shown.going,
+                                                   rotate=bool(config.get("ocr_rotate")))
+            except AnnotateError as e:
+                self.status(str(e), error=True)
+                return False
         self.status_made(target, tr("Saved {path}", path=target) + " — "
                     + ntr("{count} page read", "{count} pages read", pages) + ", "
                     + ntr("{count} word", "{count} words", words))
