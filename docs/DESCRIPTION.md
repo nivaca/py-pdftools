@@ -4082,7 +4082,7 @@ file.
 The first tries showed what a reused font hides. The words came out joined:
 a font of LaTeX has no space with any width, and MuPDF's layout ignores
 word-spacing, so each space is written in the fallback font, the words still
-in their own. Then «offer» came out «oer»: the layout forms the font's
+in their own. Then “offer” came out “oer”: the layout forms the font's
 ligature of ff, and in a subset that glyph is there but empty; the second
 letter of each such pair, put in a run of its own, keeps the letters apart
 and the text clean (a zero-width non-joiner did the same on the screen, but
@@ -4501,11 +4501,11 @@ source RPM goes to Copr and the script waits for its builds, and only if
 they pass are the tag made and pushed and the releases made, first on
 GitHub, then on Codeberg. The same order now holds in all my projects.
 
-153. «Línea de comandos»
+153. “Línea de comandos”
 ------------------------
 
-In Spanish, the command line is now «línea de comandos» everywhere, in the
-interface and in the documentation, never «línea de órdenes».
+In Spanish, the command line is now “línea de comandos” everywhere, in the
+interface and in the documentation, never “línea de órdenes”.
 
 154. GitHub only
 ----------------
