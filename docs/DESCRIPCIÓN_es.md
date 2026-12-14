@@ -1,4 +1,4 @@
-# py-pdftools 1.57.0: descripción
+# py-pdftools 1.57.1: descripción
 
 ## Análisis
 
@@ -86,7 +86,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee e
 
 ## Validación
 
-Hay 1530 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1531 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. Las censuras se aplican también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había bajo los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 

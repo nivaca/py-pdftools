@@ -5426,10 +5426,21 @@ is mostly fixed: loading Qt, PyMuPDF and pikepdf, the enumerations PySide
 makes the first time each class of Qt is used, and the widgets and the
 nearly two hundred actions of the window.
 
+The waiting had a fault, which the tests on GitHub found after the release:
+they run there one after the other, in one process, and stopped for an hour
+at a test that had passed before. A window of an earlier test had been
+closed while its thumbnails waited, and the call came later, on a timer of
+the window that no longer existed; the error opened the program's dialog,
+which nobody was there to close. The work that waits is now handed to Qt
+with the view as its context, so that it goes with the window, and so is the
+other work left for a moment later (packing the toolbars after a drag, among
+others), which had the same fault without showing it. 1.57.1 has the fix,
+with a test that closes a window at that moment.
+
 Testing
 -------
 
-The program has 1,530 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,531 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
