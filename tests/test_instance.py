@@ -51,6 +51,31 @@ def wait(app, done, seconds=10):
         time.sleep(0.01)
 
 
+def test_a_window_kept_ready_becomes_a_tab(app, tmp_path, monkeypatch):
+    """With tabs (the default), a document given to the program running goes in a tab: the window kept ready
+    becomes that tab, instead of a new one being made."""
+    from py_pdftools.gui import tabs
+
+    monkeypatch.setattr(gui, "SPARE_DELAY_MS", 0)
+    config.set("tabs", True)
+    assert gui.background(True)
+    gui.prepare_spare()
+    spare = gui._SPARE[0]
+    win = gui.open_window(pdf(tmp_path / "a.pdf"))
+    assert win is spare and win.path.name == "a.pdf"
+    assert win.host is not None and win in win.host.windows() and win.host.isVisible()
+    # (the next one too, once another is ready)
+    wait(app, lambda: gui._SPARE is not None, seconds=5)
+    second = gui._SPARE[0]
+    other = gui.open_window(pdf(tmp_path / "b.pdf"))
+    assert other is second and other.host is win.host and len(win.host.windows()) == 2
+    gui.background(False)
+    for host in list(tabs._HOSTS):
+        for w in host.windows():
+            w.annotations = w.saved = []
+        host.close()
+
+
 def test_files_given_to_the_program_running(app, tmp_path):
     before = list(_WINDOWS)  # (windows other tests left: not this test's)
     assert gui.background(True)

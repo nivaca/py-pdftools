@@ -371,7 +371,11 @@ def open_in_tab(path=None, near=None):
     host = host_for_new_tab(near)
     win = next((w for w in host.windows() if w.path is None), None) if path is not None else None
     if win is None:
-        win = MainWindow()
+        # La ventana preparada en segundo plano, si la hay (véase gui.take_spare): hacer una nueva costaba unos
+        # 100 ms de cada documento abierto desde fuera
+        from . import take_spare
+
+        win = take_spare() or MainWindow()
         _WINDOWS.append(win)
         host.add(win)
     if path is not None:
