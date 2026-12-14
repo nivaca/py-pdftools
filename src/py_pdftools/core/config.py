@@ -110,9 +110,29 @@ def config_path() -> Path:
     return config_dir() / "config.toml"
 
 
-def read() -> dict[str, dict]:
-    """The configuration ({} if there is no file; raises ConfigError if it is wrong)."""
+# Lo último leído: (ruta, (mtime_ns, size, inode), las tablas). El archivo se pide decenas de veces al
+# arrancar (cada ajuste, cada estado de la ventana), y analizar un config.toml de 40 KB cuesta casi 2 ms.
+_CACHE: list = []
+
+
+def _stamp(path: Path):
+    st = path.stat()
+    # (the inode too: write() replaces the file, so a new one has another inode even within the same ns)
+    return st.st_mtime_ns, st.st_size, st.st_ino
+
+
+def _parsed() -> dict:
+    """The configuration as parsed, shared: never to be changed (read() gives a copy)."""
     path = config_path()
+    try:
+        stamp = _stamp(path)
+    except FileNotFoundError:
+        return {}
+    except OSError as e:
+        raise ConfigError(f"{path}: {e}") from None
+    # Mismo archivo, sin cambios desde la última lectura: lo ya analizado.
+    if _CACHE and _CACHE[0] == path and _CACHE[1] == stamp:
+        return _CACHE[2]
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -124,16 +144,35 @@ def read() -> dict[str, dict]:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as e:
         raise ConfigError(f"{path}: {e}") from None
-    return data if isinstance(data, dict) else {}
+    data = data if isinstance(data, dict) else {}
+    # Only what was read whole is kept (a damaged file raises before this, and is read again next time).
+    _CACHE[:] = [path, stamp, data]
+    return data
+
+
+def _copy(value):
+    # Una copia de las tablas y listas (lo demás, cadenas y números, no cambia): más rápida que deepcopy.
+    if isinstance(value, dict):
+        return {k: _copy(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_copy(v) for v in value]
+    return value
+
+
+def read() -> dict[str, dict]:
+    """The configuration ({} if there is no file; raises ConfigError if it is wrong).
+    A copy of its own, that the caller may change."""
+    return _copy(_parsed())
 
 
 def get(name: str):
     # Un archivo dañado no debe impedir que el programa arranque: se usa el valor por omisión.
     try:
-        value = read().get("parameters", {}).get(name)
+        value = _parsed().get("parameters", {}).get(name)
     except ConfigError:
         value = None
-    return SETTINGS[name] if value is None else value
+    # (a list or table given out is copied: the parsed one is shared)
+    return SETTINGS[name] if value is None else _copy(value)
 
 
 def set(name: str, value) -> Path:
@@ -209,6 +248,7 @@ def write(data: dict) -> Path:
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     os.replace(tmp, path)
+    _CACHE.clear()  # (lo escrito se lee de nuevo la próxima vez, ya con su sello)
     return path
 
 

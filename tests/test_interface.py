@@ -157,6 +157,35 @@ def test_config_file(tmp_path, monkeypatch):
     assert config.get("interface") == "en"
 
 
+def test_config_parsed_once(tmp_path, monkeypatch):
+    """The file is parsed again only when it changed; each read() is a copy of its own."""
+    import tomllib
+    monkeypatch.setenv(config.ENV, str(tmp_path))
+    config.set_many({"interface": "es", "lookup": ["a | b"]})
+    calls = []
+    loads = tomllib.loads
+    monkeypatch.setattr(config.tomllib, "loads", lambda text: calls.append(1) or loads(text))
+    for _ in range(5):
+        assert config.get("interface") == "es"
+    assert len(calls) == 1
+    # Changing what was given changes nothing of what comes next.
+    data = config.read()
+    data["parameters"]["interface"] = "xx"
+    config.get("lookup").append("c | d")
+    assert config.read()["parameters"] == {"interface": "es", "lookup": ["a | b"]}
+    # Written by the program, or by another (same size, a new file), it is read again.
+    config.set("interface", "en")
+    assert config.get("interface") == "en"
+    path = tmp_path / "config.toml"
+    other = tmp_path / "other.toml"
+    other.write_text(path.read_text().replace('"en"', '"fr"'))
+    other.replace(path)
+    assert config.get("interface") == "fr"
+    # (another folder, another file)
+    monkeypatch.setenv(config.ENV, str(tmp_path / "none"))
+    assert config.read() == {}
+
+
 def run_cli(args, tmp_path, env_lang=None):
     import os
     env = dict(os.environ, **{config.ENV: str(tmp_path / "cfg")})

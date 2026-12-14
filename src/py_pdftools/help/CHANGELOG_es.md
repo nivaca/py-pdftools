@@ -4,6 +4,13 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- El programa arranca antes (unos 80 ms, con un archivo de configuración
+  de cierto tamaño): el archivo de los ajustes se lee una vez, y de nuevo
+  solo cuando cambia, ya no unas cincuenta veces mientras se arma la
+  ventana.
+
 ## 1.57.1 — 2026-12-14
 
 - Una ventana cerrada justo después de abrir un documento ya no da un
