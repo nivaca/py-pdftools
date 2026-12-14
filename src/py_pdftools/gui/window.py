@@ -39,6 +39,7 @@ from .hint import HintOverlay
 from . import reading
 from .textselect import TEXT_SELECT
 from .editing import EditPdfMixin
+from .lateread import LateReadMixin
 from .ocring import OcrMixin
 from .navigation import NavigationMixin, SelectAllPages
 from .forming import FormMixin
@@ -338,7 +339,7 @@ def in_temporary_folder(path: Path) -> bool:
 _SETTINGS_TAB = 0
 
 
-class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
+class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, PressMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
                  ToolbarsMixin, QMainWindow):
@@ -2488,7 +2489,12 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.remember_file_place()  # (where it was left, to open it there again)
         self.canvas.turn = 0  # (a view turned is of the document left)
         self.drop_work()
-        found = self._load(path, password)
+        # Con miles de anotaciones, las de las páginas lejanas se leen después (véase lateread.py); no si las
+        # anotaciones vienen de un archivo aparte, o si hay una copia de recuperación que comparar con ellas
+        from ..annotate import sidecar
+
+        late = sidecar.find(path) is None and recovery.find(path) is None
+        found = self._load(path, password, late=late, start=self._start_page(path, place) if late else 0)
         if found is None:
             return False
         # Las del archivo aparte, si el documento lo tiene, en lugar de las del PDF (véase storing.py).
@@ -2507,16 +2513,9 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         self.refresh()
         self.open_at_start(place)
         self.restore_snapshots()  # (the snapshots this document had: snapshots.py)
-        signed = self.signature_count()
-        self.status(tr("Opened {path}", path=path) + " (" + ntr("{count} page", "{count} pages", self.count) + ", "
-                    + ntr("{count} annotation", "{count} annotations", len(found)) + ")"
-                    + (" — " + ntr("signed once: File > Digital signatures > Validate signatures",
-                                   "signed {count} times: File > Digital signatures > Validate signatures", signed)
-                       if signed else "")
-                    + (" — " + self._kept_note if self._kept_note else "")
-                    + (" — " + tr("the file is damaged (MuPDF repaired it to open it): Tools > Check the file")
-                       if self.__dict__.get("_damaged") else ""), error=bool(self.__dict__.get("_damaged")))
-        self.document_notice(path, signed)
+        self._signed = self.signature_count()
+        self.say_opened()
+        self.document_notice(path, self._signed)
         # Un documento abierto empieza en el modo Leer (salvo que Configuración diga «el modo en uso»); el mismo,
         # abierto de nuevo, se queda en el modo en que estaba
         from ..core import config
@@ -2535,7 +2534,37 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
                 self.status(tr("The annotations not saved before were brought back"))
             else:
                 recovery.discard(path)
+        self.read_later()  # (las anotaciones que falten, a ratos desde ahora: lateread.py)
         return True
+
+    def say_opened(self):
+        """Say in the status bar what was opened: its pages, its annotations (once they are all read), whether it
+        is signed, damaged, or has its annotations in a file apart."""
+        signed, damaged = self.__dict__.get("_signed", 0), bool(self.__dict__.get("_damaged"))
+        # (mientras se leen las de las páginas lejanas, sin contarlas: el mensaje se repite al acabar)
+        count = "" if self.annotations_pending() else \
+            ", " + ntr("{count} annotation", "{count} annotations", len(self.annotations))
+        self.status(tr("Opened {path}", path=self.path) + " (" + ntr("{count} page", "{count} pages", self.count)
+                    + count + ")"
+                    + (" — " + ntr("signed once: File > Digital signatures > Validate signatures",
+                                   "signed {count} times: File > Digital signatures > Validate signatures", signed)
+                       if signed else "")
+                    + (" — " + self._kept_note if self._kept_note else "")
+                    + (" — " + tr("the file is damaged (MuPDF repaired it to open it): Tools > Check the file")
+                       if damaged else ""), error=damaged)
+
+    def _start_page(self, path: Path, place: dict | None) -> int:
+        """The page the document at PATH will likely open at (see open_at_start): that of PLACE, or where it was
+        left; 0 if unknown. Its annotations are read first (see lateread.py)."""
+        from .appearance import value
+
+        if place:
+            return max(0, int(place["page"]) - 1) if isinstance(place.get("page"), int) else 0
+        last = self._places().get(self._file_key(path)) if value("places") else None
+        try:
+            return max(0, int(last[0])) if isinstance(last, list) and len(last) in (4, 5) else 0
+        except (TypeError, ValueError):
+            return 0
 
     def ask_recover(self, when: str) -> bool:
         return QMessageBox.question(
@@ -2557,17 +2586,20 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         return password
 
     def _load(self, path: Path, password: str, page: int = 0,
-              known: list[Annotation] | None = None, carry: bool = False) -> list[Annotation] | None:
+              known: list[Annotation] | None = None, carry: bool = False,
+              late: bool = False, start: int = 0) -> list[Annotation] | None:
         """Open PATH: its pages are shown without the annotations that can be
         edited, which are returned (None if it can't be opened). KNOWN: those annotations, if
         they are known already (just written): they are not read again. CARRY: PATH is another state of the
-        document shown (a change, undo, saving): the pictures of the pages it didn't change are kept."""
+        document shown (a change, undo, saving): the pictures of the pages it didn't change are kept. LATE: the
+        annotations far from page START may be read later (see lateread.py; open_path then calls read_later)."""
         try:
             doc = annots.open_pdf(path, password)
             # Las anotaciones editables se quitan del documento en memoria: la ventana las dibuja por su cuenta, encima.
-            found = annots.read(doc) if known is None else list(known)
+            found = self.read_first(doc, path, password, start, late) if known is None else list(known)
             annots.remove_editable(doc)
         except (AnnotateError, RuntimeError, ValueError) as e:
+            self.drop_late_read(pending=True)
             self.status(str(e), error=True)
             return None
         # The old document is closed only once the new one has opened: on an error, the window keeps showing it.
@@ -2694,6 +2726,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
             if self.__dict__.get("snapshots"):
                 self.close_snapshots()
         self.thumb_timer.stop()
+        self.drop_late_read()  # (what was left to read of it; not what _load has just read of the next one)
         self.canvas.set_document(None)
         if self.doc is not None:
             self.doc.close()

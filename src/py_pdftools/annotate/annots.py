@@ -957,27 +957,56 @@ def read_reply(doc: pymupdf.Document, annot: pymupdf.Annot) -> Reply:
 def read(doc: pymupdf.Document, known: dict[int, Annotation] | None = None) -> list[Annotation]:
     """The annotations of DOC that py-pdftools can edit, page by page, with their replies. KNOWN:
     {xref: annotation} of those known to be as they were read before (they are not read again)."""
-    known = known or {}
-    out = []
-    targets = _Targets(doc)  # (where the links go: see _others)
-    for number in range(doc.page_count):
-        # A page without annotations is skipped before it is even loaded (its /Annots, read from its object):
-        # most pages of a book have none, and loading 5,000 pages took 85 ms of an opening
-        if doc.is_pdf and doc.xref_get_key(doc.page_xref(number), "Annots")[0] == "null":
-            continue
-        page = doc[number]
-        items = page.annot_xrefs()
-        if not items:
-            continue
-        _keep_matrices(page)
-        try:
-            out += _read_page(doc, page, items, known, targets)
-        finally:
-            delattr(page, _KEPT)
-    # (the first of a group made by another program: it has no GROUP_KEY, but the others answer it)
-    firsts = {a.group for a in out if a.group.startswith("#")}
-    return [dataclasses.replace(a, group=f"#{a.xref}") if not a.group and f"#{a.xref}" in firsts else a
-            for a in out]
+    reader = Reader(doc, known)
+    reader.read(range(doc.page_count))
+    return reader.result()
+
+
+class Reader:
+    """read(), a part of the pages at a time: those in view first, the others later (see the window's
+    _load). The result is the same as read()'s, whatever the order the pages were read in."""
+
+    def __init__(self, doc: pymupdf.Document, known: dict[int, Annotation] | None = None):
+        self.doc = doc
+        self.known = known or {}
+        self.targets = _Targets(doc)  # (where the links go: see _others)
+        self.pages: dict[int, list[Annotation]] = {}  # (the pages read: their annotations)
+
+    def read(self, numbers) -> None:
+        """Read the pages NUMBERS (those read already are skipped)."""
+        doc = self.doc
+        for number in numbers:
+            if number in self.pages or not 0 <= number < doc.page_count:
+                continue
+            self.pages[number] = []
+            # A page without annotations is skipped before it is even loaded (its /Annots, read from its object):
+            # most pages of a book have none, and loading 5,000 pages took 85 ms of an opening
+            if doc.is_pdf and doc.xref_get_key(doc.page_xref(number), "Annots")[0] == "null":
+                continue
+            page = doc[number]
+            items = page.annot_xrefs()
+            if not items:
+                continue
+            _keep_matrices(page)
+            try:
+                self.pages[number] = _read_page(doc, page, items, self.known, self.targets)
+            finally:
+                delattr(page, _KEPT)
+
+    def done(self) -> bool:
+        return len(self.pages) >= self.doc.page_count
+
+    def result(self, first=()) -> list[Annotation]:
+        """The annotations of the pages read, in the order of the pages; those of the pages FIRST before the
+        others (a list given while the others were still to be read keeps its places: see gui/lateread.py)."""
+        first = [n for n in sorted(set(first)) if n in self.pages]
+        rest = [n for n in sorted(self.pages) if n not in first]
+        out = [a for number in first + rest for a in self.pages[number]]
+        # (the first of a group made by another program: it has no GROUP_KEY, but the others answer it; with
+        # every page read, as the others of its group may be on another page)
+        firsts = {a.group for a in out if a.group.startswith("#")}
+        return [dataclasses.replace(a, group=f"#{a.xref}") if not a.group and f"#{a.xref}" in firsts else a
+                for a in out]
 
 
 def _read_page(doc: pymupdf.Document, page: pymupdf.Page, items: list, known: dict, targets) -> list[Annotation]:

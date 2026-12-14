@@ -6,6 +6,12 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- A document with thousands of annotations opens sooner: the annotations
+  of the pages it opens at are read first, and the others a little at a
+  time while its first page is drawn (in a document with 5,158, the
+  first page in 0.6 s instead of 1.2). Whatever needs them all before
+  that (a change, saving, the Annotations panel) has the rest read at
+  once.
 - Documents with thousands of annotations scroll smoothly: the
   small balloon of an annotation with a comment no longer makes every
   repaint go through all the annotations of the document (a step of the

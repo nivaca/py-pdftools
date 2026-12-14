@@ -6,9 +6,15 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Un documento con miles de anotaciones abre antes: se leen primero las
+  de las páginas donde se abre, y las demás poco a poco mientras se dibuja
+  su primera página (en uno con 5158, la primera página en 0,6 s en lugar
+  de 1,2). Lo que las necesite todas antes de eso (un cambio, guardar, el
+  panel Anotaciones) hace leer el resto de una vez.
 - Los documentos con miles de anotaciones se desplazan con fluidez: el
-  globito de una anotación con comentario ya no hace que cada repintado recorra todas las anotaciones del documento (un paso del
-  desplazamiento en 3 ms en lugar de 26; del zoom, en 4 en lugar de 35).
+  globito de una anotación con comentario ya no hace que cada repintado
+  recorra todas las anotaciones del documento (un paso del desplazamiento
+  en 3 ms en lugar de 26; del zoom, en 4 en lugar de 35).
 - El programa arranca antes (unos 80 ms, con un archivo de configuración
   de cierto tamaño): el archivo de los ajustes se lee una vez, y de nuevo
   solo cuando cambia, ya no unas cincuenta veces mientras se arma la
