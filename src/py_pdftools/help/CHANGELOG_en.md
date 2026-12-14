@@ -14,6 +14,8 @@ Debian package, the RPM, the wheel and the source, are on
   over no longer loads Qt and PyMuPDF to do so. With the change above,
   the first page of the manual is drawn some 115 ms after the click, where
   it took 330.
+- The message of a document opened with thousands of annotations no
+  longer counts, for a moment, only those read so far.
 
 ## 1.58.0 — 2026-12-14
 

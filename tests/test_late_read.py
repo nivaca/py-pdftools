@@ -57,6 +57,8 @@ def test_the_pages_in_view_first_then_the_rest(window, doc_path):
     w = window
     assert w.open_path(doc_path, {"page": 10})
     assert w.annotations_pending()
+    # (the opening's message says the pages, not how many annotations, while some are still to be read)
+    assert "(20 pages)" in w.statusBar().currentMessage()
     partial = list(w.__dict__["_annotations"])
     # (de la página 7 a la 12: dos antes de la 10, en base 0 la 9, y tres después)
     assert {a.page for a in partial} >= set(range(7, 13))
@@ -71,6 +73,9 @@ def test_the_pages_in_view_first_then_the_rest(window, doc_path):
     assert w.saved == w.annotations == w.file_annotations
     # The list given before keeps its places: an index of then still points at the same annotation.
     assert w.annotations[:len(partial)] == partial
+    # (the message with all of them: at once, or at the next turn of the events if the rest was read when asked)
+    for _ in range(5):
+        QApplication.processEvents()
     assert f"{2 * PAGES} annotations" in w.statusBar().currentMessage()
 
 

@@ -94,8 +94,9 @@ class LateReadMixin:
         QTimer.singleShot(0, self, self._read_more_annotations)
 
     def annotations_pending(self) -> bool:
-        """Whether some annotations of the document are still to be read."""
-        return self.__dict__.get("_reading") is not None
+        """Whether some annotations of the document are still to be read (or will be, once read_later starts:
+        the opening's message, written before, doesn't count those read so far as all of them)."""
+        return self.__dict__.get("_reading") is not None or self.__dict__.get("_pending") is not None
 
     def _read_more_annotations(self):
         pending = self.__dict__.get("_reading")

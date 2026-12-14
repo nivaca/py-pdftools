@@ -15,6 +15,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   no carga Qt ni PyMuPDF para hacerlo. Con el cambio anterior, la primera
   página del manual se dibuja unos 115 ms después del clic, donde antes
   tardaba 330.
+- El mensaje de un documento abierto con miles de anotaciones ya no
+  cuenta, por un momento, solo las leídas hasta entonces.
 
 ## 1.58.0 — 2026-12-14
 
