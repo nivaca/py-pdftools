@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.57.1 — 2026-12-14
 
 - A window closed just after it opened a document no longer raises an
   error: what waits for its first page since 1.57.0 (the bookmarks and the

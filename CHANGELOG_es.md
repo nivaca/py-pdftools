@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.57.1 — 2026-12-14
 
 - Una ventana cerrada justo después de abrir un documento ya no da un
   error: lo que espera a su primera página desde la 1.57.0 (los marcadores
