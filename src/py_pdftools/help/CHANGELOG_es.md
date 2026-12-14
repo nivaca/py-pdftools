@@ -10,6 +10,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   segundo plano y las pestañas activadas, aparece unos 100 ms antes: su
   pestaña es la ventana que se tiene preparada, ya no una nueva hecha en
   ese momento.
+- Un documento abierto desde el gestor de archivos, con el programa en
+  segundo plano, le llega unos 100 ms antes: el arranque que se lo pasa ya
+  no carga Qt ni PyMuPDF para hacerlo. Con el cambio anterior, la primera
+  página del manual se dibuja unos 115 ms después del clic, donde antes
+  tardaba 330.
 
 ## 1.58.0 — 2026-12-14
 

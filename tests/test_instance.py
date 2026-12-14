@@ -15,7 +15,7 @@ from PySide6.QtWidgets import QApplication
 
 from py_pdftools import gui
 from py_pdftools.core import config, private
-from py_pdftools.gui import instance
+from py_pdftools.gui import handoff, instance
 from py_pdftools.gui.window import _WINDOWS
 
 
@@ -109,17 +109,40 @@ def test_files_given_to_the_program_running(app, tmp_path):
     assert not instance.send([])  # (no program running: nobody answers)
 
 
+def test_a_second_start_loads_neither_qt_nor_pymupdf(app, tmp_path):
+    """The start that gives its files to the program running ends before Qt and PyMuPDF are loaded (they took
+    some 100 ms of the 130 it lasted): on Linux and macOS it speaks through a socket of the standard library."""
+    if sys.platform == "win32":
+        pytest.skip("on Windows the pipe is reached with QLocalSocket")
+    config.set("background", True)
+    before = list(_WINDOWS)
+    assert gui.background(True)
+    book = pdf(tmp_path / "book.pdf")
+    code = ("import sys; from py_pdftools.gui import main; done = main([sys.argv[1] + '#page=1']); "
+            "print(done, sorted({m.split('.')[0] for m in sys.modules} & {'PySide6', 'shiboken6', 'pymupdf'}))")
+    for _ in range(3):  # (on a busy machine the answer may come late: see test_files_given_to_the_program_running)
+        start = subprocess.Popen([sys.executable, "-c", code, str(book)], stdout=subprocess.PIPE, text=True)
+        wait(app, lambda: start.poll() is not None, seconds=30)
+        out = start.stdout.read().strip()
+        if out.startswith("0 "):
+            break
+    assert out == "0 []", out
+    wait(app, lambda: any(w.path is not None and w.path.name == "book.pdf" for w in _WINDOWS if w not in before))
+    assert any(w.path is not None and w.path.name == "book.pdf" for w in _WINDOWS if w not in before)
+    gui.background(False)
+
+
 def test_a_second_start_ends_at_once(app, tmp_path, monkeypatch):
     """With the setting on and a program running, the second start gives it the files and ends, without a
     window of its own."""
     config.set("background", True)
     sent = []
-    monkeypatch.setattr(instance, "send", lambda files: sent.append(files) or True)
+    monkeypatch.setattr(handoff, "send", lambda files: sent.append(files) or True)
     before = len(_WINDOWS)
     assert gui.main([str(tmp_path / "x.pdf")]) == 0
     assert sent == [[str(tmp_path / "x.pdf")]] and len(_WINDOWS) == before
     config.set("background", False)
-    monkeypatch.setattr(instance, "send", lambda files: pytest.fail("not asked when the setting is off"))
+    monkeypatch.setattr(handoff, "send", lambda files: pytest.fail("not asked when the setting is off"))
     monkeypatch.setattr(app, "exec", lambda: 0)
     assert gui.main([]) == 0 and len(_WINDOWS) == before + 1
 
@@ -129,7 +152,7 @@ def test_no_tray(app, tmp_path, monkeypatch, capsys):
     into the background: a program of its own (to try a version from the source beside the one installed).
     The setting stays as it was."""
     config.set("background", True)
-    monkeypatch.setattr(instance, "send", lambda files: pytest.fail("given to the program running"))
+    monkeypatch.setattr(handoff, "send", lambda files: pytest.fail("given to the program running"))
     started = []
     monkeypatch.setattr(gui, "background", lambda on: started.append(on) or True)
     monkeypatch.setattr(app, "exec", lambda: 0)
@@ -242,13 +265,13 @@ def test_the_paths_go_only_to_the_same_user(app, tmp_path, monkeypatch):
     server = instance.Instance(opened.append, lambda: None)
     assert server.start()
     try:
-        socket = instance._connect()
-        assert socket is not None and instance._peer_uid(socket) == os.getuid()
-        socket.abort()
+        conn = handoff._connect()
+        assert conn is not None and handoff._peer_uid(conn) == os.getuid()
+        conn.close()
         # (another user's program at the other end: nothing is written to it)
-        monkeypatch.setattr(instance, "_my_uid", lambda: os.getuid() + 1)
-        assert instance._connect() is None
-        assert not instance.send([str(tmp_path / "secret.pdf")])
+        monkeypatch.setattr(handoff, "_my_uid", lambda: os.getuid() + 1)
+        assert handoff._connect() is None
+        assert not handoff.send([str(tmp_path / "secret.pdf")])
         for _ in range(20):
             app.processEvents()
         assert opened == []
@@ -262,13 +285,13 @@ def test_the_pipe_of_windows_cannot_be_guessed(tmp_path, monkeypatch):
     import re
 
     monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "a" / "py-pdftools")
-    name = instance._pipe_name()
-    assert re.fullmatch(r"py-pdftools-[0-9a-f]{32}-\d+", name) and instance._pipe_name() == name
+    name = handoff._pipe_name()
+    assert re.fullmatch(r"py-pdftools-[0-9a-f]{32}-\d+", name) and handoff._pipe_name() == name
     monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "b" / "py-pdftools")
-    assert instance._pipe_name() != name  # (another user, another secret)
+    assert handoff._pipe_name() != name  # (another user, another secret)
     (tmp_path / "c").write_text("")  # (no folder for the secret: the name of before)
     monkeypatch.setattr(private, "cache_base", lambda: tmp_path / "c" / "py-pdftools")
-    assert instance._pipe_name() == f"py-pdftools-{instance.getpass.getuser()}"
+    assert handoff._pipe_name() == f"py-pdftools-{handoff.getpass.getuser()}"
 
 
 class FakeSocket:
@@ -339,7 +362,7 @@ def test_started_in_the_tray(app, tmp_path, monkeypatch):
     before = len(_WINDOWS)
     assert gui.main(["--background"]) == 0
     assert len(_WINDOWS) == before and gui._INSTANCE.server is not None
-    monkeypatch.setattr(instance, "running", lambda: True)
+    monkeypatch.setattr(handoff, "running", lambda: True)
     calls, real = [], gui.background
     monkeypatch.setattr(gui, "background", lambda on: calls.append(on))
     assert gui.main(["--background"]) == 0 and calls == []  # (not started twice)

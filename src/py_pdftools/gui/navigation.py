@@ -9,7 +9,6 @@ import hashlib
 import html
 import json
 from pathlib import Path
-from urllib.parse import parse_qs, unquote
 
 import pymupdf
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, QUrl
@@ -19,6 +18,8 @@ from PySide6.QtWidgets import (
 )
 
 from ..core.interface import ntr, tr
+# (split_place vive en core/places.py, sin nada pesado: el arranque la usa antes de cargar Qt)
+from ..core.places import split_place  # noqa: F401
 
 # named actions a link may have: (where it goes from the page shown)
 NAMED_ACTIONS = {"NextPage": 1, "PrevPage": -1, "FirstPage": "first", "LastPage": "last"}
@@ -216,24 +217,6 @@ class CenterThumbnails(QStyledItemDelegate):
             obj.setCursor(Qt.CursorShape.OpenHandCursor)
             return True
         return False
-
-
-def split_place(arg: str) -> tuple[str, dict]:
-    """'book.pdf#page=12' as ('book.pdf', {'page': 12}); '#nameddest=intro' or '#intro' as {'name': 'intro'};
-    without '#', (ARG, {}). (Only if what comes before '#' is a file: a name may have a '#' of its own.)"""
-    head, sep, fragment = arg.rpartition("#")
-    if not sep or not head or Path(arg).is_file() or not Path(head).is_file():
-        return arg, {}
-    if fragment.startswith("src:"):  # (SyncTeX: book.pdf#src:LINE:file.tex; see core/synctex.py)
-        from ..core.synctex import parse_place
-
-        found = parse_place(unquote(fragment))
-        return (head, {"src": found}) if found else (arg, {})
-    params = {k.lower(): v[-1] for k, v in parse_qs(fragment).items()}
-    if "page" in params and params["page"].isdigit():
-        return head, {"page": int(params["page"])}
-    name = params.get("nameddest") or (unquote(fragment) if "=" not in fragment else "")
-    return head, ({"name": name} if name else {})
 
 
 def _across(value) -> int:

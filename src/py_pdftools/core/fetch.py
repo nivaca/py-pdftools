@@ -16,6 +16,8 @@ from pathlib import Path
 
 from .. import __version__
 from . import progress
+# (is_url está en core/places.py: el arranque la usa sin cargar urllib.request)
+from .places import is_url  # noqa: F401
 from .replacing import replace
 from .interface import tr
 
@@ -56,15 +58,6 @@ def _opener() -> urllib.request.OpenerDirector:
     import ssl
 
     return urllib.request.build_opener(_WebOnly(), urllib.request.HTTPSHandler(context=ssl.create_default_context()))
-
-
-def is_url(text: str) -> bool:
-    """Whether TEXT is an address of the web (http or https, with a host)."""
-    try:
-        parts = urllib.parse.urlsplit(text.strip())
-    except ValueError:
-        return False
-    return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
 def _name(url: str, disposition: str | None) -> str:

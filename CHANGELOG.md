@@ -9,6 +9,11 @@ Debian package, the RPM, the wheel and the source, are on
 - A document opened from the file manager, with the program running in
   the background and tabs on, appears about 100 ms sooner: its tab is
   the window kept ready, no longer a new one made at that moment.
+- A document opened from the file manager, with the program running in
+  the background, reaches it about 100 ms sooner: the start that hands it
+  over no longer loads Qt and PyMuPDF to do so. With the change above,
+  the first page of the manual is drawn some 115 ms after the click, where
+  it took 330.
 
 ## 1.58.0 — 2026-12-14
 

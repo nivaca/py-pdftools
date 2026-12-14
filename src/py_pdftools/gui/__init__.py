@@ -54,24 +54,22 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         line, column, source = given[0].split(":", 2)
         argv = argv[:at] + [f"{given[1]}#src:{line}:{column or 0}:{Path(source).resolve()}"] + argv[at + 3:]
-    from .navigation import split_place
-
-    # (a file may come with a place: book.pdf#page=12, book.pdf#nameddest=intro)
-    from ..core.formats import openable
+    # (a file may come with a place, book.pdf#page=12, book.pdf#nameddest=intro; or be an address of the web, which
+    # is downloaded and opened, as with File > Open a PDF online. core/places.py: nothing heavy is imported yet)
+    from ..core.places import is_url, split_place
 
     # (los PDF, y los libros y documentos que se abren hechos PDF: core/formats.py)
-    from ..core.fetch import is_url
+    from ..core.formats import openable
 
-    # (y las direcciones de la web: se bajan y se abren, como con Archivo > Abrir un PDF en línea)
     files = [a for a in argv if is_url(a) or openable(split_place(a)[0])]
     # In the background (the setting): if the program runs already, it opens the files, at once, and this
-    # start ends here, before Qt's widgets and the window are loaded.
-    from . import instance
+    # start ends here, before Qt and the window are loaded (handoff.py doesn't import them: on Linux and macOS a
+    # socket of the standard library reaches the program running).
+    from . import handoff
 
-    # (a local socket needs no application object: none is made, so the window's can be made after)
-    if hidden and instance.running():  # (en segundo plano ya: nada que hacer)
+    if hidden and handoff.running():  # (en segundo plano ya: nada que hacer)
         return 0
-    if not hidden and not no_tray and instance.enabled() and instance.send(files):
+    if not hidden and not no_tray and handoff.enabled() and handoff.send(files):
         return 0
     # Tesseract (sus idiomas) y Ghostscript se buscan ya, en otro hilo, mientras se carga lo demás: buscarlos
     # los ejecuta, y la ventana los necesita (el menú OCR, Guardar como PDF/A).
@@ -157,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         win.show()
     for other in files[1:]:
         open_window(other)
-    if instance.enabled() and not no_tray:
+    if handoff.enabled() and not no_tray:
         background(True)
     return app.exec()
 
