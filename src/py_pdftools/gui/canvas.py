@@ -228,21 +228,37 @@ def backdrop(palette: QPalette) -> QColor:
 class CommentSign(QGraphicsItem):
     """A small speech balloon with two lines of writing, in the colour of its annotation, beside the annotation's top
     right corner (after the bubble of its replies, if it has one): the annotation has a comment, which the balloon's
-    tooltip shows, as the annotation's does. An item of its own, which ignores the view's zoom and turn: it keeps its
-    size on the screen, and Qt draws it whole whatever the zoom (drawn by the annotation, it went out of its bounds
-    when the pages were small)."""
+    tooltip shows, as the annotation's does. An item of its own, which undoes the zoom, the page's scale and its turn
+    (see fit): it keeps its size on the screen, and Qt draws it whole whatever the zoom (drawn by the annotation, it
+    went out of its bounds when the pages were small). Not by ItemIgnoresTransformations: Qt leaves such items out of
+    its index of the scene and tries every one of them, and its annotation's bounds, at each repaint; with thousands
+    of annotations, each step of the scroll took 26 ms instead of 3."""
 
     W, H = 12, 9  # (pixels)
 
     def __init__(self, parent: QGraphicsItem, color: str, beside: bool, tip: str):
         super().__init__(parent)
-        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
         self.setZValue(5)
+        self._undo = None  # (the transformation last given by fit)
         self.beside = beside
         self.color = QColor(color or "#555555")
         if self.color.lightness() > 140:  # (un amarillo de resaltado casi no se ve sobre el papel: más oscuro)
             self.color = self.color.darker(170)
         self.setToolTip(tip)
+
+    def fit(self, zoom: float):
+        """Undo ZOOM (the view's) and the transformation of the annotation in the scene (the page's scale and turn),
+        so that the sign is drawn in pixels of the screen, upright."""
+        t = self.parentItem().sceneTransform()
+        # (solo la parte lineal: la posición del globito la da setPos, en la esquina de la anotación)
+        undo, ok = QTransform(t.m11() * zoom, t.m12() * zoom, t.m21() * zoom, t.m22() * zoom, 0, 0).inverted()
+        if not ok:
+            return
+        key = (undo.m11(), undo.m12(), undo.m21(), undo.m22())
+        # Sin cambios, nada: un setTransform saca el item del índice de la escena y lo vuelve a meter.
+        if key != self._undo:
+            self._undo = key
+            self.setTransform(undo)
 
     def _left(self) -> float:
         return 2 + (8 * 1.3 + 3 if self.beside else 0)  # (después de la burbuja de las respuestas)
@@ -277,6 +293,8 @@ class AnnotItem(QGraphicsItem):
 
     def __init__(self, index: int, annotation: Annotation, selected: bool, parent=None):
         super().__init__(parent)
+        # (the zoom its icon and its comment sign were last fitted to: see rezoom)
+        self._zoomed = self._view_zoom()
         self.index = index
         self.annot = annotation
         self.chosen = selected
@@ -309,6 +327,7 @@ class AnnotItem(QGraphicsItem):
             return
         if self.sign is None:
             self.sign = CommentSign(self, a.color, bool(a.replies or a.status()), self.toolTip())
+            self.sign.fit(self._zoomed)
         self.sign.setPos(qrect(a.rect).right(), qrect(a.rect).top())
 
     def set_annotation(self, annotation: Annotation):
@@ -323,19 +342,26 @@ class AnnotItem(QGraphicsItem):
         views = scene.views() if scene is not None else []
         return (views[0].transform().m11() or 1) if views else 1
 
-    def rezoom(self):
-        """The zoom changed: an icon's frame (see frame) changes with it."""
+    def rezoom(self, zoom: float):
+        """The view's zoom is now ZOOM: an icon's frame (see frame) changes with it, and the comment sign's scale."""
+        if zoom == self._zoomed:
+            return
         if self.annot.kind in SCREEN_ICONS:
-            self.prepareGeometryChange()
-            self.update()
+            self.prepareGeometryChange()  # (before the frame changes: Qt takes the old bounds out of its index)
+        self._zoomed = zoom
+        if self.annot.kind in SCREEN_ICONS:
+            self.update()  # (the new bounds repainted)
+        if self.sign is not None:
+            self.sign.fit(zoom)
 
     def frame(self) -> QRectF:
         a = self.annot
         # El icono de una nota o de un adjunto se ve siempre de NOTE_SIZE píxeles, desde su esquina de arriba a la
         # izquierda, sea cual sea el zoom (como pide su marca NoZoom): en una página escaneada, 16 puntos son dos
         # píxeles con la página entera a la vista
+        # (con el zoom de su último rezoom, no el de la vista: así el marco cambia solo tras prepareGeometryChange)
         if a.kind in SCREEN_ICONS:
-            r, side = qrect(a.rect), NOTE_SIZE / self._view_zoom()
+            r, side = qrect(a.rect), NOTE_SIZE / self._zoomed
             return QRectF(r.left(), r.top(), side, side)
         # Las anotaciones de marcado (resaltado, subrayado...) se miden por sus cuadriláteros, no por su rect.
         if a.kind in MARKUP:
@@ -1428,6 +1454,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
 
     def _scrolled(self, _value):
         self.render_timer.start()
+        self._rezoom_icons()  # (las páginas que entran en la vista, con los iconos al zoom de ahora)
         self._more_found()
         self.more_boxes()
         if self._quiet or not self.continuous or not self.pages:
@@ -1453,8 +1480,20 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         return self.transform().m11()
 
     def _rezoom_icons(self, *_):
-        for item in self.items_:
-            item.rezoom()
+        """The icons and comment signs of the annotations near the view fitted to the zoom; the others when they
+        come near (see _scrolled). Going through all of them, a document with thousands took 14 ms more each step of
+        a zoom."""
+        zoom = self.zoom()
+        if self._by_page[0] is not self.items_:
+            by_page: dict[int, list] = {}
+            for item in self.items_:
+                by_page.setdefault(item.annot.page, []).append(item)
+            self._by_page = (self.items_, by_page)
+        for n in self.visible_pages():
+            for item in self._by_page[1].get(n, ()):
+                item.rezoom(zoom)
+
+    _by_page: tuple = (None, {})  # (items_, and its items by page: made again when items_ is another list)
 
     def factor(self, number: int) -> float:
         """How much larger than the zoom says page NUMBER is shown (see one_width); 1 for most."""

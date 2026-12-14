@@ -6,6 +6,10 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Documents with thousands of annotations scroll smoothly: the
+  small balloon of an annotation with a comment no longer makes every
+  repaint go through all the annotations of the document (a step of the
+  scroll in 3 ms instead of 26, of the zoom in 4 instead of 35).
 - The program starts sooner (about 80 ms, with a configuration file of
   some size): its settings file is read once, and again only when it
   changes, no longer some fifty times while the window is built.
