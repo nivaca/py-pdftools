@@ -1567,8 +1567,10 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
             self._ask_visible()
         finally:
             waiting, self._after_asking = self._after_asking, []
+            # Con la vista como contexto: si la ventana se cierra antes, Qt no lo llama (sus temporizadores ya no
+            # existen, y llamarlos daba un error)
             for work in waiting:
-                QTimer.singleShot(0, work)
+                QTimer.singleShot(0, self, work)
 
     def _ask_visible(self):
         self.render_timer.setInterval(RENDER_MS)
@@ -2254,7 +2256,7 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         if kind == QEvent.Type.TabletRelease:
             self._pressure = None
             if self._pen_tool is not None:  # (after the mouse's release, which ends the erasing)
-                QTimer.singleShot(0, self._end_pen_eraser)
+                QTimer.singleShot(0, self, self._end_pen_eraser)
             event.ignore()
             return False
         return super().viewportEvent(event)

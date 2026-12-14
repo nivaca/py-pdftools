@@ -530,7 +530,7 @@ class ToolbarsMixin:
         """Pack the rows of toolbars a moment later (after a drag, Qt places the toolbar first)."""
         if not getattr(self, "_pack_due", False):
             self._pack_due = True
-            QTimer.singleShot(0, self.pack_toolbars)
+            QTimer.singleShot(0, self, self.pack_toolbars)
 
     def pack_toolbars(self) -> bool:
         """The toolbars of each row side by side, from its start, in their order, without the empty spaces a

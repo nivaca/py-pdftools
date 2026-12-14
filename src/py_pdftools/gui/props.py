@@ -367,7 +367,7 @@ class PropertiesDialog(QDialog):
         self._critical_summary()
         # El diálogo se ajusta a la altura nueva cuando Qt ha rehecho su disposición (antes, la medida es la vieja).
         if self.isVisible():
-            QTimer.singleShot(0, self._fit_height)
+            QTimer.singleShot(0, self, self._fit_height)
 
     def _fit_height(self):
         # Se rehace a mano la disposición del grupo y la del diálogo: sin eso, el alto mínimo todavía cuenta

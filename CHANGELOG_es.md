@@ -4,6 +4,15 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Una ventana cerrada justo después de abrir un documento ya no da un
+  error: lo que espera a su primera página desde la 1.57.0 (los marcadores
+  y las miniaturas), y otro trabajo dejado para un momento después
+  (juntar las barras de herramientas tras arrastrarlas, entre otros), se
+  descarta con la ventana. En las pruebas corridas una tras otra, el diálogo
+  del error esperaba para siempre.
+
 ## 1.57.0 — 2026-12-13
 
 - La extensión de Firefox tiene una versión propia, que sube solo cuando

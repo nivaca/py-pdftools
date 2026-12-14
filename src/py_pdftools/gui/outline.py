@@ -511,7 +511,7 @@ class OutlineMixin:
     def _outline_editor_closed(self, *_):
         # Escape, o Intro sin cambiar el título: el marcador nuevo se escribe igual (después, fuera de la señal)
         if self._new_bookmark is not None:
-            QTimer.singleShot(0, self._finish_new_bookmark)
+            QTimer.singleShot(0, self, self._finish_new_bookmark)
 
     def _finish_new_bookmark(self) -> bool:
         """The bookmark added in the panel, written into the document with the title it has (the one proposed,

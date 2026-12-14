@@ -7,7 +7,7 @@ import sys
 
 import pymupdf
 import pytest
-from PySide6.QtCore import QPointF
+from PySide6.QtCore import QEvent, QPointF
 from PySide6.QtWidgets import QApplication, QDockWidget, QLabel
 
 from py_pdftools.gui.window import MainWindow
@@ -1774,3 +1774,35 @@ def test_the_frame_on_a_thumbnail_is_dragged(window):
     after = w.part_in_view(0)
     assert after is not None and after[1] > part[1]  # (moved down the page)
     assert not mouse(QEvent.Type.MouseButtonPress, QPointF(rect.left() + 1, rect.bottom() - 1))  # (not on it)
+
+
+def test_a_window_closed_before_what_waits_for_the_pages(book, tmp_path, monkeypatch):
+    """The bookmarks and the thumbnails wait until the pages in view are asked for (PageCanvas.after_asking),
+    then come at a turn of the event loop of their own: a window closed and deleted in between must not have
+    them called on its timers, already gone (it raised, and the error dialog kept the tests waiting)."""
+    import gc
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    errors = []
+    monkeypatch.setattr(sys, "excepthook", lambda kind, value, tb: errors.append(value))
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    w.resize(1100, 800)
+    w.show()
+    assert w.open_path(book)
+    canvas = w.canvas
+    assert canvas.render_timer.isActive() and canvas._after_asking  # (the outline waits)
+    canvas.after_asking(w.thumb_timer.start)  # (as the thumbnails do, when their panel shows)
+    canvas.render_timer.stop()
+    canvas._render_visible()  # (they are handed to the event loop)
+    w.annotations = w.saved = []
+    w.drop_work()
+    w.close()
+    w.deleteLater()  # (gone before the timers of the event loop come, as a window closed goes)
+    QApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    del w, canvas
+    gc.collect()
+    for _ in range(3):
+        QApplication.processEvents()
+    assert errors == []

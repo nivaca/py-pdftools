@@ -681,7 +681,7 @@ class NavigationMixin:
         if kind == "name" and mode == "/UseThumbs":
             self.a_thumbs.setChecked(True)
         elif kind == "name" and mode == "/FullScreen" and self.ask_full_screen():
-            QTimer.singleShot(0, self.present)  # (once the window shows the document)
+            QTimer.singleShot(0, self, self.present)  # (once the window shows the document)
         try:
             opening = self.pages_state().opening
         except Exception:  # (a document whose catalog can't be read as pikepdf reads it: shown at its start)

@@ -4,6 +4,14 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- A window closed just after it opened a document no longer raises an
+  error: what waits for its first page since 1.57.0 (the bookmarks and the
+  thumbnails), and some other work left for a moment later (packing the
+  toolbars after a drag, among others), is dropped with the window. In the
+  tests run one after the other, the error's dialog waited for ever.
+
 ## 1.57.0 — 2026-12-13
 
 - The Firefox extension keeps a version of its own, raised only when its

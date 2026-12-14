@@ -333,7 +333,7 @@ def _watch(app) -> None:
                 wanted = PALETTES.get(_APPLIED, {}).get("Window")
                 if wanted and app.palette().color(QPalette.ColorRole.Window).name() != wanted:
                     self.pending = True  # (set again once, after the change that came from outside)
-                    QTimer.singleShot(0, self.again)
+                    QTimer.singleShot(0, self, self.again)
             return False
 
         def again(self):

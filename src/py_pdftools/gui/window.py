@@ -3063,7 +3063,7 @@ class MainWindow(EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, O
         # sin ninguno, y ocultarlas y mostrarlas de nuevo cambiaba dos veces el ancho de la vista (un ajuste
         # rehecho a destiempo, en Windows)
         if wanted:
-            QTimer.singleShot(0, self._thumbs_for_start)
+            QTimer.singleShot(0, self, self._thumbs_for_start)
         elif "a_thumbs" in self.__dict__:
             self.thumbs_box.setVisible(self.a_thumbs.isChecked())
         # (sin la pantalla de inicio, la ventana nueva llega aquí antes de tener sus menús, y con ellos a_thumbs:
