@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.57.1
+Version:        1.58.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,11 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Mon Dec 14 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.58.0-1
+- Documents with thousands of annotations scroll and zoom smoothly, and
+  open sooner (the annotations far from the view read afterwards)
+- The settings file parsed once at the start, not some fifty times
+
 * Mon Dec 14 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.57.1-1
 - A window closed just after it opened a document no longer raises an
   error: the work that waits for its first page goes with it

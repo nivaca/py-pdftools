@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.58.0 — 2026-12-14
 
 - Un documento con miles de anotaciones abre antes: se leen primero las
   de las páginas donde se abre, y las demás poco a poco mientras se dibuja

@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.58.0 — 2026-12-14
 
 - A document with thousands of annotations opens sooner: the annotations
   of the pages it opens at are read first, and the others a little at a
