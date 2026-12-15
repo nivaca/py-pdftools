@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.58.0
+Version:        1.59.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,11 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Mon Dec 14 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.59.0-1
+- A document opened from the file manager reaches the program running in
+  the background without loading Qt, and goes in the window kept ready
+- The opening's message counts the annotations only once all are read
+
 * Mon Dec 14 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.58.0-1
 - Documents with thousands of annotations scroll and zoom smoothly, and
   open sooner (the annotations far from the view read afterwards)

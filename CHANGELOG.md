@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.59.0 — 2026-12-14
 
 - A document opened from the file manager, with the program running in
   the background and tabs on, appears about 100 ms sooner: its tab is

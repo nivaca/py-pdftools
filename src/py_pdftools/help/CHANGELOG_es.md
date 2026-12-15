@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.59.0 — 2026-12-14
 
 - Un documento abierto desde el gestor de archivos, con el programa en
   segundo plano y las pestañas activadas, aparece unos 100 ms antes: su
