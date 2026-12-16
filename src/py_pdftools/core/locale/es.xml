@@ -19774,4 +19774,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Writing the text read</en>
     <tr>Escritura del texto leído</tr>
   </text>
+  <text>
+    <en>Single-page view</en>
+    <tr>Vista de una página</tr>
+  </text>
+  <text>
+    <en>One page in each row, none beside it</en>
+    <tr>Una página en cada fila, ninguna a su lado</tr>
+  </text>
 </interface>

@@ -1062,6 +1062,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.a_continuous.setToolTip(tr("The pages one under the other; otherwise, one page at a time"))
         self.a_continuous.toggled.connect(self.set_continuous)
         m.addAction(self.a_continuous)
+        # Una página por fila: el contrario de las vistas lado a lado de abajo, y en su mismo grupo, así que el menú
+        # siempre muestra cuál está en uso.
+        self.a_single = QAction(tr("Single-page view"), self, checkable=True, checked=not self.canvas.spread)
+        self.a_single.setShortcut(QKeySequence("Ctrl+Shift+1"))
+        self.a_single.setToolTip(tr("One page in each row, none beside it"))
+        self.a_single.toggled.connect(self._single_toggled)
+        m.addAction(self.a_single)
         self.a_spread = QAction(tr("Two-page view"), self, checkable=True, checked=self.canvas.spread)
         self.a_spread.setShortcut(QKeySequence("Ctrl+Shift+2"))
         self.a_spread.setToolTip(tr("The pages in pairs, as an open book; next and previous move a pair at a time"))
@@ -1083,6 +1090,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             group.addAction(act)
             act.setChecked(self.canvas.spread and self.canvas.across == k)
             act.toggled.connect(lambda on, k=k: self._spread_toggled(k, on))
+        group.addAction(self.a_single)
         self.a_cover = QAction(tr("Show cover page"), self, checkable=True, checked=self.canvas.cover)
         self.a_cover.setToolTip(tr("With two pages side by side: the first page by itself, so that the even pages "
                                    "are on the left"))
@@ -4338,6 +4346,18 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
 
+    def _single_toggled(self, on: bool):
+        """View > Page layout > Single-page view: one page a row. Unticked by hand while no other view is ticked,
+        it stays ticked (one of the layouts is always in use)."""
+        if on:
+            # (la vista lado a lado que el grupo destildó ya la quitó, casi siempre)
+            if self.canvas.spread:
+                self.set_spread(False)
+        elif not any(a.isChecked() for a in self.spread_actions.values()):
+            self.a_single.blockSignals(True)
+            self.a_single.setChecked(True)
+            self.a_single.blockSignals(False)
+
     def set_no_pictures(self, hide: bool):
         """View > Page layout > Hide the pictures (kept for the next time)."""
         self.settings.setValue("no_pictures", "true" if hide else "false")
@@ -4366,6 +4386,10 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             act.blockSignals(True)
             act.setChecked(on and k == across)
             act.blockSignals(False)
+        # (Single-page view ticked exactly when no other is)
+        self.a_single.blockSignals(True)
+        self.a_single.setChecked(not on)
+        self.a_single.blockSignals(False)
         self.a_cover.blockSignals(True)
         self.a_cover.setChecked(cover)
         self.a_cover.blockSignals(False)

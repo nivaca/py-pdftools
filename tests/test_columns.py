@@ -57,3 +57,30 @@ def test_kept_with_the_document_and_presenting(window, monkeypatch):
     show = window.present(0)
     assert not show.pairs  # (an overview is presented page by page)
     show.close()
+
+
+def test_single_page_view(window):
+    """Ver > Disposición de página > Vista de una página (Ctrl+Shift+1): una página por fila, y siempre una vista
+    tildada en el menú."""
+    c = window.canvas
+    a = window.a_single
+    assert a.shortcut().toString() == "Ctrl+Shift+1" and a.isChecked() and not c.spread
+    window.spread_actions[4].trigger()
+    assert c.spread and not a.isChecked()
+    a.trigger()
+    assert not c.spread and a.isChecked()
+    assert not any(x.isChecked() for x in window.spread_actions.values())
+    assert c.rows()[:2] == [[0], [1]]
+    # Destildada a mano sin otra vista: sigue tildada
+    a.trigger()
+    assert a.isChecked() and not c.spread
+    # La vista de dos páginas destildada otra vez: vuelve a ella
+    window.a_spread.trigger()
+    assert c.spread and c.across == 2 and not a.isChecked()
+    window.a_spread.trigger()
+    assert not c.spread and a.isChecked()
+    # Y en el menú, justo antes de la vista de dos páginas
+    menus = [m for m in a.associatedObjects() if hasattr(m, "actions") and window.a_spread in m.actions()]
+    assert menus
+    acts = menus[0].actions()
+    assert acts.index(window.a_spread) == acts.index(a) + 1

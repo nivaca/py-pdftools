@@ -4,6 +4,13 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- **Ver > Disposición de página > Vista de una página** (Ctrl+Shift+1):
+  una página por fila, sin otra a su lado; queda tildada siempre que no
+  lo esté ninguna de las vistas de páginas lado a lado, de modo que el
+  menú muestra siempre la disposición en uso.
+
 ## 1.59.0 — 2026-12-14
 
 - Un documento abierto desde el gestor de archivos, con el programa en
