@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.60.0 — 2026-12-16
 
 - **View > Page layout > Single-page view** (Ctrl+Shift+1): one page a
   row, with no page beside it; it is ticked whenever none of the views
