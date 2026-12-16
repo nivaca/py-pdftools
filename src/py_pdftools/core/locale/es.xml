@@ -19782,4 +19782,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>One page in each row, none beside it</en>
     <tr>Una página en cada fila, ninguna a su lado</tr>
   </text>
+  <text>
+    <en>Page by page</en>
+    <tr>Página a página</tr>
+  </text>
+  <text>
+    <en>One page, or one row of pages, at a time: the next comes when the page is turned</en>
+    <tr>Una página, o una fila de páginas, a la vez: la siguiente llega al pasar la página</tr>
+  </text>
 </interface>

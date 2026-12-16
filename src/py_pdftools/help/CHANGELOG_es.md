@@ -4,6 +4,13 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- **Ver > Disposición de página > Página a página**: lo contrario de
+  Desplazamiento continuo, con nombre, en un grupo con él; una de las dos
+  está siempre tildada, de modo que el menú muestra cómo se desplazan las
+  páginas.
+
 ## 1.60.0 — 2026-12-16
 
 - **Ver > Disposición de página > Vista de una página** (Ctrl+Shift+1):

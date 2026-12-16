@@ -4,6 +4,12 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- **View > Page layout > Page by page**: the opposite of Continuous
+  scrolling, by name, in a group with it; one of the two is always
+  ticked, so that the menu shows how the pages are scrolled.
+
 ## 1.60.0 — 2026-12-16
 
 - **View > Page layout > Single-page view** (Ctrl+Shift+1): one page a

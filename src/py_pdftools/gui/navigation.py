@@ -637,9 +637,10 @@ class NavigationMixin:
         want = self.usual_view_state() | {k: v for k, v in state.items() if k in ("continuous", "spread", "cover",
                                                                               "trim", "turn", "across")}
         # Cada casilla del menú, puesta sin avisar: las funciones de abajo hacen el cambio, sin guardarlo
-        for act, key in ((self.a_continuous, "continuous"), (self.a_trim, "trim")):
+        for act, ticked in ((self.a_continuous, want["continuous"]), (self.a_page_by_page, not want["continuous"]),
+                            (self.a_trim, want["trim"])):
             act.blockSignals(True)
-            act.setChecked(bool(want[key]))
+            act.setChecked(bool(ticked))
             act.blockSignals(False)
         if bool(want["continuous"]) != c.continuous:
             self.set_continuous(bool(want["continuous"]), keep=False)

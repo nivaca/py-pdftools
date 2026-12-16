@@ -84,3 +84,31 @@ def test_single_page_view(window):
     assert menus
     acts = menus[0].actions()
     assert acts.index(window.a_spread) == acts.index(a) + 1
+
+
+def test_page_by_page(window):
+    """Ver > Disposición de página > Página a página: el contrario de Desplazamiento continuo, con nombre; una de
+    las dos siempre tildada, la quite quien la quite."""
+    c = window.canvas
+    a, cont = window.a_page_by_page, window.a_continuous
+    assert c.continuous and cont.isChecked() and not a.isChecked()
+    a.trigger()
+    assert not c.continuous and a.isChecked() and not cont.isChecked()
+    # Destildada a mano, sola: sigue tildada
+    a.trigger()
+    assert a.isChecked() and not c.continuous
+    cont.trigger()
+    assert c.continuous and not a.isChecked()
+    # Como lo hacían el código y las pruebas: Desplazamiento continuo destildado directamente
+    cont.setChecked(False)
+    assert not c.continuous and a.isChecked()
+    cont.setChecked(True)
+    assert c.continuous and not a.isChecked()
+    # La disposición propia de un documento, al abrirlo
+    window.set_view_state({"continuous": False})
+    assert not c.continuous and a.isChecked() and not cont.isChecked()
+    # En el menú, justo después de Desplazamiento continuo
+    menus = [m for m in a.associatedObjects() if hasattr(m, "actions") and cont in m.actions()]
+    assert menus
+    acts = menus[0].actions()
+    assert acts.index(a) == acts.index(cont) + 1

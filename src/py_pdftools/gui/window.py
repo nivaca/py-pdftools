@@ -1062,6 +1062,17 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.a_continuous.setToolTip(tr("The pages one under the other; otherwise, one page at a time"))
         self.a_continuous.toggled.connect(self.set_continuous)
         m.addAction(self.a_continuous)
+        # Its opposite, by name: ticked exactly when Continuous scrolling isn't. The group is "optional" so that
+        # Continuous scrolling can still be unticked by itself (by hand, or by code), as before.
+        self.a_page_by_page = QAction(tr("Page by page"), self, checkable=True, checked=not self.canvas.continuous)
+        self.a_page_by_page.setToolTip(tr("One page, or one row of pages, at a time: the next comes when the page "
+                                          "is turned"))
+        self.a_page_by_page.toggled.connect(self._page_by_page_toggled)
+        m.addAction(self.a_page_by_page)
+        scrolling = QActionGroup(self)
+        scrolling.setExclusionPolicy(QActionGroup.ExclusionPolicy.ExclusiveOptional)
+        scrolling.addAction(self.a_continuous)
+        scrolling.addAction(self.a_page_by_page)
         # Una página por fila: el contrario de las vistas lado a lado de abajo, y en su mismo grupo, así que el menú
         # siempre muestra cuál está en uso.
         self.a_single = QAction(tr("Single-page view"), self, checkable=True, checked=not self.canvas.spread)
@@ -4346,6 +4357,18 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
 
+    def _page_by_page_toggled(self, on: bool):
+        """View > Page layout > Page by page: the opposite of Continuous scrolling. Unticked by hand while
+        Continuous scrolling isn't ticked, it stays ticked (one of the two is always in use)."""
+        if on:
+            # (el grupo ya destildó Desplazamiento continuo, y con eso pasó a página por página)
+            if self.canvas.continuous:
+                self.set_continuous(False)
+        elif not self.a_continuous.isChecked():
+            self.a_page_by_page.blockSignals(True)
+            self.a_page_by_page.setChecked(True)
+            self.a_page_by_page.blockSignals(False)
+
     def _single_toggled(self, on: bool):
         """View > Page layout > Single-page view: one page a row. Unticked by hand while no other view is ticked,
         it stays ticked (one of the layouts is always in use)."""
@@ -4400,6 +4423,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.show_page(page)
 
     def set_continuous(self, on: bool, keep: bool = True):
+        """View > Page layout > Continuous scrolling (ON) or Page by page: both entries kept in step."""
+        for act, ticked in ((self.a_continuous, on), (self.a_page_by_page, not on)):
+            act.blockSignals(True)
+            act.setChecked(ticked)
+            act.blockSignals(False)
         if keep:
             self.settings.setValue("continuous", "true" if on else "false")
         # The page in view is kept across the switch: set_continuous lays the pages out anew.
