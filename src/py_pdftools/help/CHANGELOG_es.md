@@ -10,6 +10,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Desplazamiento continuo, con nombre, en un grupo con él; una de las dos
   está siempre tildada, de modo que el menú muestra cómo se desplazan las
   páginas.
+- Ver > Disposición de página > De derecha a izquierda queda en gris con
+  una página por fila, donde no cambia nada, como ya lo estaba Mostrar la
+  portada aparte; su marca se conserva para cuando vuelvan a estar lado a
+  lado.
 
 ## 1.60.0 — 2026-12-16
 

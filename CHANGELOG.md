@@ -9,6 +9,9 @@ Debian package, the RPM, the wheel and the source, are on
 - **View > Page layout > Page by page**: the opposite of Continuous
   scrolling, by name, in a group with it; one of the two is always
   ticked, so that the menu shows how the pages are scrolled.
+- View > Page layout > Right to left is greyed out with one page a row,
+  where it changes nothing, as Show cover page already was; its tick is
+  kept for the next time pages are side by side.
 
 ## 1.60.0 — 2026-12-16
 

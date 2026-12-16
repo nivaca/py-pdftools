@@ -112,3 +112,18 @@ def test_page_by_page(window):
     assert menus
     acts = menus[0].actions()
     assert acts.index(a) == acts.index(cont) + 1
+
+
+def test_right_to_left_only_side_by_side(window):
+    """De derecha a izquierda no cambia nada con una página por fila: gris, como Mostrar la portada aparte, y
+    su marca se conserva."""
+    rtl = window.a_rtl
+    assert not window.canvas.spread and not rtl.isEnabled()
+    window.a_spread.trigger()
+    assert rtl.isEnabled()
+    rtl.setChecked(True)
+    window.a_single.trigger()
+    assert not rtl.isEnabled() and rtl.isChecked()
+    window.spread_actions[3].trigger()
+    assert rtl.isEnabled() and window.canvas.rtl
+    rtl.setChecked(False)

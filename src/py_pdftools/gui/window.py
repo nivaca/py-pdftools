@@ -1116,6 +1116,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                  "the arrow keys turn the pages the other way"))
         self.a_rtl.toggled.connect(self.set_rtl)
         self.canvas.rtl = self.a_rtl.isChecked()
+        # (with one page a row it changes nothing: greyed out, as Show cover page, and its tick kept)
+        self.a_rtl.setEnabled(self.canvas.spread)
         m.addAction(self.a_rtl)
         # (las páginas de otro tamaño, al ancho de las demás: los escaneos de páginas desiguales no saltan)
         self.a_one_width = QAction(tr("Pages at one width"), self, checkable=True,
@@ -4417,6 +4419,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.a_cover.setChecked(cover)
         self.a_cover.blockSignals(False)
         self.a_cover.setEnabled(on)
+        self.a_rtl.setEnabled(on)
         page = self.page
         self.canvas.set_spread(on, cover, across)
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
