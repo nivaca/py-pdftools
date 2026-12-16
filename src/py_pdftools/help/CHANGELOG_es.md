@@ -14,6 +14,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   una página por fila, donde no cambia nada, como ya lo estaba Mostrar la
   portada aparte; su marca se conserva para cuando vuelvan a estar lado a
   lado.
+- La disposición de página en uso aparece a la derecha de la barra de
+  estado (“2 páginas lado a lado · portada aparte · página a página”); un
+  clic allí abre las entradas de Ver > Disposición de página que la
+  cambian.
 
 ## 1.60.0 — 2026-12-16
 

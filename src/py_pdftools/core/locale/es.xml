@@ -19790,4 +19790,24 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>One page, or one row of pages, at a time: the next comes when the page is turned</en>
     <tr>Una página, o una fila de páginas, a la vez: la siguiente llega al pasar la página</tr>
   </text>
+  <text>
+    <en>The page layout: click to change it (View &gt; Page layout)</en>
+    <tr>La disposición de página: haga clic para cambiarla (Ver &gt; Disposición de página)</tr>
+  </text>
+  <text>
+    <en>{count} pages side by side</en>
+    <tr>{count} páginas lado a lado</tr>
+  </text>
+  <text>
+    <en>One page a row</en>
+    <tr>Una página por fila</tr>
+  </text>
+  <text>
+    <en>cover apart</en>
+    <tr>portada aparte</tr>
+  </text>
+  <text>
+    <en>page by page</en>
+    <tr>página a página</tr>
+  </text>
 </interface>

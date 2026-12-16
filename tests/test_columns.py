@@ -127,3 +127,29 @@ def test_right_to_left_only_side_by_side(window):
     window.spread_actions[3].trigger()
     assert rtl.isEnabled() and window.canvas.rtl
     rtl.setChecked(False)
+
+
+def test_layout_button(window):
+    """La disposición en uso, en un botón de la barra de estado que abre las entradas que la cambian."""
+    b = window.layout_button
+    assert b.parent() is not None and b in window.statusBar().findChildren(type(b))
+    assert b.text() == "One page a row"
+    window.spread_actions[4].trigger()
+    assert b.text() == "4 pages side by side"
+    window.a_cover.setChecked(True)
+    window.a_rtl.setChecked(True)
+    window.a_page_by_page.trigger()
+    assert b.text() == "4 pages side by side · cover apart · right to left · page by page"
+    window.a_rtl.setChecked(False)
+    window.a_cover.setChecked(False)
+    window.a_continuous.trigger()
+    window.a_single.trigger()
+    assert b.text() == "One page a row"
+    # Las mismas acciones que Ver > Disposición de página
+    acts = b.menu().actions()
+    for act in (window.a_continuous, window.a_page_by_page, window.a_single, window.a_spread, window.a_cover,
+                window.a_rtl):
+        assert act in acts
+    # Una disposición puesta sin el menú (la de un documento) también se ve
+    window.set_view_state({"continuous": False, "spread": True, "across": 2})
+    assert b.text() == "2 pages side by side · page by page"

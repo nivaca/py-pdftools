@@ -1119,6 +1119,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # (with one page a row it changes nothing: greyed out, as Show cover page, and its tick kept)
         self.a_rtl.setEnabled(self.canvas.spread)
         m.addAction(self.a_rtl)
+        self._show_layout()
         # (las páginas de otro tamaño, al ancho de las demás: los escaneos de páginas desiguales no saltan)
         self.a_one_width = QAction(tr("Pages at one width"), self, checkable=True,
                                    checked=self.settings.value("one_width", "false") == "true")
@@ -4359,6 +4360,40 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
 
+    def _show_layout(self):
+        """The page layout in use, on a button at the right of the status bar (made the first time): how many
+        pages in a row, the cover apart, right to left, page by page. A click opens the entries of
+        View > Page layout that make it."""
+        button = self.__dict__.get("layout_button")
+        if button is None:
+            from PySide6.QtWidgets import QMenu, QToolButton
+
+            button = self.layout_button = QToolButton()
+            button.setAutoRaise(True)
+            button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+            button.setAccessibleName(tr("Page layout"))
+            button.setToolTip(tr("The page layout: click to change it (View > Page layout)"))
+            # (las mismas acciones que el menú Ver: lo que se elige aquí queda tildado allí, y al revés)
+            menu = QMenu(button)
+            menu.setToolTipsVisible(True)
+            menu.addActions([self.a_continuous, self.a_page_by_page])
+            menu.addSeparator()
+            menu.addActions([self.a_single, *(self.spread_actions[k] for k in sorted(self.spread_actions))])
+            menu.addSeparator()
+            menu.addActions([self.a_cover, self.a_rtl])
+            button.setMenu(menu)
+            self.statusBar().addPermanentWidget(button)
+        c = self.canvas
+        parts = [tr("{count} pages side by side", count=c.across) if c.spread else tr("One page a row")]
+        if c.spread and c.cover:
+            parts.append(tr("cover apart"))
+        if c.spread and c.rtl:
+            parts.append(tr("right to left"))
+        if not c.continuous:
+            parts.append(tr("page by page"))
+        button.setText(" · ".join(parts))
+
     def _page_by_page_toggled(self, on: bool):
         """View > Page layout > Page by page: the opposite of Continuous scrolling. Unticked by hand while
         Continuous scrolling isn't ticked, it stays ticked (one of the two is always in use)."""
@@ -4397,6 +4432,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         """View > Page layout > Right to left (kept for the next time)."""
         self.settings.setValue("rtl", "true" if on else "false")
         self.canvas.set_rtl(on)
+        self._show_layout()
 
     def set_spread(self, on: bool, cover: bool | None = None, keep: bool = True, across: int | None = None):
         """Pages side by side (ON: ACROSS of them, two at first), the first alone if COVER: kept for the next
@@ -4424,9 +4460,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.canvas.set_spread(on, cover, across)
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.show_page(page)
+        self._show_layout()
 
     def set_continuous(self, on: bool, keep: bool = True):
-        """View > Page layout > Continuous scrolling (ON) or Page by page: both entries kept in step."""
+        """View > Page layout > Continuous scrolling (ON) or Page by page: both entries kept in step, and the
+        layout's button in the status bar."""
         for act, ticked in ((self.a_continuous, on), (self.a_page_by_page, not on)):
             act.blockSignals(True)
             act.setChecked(ticked)
@@ -4439,6 +4477,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.canvas.apply_fit()
         self.show_page(page)
+        self._show_layout()
 
     def set_thumb_size(self, height: int):
         self.thumb = QSize(round(height * 0.75), height)

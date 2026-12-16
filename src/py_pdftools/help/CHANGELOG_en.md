@@ -12,6 +12,9 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Page layout > Right to left is greyed out with one page a row,
   where it changes nothing, as Show cover page already was; its tick is
   kept for the next time pages are side by side.
+- The page layout in use is written at the right of the status bar
+  ("2 pages side by side · cover apart · page by page"); a click there
+  opens the entries of View > Page layout that change it.
 
 ## 1.60.0 — 2026-12-16
 
