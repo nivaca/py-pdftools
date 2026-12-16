@@ -126,7 +126,14 @@ def test_ctrl_q_in_an_empty_tab(pdfs, monkeypatch):
     win = open_in_tab(None)
     host = win.host
     host.activateWindow()
-    QApplication.processEvents()
+    # (con la máquina ocupada, como cuando todas las pruebas corren a la vez, la ventana tarda en activarse y el
+    # foco en llegar: un solo processEvents no bastaba)
+    QTest.qWaitForWindowActive(host, 5000)
+    for _ in range(500):
+        QApplication.processEvents()
+        if QApplication.focusWidget() is not None:
+            break
+        QTest.qWait(10)
     focused = QApplication.focusWidget()
     assert focused is not None and win.isAncestorOf(focused) or focused is win
     asked = []
