@@ -3,6 +3,8 @@ which opens them; Quit ends it; the setting turns it on and off."""
 
 from __future__ import annotations
 
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -120,9 +122,21 @@ def test_a_second_start_loads_neither_qt_nor_pymupdf(app, tmp_path):
     book = pdf(tmp_path / "book.pdf")
     code = ("import sys; from py_pdftools.gui import main; done = main([sys.argv[1] + '#page=1']); "
             "print(done, sorted({m.split('.')[0] for m in sys.modules} & {'PySide6', 'shiboken6', 'pymupdf'}))")
+    out = ""
     for _ in range(3):  # (on a busy machine the answer may come late: see test_files_given_to_the_program_running)
-        start = subprocess.Popen([sys.executable, "-c", code, str(book)], stdout=subprocess.PIPE, text=True)
+        # (en un grupo de procesos propio: si se hace un programa, sus procesos de dibujo heredan su salida)
+        start = subprocess.Popen([sys.executable, "-c", code, str(book)], stdout=subprocess.PIPE, text=True,
+                                 start_new_session=True)
         wait(app, lambda: start.poll() is not None, seconds=30)
+        if start.poll() is None:
+            # Sin respuesta a tiempo, el arranque se hizo un programa propio, que no termina y además tomó el
+            # nombre del socket: se mata con todo su grupo, y el servidor de aquí vuelve a escuchar antes del
+            # siguiente intento (sin esto, la prueba esperaba para siempre, como en el %check de un RPM).
+            os.killpg(start.pid, signal.SIGKILL)
+            start.communicate()
+            gui.background(False)
+            assert gui.background(True)
+            continue
         out = start.stdout.read().strip()
         if out.startswith("0 "):
             break
