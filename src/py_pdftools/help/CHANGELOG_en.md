@@ -6,7 +6,7 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
-## 1.61.0 — 2026-12-16
+## 1.61.0 — 2026-12-17
 
 ### Added
 

@@ -6,7 +6,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
-## 1.61.0 — 2026-12-16
+## 1.61.0 — 2026-12-17
 
 ### Nuevo
 

@@ -126,7 +126,7 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
-* Wed Dec 16 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.61.0-1
+* Thu Dec 17 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.61.0-1
 - Second view of a document, the two sides scrolled together, and many small
   changes to the menus, status bar, settings and printing
 
