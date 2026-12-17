@@ -19942,4 +19942,16 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>What's new</en>
     <tr>Novedades</tr>
   </text>
+  <text>
+    <en>Next tab</en>
+    <tr>Pestaña siguiente</tr>
+  </text>
+  <text>
+    <en>Previous tab</en>
+    <tr>Pestaña anterior</tr>
+  </text>
+  <text>
+    <en>This tab to the other side of the window: the split view begins, or ends</en>
+    <tr>Esta pestaña al otro lado de la ventana: empieza la vista dividida, o termina</tr>
+  </text>
 </interface>

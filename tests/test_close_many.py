@@ -155,3 +155,35 @@ def test_the_tab_menu_renames_its_file(pdfs, monkeypatch):
     monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: ("First chapter", True)))
     rename.trigger()
     assert first.path.name == "First chapter.pdf" and not pdfs[0].exists()
+
+
+def test_the_tabs_menu(pdfs):
+    """File > Tabs: Next tab, Previous tab (going round), Close the other tabs, Move to the other side, and the
+    open documents listed at its end, the one shown ticked."""
+    from PySide6.QtWidgets import QMenu
+
+    from py_pdftools.gui.tabs import open_in_tab
+
+    first = open_in_tab(pdfs[0])
+    second = open_in_tab(pdfs[1], near=first)
+    host = first.host
+    QApplication.processEvents()
+    menu = next(o for o in first.a_open_tab.associatedObjects() if isinstance(o, QMenu) and o is not first.m_file)
+    first._tabs_menu(menu)
+    listed = [a for a in first._tab_list if not a.isSeparator()]
+    assert [a.text() for a in listed] == [pdfs[0].name, pdfs[1].name]
+    assert listed[0].isChecked() and not listed[1].isChecked() and first.a_next_tab.isEnabled()
+    listed[1].trigger()
+    assert host.sides[0].currentWidget() is second
+    second.a_next_tab.trigger()  # (from the last, round to the first)
+    assert host.sides[0].currentWidget() is first
+    first.a_prev_tab.trigger()
+    assert host.sides[0].currentWidget() is second
+    second.a_tab_other_side.trigger()
+    assert host.side_of(second) is host.sides[1]
+    first._tabs_menu(menu)  # (opened again: the list made anew, not added to)
+    assert len([a for a in first._tab_list if not a.isSeparator()]) == 2
+    first.a_close_other_tabs.trigger()
+    assert host.windows() == [first]
+    first._tabs_menu(menu)
+    assert not first.a_next_tab.isEnabled() and not first.a_close_other_tabs.isEnabled()

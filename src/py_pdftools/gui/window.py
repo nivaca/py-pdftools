@@ -907,6 +907,15 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             None, tr("Reopen closed tab"), self.reopen_tab, "Ctrl+Shift+T",
             tip=tr("The last tab closed, again, at the page where it was left"))
         m.insertAction(self.m_recent.menuAction(), self.a_reopen_tab)
+        # Pestaña siguiente y anterior, por su nombre (Ctrl+Tab y Ctrl+Mayús+Tab, como en los navegadores)
+        self.a_next_tab = self._action(None, tr("Next tab"), lambda: self._tab_step(1), "Ctrl+Tab")
+        self.a_prev_tab = self._action(None, tr("Previous tab"), lambda: self._tab_step(-1), "Ctrl+Shift+Tab")
+        self.a_close_other_tabs = self._action(None, tr("Close the other tabs"),
+                                               lambda: self.host is not None and self.host.close_others(self))
+        self.a_tab_other_side = self._action(None, tr("Move to other split view"),
+                                             lambda: self.host is not None and self.host.move_to_other_side(self),
+                                             tip=tr("This tab to the other side of the window: the split view "
+                                                    "begins, or ends"))
         self.tab_actions = []
         for n in range(1, 10):
             act = QAction(tr("Tab {n}", n=n) if n < 9 else tr("Last tab"), self,
@@ -1476,11 +1485,40 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from .menus import regroup
 
         regroup(self)  # (Archivo, Editar y Ver, en grupos: véase menus.py)
+        # File > Tabs lists the open documents when it opens
+        tabs_menu = next(o for o in self.a_open_tab.associatedObjects() if isinstance(o, QMenu) and o is not self.m_file)
+        tabs_menu.setToolTipsVisible(True)
+        tabs_menu.aboutToShow.connect(lambda m=tabs_menu: self._tabs_menu(m))
         # Previous view, Next view and Go to the mark name their page while their menu is open
         for menu in {o for act in (self.a_back, self.a_forward, self.a_go_mark)
                      for o in act.associatedObjects() if isinstance(o, QMenu)}:
             menu.aboutToShow.connect(self._place_texts)
             menu.aboutToHide.connect(lambda: self._place_texts(False))
+
+    def _tab_step(self, by: int) -> bool:
+        return self.host is not None and self.host.step(self, by)
+
+    def _tabs_menu(self, menu):
+        """File > Tabs, as it opens: the open documents at its end (the one shown ticked, those with changes
+        not saved marked *), and the commands that need other tabs enabled only with them."""
+        for act in self.__dict__.get("_tab_list", []):
+            menu.removeAction(act)
+            act.deleteLater()
+        self._tab_list = []
+        wins = self.host.windows() if self.host is not None else [self]
+        many = len(wins) > 1
+        for act in (self.a_next_tab, self.a_prev_tab, self.a_close_other_tabs, self.a_tab_other_side):
+            act.setEnabled(many)
+        self._tab_list.append(menu.addSeparator())
+        for n, win in enumerate(wins, 1):
+            name = (win.path.name if win.path is not None else tr("No document")).replace("&", "&&")
+            act = menu.addAction(name + (" *" if win.isWindowModified() else ""))
+            act.setCheckable(True)
+            act.setChecked(win is self)
+            if win.path is not None:
+                act.setToolTip(str(win.path))
+            act.triggered.connect(lambda _=False, w=win: self.host.show_window(w) if self.host is not None else None)
+            self._tab_list.append(act)
 
     def _place_texts(self, open_: bool = True):
         """Previous view (page 12), Next view (page 30), Go to the mark (page 140): where each goes, while the

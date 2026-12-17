@@ -115,6 +115,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Alt+Arriba para las anotaciones), F2 para Archivo > Este archivo >
   Renombrar; en el panel Marcadores, F2 sigue cambiando el nombre del
   marcador.
+- Archivo > Pestañas tiene Pestaña siguiente y Pestaña anterior (Ctrl+Tab,
+  Ctrl+Mayús+Tab), Cerrar las otras pestañas, Mover a la otra vista
+  dividida y la lista de los documentos abiertos (el visible marcado, los
+  que tienen cambios sin guardar con *).
 
 ## 1.60.0 — 2026-12-16
 

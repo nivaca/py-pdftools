@@ -255,6 +255,14 @@ class TabHost(QMainWindow):
         self.show_window(win)
         return True
 
+    def step(self, win, by: int) -> bool:
+        """The tab after WIN's (BY 1) or before it (-1), in the order of switch_to, going round."""
+        wins = self.windows()
+        if len(wins) < 2 or win not in wins:
+            return False
+        self.show_window(wins[(wins.index(win) + by) % len(wins)])
+        return True
+
     def _menu(self, tabs: QTabWidget, pos):
         index = tabs.tabBar().tabAt(pos)
         if index < 0:

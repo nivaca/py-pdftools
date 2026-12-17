@@ -100,6 +100,9 @@ Debian package, the RPM, the wheel and the source, are on
   Alt+Shift+Up for Next and Previous bookmark (as Alt+Down and Alt+Up for
   the annotations), F2 for File > This file > Rename; in the panel
   Bookmarks, F2 still renames the bookmark.
+- File > Tabs has Next tab and Previous tab (Ctrl+Tab, Ctrl+Shift+Tab),
+  Close the other tabs, Move to other split view, and the list of the open
+  documents (the one shown ticked, those with changes not saved marked *).
 
 ## 1.60.0 — 2026-12-16
 
