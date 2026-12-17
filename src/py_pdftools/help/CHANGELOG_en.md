@@ -9,6 +9,16 @@ Debian package, the RPM, the wheel and the source, are on
 - Tools > Word index and `py-pdftools find-words`: “In alphabetical order”
   (`--sort`) orders the detailed report too; before, it ordered only the
   list.
+- **Tools > Word index works as in pdf-word-finder 1.7.** The options of
+  the report (the page in the file, alphabetical order, detailed, context)
+  redraw the result at once, without searching again; those of the search
+  search again by themselves, on the text already read. The terms are in
+  bold, and each place is highlighted in the fragments of context. The
+  document's numbering is shown on opening (“245 pages, numbered i–xii,
+  1–233”); a bar counts the pages read, and Cancel (or Esc) stops the
+  reading; the summary goes below the result. Ctrl+Enter or F5 searches,
+  Ctrl+L reads a list, Ctrl+S and Ctrl+Shift+S save the text and the CSV,
+  F1 tells how to write the terms; the options are kept for the next time.
 
 ## 1.61.0 — 2026-12-17
 

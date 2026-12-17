@@ -2627,15 +2627,32 @@ of a line}, ticked at first). The other options:
   around each place, of so many characters on each side.
 \end{description}
 
-\noindent Above the result, a line says how many terms were found, how
-many times, on how many pages; and, apart, what is worth knowing: that the
+\noindent The options of the report (the page in the file, alphabetical
+order, detailed, context) change the result at once, without searching
+again; those of the search (whole words, case, accents, the joined words,
+regular expressions, the characters of context) search again by
+themselves, on the text already read. In the result, the terms are in
+bold, and each place is highlighted in the fragments of context.
+
+\index{word index!numbering}%
+At the top, a line says how the document is numbered, as soon as the
+dialog opens: \enquote{245 pages, numbered i--xii, 1--233}, the labels the
+index will give. The first search reads the text of every page; on a long
+document a bar counts the pages, and \menu{Cancel} (or \key{Esc}) stops it.
+Below the result, a line says how many terms were found, how many times,
+on how many pages; above it goes, apart, what is worth knowing: that the
 document has no page labels (then the pages are given by their place in
 the file), that some pages have no text (scanned, and not yet read with
 OCR: see section~\ref{sec:ocr}), and which terms were not found. A double
 click on a page of the result goes to it. \menu{Copy} puts the result on
 the clipboard; \menu{Save as text} writes the list, always in alphabetical
 order; \menu{Save as CSV} writes a row for each term and page, with how
-many times and the context.
+many times and, if it is shown, the context.
+
+\index{word index!keys}%
+\key{Ctrl+Enter} or \key{F5} searches, also from the box of the terms;
+\key{Ctrl+L} reads a list, \key{Ctrl+S} saves the text,
+\key{Ctrl+Shift+S} the CSV, and \key{F1} tells how to write the terms. The options are kept for the next time.
 
 The search is made on the document as it is in the window, with its labels
 as the mode Foliate shows them, saved or not. From the command line, the

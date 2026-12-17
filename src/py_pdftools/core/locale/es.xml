@@ -12859,10 +12859,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Una expresión regular mal formada, «{term}»: {error}</tr>
   </text>
   <text>
-    <en>A row for each term and page, with how many times and the context</en>
-    <tr>Una fila por término y página, con cuántas veces y el contexto</tr>
-  </text>
-  <text>
     <en>Also the page in the file, where it differs from the label</en>
     <tr>También la página en el archivo, donde difiere de la etiqueta</tr>
   </text>
@@ -12965,10 +12961,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Text files (*.txt)</en>
     <tr>Archivos de texto (*.txt)</tr>
-  </text>
-  <text>
-    <en>The list, in alphabetical order</en>
-    <tr>La lista, en orden alfabético</tr>
   </text>
   <text>
     <en>This PDF has no page labels: the pages are given by their place in the file.</en>
@@ -20141,5 +20133,81 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>This is a second view: change the pages in the first one</en>
     <tr>Esta es una segunda vista: las páginas se cambian en la primera</tr>
+  </text>
+  <text>
+    <en>A row for each term and page, with how many times and the context ({key})</en>
+    <tr>Una fila por término y página, con cuántas veces y el contexto ({key})</tr>
+  </text>
+  <text>
+    <en>The list, in alphabetical order ({key})</en>
+    <tr>La lista, en orden alfabético ({key})</tr>
+  </text>
+  <text>
+    <en>How to write the terms</en>
+    <tr>Cómo escribir los términos</tr>
+  </text>
+  <text>
+    <en>None of the terms is in the document.</en>
+    <tr>Ninguno de los términos está en el documento.</tr>
+  </text>
+  <text>
+    <en>One term on each line: a word, or a phrase, which is found even when it is split across two lines. A # begins a comment, left out up to the end of the line.</en>
+    <tr>Un término por renglón: una palabra, o una frase, que se encuentra aunque quede partida entre dos renglones. Un # inicia un comentario, que se deja fuera hasta el final del renglón.</tr>
+  </text>
+  <text>
+    <en>A term that begins with re: is a regular expression, as re:virtu(s|tem|tis); with “{all}”, all of them are, without re:.</en>
+    <tr>Un término que empieza por re: es una expresión regular, como re:virtu(s|tem|tis); con “{all}”, lo son todos, sin re:.</tr>
+  </text>
+  <text>
+    <en>Only whole words are found, unless “{whole}” is unticked: “amor” is not found in “amoris”. Capitals and small letters are the same, unless “{case}” is ticked; accents count, unless “{accents}” is.</en>
+    <tr>Solo se encuentran palabras completas, salvo si se desmarca “{whole}”: “amor” no se encuentra en “amoris”. Mayúsculas y minúsculas valen lo mismo, salvo si se marca “{case}”; los acentos cuentan, salvo si se marca “{accents}”.</tr>
+  </text>
+  <text>
+    <en>The options of the report (alphabetical order, the page in the file, detailed, context) change it at once; those of the search search again by themselves.</en>
+    <tr>Las opciones del informe (orden alfabético, la página en el archivo, detallado, contexto) lo cambian al momento; las de la búsqueda buscan de nuevo solas.</tr>
+  </text>
+  <text>
+    <en>Read the terms from a text file ({key})</en>
+    <tr>Leer los términos de un archivo de texto ({key})</tr>
+  </text>
+  <text>
+    <en>Reading page %v of %m</en>
+    <tr>Leyendo la página %v de %m</tr>
+  </text>
+  <text>
+    <en>Search the document ({key} or {other})</en>
+    <tr>Buscar en el documento ({key} o {other})</tr>
+  </text>
+  <text>
+    <en>Stop reading the pages (Esc)</en>
+    <tr>Dejar de leer las páginas (Esc)</tr>
+  </text>
+  <text>
+    <en>The reading of the pages was stopped.</en>
+    <tr>Se detuvo la lectura de las páginas.</tr>
+  </text>
+  <text>
+    <en>and {count} more run</en>
+    <tr>y {count} tramo más</tr>
+  </text>
+  <text>
+    <en>and {count} more runs</en>
+    <tr>y {count} tramos más</tr>
+  </text>
+  <text>
+    <en>{count} page, numbered {runs}.</en>
+    <tr>{count} página, numerada {runs}.</tr>
+  </text>
+  <text>
+    <en>{count} pages, numbered {runs}.</en>
+    <tr>{count} páginas, numeradas {runs}.</tr>
+  </text>
+  <text>
+    <en>{count} page, without page labels: given by its place in the file.</en>
+    <tr>{count} página, sin etiquetas de página: se da por su lugar en el archivo.</tr>
+  </text>
+  <text>
+    <en>{count} pages, without page labels: given by their place in the file.</en>
+    <tr>{count} páginas, sin etiquetas de página: se dan por su lugar en el archivo.</tr>
   </text>
 </interface>

@@ -21,7 +21,7 @@ import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from ..core.interface import ntr, tr
 
@@ -35,6 +35,10 @@ CSV_HEADER = ["term", "sequential_page", "labelled_page", "occurrences", "contex
 
 class PatternError(Exception):
     """A regular expression that can't be read."""
+
+
+class Cancelled(Exception):
+    """The reading of the pages, stopped before its end (the progress function said so)."""
 
 
 # ----------------------------------------------------------------------------------------------- the text
@@ -156,9 +160,9 @@ class Pages(NamedTuple):
     has_labels: bool
 
 
-def pages_of(doc, labels: list[str] | None = None) -> Pages:
-    """The Pages of DOC (a PyMuPDF document), with its LABELS if given (those the window shows), else as the file
-    has them (read as the rest of py-pdftools reads them)."""
+def labels_of(doc, labels: list[str] | None = None) -> tuple[list[str], bool]:
+    """The label of each page of DOC, and whether they are its own: LABELS if given (those the window shows), else
+    as the file has them (read as the rest of py-pdftools reads them); the page number where there is none."""
     from ..annotate.exchange import doc_labels
 
     count = doc.page_count
@@ -177,7 +181,55 @@ def pages_of(doc, labels: list[str] | None = None) -> Pages:
         labels = doc_labels(doc) if has else []
     # Sin etiquetas propias (o en las páginas que no tienen), el número de la página en el archivo
     labels = [(labels[i] if i < len(labels) and labels[i] else str(i + 1)) for i in range(count)]
-    return Pages([page.get_text("text") for page in doc], labels, has)
+    return labels, has
+
+
+def pages_of(doc, labels: list[str] | None = None, progress=None) -> Pages:
+    """The Pages of DOC (a PyMuPDF document), with its labels (see labels_of). PROGRESS, if given, is called with
+    (pages read, pages in all) before each page; if it returns False, the reading stops with Cancelled."""
+    labels, has = labels_of(doc, labels)
+    texts = []
+    for i, page in enumerate(doc):
+        # Una página por vez: así se puede contar y detener
+        if progress is not None and progress(i, doc.page_count) is False:
+            raise Cancelled
+        texts.append(page.get_text("text"))
+    return Pages(texts, labels, has)
+
+
+# ------------------------------------------------------------------------------------- the numbering, in runs
+
+def _kind_and_value(label: str) -> tuple[tuple[str, str], int | None]:
+    """The kind of a label (its prefix, and arabic or roman, lower or upper case) and its number."""
+    from .numbers import from_roman
+
+    m = re.fullmatch(r"(.*?)(\d+)", label)
+    if m:
+        return (m.group(1), "arabic"), int(m.group(2))
+    m = re.fullmatch(r"(.*?)([ivxlcdm]+|[IVXLCDM]+)", label)
+    if m and from_roman(m.group(2)) is not None:
+        return (m.group(1), "roman" if m.group(2).islower() else "ROMAN"), from_roman(m.group(2))
+    return (label, "other"), None
+
+
+def describe_labels(labels: list[str], limit: int = 6) -> str:
+    """The numbering of the pages in runs, as "i–xii, 1–300, Pl. IV": a run joins the labels of the same kind
+    that go up one by one. Beyond LIMIT runs, the first ones and how many more."""
+    runs: list[list[str]] = []
+    before: tuple[tuple[str, str], int | None] | None = None
+    for label in labels:
+        kind, value = _kind_and_value(label)
+        # Del mismo tipo y el número siguiente: el tramo sigue
+        if before is not None and value is not None and before[0] == kind and before[1] is not None \
+                and value == before[1] + 1:
+            runs[-1][1] = label
+        else:
+            runs.append([label, label])
+        before = (kind, value)
+    parts = [a if a == b else f"{a}–{b}" for a, b in runs]
+    if len(parts) > limit:
+        parts = parts[:limit] + [ntr("and {count} more run", "and {count} more runs", len(parts) - limit)]
+    return ", ".join(parts)
 
 
 def _snippet(page: str, start: int, end: int, width: int) -> str:
@@ -217,63 +269,98 @@ def alphabetical_terms(terms: list[str]) -> list[str]:
     return sorted(terms, key=lambda t: sort_key(display_term(t)))
 
 
-def index_lines(result: Result, show_logical: bool = False, alphabetical: bool = False) -> list[str]:
+# The kinds of the lines of a report, so that the window can give each its look
+Kind = Literal["entry", "heading", "missing", "page", "snippet", "blank", "legend"]
+
+
+class Line(NamedTuple):
+    """A line of the report. HEAD: how many characters at its start are the term (to show it in bold); TERM: the
+    term as it was written, with its re:, to find its places in a fragment of context."""
+    kind: Kind
+    text: str
+    head: int = 0
+    term: str = ""
+
+
+def index_lines(result: Result, show_logical: bool = False, alphabetical: bool = False) -> list[Line]:
     """The lines of the list: 'term page, page, page' (the terms not found left out)."""
     lines = []
     for term in alphabetical_terms(result.terms) if alphabetical else result.terms:
         hits = result.hits.get(term)
         if hits:
-            lines.append(f"{display_term(term)} " + ", ".join(fmt_page(h.logical, h.label, show_logical)
-                                                              for h in hits))
+            shown = display_term(term)
+            lines.append(Line("entry", f"{shown} " + ", ".join(fmt_page(h.logical, h.label, show_logical)
+                                                               for h in hits), len(shown), term))
     return lines
 
 
-def detailed_lines(result: Result, show_logical: bool = False, alphabetical: bool = False) -> list[str]:
-    """How many times each term appears, and a page on each line, with the fragments of context under it; the
-    terms in alphabetical order with ALPHABETICAL, as in the list."""
-    lines: list[str] = []
+def detailed_lines(result: Result, show_logical: bool = False, alphabetical: bool = False,
+                   context: bool = True) -> list[Line]:
+    """How many times each term appears, and a page on each line, with the fragments of context under it (if the
+    search made them, and CONTEXT asks for them); the terms in alphabetical order with ALPHABETICAL, as in the
+    list."""
+    lines: list[Line] = []
     # (el orden alfabético vale también aquí, no solo en la lista)
     for term in alphabetical_terms(result.terms) if alphabetical else result.terms:
         hits = result.hits.get(term, [])
-        shown = display_term(term)
+        quoted = f"“{display_term(term)}”"
         if not hits:
-            lines.append(tr("“{term}”: not found", term=shown))
+            lines.append(Line("missing", tr("“{term}”: not found", term=display_term(term)), len(quoted), term))
             continue
         total = sum(h.count for h in hits)
-        lines.append(f"“{shown}”: " + ntr("{count} time", "{count} times", total) + " "
-                     + ntr("on {count} page", "on {count} pages", len(hits)))
+        lines.append(Line("heading", f"{quoted}: " + ntr("{count} time", "{count} times", total) + " "
+                          + ntr("on {count} page", "on {count} pages", len(hits)), len(quoted), term))
         for h in hits:
-            lines.append(f"    {fmt_page(h.logical, h.label, show_logical)}" + (f" ×{h.count}" if h.count > 1 else ""))
-            lines.extend(f"        {s}" for s in h.snippets)
-        lines.append("")
+            # "×3" only where the page has it more than once
+            times = f" ×{h.count}" if h.count > 1 else ""
+            lines.append(Line("page", f"    {fmt_page(h.logical, h.label, show_logical)}{times}", term=term))
+            if context:
+                lines.extend(Line("snippet", f"        {s}", term=term) for s in h.snippets)
+        lines.append(Line("blank", ""))
     if result.has_labels and show_logical:
-        lines.append(tr("Convention: labelled page [seq. sequential page]"))
+        lines.append(Line("legend", tr("Convention: labelled page [seq. sequential page]")))
+    # Sin renglón vacío al final
+    while lines and lines[-1].kind == "blank":
+        lines.pop()
     return lines
 
 
-def build_report(result: Result, *, show_logical: bool = False, detailed: bool = False,
-                 alphabetical: bool = False) -> tuple[str, str]:
-    """(the report, the notes): the list (or, DETAILED, the detailed report), and apart what is worth knowing
-    (no labels, pages without text, the terms not found)."""
+def report_lines(result: Result, *, show_logical: bool = False, detailed: bool = False, alphabetical: bool = False,
+                 context: bool = True) -> list[Line]:
+    """The lines of the report, as the list or, DETAILED, in detail."""
+    if detailed:
+        return detailed_lines(result, show_logical, alphabetical, context)
+    return index_lines(result, show_logical, alphabetical)
+
+
+def report_notes(result: Result, *, detailed: bool = False) -> list[str]:
+    """What is worth knowing beside the report: no labels, pages without text and, with the list, the terms not
+    found (the detailed report says so itself)."""
     notes: list[str] = []
     if not result.has_labels:
         notes.append(tr("This PDF has no page labels: the pages are given by their place in the file."))
     if result.empty_pages:
         notes.append(tr("{empty} of {total} pages have no text (scanned, without OCR?).", empty=result.empty_pages,
                         total=result.total_pages))
-    if detailed:
-        lines = detailed_lines(result, show_logical, alphabetical)
-    else:
-        lines = index_lines(result, show_logical, alphabetical)
+    if not detailed:
         missing = [display_term(t) for t in result.terms if not result.hits.get(t)]
         if missing:
             notes.append(tr("Not found: {terms}", terms=", ".join(missing)))
-    return "\n".join(lines).rstrip("\n"), "\n".join(notes)
+    return notes
+
+
+def build_report(result: Result, *, show_logical: bool = False, detailed: bool = False,
+                 alphabetical: bool = False, context: bool = True) -> tuple[str, str]:
+    """(the report, the notes) as text: the list (or, DETAILED, the detailed report), and apart what is worth
+    knowing (see report_notes)."""
+    lines = report_lines(result, show_logical=show_logical, detailed=detailed, alphabetical=alphabetical,
+                         context=context)
+    return "\n".join(line.text for line in lines), "\n".join(report_notes(result, detailed=detailed))
 
 
 def write_txt(path: str | Path, result: Result, show_logical: bool = False) -> int:
     """The list, in alphabetical order, as a text file; how many lines (OSError if it can't be written)."""
-    lines = index_lines(result, show_logical, alphabetical=True)
+    lines = [line.text for line in index_lines(result, show_logical, alphabetical=True)]
     Path(path).write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
     return len(lines)
 

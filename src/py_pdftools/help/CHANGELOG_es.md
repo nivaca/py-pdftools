@@ -9,6 +9,17 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Herramientas > Índice de palabras y `py-pdftools find-words`: “En orden
   alfabético” (`--sort`) ordena también el informe detallado; antes solo
   ordenaba la lista.
+- **Herramientas > Índice de palabras trabaja como en pdf-word-finder
+  1.7.** Las opciones del informe (la página en el archivo, el orden
+  alfabético, detallado, el contexto) redibujan el resultado al momento,
+  sin buscar de nuevo; las de la búsqueda buscan otra vez solas, sobre el
+  texto ya leído. Los términos van en negrita, y cada aparición se resalta
+  en los fragmentos de contexto. La numeración del documento se muestra al
+  abrir (“245 páginas, numeradas i–xii, 1–233”); una barra cuenta las
+  páginas leídas, y Cancelar (o Esc) detiene la lectura; el resumen va
+  bajo el resultado. Ctrl+Intro o F5 busca, Ctrl+L lee una lista, Ctrl+S y
+  Ctrl+Mayús+S guardan el texto y el CSV, F1 explica cómo escribir los
+  términos; las opciones se recuerdan para la vez siguiente.
 
 ## 1.61.0 — 2026-12-17
 

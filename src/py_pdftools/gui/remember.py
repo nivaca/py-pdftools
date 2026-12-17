@@ -56,9 +56,10 @@ def _set(w, value) -> None:
         pass  # (un valor que ya no vale: se queda el de siempre)
 
 
-def remember(dialog: QDialog, name: str, box: QDialogButtonBox | None = None, skip=()) -> None:
+def remember(dialog: QDialog, name: str, box: QDialogButtonBox | None = None, skip=(), always: bool = False) -> None:
     """DIALOG remembers its choices and its size under NAME; a Defaults button in BOX puts back the usual ones.
-    SKIP: widgets left as they are (those that depend on the moment: the pages chosen...)."""
+    SKIP: widgets left as they are (those that depend on the moment: the pages chosen...). ALWAYS: kept however
+    the dialog is closed (one with only Close), not only with OK."""
     from PySide6.QtWidgets import QWidget
 
     widgets = [w for w in dialog.findChildren(QWidget) if isinstance(w, KINDS) and w not in skip]
@@ -76,7 +77,8 @@ def remember(dialog: QDialog, name: str, box: QDialogButtonBox | None = None, sk
             pass
 
     def keep(result: int):
-        if result != QDialog.DialogCode.Accepted:
+        # (con Cancelar no se guardan, salvo en un diálogo que solo se cierra)
+        if result != QDialog.DialogCode.Accepted and not always:
             return
         stored = _all()
         stored[name] = {"kinds": kinds, "values": [_get(w) for w in widgets],

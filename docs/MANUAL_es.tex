@@ -2772,16 +2772,34 @@ final de renglón}, marcada al principio). Las demás opciones:
   texto en torno a cada aparición, de tantos caracteres a cada lado.
 \end{description}
 
-\noindent Sobre el resultado, un renglón dice cuántos términos se
-encontraron, cuántas veces y en cuántas páginas; y aparte, lo que conviene
-saber: que el documento no tiene etiquetas de página (entonces las páginas
-se dan por su lugar en el archivo), que algunas páginas no tienen texto
-(escaneadas, y aún sin leer con OCR: véase la sección~\ref{sec:ocr}) y qué
-términos no se encontraron. Un doble clic sobre una página del resultado
-lleva a ella. \menu{Copiar} pone el resultado en el portapapeles;
-\menu{Guardar como texto} escribe la lista, siempre en orden alfabético;
-\menu{Guardar como CSV} escribe una fila por término y página, con cuántas
-veces y el contexto.
+\noindent Las opciones del informe (la página en el archivo, el orden
+alfabético, detallado, el contexto) cambian el resultado al momento, sin
+buscar de nuevo; las de la búsqueda (palabras completas, mayúsculas,
+acentos, las palabras unidas, expresiones regulares, los caracteres de
+contexto) buscan otra vez solas, sobre el texto ya leído. En el resultado,
+los términos van en negrita, y cada aparición se resalta en los fragmentos
+de contexto.
+
+\index{indice de palabras@índice de palabras!numeracion@numeración}%
+Arriba, un renglón dice cómo está numerado el documento, en cuanto se abre
+el diálogo: \enquote{245 páginas, numeradas i--xii, 1--233}, las etiquetas
+que dará el índice. La primera búsqueda lee el texto de todas las páginas;
+en un documento largo, una barra las cuenta, y \menu{Cancelar} (o \key{Esc})
+la detiene. Bajo el resultado, un renglón dice cuántos términos se
+encontraron, cuántas veces y en cuántas páginas; encima va, aparte, lo que
+conviene saber: que el documento no tiene etiquetas de página (entonces las
+páginas se dan por su lugar en el archivo), que algunas páginas no tienen
+texto (escaneadas, y aún sin leer con OCR: véase la
+sección~\ref{sec:ocr}) y qué términos no se encontraron. Un doble clic
+sobre una página del resultado lleva a ella. \menu{Copiar} pone el
+resultado en el portapapeles; \menu{Guardar como texto} escribe la lista,
+siempre en orden alfabético; \menu{Guardar como CSV} escribe una fila por
+término y página, con cuántas veces y, si se muestra, el contexto.
+
+\index{indice de palabras@índice de palabras!teclas}%
+\key{Ctrl+Intro} o \key{F5} busca, también desde el cuadro de los
+términos; \key{Ctrl+L} lee una lista, \key{Ctrl+S} guarda el texto,
+\key{Ctrl+Mayús+S} el CSV, y \key{F1} explica cómo escribir los términos. Las opciones se recuerdan para la vez siguiente.
 
 La búsqueda se hace sobre el documento tal como está en la ventana, con sus
 etiquetas tal como las muestra el modo Foliar, guardadas o no. Desde la

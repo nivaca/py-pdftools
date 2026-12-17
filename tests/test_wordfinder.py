@@ -143,12 +143,139 @@ def test_the_dialog(labelled, tmp_path):
     d.alpha.setChecked(True)
     assert d.find()
     assert d.report.toPlainText() == "amor i, 1, 2\nSharahzad ii, 1"
-    assert "2 terms found" in d.notes.text() and d.b_csv.isEnabled()
-    d.context.setChecked(True)  # (the context makes the report detailed)
-    assert d.detailed.isChecked() and d.find() and "“Sharahzad”: 2 times" in d.report.toPlainText()
+    assert "2 terms found" in d.summary.text() and d.b_csv.isEnabled()  # (the summary, below the result)
+    d.context.setChecked(True)  # (the context makes the report detailed, at once: no new search)
+    assert d.detailed.isChecked() and "“Sharahzad”: 2 times" in d.report.toPlainText()
+    assert "Capítulo uno" in d.report.toPlainText() and "2 terms found" in d.summary.text()
     d.close()
     w.drop_work()
     w.close()
+
+
+def _dialog(path):
+    from PySide6.QtWidgets import QApplication
+
+    from py_pdftools.gui.window import MainWindow
+    from py_pdftools.gui.wordindex_dialog import WordIndexDialog
+
+    QApplication.instance() or QApplication([])
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    assert w.open_path(path)
+    return w, WordIndexDialog(w)
+
+
+def test_the_dialog_redraws_and_searches_again(labelled):
+    """The options of the report redraw it without searching; those of the search search again by themselves,
+    on the text read once; the terms are in bold and the places highlighted in the context."""
+    from PySide6.QtGui import QFont, QTextFormat
+    from PySide6.QtTest import QTest
+
+    w, d = _dialog(labelled)
+    assert d.numbering.text() == "7 pages, numbered i–ii, 1–5."
+    d.terms.setPlainText("amor\nSharahzad\nausente\n")
+    assert d.find() and d.report.toPlainText() == "amor i, 1, 2\nSharahzad ii, 1"
+    assert "Not found: ausente" in d.notes.text()
+    pages, searched = d._pages, []
+    real = d.find
+    d.find = lambda quiet=False: searched.append(quiet) or real(quiet)
+    # A report option: drawn again at once, with no search
+    d.alpha.setChecked(True)
+    d.terms.setPlainText("Sharahzad\namor\nausente\n")  # (the terms changed: not searched until Find)
+    assert d.find()
+    searched.clear()
+    d.alpha.setChecked(True)
+    assert d.report.toPlainText() == "amor i, 1, 2\nSharahzad ii, 1" and not searched
+    d.detailed.setChecked(True)
+    assert d.report.toPlainText().startswith("“amor”: 3 times on 3 pages") and not searched
+    assert "“ausente”: not found" in d.report.toPlainText() and "Not found" not in d.notes.text()
+    # A search option: a search, a moment later, on the same text
+    d.whole.setChecked(False)
+    QTest.qWait(400)
+    assert searched == [True] and d._pages is pages
+    assert "“amor”: 5 times on 3 pages" in d.report.toPlainText()  # (amoris, amorem: amor inside them)
+    # The term in bold; with context, its places highlighted
+    doc = d.report.document()
+    first = doc.firstBlock()
+    assert first.begin().fragment().charFormat().fontWeight() == QFont.Weight.Bold
+    d.context.setChecked(True)
+    snippet = next(b for b in _blocks(doc) if b.text().startswith("        ") and "amor" in b.text())
+    marked = [f.fragment().text() for f in _fragments(snippet)
+              if f.fragment().charFormat().hasProperty(QTextFormat.Property.BackgroundBrush)]
+    assert marked and all(m.lower() == "amor" for m in marked)
+    # A bad pattern, after an option changed, is said above the report
+    d.terms.setPlainText("re:(\n")
+    d.case.setChecked(True)
+    QTest.qWait(400)
+    assert "(" in d.notes.text()
+    d.close()
+    w.drop_work()
+    w.close()
+
+
+def _blocks(doc):
+    b = doc.firstBlock()
+    while b.isValid():
+        yield b
+        b = b.next()
+
+
+def _fragments(block):
+    it = block.begin()
+    while not it.atEnd():
+        yield it
+        it += 1
+
+
+def test_the_dialog_keys_reading_and_remembering(labelled, plain, tmp_path, monkeypatch):
+    """Ctrl+Return searches, even from the box of the terms; the reading of the pages shows its progress and can
+    be stopped; the options are kept for the next time, even closed with Close."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from py_pdftools.pages import wordfinder as wf
+
+    w, d = _dialog(labelled)
+    d.show()
+    QTest.qWaitForWindowExposed(d)
+    d.activateWindow()
+    QTest.qWaitForWindowActive(d)
+    d.terms.setFocus()
+    d.terms.setPlainText("amor")
+    QTest.keyClick(d.terms, Qt.Key.Key_Return, Qt.KeyboardModifier.ControlModifier)
+    assert d.report.toPlainText() == "amor i, 1, 2" and d.terms.toPlainText() == "amor"
+    # Stopped while reading: no result, the reading is told, and a later Find reads again
+    d._pages = None
+    real = wf.pages_of
+
+    def stopped(doc, labels=None, progress=None):
+        d.cancel()
+        return real(doc, labels, progress)
+
+    monkeypatch.setattr(wf, "pages_of", stopped)
+    assert not d.find() and d._pages is None and "stopped" in d.notes.text()
+    assert d.progress.isHidden() and d.b_find.isEnabled()
+    monkeypatch.setattr(wf, "pages_of", real)
+    assert d.find()
+    # The options, kept on closing
+    d.accents.setChecked(True)
+    d.context_width.setValue(33)
+    d.reject()
+    w.drop_work()
+    w.close()
+    w, d = _dialog(plain)
+    assert d.accents.isChecked() and d.context_width.value() == 33
+    assert d.numbering.text() == "7 pages, without page labels: given by their place in the file."
+    d.close()
+    w.drop_work()
+    w.close()
+
+
+def test_the_numbering_in_runs():
+    assert wf.describe_labels(["i", "ii", "iii", "1", "2", "3"]) == "i–iii, 1–3"
+    assert wf.describe_labels(["1", "2", "A-1", "A-2", "Pl. IV", "Pl. V", "x"]) == "1–2, A-1–A-2, Pl. IV–Pl. V, x"
+    assert wf.describe_labels([str(n) for n in range(1, 20, 2)]) == "1, 3, 5, 7, 9, 11, and 4 more runs"
+    assert wf.describe_labels([]) == ""
 
 
 def test_the_button_on_the_toolbar_tools():
