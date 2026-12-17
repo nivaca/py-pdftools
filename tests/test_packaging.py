@@ -155,7 +155,7 @@ def test_the_appimage_starts_the_window_or_the_command_line(tmp_path):
     fake.write_text('#!/bin/bash\necho "$2"\n')  # (says which module it was asked to run)
     fake.chmod(0o755)
     apprun = tmp_path / "AppRun"
-    apprun.write_text(bundle.APPRUN % {"python": "python"})
+    apprun.write_text(bundle.APPRUN % {"python": "python", "x11": bundle.X11_FOLDER})
     apprun.chmod(0o755)
     book = tmp_path / "book.pdf"
     book.write_bytes(b"%PDF-1.4\n")
@@ -282,6 +282,83 @@ def test_the_appimage_downloads_are_pinned_and_checked(tmp_path, monkeypatch):
     source.unlink()
     with pytest.raises(OSError, match="if the file is no longer there, update it"):
         bundle.download(url, cached, good, "update it")
+
+
+def fake_deb(files: dict, links: dict) -> bytes:
+    """A Debian package with FILES {path: bytes} and LINKS {path: target} in its data.tar.xz."""
+    import io
+    import tarfile
+
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w:xz") as t:
+        for path, contents in files.items():
+            info = tarfile.TarInfo("./" + path)
+            info.size = len(contents)
+            t.addfile(info, io.BytesIO(contents))
+        for path, target in links.items():
+            info = tarfile.TarInfo("./" + path)
+            info.type, info.linkname = tarfile.SYMTYPE, target
+            t.addfile(info)
+    out = b"!<arch>\n"
+    for name, body in (("debian-binary", b"2.0\n"), ("data.tar.xz", data.getvalue())):
+        out += f"{name:<16}{0:<12}{0:<6}{0:<6}{100644:<8}{len(body):<10}`\n".encode() + body
+        out += b"\n" if len(body) % 2 else b""
+    return out
+
+
+def test_the_appimage_carries_the_x11_libraries(tmp_path, monkeypatch):
+    """The X11 libraries that Qt needs and many systems lack (libxcb-cursor ...): pinned Debian packages, each
+    library under its soname, with the copyright notice of its package; a wrong sum stops the build."""
+    import hashlib
+
+    bundle = load_tool("bundle-appimage")
+    for rel, digest in bundle.X11_DEBS:
+        assert rel.startswith("pool/main/") and re.fullmatch(r"[0-9a-f]{64}", digest)
+    assert bundle.X11_HOOK.is_file() and "PY_PDFTOOLS_X11_LIBS" in bundle.APPRUN
+    lib = "usr/lib/x86_64-linux-gnu/"
+    deb = fake_deb({lib + "libxcb-cursor.so.0.0.0": b"ELF cursor",
+                    "usr/share/doc/libxcb-cursor0/copyright": b"MIT notice",
+                    "usr/share/doc/libxcb-cursor0/README": b"text"},
+                   {lib + "libxcb-cursor.so.0": "libxcb-cursor.so.0.0.0"})
+    source = tmp_path / "pool" / "libxcb-cursor0_0.1_amd64.deb"
+    source.parent.mkdir()
+    source.write_bytes(deb)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setattr(bundle, "DEBIAN", tmp_path.as_uri() + "/")
+    monkeypatch.setattr(bundle, "X11_DEBS", (("pool/" + source.name, hashlib.sha256(deb).hexdigest()),))
+    out = tmp_path / "libs"
+    bundle.x11_libs(out)
+    # (el enlace se sigue; del paquete, nada más que su aviso de copyright)
+    assert sorted(p.name for p in out.iterdir()) == ["copyright", "libxcb-cursor.so.0"]
+    assert (out / "libxcb-cursor.so.0").read_bytes() == b"ELF cursor"
+    assert (out / "copyright" / "libxcb-cursor0").read_bytes() == b"MIT notice"
+    monkeypatch.setattr(bundle, "X11_DEBS", (("pool/" + source.name, "0" * 64),))
+    with pytest.raises(OSError, match="SHA-256"):
+        bundle.x11_libs(tmp_path / "other")
+    with pytest.raises(OSError, match="not a Debian package"):
+        bundle.deb_files(b"not an archive")
+
+
+def test_the_x11_hook_keeps_the_sitecustomize(tmp_path, monkeypatch):
+    """The hook goes after what the Python's sitecustomize.py had; without its folder it loads nothing."""
+    import importlib.util
+
+    bundle = load_tool("bundle-appimage")
+    monkeypatch.setattr(bundle, "x11_libs", lambda folder: folder.mkdir(parents=True))
+    site = tmp_path / "site-packages"
+    site.mkdir()
+    (site / "sitecustomize.py").write_text("OLD = 1\n")
+    bundle.add_x11_libs(tmp_path, site)
+    text = (site / "sitecustomize.py").read_text()
+    assert text.startswith("OLD = 1\n") and "def _py_pdftools_x11_libs(" in text
+    assert (tmp_path / bundle.X11_FOLDER).is_dir()
+    monkeypatch.delenv("PY_PDFTOOLS_X11_LIBS", raising=False)
+    spec = importlib.util.spec_from_file_location("x11_hook", bundle.X11_HOOK)
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+    assert hook._py_pdftools_x11_libs() == [] == hook._py_pdftools_x11_libs(str(tmp_path / "none"))
+    # (the .deb, made from the AppImage, points to them too)
+    assert 'PY_PDFTOOLS_X11_LIBS="$APPDIR/opt/x11-libs"' in load_tool("bundle-deb").LAUNCHER
 
 
 @pytest.mark.skipif(not shutil.which("uv"), reason="uv not installed")

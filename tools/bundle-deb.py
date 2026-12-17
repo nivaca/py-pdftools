@@ -62,6 +62,8 @@ export APPDIR=/opt/py-pdftools
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONNOUSERSITE=1
 unset PYTHONPATH PYTHONHOME PYTHONSTARTUP VIRTUAL_ENV
+#  Las bibliotecas de X11 de la AppImage, para las que falten (véase packaging/appimage/x11_libs.py)
+[ -d "$APPDIR/opt/x11-libs" ] && export PY_PDFTOOLS_X11_LIBS="$APPDIR/opt/x11-libs"
 exec "$APPDIR/%(python)s" -m %(module)s "$@"
 """
 
