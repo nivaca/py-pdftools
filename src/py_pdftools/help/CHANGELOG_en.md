@@ -513,7 +513,7 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## 1.42.1 — 2026-12-01
 
-- Spanish: «línea de comandos», not «línea de órdenes», for the command
+- Spanish: “línea de comandos”, not “línea de órdenes”, for the command
   line, in the interface and the documentation.
 
 ## 1.42.0 — 2026-12-01
@@ -1377,8 +1377,8 @@ Debian package, the RPM, the wheel and the source, are on
   that drag a box show a frame of dashes while dragging.
 - The picture in a digital signature is larger, and its size is chosen
   in the dialog to sign.
-- Every search finds quotes as typed or as printed: `"` finds `“ ”` and
-  `« »`, and `don't` finds `don’t`.
+- Every search finds quotes as typed or as printed: `"` finds curly and
+  angle quotes, and `don't` finds `don’t`.
 - Run steps on several files has the step Pages as pictures.
 - An attached file that would run instead of opening (`.exe`, `.js`,
   `.sh`, `.app`…) is not opened; it can be saved. A link to such a file is

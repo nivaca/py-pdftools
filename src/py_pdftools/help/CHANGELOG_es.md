@@ -471,8 +471,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   que el de la ventana deja el sitio al de la ventana, oscurecido.
 - La extensión de Firefox pide Firefox 140, el primero que entiende su declaración
   de recogida de datos (addons.mozilla.org advertía con 128).
-- El diálogo de una descarga mostraba la cuenta dos veces («120 de 800» y «120 de
-  800 KB»): ahora una, en KB. Una descarga cuyo tamaño el sitio no dice muestra
+- El diálogo de una descarga mostraba la cuenta dos veces (“120 de 800” y “120 de
+  800 KB”): ahora una, en KB. Una descarga cuyo tamaño el sitio no dice muestra
   cuántos KB han llegado, que no mostraba en absoluto.
 - Un PDF mandado desde Firefox podía hacer abortar la ventana en el acto, con un
   PySide6 instalado con `pip install --user`: el RPM corre Python con `-sP`, que deja
@@ -516,7 +516,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   primera apertura tardaba unos 200 ms; ahora, unos 30). Además se guarda de una vez
   a otra y no se vuelven a llenar los menús ya llenos: entonces se abre en unos 5 ms.
   Escape la cierra (el Escape de la ventana, Deseleccionar todo, se llevaba la tecla).
-- Una extensión de Firefox, «Abrir en py-pdftools» (`firefox/`, empaquetada por
+- Una extensión de Firefox, “Abrir en py-pdftools” (`firefox/`, empaquetada por
   `tools/bundle-firefox.py`): *Abrir el enlace en py-pdftools* en el menú de los
   enlaces, y un botón para el PDF que muestra la pestaña. Firefox baja el archivo,
   con las cookies del sitio, y lo da por su mensajería nativa al puente, que solo
@@ -545,7 +545,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## 1.42.1 — 2026-12-01
 
-- En español, «línea de comandos» en lugar de «línea de órdenes», en la
+- En español, “línea de comandos” en lugar de “línea de órdenes”, en la
   interfaz y en la documentación.
 
 ## 1.42.0 — 2026-12-01
@@ -645,7 +645,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   listo para dividir antes de ellas; la manera por marcadores dice cuántos
   hay del nivel elegido, y queda apagada en un documento sin ninguno.
 - En el diálogo de Dividir, el primer valor de cada campo se muestra (nivel
-  1 de marcadores, 1 página, 0,1 MB), no «no».
+  1 de marcadores, 1 página, 0,1 MB), no “no”.
 - Editar > Páginas, en cualquier modo: todo lo que hace el clic derecho de
   las miniaturas (girar, duplicar, borrar, mover, insertar, copiar o mover
   a un PDF nuevo, dividir antes de ellas, elegir páginas, OCR...), en el
@@ -739,7 +739,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   cuando se arrastran sobre ella.
 - Los trabajos largos (combinar, un PDF de imágenes, copias más pequeñas,
   rasterizar, contornos, colores, exportar imágenes, libros como PDF)
-  muestran cuánto llevan, «3 de 40» con el archivo o la página en curso, y
+  muestran cuánto llevan, “3 de 40” con el archivo o la página en curso, y
   se pueden cancelar; un archivo nuevo escrito a medias se quita, y uno que
   se estaba reemplazando queda como estaba.
 - Recortar las páginas y Otro PDF encima o debajo muestran la página que se
@@ -848,8 +848,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Q) lo marca enseguida, y la herramienta sigue siendo la de antes; 1 a 9
   lo resaltan con ese color de la paleta, y la barra pequeña de la
   selección tiene también esos colores.
-- Deshacer y Rehacer dicen qué desharían o reharían («Deshacer: Rectángulo
-  añadido, página 5»), en el menú y en su ayuda emergente; hecho, lo dice
+- Deshacer y Rehacer dicen qué desharían o reharían (“Deshacer: Rectángulo
+  añadido, página 5”), en el menú y en su ayuda emergente; hecho, lo dice
   la barra de estado, y las anotaciones devueltas se muestran un momento,
   en su página.
 - Un aviso sobre las páginas dice qué se acaba de borrar, con un botón
@@ -1384,8 +1384,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   cruzaba entre dos posiciones del ratón; ahora borra en todo el camino.
 - Con las páginas dibujadas por la tarjeta gráfica, los resaltados, las
   áreas y el resaltado a mano alzada se dibujan translúcidos en vez de multiplicados, lo
-  que el pintor de OpenGL no sabe hacer: escribía «Unsupported composition
-  mode» por cada uno.
+  que el pintor de OpenGL no sabe hacer: escribía “Unsupported composition
+  mode” por cada uno.
 - Los mensajes de las bibliotecas de KDE (`kf.*`, del diálogo de archivos de
   Plasma) ya no llenan la terminal; `QT_LOGGING_RULES` sigue mandando.
 - Corregido: guardar, un cambio del documento mismo que deja sus páginas
@@ -1406,14 +1406,14 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Salir con más de un documento abierto, o cerrar una ventana de pestañas
   que tiene varios, pregunta antes. Configuración > General > Avisar antes
   de cerrar varios documentos a la vez (activado al principio) lo apaga, y
-  también desmarcar «Volver a avisarme la próxima vez» en la pregunta.
+  también desmarcar “Volver a avisarme la próxima vez” en la pregunta.
 - El instalador para Windows se puede firmar con Authenticode por SignPath
   (firma de código gratuita para proyectos de código abierto, con el
   certificado de SignPath Foundation), desde
   `.github/workflows/installers.yml` en cada etiqueta de versión, una vez
   que el proyecto sea aceptado allí; `CODE_SIGNING_POLICY.md` es su
   política, y el instalador dice ahora el nombre y la versión del producto.
-- Corregido: con «Dibujar las páginas con la tarjeta gráfica (OpenGL)»
+- Corregido: con “Dibujar las páginas con la tarjeta gráfica (OpenGL)”
   activado (Configuración > Rendimiento), el texto de las páginas se veía
   borroso a cualquier zoom. La página cae a menudo entre dos píxeles de la
   pantalla, y OpenGL suavizaba allí su imagen; ahora una página mostrada a
@@ -1482,7 +1482,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - La imagen de una firma digital es más grande, y su tamaño se elige en el
   diálogo de firmar.
 - Toda búsqueda encuentra las comillas tal como se escriben o como se
-  imprimen: `"` encuentra `“ ”` y `« »`, y `don't` encuentra `don’t`.
+  imprimen: `"` encuentra las comillas inglesas y las angulares, y `don't`
+  encuentra `don’t`.
 - Aplicar pasos a varios archivos tiene el paso Páginas como imágenes.
 - Un archivo adjunto que se ejecutaría en vez de abrirse (`.exe`, `.js`,
   `.sh`, `.app`…) no se abre; puede guardarse. También se rechaza un enlace
@@ -1576,7 +1577,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   `py-pdftools-VERSION-macos-arm64.dmg` (macOS 15 y posteriores, en Apple
   Silicon), cada uno con su propio Python, Qt y bibliotecas, pyHanko entre
   ellas. El de Windows instala para el usuario o para todos, con una entrada
-  en el menú Inicio y py-pdftools en «Abrir con» para los PDF; en macOS el
+  en el menú Inicio y py-pdftools en “Abrir con” para los PDF; en macOS el
   Finder lo ofrece para los PDF. No hay ninguno para los Mac con Intel:
   PyMuPDF y pikepdf ya no publican sus bibliotecas para ellos. Están
   firmados, con sus sumas de comprobación en `SHA256SUMS-installers`.
@@ -1825,7 +1826,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   `[impose]`, y ya no en un segundo archivo de Qt (`py-pdftools.conf` en
   Linux, el registro en Windows, un `.plist` en macOS); el primer arranque
   lo traslada allí y quita el archivo viejo.
-- **«The tabbar»** en lugar de «the bar of the tabs», en Configuración >
+- **“The tabbar”** en lugar de “the bar of the tabs”, en Configuración >
   General y en la documentación (en inglés).
 - **Nombres más cortos y habituales** para unos noventa elementos de los
   menús, paneles, herramientas y ajustes, en inglés y en español, después de
@@ -1967,7 +1968,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Navegación de páginas (o donde se ponga en Personalizar las barras de
   herramientas); la barra de arriba, ahora Cuadro del zoom, tiene solo el
   zoom. Los detalles de la página (su tamaño y su orientación) son la ayuda
-  emergente del recuento, «de 180».
+  emergente del recuento, “de 180”.
 - **Windows**: escribir sobre un archivo (guardar, proteger con contraseñas,
   combinar, PDF/A y PDF/X, datos de formulario) espera un momento, hasta
   unos dos segundos, cuando otro proceso retiene brevemente el archivo (el
@@ -1987,9 +1988,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - **Miniaturas**: en el centro de su panel, por ancho que se haga, no a su
   izquierda.
 - **Etiquetas de página**: una página se muestra por su etiqueta, o por su
-  número si no tiene, nunca por los dos: las miniaturas dicen «1», no «2  1»,
+  número si no tiene, nunca por los dos: las miniaturas dicen “1”, no “2  1”,
   y el recuento junto al cuadro de la página dice solo cuántas páginas hay
-  («5», no «2/5»). La lista de páginas de Foliar sigue mostrando los dos,
+  (“5”, no “2/5”). La lista de páginas de Foliar sigue mostrando los dos,
   porque sirve para poner las etiquetas.
 - **Revisar la configuración** (Configuración > General): una lista de lo
   que py-pdftools necesita y de si lo tiene (Python y sus bibliotecas,
@@ -2097,8 +2098,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 ## 1.7.0 — 2026-11-21
 
 - **Navegación de páginas**, una barra de herramientas al pie de la ventana:
-  Primera página, Página anterior, el cuadro de la página mostrada («12 de
-  180», que acepta un número o una etiqueta), Página siguiente, Última
+  Primera página, Página anterior, el cuadro de la página mostrada (“12 de
+  180”, que acepta un número o una etiqueta), Página siguiente, Última
   página. Se edita como las demás en Personalizar las barras de
   herramientas, donde su cuadro también puede ir en cualquier otra barra.
 - **Archivo > Propiedades del PDF**: qué es el documento (título, autor,
@@ -2188,7 +2189,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Seleccionar todas las páginas.
 - Las etiquetas de página se leen con pikepdf al combinar, exportar y
   dividir: el PyMuPDF de algunas distribuciones (el de Fedora) leía mal
-  algunas («ageLabel2» por 2).
+  algunas (“ageLabel2” por 2).
 - py-pdfocr figura entre los programas de los que viene py-pdftools.
 
 ## 1.4.0 — 2026-11-20
