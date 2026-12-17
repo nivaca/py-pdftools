@@ -151,3 +151,18 @@ def own_cache(tmp_path_factory, monkeypatch):
     cache = tmp_path_factory.mktemp("cache")
     monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
     monkeypatch.setenv("LOCALAPPDATA", str(cache))
+
+
+def pytest_collection_modifyitems(config, items):
+    """PY_PDFTOOLS_TEST_SHARD=I/N keeps one test of every N, from the I-th (counting from 0): tools/test.py runs a
+    long file in N processes so, and the suite no longer waits for its slowest file alone."""
+    shard = os.environ.get("PY_PDFTOOLS_TEST_SHARD", "")
+    if not shard:
+        return
+    i, n = (int(x) for x in shard.split("/"))
+    # (en orden de recogida: las pruebas vecinas, que se parecen, van a procesos distintos)
+    kept = [item for k, item in enumerate(items) if k % n == i]
+    left = [item for k, item in enumerate(items) if k % n != i]
+    if left:
+        config.hook.pytest_deselected(items=left)
+    items[:] = kept

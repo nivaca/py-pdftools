@@ -1889,19 +1889,24 @@ def test_zoom_in_and_out_land_on_round_values(window):
     """Zoom in and Zoom out go to the next value of the zoom box's list: 87 % to 100 %, then 125 %."""
     from PySide6.QtTest import QTest
 
+    def lands_on(percent: int) -> bool:
+        # La animación dura un poco; con la máquina cargada, más de lo previsto: se espera a que llegue.
+        for _ in range(200):
+            if round(window.canvas.zoom() * 100) == percent:
+                return True
+            QTest.qWait(50)
+        return False
+
     window.canvas.set_zoom(0.87)
     QApplication.processEvents()
     window.a_zoom_in.trigger()
-    QTest.qWait(600)  # (animated)
-    assert round(window.canvas.zoom() * 100) == 100
+    assert lands_on(100)
     window.a_zoom_in.trigger()
-    QTest.qWait(600)
-    assert round(window.canvas.zoom() * 100) == 125
+    assert lands_on(125)
     window.a_zoom_out.trigger()
-    QTest.qWait(600)
+    assert lands_on(100)  # (each step from where the last one ended)
     window.a_zoom_out.trigger()
-    QTest.qWait(600)
-    assert round(window.canvas.zoom() * 100) == 75
+    assert lands_on(75)
 
 
 def test_the_mark_and_the_last_jump_are_shown(window):
