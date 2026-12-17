@@ -20030,4 +20030,16 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>New documents will open with this layout</en>
     <tr>Los documentos nuevos se abrirán con esta disposición</tr>
   </text>
+  <text>
+    <en>Not found: {path}</en>
+    <tr>No se encontró: {path}</tr>
+  </text>
+  <text>
+    <en>Remove the missing ones</en>
+    <tr>Quitar los que faltan</tr>
+  </text>
+  <text>
+    <en>Open in a new tab</en>
+    <tr>Abrir en una pestaña nueva</tr>
+  </text>
 </interface>

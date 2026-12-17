@@ -3301,17 +3301,41 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
     def _recent_menu(self):
         if self.__dict__.get("start") is not None and self.start.isVisible():
             self.start.refresh()  # (the list changed: the start screen too)
+        self._fill_recent_menu()
+
+    def _fill_recent_menu(self):
+        """File > Open recent: the pinned first, a repeated name with its folder, a missing file greyed."""
+        from collections import Counter
+
+        from .startscreen import pinned_paths
+
         m = self.m_recent
         m.clear()
         paths = self.recent_files()
+        # Los fijados arriba, como en la pantalla de inicio
+        pinned = pinned_paths(self.settings)
+        paths = [p for p in paths if str(p) in pinned] + [p for p in paths if str(p) not in pinned]
+        names = Counter(p.name for p in paths)
+        missing = []
         for i, path in enumerate(paths, 1):
             # Teclas de acceso &1 a &9, y 1&0 para la décima.
             key = f"&{i}" if i < 10 else "1&0"
-            act = m.addAction(f"{key} " + path.name.replace("&", "&&"), lambda p=path: self.open_recent(p))
+            name = path.name
+            # (un nombre repetido, con su carpeta: dos notes.pdf se distinguen)
+            if names[name] > 1:
+                name += f" [{_short_folder(path.parent)}]"
+            pin = "📌 " if str(path) in pinned else ""
+            act = m.addAction(f"{key} {pin}" + name.replace("&", "&&"), lambda p=path: self.open_recent(p))
             act.setToolTip(str(path))
             act.setStatusTip(str(path))
+            if not path.exists():  # (gone or moved: greyed, and said)
+                act.setEnabled(False)
+                act.setToolTip(tr("Not found: {path}", path=path))
+                missing.append(path)
         if paths:
             m.addSeparator()
+        m.addAction(tr("Remove the missing ones"),
+                    lambda: self._set_recent([p for p in self.recent_files() if p.exists()])).setEnabled(bool(missing))
         m.addAction(tr("Clear the list"), self.clear_recent).setEnabled(bool(paths))
         m.setToolTipsVisible(True)
 
@@ -6664,6 +6688,14 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
     def about(self):
         about_box(self)
+
+
+def _short_folder(folder: Path) -> str:
+    """FOLDER as it is shown after a repeated name in Open recent: from ~ if it is inside the home folder."""
+    try:
+        return "~/" + str(folder.relative_to(Path.home()))
+    except ValueError:
+        return str(folder)
 
 
 def about_box(parent=None):

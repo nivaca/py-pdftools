@@ -227,3 +227,33 @@ def test_the_keys_named_are_the_keys_in_use(window):
     window.a_palette.setShortcut(QKeySequence())
     start.refresh(False)
     assert "Help ▸ Find a command… finds any command" in start.empty.text()
+
+
+def test_recent_files_that_tell_themselves_apart(window, tmp_path):
+    """File > Open recent: a repeated name with its folder, a missing file greyed (Remove the missing ones
+    takes it out), the pinned ones at the top."""
+    import json
+
+    import pymupdf
+
+    paths = []
+    for folder in ("a", "b", "c"):
+        (tmp_path / folder).mkdir()
+        doc = pymupdf.open()
+        doc.new_page()
+        name = "notes.pdf" if folder != "c" else "other.pdf"
+        doc.save(tmp_path / folder / name)
+        paths.append(tmp_path / folder / name)
+    gone = tmp_path / "gone.pdf"
+    window._set_recent([*paths, gone])
+    texts = [a.text() for a in window.m_recent.actions() if not a.isSeparator()]
+    assert texts[0].startswith("&1 notes.pdf [") and texts[0] != texts[1] and texts[2] == "&3 other.pdf"
+    missing = [a for a in window.m_recent.actions() if a.text().endswith("gone.pdf")]
+    assert missing and not missing[0].isEnabled()
+    window.settings.setValue("pinned_recent", json.dumps([str(paths[2])]))
+    window._fill_recent_menu()
+    assert window.m_recent.actions()[0].text() == "&1 📌 other.pdf"
+    remove = next(a for a in window.m_recent.actions() if a.text() == "Remove the missing ones")
+    assert remove.isEnabled()
+    remove.trigger()
+    assert gone not in window.recent_files() and len(window.recent_files()) == 3

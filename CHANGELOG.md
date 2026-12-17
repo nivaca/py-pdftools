@@ -119,6 +119,11 @@ Debian package, the RPM, the wheel and the source, are on
   ones open (upright), and Use this layout for new documents, which makes
   the one shown theirs: each document opens as it was left, and that was
   said nowhere.
+- File > Open recent tells its documents apart: a name two share comes
+  with its folder ("notes.pdf [~/Thesis]"), a file no longer there is
+  greyed and Remove the missing ones takes it out, and the documents
+  pinned on the start screen come first; the right click on the start
+  screen also opens a document in a new tab, or its folder.
 
 ## 1.60.0 — 2026-12-16
 

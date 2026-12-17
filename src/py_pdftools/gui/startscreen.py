@@ -282,6 +282,11 @@ class StartScreen(QWidget):
     def _open(self, item: QListWidgetItem):
         self.opened.emit(Path(item.data(Qt.ItemDataRole.UserRole)))
 
+    def _in_tab(self, path: Path):
+        from .tabs import open_in_tab
+
+        open_in_tab(path, near=self.window_)
+
     def _menu(self, pos):
         item = self.grid.itemAt(pos)
         if item is None:
@@ -289,6 +294,9 @@ class StartScreen(QWidget):
         menu = QMenu(self)
         menu.addAction(tr("Open"), lambda: self._open(item))
         path = Path(item.data(Qt.ItemDataRole.UserRole))
+        # (en una pestaña nueva, y su carpeta en el gestor de archivos)
+        menu.addAction(tr("Open in a new tab"), lambda: self._in_tab(path))
+        menu.addAction(tr("Open the folder it is in"), lambda: self.window_.reveal_file(path))
         menu.addAction(tr("Remove from the list"), lambda: self.forget.emit(path))
         if str(path) in self.pinned():
             menu.addAction(tr("Unpin"), lambda: self.pin(path, False))
@@ -301,13 +309,7 @@ class StartScreen(QWidget):
 
     def pinned(self) -> list[str]:
         """The paths pinned to the top of the list."""
-        import json
-
-        try:
-            found = json.loads(str(self.window_.settings.value("pinned_recent", "[]")))
-        except ValueError:
-            return []
-        return [p for p in found if isinstance(p, str)]
+        return pinned_paths(self.window_.settings)
 
     def pin(self, path: Path, on: bool) -> None:
         """PATH pinned to the top of the list (ON), or no longer."""
@@ -316,3 +318,15 @@ class StartScreen(QWidget):
         kept = [p for p in self.pinned() if p != str(path)] + ([str(path)] if on else [])
         self.window_.settings.setValue("pinned_recent", json.dumps(kept))
         self.refresh()
+        self.window_._fill_recent_menu()  # (File > Open recent too)
+
+
+def pinned_paths(settings) -> list[str]:
+    """The paths pinned to the top of the recent documents (on the start screen and in File > Open recent)."""
+    import json
+
+    try:
+        found = json.loads(str(settings.value("pinned_recent", "[]")))
+    except ValueError:
+        return []
+    return [p for p in found if isinstance(p, str)] if isinstance(found, list) else []

@@ -136,6 +136,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   documento como se abren los nuevos (sin girar), y Usar esta disposición
   para los documentos nuevos, que hace suya la que se ve: cada documento
   se abre como se dejó, y eso no se decía en ninguna parte.
+- Archivo > Abrir reciente distingue sus documentos: un nombre que
+  comparten dos va con su carpeta (“notas.pdf [~/Tesis]”), un archivo que
+  ya no está queda en gris y Quitar los que faltan lo saca, y los
+  documentos fijados en la pantalla de inicio van primero; el clic derecho
+  en la pantalla de inicio abre además un documento en una pestaña nueva,
+  o su carpeta.
 
 ## 1.60.0 — 2026-12-16
 
