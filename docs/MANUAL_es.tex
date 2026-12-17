@@ -1310,7 +1310,11 @@ documento, y el que se muestra con más fuerza. Su menú,
 \menu{\dots}, tiene \menu{Mientras se escribe} (sin él, la búsqueda espera
 a \key{Intro}), \menu{Palabras completas} (\enquote{scrib} ya no
 encuentra \enquote{scribe}) y lleva el mismo texto a \menu{Buscar y resaltar} (o
-\menu{Buscar y censurar}) y al panel \menu{Resultados de la búsqueda}. La
+\menu{Buscar y censurar}) y al panel \menu{Resultados de la búsqueda}.
+Pasado el último lugar hallado, el siguiente es otra vez el primero: el
+recuento lleva delante una flecha en círculo, y la barra de estado dice
+\enquote{Desde el principio otra vez} (o, hacia atrás, \enquote{Desde el
+final otra vez}). La
 casilla guarda en su lista los últimos textos buscados, y se vuelve rojiza
 cuando el texto no está en el documento. La búsqueda es instantánea aun en
 documentos largos, porque se detiene en el primer lugar que encuentra y el
@@ -1885,7 +1889,8 @@ las anotaciones que dejan pasar los filtros; \menu{Mostrar anotaciones}
 
 \index{anotaciones}\index{anotaciones!nota}\index{anotaciones!respuestas}\index{anotaciones!estado}\index{etiquetas de pagina@etiquetas de página}%
 Un clic en una anotación de la lista lleva a ella y la selecciona.
-\key{Alt+Abajo} y \key{Alt+Arriba} van a la siguiente y a la anterior.
+\key{Alt+Abajo} y \key{Alt+Arriba} van a la siguiente y a la anterior
+(pasada la última, otra vez a la primera, y lo dice la barra de estado).
 Bajo la lista, la anotación seleccionada puede recibir un color, un
 comentario, etiquetas y un estado (aceptada, rechazada, cancelada,
 terminada); se le pueden escribir respuestas, como en una conversación,

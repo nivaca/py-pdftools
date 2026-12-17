@@ -420,6 +420,11 @@ def test_filters_and_navigation(window):
     assert window.selected == [0]
     window.go_annotation(1)
     assert window.selected == [1]
+    # (past the last, the first again: said in the status bar)
+    window.go_annotation(1)
+    assert window.selected == [0] and window.statusBar().currentMessage() == "From the first annotation again"
+    window.go_annotation(-1)
+    assert window.selected == [1] and window.statusBar().currentMessage() == "From the last annotation again"
     window.a_show.setChecked(False)
     assert window.canvas.items_ == []
 

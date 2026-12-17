@@ -87,6 +87,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Distinguir mayúsculas, Palabras completas y Distinguir acentos son las
   mismas opciones en los dos, marcadas como se dejaron en uno u otro; la
   barra tiene Palabras completas en su menú ⋯.
+- Una búsqueda que da la vuelta lo dice: pasado el último lugar hallado,
+  Siguiente en la barra de búsqueda va al primero con una flecha en
+  círculo delante del recuento y “Desde el principio otra vez” en la barra
+  de estado (“Desde el final otra vez” hacia atrás); Anotación siguiente y
+  anterior (Alt+Abajo, Alt+Arriba) lo dicen también en la barra de estado.
 
 ## 1.60.0 — 2026-12-16
 

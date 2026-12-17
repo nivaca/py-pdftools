@@ -404,11 +404,25 @@ class FindBar(QFrame):
         if self.complete and self.hits:
             k = self.hits.index(self.hit) if self.hit in self.hits else 0
             self._show(self.hits[(k + by) % len(self.hits)])
+            self._went_round(by, not 0 <= k + by < len(self.hits) and len(self.hits) > 1)
             return
         # (aún contando: el siguiente se busca desde el actual, como el primero)
         h = self.hit
         hit = index.next_hit(self.q, h.page, h.start + 1 if by > 0 else h.start, by)
         self._show(hit or h)
+        # (it went round if the next place comes before this one, or the previous one after it)
+        if hit is not None and hit != h:
+            self._went_round(by, ((hit.page, hit.start) < (h.page, h.start)) == (by > 0))
+
+    def _went_round(self, by: int, round_: bool):
+        """Past the last place found, the first again (or past the first, the last): said in the count and in
+        the status bar, as it happens; else the count as usual."""
+        if not round_:
+            return
+        said = tr("From the start again") if by > 0 else tr("From the end again")
+        self.said.setText("↻ " + self.said.text())
+        self.said.setToolTip(said)
+        self.window.status(said)
 
     def _all_toggled(self):
         self.window.settings.setValue("findbar_all", self.b_all.isChecked())
@@ -436,6 +450,7 @@ class FindBar(QFrame):
     def _say(self, quiet: bool = False):
         text = self.text().strip()
         hit = self.hit
+        self.said.setToolTip("")  # (see _went_round)
         if not text or quiet:
             self.said.setText("")
         elif hit is None:

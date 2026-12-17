@@ -5306,8 +5306,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             after = [r for r, i in enumerate(self._rows) if self.annotations[i].page >= self.page]
             row = (after[0] if after else 0) if step > 0 else (max(after[0] - 1, 0) if after else len(self._rows) - 1)
         else:
-            # Pasada la última, se vuelve a la primera (y al revés).
+            # Pasada la última, se vuelve a la primera (y al revés): se dice
             row = (current + step) % len(self._rows)
+            if not 0 <= current + step < len(self._rows) and len(self._rows) > 1:
+                self.status(tr("From the first annotation again") if step > 0
+                            else tr("From the last annotation again"))
         i = self._rows[row]
         self.keep_comment()
         self.selected = [i]

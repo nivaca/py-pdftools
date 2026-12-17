@@ -19890,4 +19890,20 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Ignore accents</en>
     <tr>Sin distinguir acentos</tr>
   </text>
+  <text>
+    <en>From the start again</en>
+    <tr>Desde el principio otra vez</tr>
+  </text>
+  <text>
+    <en>From the end again</en>
+    <tr>Desde el final otra vez</tr>
+  </text>
+  <text>
+    <en>From the first annotation again</en>
+    <tr>Desde la primera anotación otra vez</tr>
+  </text>
+  <text>
+    <en>From the last annotation again</en>
+    <tr>Desde la última anotación otra vez</tr>
+  </text>
 </interface>

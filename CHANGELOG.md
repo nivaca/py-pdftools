@@ -75,6 +75,11 @@ Debian package, the RPM, the wheel and the source, are on
   accents is Match accents, as in the bar, and Match case, Whole words and
   Match accents are the same options in both, ticked as they were left in
   either; the bar has Whole words in its ⋯ menu.
+- A search that goes round says so: past the last place found, Next in the
+  find bar goes to the first with a round arrow before the count and "From
+  the start again" in the status bar ("From the end again" backwards);
+  Next and Previous annotation (Alt+Down, Alt+Up) say it in the status bar
+  too.
 
 ## 1.60.0 — 2026-12-16
 

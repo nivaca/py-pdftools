@@ -284,3 +284,22 @@ def test_whole_words_and_the_options_shared_with_the_dialog(window):
     bar.open_bar()
     finish_slide(bar)
     assert not bar.o_whole.isChecked() and bar.o_accents.isChecked()
+
+
+def test_said_when_it_goes_round(window):
+    """Past the last place found, Next goes to the first and says so (in the count and the status bar); the
+    same backwards."""
+    bar = window.find_bar
+    window.a_find_bar.trigger()
+    finish_slide(bar)
+    type_in(bar, "scribe")
+    assert bar.complete and len(bar.hits) == 9
+    bar._show(bar.hits[-1])
+    bar.step(1)
+    assert bar.hit == bar.hits[0] and bar.said.text() == "↻ 1 of 9"
+    assert window.statusBar().currentMessage() == "From the start again"
+    bar.step(1)  # (an ordinary step: no sign)
+    assert bar.said.text() == "2 of 9"
+    bar._show(bar.hits[0])
+    bar.step(-1)
+    assert bar.hit == bar.hits[-1] and window.statusBar().currentMessage() == "From the end again"

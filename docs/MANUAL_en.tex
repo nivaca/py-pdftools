@@ -1251,7 +1251,9 @@ where it is in the document, and the one shown more strongly. Its menu, \menu{\d
 the search waits for \key{Enter}), \menu{Whole words} (\enquote{scrib} no
 longer finds \enquote{scribe}) and takes the same text to \menu{Find
 and highlight} (or \menu{Find and redact}) and to the panel \menu{Search
-results}. The box keeps the last texts searched, in its list, and turns
+results}. Past the last place found, the next is the first again: the
+count shows a round arrow before it, and the status bar says \enquote{From the
+start again} (or, going back, \enquote{From the end again}). The box keeps the last texts searched, in its list, and turns
 reddish when the text isn't in the document. The search is instantaneous
 even in long documents, since it stops at the first place found and the
 text of each page is read only once (ahead, while the panel is open); only
@@ -1788,7 +1790,8 @@ document as it is.
 
 \index{annotations}\index{annotations!note}\index{annotations!replies}\index{annotations!status}\index{annotations!tags}%
 A click on an annotation of the list goes to it and selects it.
-\key{Alt+Down} and \key{Alt+Up} go to the next and previous one. Under the
+\key{Alt+Down} and \key{Alt+Up} go to the next and previous one (past the
+last, the first again, which the status bar says). Under the
 list, the annotation selected can be given a colour, a comment, tags, and a
 status (accepted, rejected, cancelled, completed); replies can be written
 to it, as in a conversation, and are kept in the document as the replies of
