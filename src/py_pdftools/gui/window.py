@@ -963,8 +963,10 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         m.addSeparator()
         self.a_clear_page = self._action(m, tr("Delete all on this page"), self.delete_page)
         self.a_clear_all = self._action(m, tr("Delete all annotations"), self.delete_all)
-        # Sus textos, y qué acciones están habilitadas, se fijan cada vez que se abre (ver _edit_menu).
+        # Sus textos, y qué acciones están habilitadas, se fijan cada vez que se abre (ver _edit_menu); al
+        # cerrarse vuelven a estar habilitadas, para que sus teclas sigan sirviendo después.
         m.aboutToShow.connect(self._edit_menu)
+        m.aboutToHide.connect(self._edit_menu_closed)
 
         # El menú Buscar, en todos los modos: todas las búsquedas, juntas (se llena en menus.regroup)
         self.m_find = self.menuBar().addMenu(tr("F&ind"))
@@ -4653,7 +4655,12 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                 menu.addAction(ntr("Select the annotation of this page", "Select the {count} annotations of this "
                                    "page", len(here)), self.select_page)
                 menu.addAction(self.a_clear_page)
-        self.show_menu(menu, where)
+        # (Group, Ungroup and Delete all come from the menu Edit: their state as now, and enabled again after)
+        self._edit_menu()
+        try:
+            self.show_menu(menu, where)
+        finally:
+            self._edit_menu_closed()
 
     def add_comment(self, page: int, rect, text: str) -> None:
         """A note with TEXT (one of the user's own comments) at RECT of PAGE, as if it had been written there."""
@@ -4680,7 +4687,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.a_delete.setText(ntr("Delete the selected annotation", "Delete the {count} selected annotations", n)
                               if n else tr("Delete"))
         here = self.doc is not None and any(a.page == self.page for a in self.annotations)
-        self.a_select_all.setEnabled(here)
+        # (with Select text, Ctrl+A takes the text of the page: annotations or not)
+        self.a_select_all.setEnabled(here or (self.doc is not None and self.canvas.mode == TEXT_SELECT))
         self.a_select_kind.setEnabled(bool(self.selected))
         self.a_clear_page.setEnabled(here)
         self.a_lock.setText(tr("Unlock") if self.selected and all(self.annotations[i].locked for i in self.selected)
@@ -4690,6 +4698,15 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.a_group.setEnabled(n > 1 and len({self.annotations[i].group or i for i in self.selected}) > 1)
         self.a_ungroup.setEnabled(any(self.annotations[i].group for i in self.selected))
         self._undo_texts()
+
+    def _edit_menu_closed(self):
+        """The Edit menu (or the right-click menu, which shares Group, Ungroup and Delete all on this page)
+        closed: the actions it greyed enabled again. Greyed for good, their keys did nothing afterwards (Ctrl+A
+        on another page, Ctrl+G once two annotations were selected), and the command palette thought them
+        unusable; each one does nothing when it has nothing to do."""
+        for act in (self.a_select_all, self.a_select_kind, self.a_clear_page, self.a_group, self.a_ungroup):
+            act.setEnabled(True)
+        self.m_align.setEnabled(True)
 
     def _undo_texts(self):
         # (qué deshace y qué rehace, en el menú y su ayuda emergente, como en Xournal++; también en los botones)

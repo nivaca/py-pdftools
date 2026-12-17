@@ -15,6 +15,11 @@ Debian package, the RPM, the wheel and the source, are on
 - The page layout in use is written at the right of the status bar
   ("2 pages side by side · cover apart · page by page"); a click there
   opens the entries of View > Page layout that change it.
+- Ctrl+A (Select all on this page), Ctrl+G (Group) and the other entries
+  of Edit that depend on the page or the selection no longer stay greyed
+  after the menu was opened: they were greyed as things were then, and
+  their keys did nothing until the menu was opened again; with Select
+  text, Select all is no longer greyed on a page without annotations.
 
 ## 1.60.0 — 2026-12-16
 

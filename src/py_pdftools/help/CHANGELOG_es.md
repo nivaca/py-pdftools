@@ -18,6 +18,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   estado (“2 páginas lado a lado · portada aparte · página a página”); un
   clic allí abre las entradas de Ver > Disposición de página que la
   cambian.
+- Ctrl+A (Seleccionar todo en esta página), Ctrl+G (Agrupar) y las demás
+  entradas de Editar que dependen de la página o de la selección ya no se
+  quedan en gris después de abrir el menú: quedaban como estaban entonces,
+  y sus teclas no hacían nada hasta abrirlo otra vez; con Seleccionar
+  texto, Seleccionar todo ya no está en gris en una página sin
+  anotaciones.
 
 ## 1.60.0 — 2026-12-16
 

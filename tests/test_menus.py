@@ -159,3 +159,32 @@ def test_the_pages_in_the_edit_menu(window, tmp_path):
     next(a for a in rotate.actions() if a.text().startswith("90° clockwise")).trigger()
     assert window.doc[1].rotation == 90 and window.doc[0].rotation == 0
     window.maybe_discard = lambda *a, **k: True  # (closing: no question about the change)
+
+
+def test_the_edit_menu_greys_only_while_open(window, tmp_path):
+    """Edit greys Select all, Group... as things are when it opens, and enables them again when it closes: they
+    stayed grey before, and their keys (Ctrl+A, Ctrl+G) did nothing until the menu was opened again."""
+    import pymupdf
+
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "Some text to select")
+    doc.save(tmp_path / "e.pdf")
+    assert window.open_path(tmp_path / "e.pdf")
+    edit = window.menuBar().actions()[1].menu()
+    acts = (window.a_select_all, window.a_select_kind, window.a_clear_page, window.a_group, window.a_ungroup)
+    window.set_tool("select")  # (the default tool may be Select text, where Select all takes the text)
+    edit.aboutToShow.emit()
+    # (no annotations on the page, nothing selected: grey while the menu is open)
+    assert not any(a.isEnabled() for a in acts)
+    edit.aboutToHide.emit()
+    assert all(a.isEnabled() for a in acts) and window.m_align.isEnabled()
+    # With Select text, Select all takes the text of the page, annotations or not
+    window.set_tool("selecttext")
+    edit.aboutToShow.emit()
+    assert window.a_select_all.isEnabled()
+    edit.aboutToHide.emit()
+    # The right-click menu shares Group: enabled again after it closes as well
+    window.set_tool("select")
+    window.show_menu = lambda menu, where: None
+    window.annotation_menu(-1, None, 0, None)
+    assert all(a.isEnabled() for a in acts)
