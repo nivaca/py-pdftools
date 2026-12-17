@@ -141,6 +141,10 @@ Debian package, the RPM, the wheel and the source, are on
 - A document that opens past its first page says so in a notice ("Opened
   where you left it (page 40)") with Go to the start, and the start goes
   into the history, so Previous view (Alt+Left) goes there too.
+- Scroll the two sides together (File > Tabs, and the right click on a
+  tab): in the split view, the other side follows the one scrolled page by
+  page, keeping the pages between them as they were when it was turned on;
+  for a translation beside its original.
 
 ## 1.60.0 — 2026-12-16
 

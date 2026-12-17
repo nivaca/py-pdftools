@@ -1204,6 +1204,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                     tip=tr("This tab beside the others, on the other side of the window, to read two "
                                            "documents side by side; again, to bring it back"))
         self.a_detach = self._action(m, tr("Move tab to new window"), self.detach_tab)
+        # Las dos mitades de la vista dividida, desplazadas juntas (tabs.TabHost.scroll_together)
+        self.a_scroll_together = QAction(tr("Scroll the two sides together"), self, checkable=True, enabled=False)
+        self.a_scroll_together.setToolTip(tr("In the split view, the other side follows this one page by page, "
+                                             "the pages between them kept as they are now: a translation beside "
+                                             "its original"))
+        self.a_scroll_together.toggled.connect(self.scroll_together)
+        self.addAction(self.a_scroll_together)  # (in File > Tabs: see menus.py)
         self.a_sorter = self._action(m, tr("Page sorter…"), self.page_sorter, "Ctrl+Alt+G",
                                      tip=tr("Every page in a grid of large thumbnails, to put them in order by dragging "
                                             "them, turn, duplicate or delete them; OK makes it all as one step"))
@@ -2383,6 +2390,14 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         """This tab to the other side of its window (the split view), or back."""
         if self.host is None or not self.host.move_to_other_side(self):
             self.status(tr("Open another document in a tab first (File > Open in a new tab)"), error=True)
+
+    def scroll_together(self, on: bool):
+        if self.host is None or not self.host.scroll_together(on):
+            if on:
+                self.status(tr("Split the view first (View > Split the view), with a document on each side"),
+                            error=True)
+            return
+        self.status(tr("The two sides scroll together") if on else tr("Each side scrolls alone"))
 
     def detach_tab(self):
         if self.host is not None:

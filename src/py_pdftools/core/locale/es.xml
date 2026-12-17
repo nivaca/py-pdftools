@@ -20102,4 +20102,24 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Go to the start</en>
     <tr>Ir al principio</tr>
   </text>
+  <text>
+    <en>Scroll the two sides together</en>
+    <tr>Desplazar los dos lados juntos</tr>
+  </text>
+  <text>
+    <en>In the split view, the other side follows this one page by page, the pages between them kept as they are now: a translation beside its original</en>
+    <tr>En la vista dividida, el otro lado sigue a este página a página, con la distancia de páginas que hay ahora entre ellos: una traducción junto a su original</tr>
+  </text>
+  <text>
+    <en>Split the view first (View &gt; Split the view), with a document on each side</en>
+    <tr>Primero hay que dividir la vista (Ver &gt; Dividir la vista), con un documento a cada lado</tr>
+  </text>
+  <text>
+    <en>The two sides scroll together</en>
+    <tr>Los dos lados se desplazan juntos</tr>
+  </text>
+  <text>
+    <en>Each side scrolls alone</en>
+    <tr>Cada lado se desplaza solo</tr>
+  </text>
 </interface>

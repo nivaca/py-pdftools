@@ -69,6 +69,10 @@ class TabHost(QMainWindow):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.closing = False
         self.session_saved = False  # (while it closes, it saved its tabs as the session: see closeEvent)
+        # Los dos lados de la vista dividida, desplazados juntos (véase scroll_together)
+        self.together = False
+        self.offset = 0  # (the pages between the two sides when they were joined)
+        self._following = False
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
         self.sides: list[QTabWidget] = [self._side(), self._side()]
         self.sides[1].hide()  # (until a tab is put there: the split view)
@@ -140,6 +144,8 @@ class TabHost(QMainWindow):
         index = tabs.addTab(win, self._tab_text(win))
         tabs.setTabToolTip(index, self._tab_tip(win))
         win.windowTitleChanged.connect(lambda _t, w=win: self._retitle(w))
+        # (cada pestaña, al desplazarse, arrastra la del otro lado si van juntas)
+        win.canvas.verticalScrollBar().valueChanged.connect(lambda _v, w=win: self._follow(w))
         tabs.show()
         win.show()
         self.tab_bars()
@@ -213,6 +219,87 @@ class TabHost(QMainWindow):
         split = bool(self.sides[1].count())
         for tabs in self.sides:
             tabs.setTabBarAutoHide(not (lone or split))
+        if not split and self.together:
+            self.scroll_together(False)  # (one side only: nothing to follow)
+        self._show_together()
+
+    # ----------------------------------------------------------------- the two sides scrolled together
+
+    def pair(self):
+        """The documents in view on each side of the split view (left, right); None without it."""
+        left, right = self.sides[0].currentWidget(), self.sides[1].currentWidget()
+        return (left, right) if left is not None and right is not None and self.sides[1].isVisible() else None
+
+    def scroll_together(self, on: bool) -> bool:
+        """The two sides of the split view scrolled together (ON), page by page, keeping the pages between them
+        as they are now (a translation beside its original); or each alone again. Whether it changed."""
+        pair = self.pair()
+        if on and (pair is None or any(w.doc is None for w in pair)):
+            self._show_together()
+            return False
+        self.together = on
+        if on:
+            self.offset = pair[1].page - pair[0].page
+        self._show_together()
+        return True
+
+    def _show_together(self):
+        # (la casilla de cada pestaña, igual a la de la ventana, y activa solo con la vista dividida)
+        split = self.pair() is not None
+        for win in self.windows():
+            act = win.__dict__.get("a_scroll_together")
+            if act is None:
+                continue
+            act.blockSignals(True)
+            act.setChecked(self.together)
+            act.setEnabled(split)
+            act.blockSignals(False)
+
+    def _follow(self, win):
+        """WIN was scrolled: followed once the event is over (its page is set after the scroll bar moves)."""
+        if not self.together or self._following:
+            return
+        self._leader = win
+        if self.__dict__.get("_follow_timer") is None:
+            from PySide6.QtCore import QTimer
+
+            self._follow_timer = QTimer(self, singleShot=True, interval=0)
+            self._follow_timer.timeout.connect(self._follow_leader)
+        self._follow_timer.start()
+
+    def _follow_leader(self):
+        try:
+            self._follow_now(self._leader)
+        except RuntimeError:  # (its tab was closed meanwhile)
+            pass
+
+    def _follow_now(self, win):
+        """The document on the other side of WIN goes to the same place, the offset kept (the page given by the
+        offset, at the same share of its height)."""
+        if not self.together:
+            return
+        pair = self.pair()
+        if pair is None or win not in pair:
+            return
+        other = pair[1] if win is pair[0] else pair[0]
+        if win.doc is None or other.doc is None:
+            return
+        page = win.page + (self.offset if win is pair[0] else -self.offset)
+        if not 0 <= page < other.count:
+            return  # (past the end of the other: it waits there)
+        # La misma parte de la página, en proporción: las páginas de los dos pueden ser de tamaños distintos
+        mine, theirs = win.canvas.pages.get(win.page), other.canvas.pages.get(page)
+        if mine is None or theirs is None:
+            return
+        share = win._resume_top() / max(mine.rect().height(), 1)
+        top = share * theirs.rect().height()
+        if other.page == page and abs(other._resume_top() - top) < 1:
+            return  # (already there)
+        self._following = True
+        try:
+            other.go_place(page, top, remember=False)
+        finally:
+            self._following = False
 
     # ----------------------------------------------------------------- moving tabs
 
@@ -275,6 +362,7 @@ class TabHost(QMainWindow):
         other = menu.addAction(tr("Move to other split view"), lambda: self.move_to_other_side(win))
         other.setEnabled(len(self.windows()) > 1)
         menu.addAction(tr("Move to a window of its own"), lambda: self.detach(win))
+        menu.addAction(win.a_scroll_together)
         menu.addSeparator()
         # (la carpeta del documento, con él elegido: core/reveal.py)
         menu.addAction(tr("Open the folder it is in"), win.reveal_document).setEnabled(win.path is not None)

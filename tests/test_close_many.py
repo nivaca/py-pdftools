@@ -187,3 +187,48 @@ def test_the_tabs_menu(pdfs):
     assert host.windows() == [first]
     first._tabs_menu(menu)
     assert not first.a_next_tab.isEnabled() and not first.a_close_other_tabs.isEnabled()
+
+
+def test_the_two_sides_scrolled_together(pdfs, tmp_path):
+    """Scroll the two sides together: the other side follows page by page, the pages between them kept as
+    they were when it was turned on, at the same share of the page; with one side only, it is off."""
+    from PySide6.QtTest import QTest
+
+    from py_pdftools.gui.tabs import open_in_tab
+
+    paths = []
+    for name, count in (("left", 8), ("right", 10)):
+        doc = pymupdf.open()
+        for _ in range(count):
+            doc.new_page()
+        doc.save(tmp_path / f"{name}.pdf")
+        paths.append(tmp_path / f"{name}.pdf")
+    left = open_in_tab(paths[0])
+    right = open_in_tab(paths[1], near=left)
+    host = left.host
+    host.resize(1200, 800)
+    host.show()
+    assert not left.a_scroll_together.isEnabled()
+    left.a_scroll_together.setChecked(True)  # (one side only: refused)
+    assert not host.together and not left.a_scroll_together.isChecked()
+    right.a_tab_other_side.trigger()
+    QApplication.processEvents()
+    assert left.a_scroll_together.isEnabled() and right.a_scroll_together.isEnabled()
+    right.go_place(2, 0.0, remember=False)
+    left.a_scroll_together.setChecked(True)
+    assert host.together and host.offset == 2 and right.a_scroll_together.isChecked()
+    left.go_place(4, 200.0, remember=False)
+    QTest.qWait(50)
+    assert right.page == 6 and abs(right._resume_top() - 200.0) < 3
+    right.go_place(3, 0.0, remember=False)  # (the other way too)
+    QTest.qWait(50)
+    assert left.page == 1
+    right.a_scroll_together.setChecked(False)
+    assert not host.together and not left.a_scroll_together.isChecked()
+    left.go_place(5, 0.0, remember=False)
+    assert right.page == 3
+    # De nuevo juntos, y la vista deja de estar dividida: se apaga
+    left.a_scroll_together.setChecked(True)
+    right.a_tab_other_side.trigger()
+    QApplication.processEvents()
+    assert not host.together and not left.a_scroll_together.isEnabled()

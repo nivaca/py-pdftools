@@ -160,6 +160,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   aviso (“Abierto donde se dejó (página 40)”) con Ir al principio, y el
   principio entra en el historial, así que Vista anterior (Alt+Izquierda)
   lleva allí también.
+- Desplazar los dos lados juntos (Archivo > Pestañas, y el clic derecho en
+  una pestaña): en la vista dividida, el otro lado sigue al que se
+  desplaza página a página, con la distancia de páginas que había entre
+  ellos al activarlo; para una traducción junto a su original.
 
 ## 1.60.0 — 2026-12-16
 
