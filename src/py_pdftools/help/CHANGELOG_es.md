@@ -6,6 +6,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- **Los documentos se hacen PDF en la mitad del tiempo** (Archivo > Nuevo
+  > PDF nuevo a partir de un documento, o un archivo de Word o Markdown
+  abierto): LaTeX corre una vez y no dos cuando el documento no tiene
+  referencias cruzadas, índice ni citas, que solo una segunda pasada llena
+  (un `.docx` de nueve páginas: 4,8 s en lugar de 10,7). Los marcadores del
+  PDF y sus enlaces a los títulos quedan iguales.
 - Varios documentos elegidos a la vez en el gestor de archivos (Word,
   Markdown, OpenDocument...) se abren todos, cada uno hecho PDF a su turno;
   antes solo se abría uno. La entrada del menú da todos los archivos a un

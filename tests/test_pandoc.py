@@ -109,6 +109,28 @@ def test_to_pdf(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["in.md", "out.pdf"]
 
 
+def test_one_run_of_latex_unless_something_refers():
+    """LaTeX runs twice only for what a second run fills: references to labels, citations, contents lists."""
+    assert not pandoc.needs_second_run("\\section{A}\\label{a}\n\\hyperlink{a}{to A}\n\\href{https://x}{x}")
+    for tex in ("see \\ref{a}", "page \\pageref{a}", "\\tableofcontents", "\\cite{k}", "\\citep{k}",
+                "\\hyperref[a]{A}", "\\listoffigures", "\\autoref{a}"):
+        assert pandoc.needs_second_run(tex), tex
+    assert not pandoc.needs_second_run("\\references and \\pagerefs")  # (other commands that begin alike)
+
+
+@needs_engine
+def test_to_pdf_with_a_link_to_a_heading(tmp_path):
+    """A document whose text links to its own heading still becomes a PDF, with the link there."""
+    source = tmp_path / "in.md"
+    source.write_text("# Start {#start}\n\nText.\n\n\\newpage\n\n# Second\n\nBack to [the start](#start).\n",
+                      encoding="utf-8")
+    pandoc.to_pdf(source, tmp_path / "out.pdf")
+    with pymupdf.open(tmp_path / "out.pdf") as d:
+        links = [link for page in d for link in page.get_links()]
+        assert any(link.get("kind") in (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED) for link in links)
+        assert [title for _level, title, _page in d.get_toc()] == ["Start", "Second"]
+
+
 def _pdf_text(path):
     with pymupdf.open(path) as d:
         return "".join(page.get_text() for page in d), sum(len(page.get_images()) for page in d)

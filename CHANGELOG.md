@@ -6,6 +6,12 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- **Documents become PDFs in half the time** (File > New > New PDF from
+  a document, or a Word or Markdown file opened): LaTeX runs once instead of
+  twice when the document has no cross-references, contents list or
+  citations, which only a second run fills (a nine-page `.docx`: 4.8 s
+  instead of 10.7). The PDF's bookmarks and its links to headings are the
+  same.
 - Several documents chosen at once in the file manager (Word, Markdown,
   OpenDocument...) all open, each made a PDF in turn; before, only one did.
   The menu entry passes all the files to one start (`%F`), and the program

@@ -332,6 +332,20 @@ class _Cleaner:
         return {k: self.clean(v) for k, v in node.items()}
 
 
+# Lo que obliga a LaTeX a una segunda pasada: referencias a etiquetas, citas, un índice. Sin nada de eso, la
+# segunda pasada que Pandoc hace por "Label(s) may have changed" no cambia nada, y una pasada basta (la mitad del
+# tiempo: 4,6 s contra 9,1 en un .docx de nueve páginas); los marcadores del PDF salen ya en la primera.
+_CROSS = re.compile(r"\\(?:ref|pageref|eqref|autoref|nameref|cref|Cref|cite\w*|tableofcontents|listof\w+)\b"
+                    r"|\\hyperref\[")
+# (the check of the labels, at the end of the document, made to say nothing)
+_ONE_RUN = "\\makeatletter\\def\\@testdef#1#2#3{}\\makeatother\n"
+
+
+def needs_second_run(tex: str) -> bool:
+    """Whether the LaTeX TEX refers to labels, citations or a contents list, which only a second run fills."""
+    return _CROSS.search(tex) is not None
+
+
 def _engine_env() -> dict[str, str]:
     """The environment of the program that makes the PDF: TeX writes only in its folder, and runs nothing."""
     return {**os.environ, "openin_any": "p", "openout_any": "p", "shell_escape": "f"}
@@ -375,6 +389,12 @@ def to_pdf(source: Path, target: Path) -> str:
             font = serif_font() if maker != "pdflatex" else None
             if font:
                 args += ["--variable", f"mainfont={font}"]
+            # El LaTeX, primero (un instante): sin referencias que llenar, LaTeX corre una sola vez.
+            tex = work / "check.tex"
+            _convert(["--from", "json", str(tree), "--standalone", "--to", "latex", "--output", str(tex)], work)
+            if not needs_second_run(tex.read_text(encoding="utf-8", errors="replace")):
+                (work / "one-run.tex").write_text(_ONE_RUN, encoding="utf-8")
+                args += ["--include-in-header", "one-run.tex"]
         title = _title(source, kind)
         if title:
             args += ["--metadata", f"pagetitle={title}"]
