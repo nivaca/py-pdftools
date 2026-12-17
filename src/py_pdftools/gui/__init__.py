@@ -157,7 +157,36 @@ def main(argv: list[str] | None = None) -> int:
         open_window(other)
     if handoff.enabled() and not no_tray:
         background(True)
+    from PySide6.QtCore import QTimer
+
+    # (un momento después de mostrarse: el aviso de la versión nueva, sobre las páginas)
+    QTimer.singleShot(1500, lambda: new_version_notice(win))
     return app.exec()
+
+
+def new_version_notice(win) -> bool:
+    """At the first start of a new version: a notice over WIN, with What's new, once (not after a first install,
+    nor with the setting whats_new_notice off). Whether it was shown."""
+    from .. import __version__
+    from ..core import config
+    from ..core.interface import tr
+
+    try:
+        seen = str(config.get("seen_version") or "")
+        wanted = bool(config.get("whats_new_notice"))
+        if seen == __version__:
+            return False
+        config.set("seen_version", __version__)  # (once: the next start says nothing)
+    except (OSError, config.ConfigError):
+        return False
+    if not seen or not wanted:
+        return False  # (a first install has no news; and some prefer silence)
+    try:
+        win.notify(tr("py-pdftools {version}: there are new things", version=__version__),
+                   [(tr("What's new"), win.whats_new)])
+    except RuntimeError:  # (the window was closed meanwhile)
+        return False
+    return True
 
 
 _INSTANCE = None  # (the program in the background, if it is: see instance.py)

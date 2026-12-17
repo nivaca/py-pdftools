@@ -200,6 +200,14 @@ class SettingsDialog(QDialog):
         except config.ConfigError:
             pass
         form.addRow("", self.reopen)
+        # Tras una actualización, un aviso con Novedades (una vez)
+        self.whats_new = QCheckBox(tr("After an update, say what's new"))
+        self.whats_new.setToolTip(tr("At the first start of a new version, a notice with a button What's new"))
+        try:
+            self.whats_new.setChecked(bool(config.get("whats_new_notice")))
+        except config.ConfigError:
+            pass
+        form.addRow("", self.whats_new)
         self.tabs = QCheckBox(tr("Open documents in tabs of one window"))
         self.tabs.setToolTip(tr("Each document opened goes into a tab of the window, not into a window of its own"))
         try:
@@ -1476,6 +1484,8 @@ class SettingsDialog(QDialog):
         try:
             if self.reopen.isChecked() != bool(config.get("reopen")):
                 config.set("reopen", self.reopen.isChecked())
+            if self.whats_new.isChecked() != bool(config.get("whats_new_notice")):
+                config.set("whats_new_notice", self.whats_new.isChecked())
             if self.tabs.isChecked() != bool(config.get("tabs")):
                 config.set("tabs", self.tabs.isChecked())
             if self.reload.isChecked() != bool(config.get("reload")):

@@ -106,6 +106,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Las anotaciones nuevas siempre tienen autor: con Configuración > General
   > Autor vacío, se escribe el nombre completo de la cuenta (o el de
   usuario), y la casilla lo muestra en gris.
+- Al empezar por primera vez una versión nueva, un aviso sobre las páginas
+  señala Ayuda > Novedades, una sola vez; Configuración > General >
+  Después de una actualización, decir qué hay de nuevo lo desactiva.
 
 ## 1.60.0 — 2026-12-16
 

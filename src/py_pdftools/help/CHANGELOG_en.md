@@ -92,6 +92,9 @@ Debian package, the RPM, the wheel and the source, are on
 - New annotations always have an author: with Settings > General > Author
   empty, the full name of the account is written (or its login name), and
   the box shows it in grey.
+- At the first start of a new version, a notice over the pages points to
+  Help > What's new, once; Settings > General > After an update, say
+  what's new turns it off.
 
 ## 1.60.0 — 2026-12-16
 

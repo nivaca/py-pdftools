@@ -19926,4 +19926,20 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Written in each new annotation, as its author; empty, the name of the account is written</en>
     <tr>Se escribe en cada anotación nueva, como su autor; si está vacío, se escribe el nombre de la cuenta</tr>
   </text>
+  <text>
+    <en>After an update, say what's new</en>
+    <tr>Después de una actualización, decir qué hay de nuevo</tr>
+  </text>
+  <text>
+    <en>At the first start of a new version, a notice with a button What's new</en>
+    <tr>Al empezar por primera vez una versión nueva, un aviso con un botón Novedades</tr>
+  </text>
+  <text>
+    <en>py-pdftools {version}: there are new things</en>
+    <tr>py-pdftools {version}: hay cosas nuevas</tr>
+  </text>
+  <text>
+    <en>What's new</en>
+    <tr>Novedades</tr>
+  </text>
 </interface>
