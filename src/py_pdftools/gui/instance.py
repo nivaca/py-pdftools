@@ -117,11 +117,99 @@ class Instance(QObject):
         self.tray = QSystemTrayIcon(tray_icon() if sys.platform == "darwin" else app_icon(), self)
         self.tray.setToolTip(tr("py-pdftools (in the background)"))
         menu = QMenu()
-        menu.addAction(tr("New window"), lambda: self.open_window(None))
-        menu.addSeparator()
-        menu.addAction(tr("Quit py-pdftools"), self.quit_all)
+        # (rehecho cada vez que se abre: los documentos recientes y los ajustes, como son en ese momento)
+        menu.aboutToShow.connect(self._fill_menu)
+        self._fill_menu(menu)
         self.tray.setContextMenu(menu)
         self._menu = menu  # (kept: the tray doesn't own it)
         self.tray.activated.connect(lambda reason: self.open_window(None)
                                     if reason == QSystemTrayIcon.ActivationReason.Trigger else None)
         self.tray.show()
+
+    def _fill_menu(self, menu=None):
+        """The tray's menu: a new window, Open, the recent documents (as many as Settings > General says),
+        Settings, the manual, What's new, About, and Quit."""
+        menu = menu if menu is not None else self._menu
+        menu.clear()
+        menu.addAction(tr("New window"), lambda: self.open_window(None))
+        menu.addAction(tr("Open…"), self._open)
+        recent = recent_documents()
+        if recent:
+            menu.addSection(tr("Recent documents"))
+            for path in recent:
+                # (el nombre, con su carpeta en la ayuda emergente; un & del nombre no es una tecla de acceso)
+                act = menu.addAction(path.name.replace("&", "&&"), lambda p=path: self._open_recent(p))
+                act.setToolTip(str(path))
+            menu.setToolTipsVisible(True)
+        menu.addSeparator()
+        menu.addAction(tr("Settings…"), lambda: self._front().settings_dialog())
+        from .window import MainWindow
+
+        manual = MainWindow.manual_path()
+        act = menu.addAction(tr("User manual"), lambda: self.open_window(str(manual)))
+        act.setEnabled(manual is not None)  # (not installed with this copy)
+        menu.addAction(tr("What's new…"), self._whats_new)
+        menu.addAction(tr("About py-pdftools"), self._about)
+        menu.addSeparator()
+        menu.addAction(tr("Quit py-pdftools"), self.quit_all)
+
+    @staticmethod
+    def _shown():
+        """The window in front, among those shown (a window of tabs: the one of its tab in view); None if none is."""
+        from .window import _WINDOWS
+
+        for w in reversed(_WINDOWS):  # (the last one opened first)
+            if w.is_open() and w.window().isVisible() and (w.host is None or w.isVisible()):
+                return w
+        return None
+
+    def _front(self):
+        """A window to show a dialog over: the one in front, brought up, or a new one."""
+        win = self._shown()
+        if win is None:
+            return self.open_window(None)
+        win.window().raise_()
+        win.window().activateWindow()
+        return win
+
+    def _open(self):
+        """Open…: the dialog of a window (a new one, if none is shown: the documents chosen go there)."""
+        self._front().open_dialog()
+
+    def _open_recent(self, path: Path):
+        from . import showing
+
+        # Un documento ya abierto solo se trae al frente; uno que ya no está, se dice en una ventana
+        if showing(path) is None:
+            self.open_window(str(path))
+
+    def _whats_new(self):
+        from .whatsnew import WhatsNew
+
+        win = self._shown()
+        WhatsNew(win).exec()
+
+    def _about(self):
+        from .window import about_box
+
+        about_box(self._shown())
+
+
+def recent_documents() -> list[Path]:
+    """The recent documents of the tray's menu: the first of File > Open recent, as many as the setting
+    tray_recent says (5 at first; 0, none), those that still exist."""
+    from ..core import config
+    from .state import State
+
+    try:
+        count = max(0, min(int(config.get("tray_recent")), 30))
+    except (TypeError, ValueError, config.ConfigError):
+        count = 5
+    if not count:
+        return []
+    try:
+        names = json.loads(State("window").value("recent", "[]"))
+    except (TypeError, ValueError):
+        names = []
+    paths = [Path(n) for n in names if isinstance(n, str)] if isinstance(names, list) else []
+    return [p for p in paths if p.is_file()][:count]

@@ -168,6 +168,18 @@ class SettingsDialog(QDialog):
         self.quit_all.setEnabled(self.background.isChecked())
         self.background.toggled.connect(self.quit_all.setEnabled)
         form.addRow("", self.quit_all)
+        # Cuántos documentos recientes muestra el menú de la bandeja (0: ninguno)
+        self.tray_recent = QSpinBox(minimum=0, maximum=30)
+        try:
+            self.tray_recent.setValue(int(config.get("tray_recent")))
+        except (TypeError, ValueError, config.ConfigError):
+            self.tray_recent.setValue(5)
+        self.tray_recent.setSpecialValueText(tr("none"))
+        self.tray_recent.setToolTip(tr("The documents opened last, in the menu of the tray icon, to open them "
+                                       "again from there"))
+        self.tray_recent.setEnabled(self.background.isChecked())
+        self.background.toggled.connect(self.tray_recent.setEnabled)
+        form.addRow(tr("Recent documents in the tray menu:"), self.tray_recent)
         from . import autostart
 
         self.login = QCheckBox(tr("Start at login, in the system tray: the first document opens at once too"))
@@ -1521,6 +1533,8 @@ class SettingsDialog(QDialog):
         try:
             if self.quit_all.isChecked() != bool(config.get("quit_ends_all")):
                 config.set("quit_ends_all", self.quit_all.isChecked())
+            if self.tray_recent.value() != config.get("tray_recent"):
+                config.set("tray_recent", self.tray_recent.value())
         except (OSError, config.ConfigError) as e:
             QMessageBox.warning(self, tr("Settings"), tr("Could not keep the setting: {error}", error=e))
 

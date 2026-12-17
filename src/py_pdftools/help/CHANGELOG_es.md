@@ -56,6 +56,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Las miniaturas de las páginas y las portadas de la pantalla de inicio se
   dibujan con todos los píxeles de la pantalla: con una escala de 2 se
   dibujaban a la mitad del tamaño y se estiraban, borrosas.
+- **Un menú de la bandeja más completo**: además de Ventana nueva y Salir,
+  el menú del icono de la bandeja tiene Abrir…, los últimos documentos
+  abiertos (cinco al principio; Configuración > General > Documentos
+  recientes en el menú de la bandeja dice cuántos, o ninguno),
+  Configuración…, Manual de usuario, Novedades… y Acerca de py-pdftools.
 
 ## 1.60.0 — 2026-12-16
 

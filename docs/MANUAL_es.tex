@@ -485,8 +485,14 @@ segundo plano} (lo está al principio), cerrar la última ventana no termina el 
 memoria, con un icono en la bandeja del escritorio (donde el escritorio
 tenga una) y una ventana preparada, oculta, para el próximo documento.
 Volver a ejecutar \texttt{py-pdftools-gui}, o abrir un PDF desde el gestor
-de archivos, muestra entonces esa ventana en unas centésimas de segundo. El
-icono de la bandeja abre una ventana o termina el programa.
+de archivos, muestra entonces esa ventana en unas centésimas de segundo. Un
+clic en el icono de la bandeja abre una ventana; su menú tiene
+\menu{Ventana nueva}, \menu{Abrir…}, los últimos documentos abiertos
+(cinco al principio; \menu{Configuración\then General\then Documentos
+recientes en el menú de la bandeja} dice cuántos, o ninguno),
+\menu{Configuración…}, \menu{Manual de usuario}, \menu{Novedades…},
+\menu{Acerca de py-pdftools} y \menu{Salir de py-pdftools}, que termina
+el programa.
 \menu{Archivo\then Salir} (\key{Ctrl+Q}) cierra solo las ventanas, y el
 programa sigue esperando en la bandeja; si está marcada
 \menu{Configuración\then General\then Archivo > Salir termina también el
@@ -3336,6 +3342,10 @@ programa.
   sin guardar, para recuperarlos.
 \item[Seguir funcionando en segundo plano] y \textup{\textit{Empezar con la
   sesión}}: véase la sección~\ref{sec:background}.
+\item[Documentos recientes en el menú de la bandeja]: cuántos de los
+  últimos documentos abiertos muestra el menú del icono de la bandeja (cinco
+  al principio; \emph{ninguno} los deja fuera). Solo mientras el programa
+  funciona en segundo plano.
 \item[Abrir otra vez los documentos] que estaban abiertos al terminar el
   programa (activado al principio).
 \item[Abrir los documentos en pestañas] de una sola ventana (activado al

@@ -30,6 +30,8 @@ SETTINGS = {"interface": "en", "pdfconform": "", "show_document": False,  # name
             "background": True,  # (background: keep running after the last window, see gui/instance.py)
             # (quit_ends_all: File > Quit ends the program running in the background too, not only the windows)
             "quit_ends_all": True,
+            # (tray_recent: how many recent documents the tray's menu shows, see gui/instance.py)
+            "tray_recent": 5,
             # (Settings > Performance: see gui/performance.py)
             "memory": "high", "transparency": True, "text_antialias": True, "graphics_antialias": True,
             "smooth": True,  # (smooth: zooming animated, see gui/scrolling.py)

@@ -6395,10 +6395,15 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.statusBar().showMessage(text, 0 if error else 8000)
 
     def about(self):
-        QMessageBox.about(self, tr("About py-pdftools"),
-                          tr("<b>py-pdftools {version}</b><p>Edits PDF documents: annotates them, redacts them, "
-                             "changes their page labels, headers, footers, watermarks and the order of their "
-                             "pages, and imposes them for printing.</p><p>It brings together py-annotate, "
-                             "py-redact, py-foliation and py-imposition.</p><p>By {author}.</p><p>Licensed under "
-                             "the GNU General Public License, version 3 or later.</p>",
-                             version=__version__, author=AUTHOR))
+        about_box(self)
+
+
+def about_box(parent=None):
+    """Help > About, and About in the tray's menu (there without a window: PARENT None)."""
+    QMessageBox.about(parent, tr("About py-pdftools"),
+                      tr("<b>py-pdftools {version}</b><p>Edits PDF documents: annotates them, redacts them, "
+                         "changes their page labels, headers, footers, watermarks and the order of their "
+                         "pages, and imposes them for printing.</p><p>It brings together py-annotate, "
+                         "py-redact, py-foliation and py-imposition.</p><p>By {author}.</p><p>Licensed under "
+                         "the GNU General Public License, version 3 or later.</p>",
+                         version=__version__, author=AUTHOR))

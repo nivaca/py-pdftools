@@ -475,8 +475,12 @@ Starting a program with Qt and PyMuPDF takes a second or two. If
 an icon in the tray of the desktop (where the desktop has one), and a
 window ready for the next document, hidden. Running
 \texttt{py-pdftools-gui} again, or opening a PDF from the file manager,
-then shows that window in a few hundredths of a second. The icon of the
-tray opens a window or ends the program. \menu{File\then Quit}
+then shows that window in a few hundredths of a second. A click on the
+icon of the tray opens a window; its menu has \menu{New window},
+\menu{Open…}, the documents opened last (five at first; \menu{Settings\then
+General\then Recent documents in the tray menu} says how many, or none),
+\menu{Settings…}, \menu{User manual}, \menu{What's new…}, \menu{About
+py-pdftools} and \menu{Quit py-pdftools}, which ends the program. \menu{File\then Quit}
 (\key{Ctrl+Q}) closes the windows only, and the program goes on waiting in
 the tray; with \menu{Settings\then General\then File > Quit also ends the
 program in the background} ticked (as at first), it ends it too. \texttt{py-pdftools-gui --no-tray} starts a
@@ -3163,6 +3167,9 @@ made again.
   to recover them.
 \item[Keep running in the background] and \textup{\textit{Start with the
   session}}: see section~\ref{sec:background}.
+\item[Recent documents in the tray menu]: how many of the documents opened
+  last the menu of the tray icon shows (five at first; \emph{none} leaves
+  them out). Only while the program runs in the background.
 \item[Open again the documents] that were open when the program was ended
   (on at first).
 \item[Open documents in tabs] of one window (on at first).
