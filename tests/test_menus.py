@@ -225,3 +225,41 @@ def test_select_all_says_what_it_selects(window):
     assert window.a_select_all.text() == "Select all the annotations of this page"
     window._edit_menu_closed()
     assert window.a_select_all.text() == "Select all on this page"
+
+
+def test_keys_for_the_members_of_families(window, tmp_path):
+    """Layers has Shift+F12 (beside the Bookmarks' F12), the bookmarks Alt+Shift+Down and Alt+Shift+Up (as
+    the annotations Alt+Down and Alt+Up), Rename F2; in the bookmarks' tree, F2 still renames the bookmark."""
+    from PySide6.QtTest import QTest
+    from PySide6.QtCore import Qt
+
+    keys = {a: a.shortcut().toString() for a in (window.a_layers, window.a_next_bookmark, window.a_prev_bookmark,
+                                                window.a_rename_file)}
+    assert list(keys.values()) == ["Shift+F12", "Alt+Shift+Down", "Alt+Shift+Up", "F2"]
+    # No key used twice in the window
+    from PySide6.QtGui import QAction
+
+    used = {}
+    for act in window.findChildren(QAction):
+        for k in act.shortcuts():
+            if k.toString() in ("Shift+F12", "Alt+Shift+Down", "Alt+Shift+Up", "F2"):
+                used.setdefault(k.toString(), set()).add(act)
+    assert all(len(acts) == 1 for acts in used.values()), used
+    # (F2 in the tree of the bookmarks: its own Rename, not the file's)
+    import pymupdf
+
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.set_toc([[1, "Chapter", 1]])
+    doc.save(tmp_path / "b.pdf")
+    assert window.open_path(tmp_path / "b.pdf")
+    files = []
+    window.rename_file = lambda: files.append(1)
+    window.a_outline.setChecked(True)
+    tree = window.outline_tree
+    tree.setCurrentItem(tree.topLevelItem(0))
+    tree.setFocus()
+    QTest.qWaitForWindowExposed(window)
+    QTest.keyClick(tree, Qt.Key.Key_F2)
+    assert tree.state() == tree.State.EditingState and files == []
+    window.drop_work()

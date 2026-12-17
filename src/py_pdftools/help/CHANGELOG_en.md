@@ -95,6 +95,11 @@ Debian package, the RPM, the wheel and the source, are on
 - At the first start of a new version, a notice over the pages points to
   Help > What's new, once; Settings > General > After an update, say
   what's new turns it off.
+- New keys for the members of families that had none: Shift+F12 for View >
+  Panels > Layers (beside the Bookmarks' F12), Alt+Shift+Down and
+  Alt+Shift+Up for Next and Previous bookmark (as Alt+Down and Alt+Up for
+  the annotations), F2 for File > This file > Rename; in the panel
+  Bookmarks, F2 still renames the bookmark.
 
 ## 1.60.0 — 2026-12-16
 

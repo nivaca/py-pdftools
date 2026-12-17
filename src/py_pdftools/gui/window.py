@@ -786,7 +786,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                         tip=tr("The PDF after this one in its folder, by name, in its place"))
         self.a_prev_file = self._action(None, tr("Previous PDF in the folder"), lambda: self.open_neighbour(-1),
                                         tip=tr("The PDF before this one in its folder, by name, in its place"))
-        self.a_rename_file = self._action(None, tr("Rename…"), lambda: self.rename_file(),
+        # (F2, como en los gestores de archivos; en el panel de marcadores, F2 cambia el nombre del marcador)
+        self.a_rename_file = self._action(None, tr("Rename…"), lambda: self.rename_file(), "F2",
                                           tip=tr("Another name for the file, which stays open (its annotations "
                                                  "apart go with it)"))
         self.a_trash_file = self._action(None, tr("Move to the trash…"), lambda: self.trash_file(),

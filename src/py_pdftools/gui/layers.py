@@ -7,6 +7,7 @@ apply_layers); las de las anotaciones siguen en el panel de las anotaciones."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QDockWidget, QLabel, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 
 from ..core.interface import tr
@@ -48,6 +49,8 @@ class LayersMixin:
         dock.visibilityChanged.connect(self._layers_shown)
         self.a_layers = dock.toggleViewAction()
         self.a_layers.setText(tr("Layers"))
+        # (Shift+F12, beside the Bookmarks' F12: every panel of View > Panels has an F key)
+        self.a_layers.setShortcut(QKeySequence("Shift+F12"))
         self.a_layers.setToolTip(tr("The layers of the pages' contents, to show or hide them in the view (the file "
                                     "stays as it is)"))
 

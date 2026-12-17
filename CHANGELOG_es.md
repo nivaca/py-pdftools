@@ -109,6 +109,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Al empezar por primera vez una versión nueva, un aviso sobre las páginas
   señala Ayuda > Novedades, una sola vez; Configuración > General >
   Después de una actualización, decir qué hay de nuevo lo desactiva.
+- Teclas nuevas para los miembros de familias que no tenían: Mayús+F12
+  para Ver > Paneles > Capas (junto a F12 de Marcadores), Alt+Mayús+Abajo
+  y Alt+Mayús+Arriba para Marcador siguiente y anterior (como Alt+Abajo y
+  Alt+Arriba para las anotaciones), F2 para Archivo > Este archivo >
+  Renombrar; en el panel Marcadores, F2 sigue cambiando el nombre del
+  marcador.
 
 ## 1.60.0 — 2026-12-16
 

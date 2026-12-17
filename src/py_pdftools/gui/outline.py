@@ -107,9 +107,12 @@ class OutlineMixin:
         self.a_next_bookmark = QAction(tr("Next bookmark"), self)
         self.a_next_bookmark.setToolTip(tr("The place of the first bookmark after the place shown"))
         self.a_next_bookmark.triggered.connect(lambda: self.go_bookmark(1))
+        # (como Anotación siguiente y anterior, Alt+Abajo y Alt+Arriba, con Mayús)
+        self.a_next_bookmark.setShortcut(QKeySequence("Alt+Shift+Down"))
         self.a_prev_bookmark = QAction(tr("Previous bookmark"), self)
         self.a_prev_bookmark.setToolTip(tr("The place of the last bookmark before the place shown"))
         self.a_prev_bookmark.triggered.connect(lambda: self.go_bookmark(-1))
+        self.a_prev_bookmark.setShortcut(QKeySequence("Alt+Shift+Up"))
 
     @property
     def outline_tree(self) -> QTreeWidget:
