@@ -53,8 +53,8 @@ argumentos posicionales:
                        en un editor, y de vuelta
     find-words         en qué páginas (rotuladas) aparece cada palabra,
                        frase o patrón: un índice
-    firefox-bridge     dejar que la extensión de Firefox «Abrir en py-
-                       pdftools» dé los PDF a la ventana
+    firefox-bridge     dejar que la extensión de Firefox “Abrir en py-
+                       pdftools” dé los PDF a la ventana
     completion         imprimir el script de completado de un shell
     interface          mostrar o elegir el idioma de la interfaz
 
@@ -401,14 +401,14 @@ opciones:
                         conserva al guardarlos)
 
 texto:
-  --header-left TEXTO   el texto del lugar «encabezado, izquierda»
+  --header-left TEXTO   el texto del lugar “encabezado, izquierda”
   --header-center TEXTO
-                        el texto del lugar «encabezado, centro»
-  --header-right TEXTO  el texto del lugar «encabezado, derecha»
-  --footer-left TEXTO   el texto del lugar «pie, izquierda»
+                        el texto del lugar “encabezado, centro”
+  --header-right TEXTO  el texto del lugar “encabezado, derecha”
+  --footer-left TEXTO   el texto del lugar “pie, izquierda”
   --footer-center TEXTO
-                        el texto del lugar «pie, centro»
-  --footer-right TEXTO  el texto del lugar «pie, derecha»
+                        el texto del lugar “pie, centro”
+  --footer-right TEXTO  el texto del lugar “pie, derecha”
 
 márgenes:
   --units {in,cm,pt}    las unidades de los márgenes (por defecto: cm)
@@ -3472,7 +3472,7 @@ para un índice.
 argumentos posicionales:
   FILE                 el PDF
   TERM                 las palabras o frases que se han de buscar; un
-                       término que empieza por «re:» es una expresión
+                       término que empieza por “re:” es una expresión
                        regular
 
 opciones:
@@ -3480,10 +3480,10 @@ opciones:
   --interface {en,es}  el idioma de la interfaz, solo para esta ejecución
                        (para conservar una elección, use la orden
                        'interface')
-  --words-file FILE    un archivo con un término por renglón («#» inicia un
+  --words-file FILE    un archivo con un término por renglón (“#” inicia un
                        comentario)
   --regex              todos los términos son expresiones regulares (o ponga
-                       «re:» antes de cada uno)
+                       “re:” antes de cada uno)
   --regex-word         también las expresiones regulares solo encuentran
                        palabras completas
   --substring          busca los términos también dentro de las palabras
@@ -3515,7 +3515,7 @@ Por ejemplo: py-pdftools find-words libro.pdf amor "re:virtu(s|tem|tis)"
 .nf
 uso: py-pdftools firefox-bridge [-h] ORDEN ...
 
-El puente con la extensión de Firefox «Abrir en py-pdftools»: el programa al
+El puente con la extensión de Firefox “Abrir en py-pdftools”: el programa al
 que Firefox da los PDF. El RPM y el .deb lo instalan para todos; con la
 AppImage, pip o el código fuente, instálelo para usted.
 
