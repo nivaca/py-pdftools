@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and eighty-nine stages.
+I explain how it was made, in a hundred and ninety stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5617,6 +5617,21 @@ Skim's notes that times the reading of 200,000 escapes of RTF: 0.06 s
 alone, 0.89 s with all the tests running at once, against a limit of
 half a second. The limit is now five seconds, which a reading in linear
 time never reaches and a quadratic one would pass by minutes.
+
+190. Open recent, filled when it opens
+--------------------------------------
+
+Since 1.61.0, File > Open recent greys a document that is no longer where
+it was, and for that it asks the disk about each one. It did so whenever
+the list changed, and the list changes with every PDF opened, which goes
+to the top. On a local disk the four questions of a short list take less
+than half a millisecond, and the start of 1.62.0, measured against that
+of 1.60.0, before all these changes, was no slower. But a recent file on a
+network share that is away, or on a disk that sleeps, can make one such
+question wait for seconds, and the PDF just opened would wait with it. The
+menu is now filled when it opens, as the tray's was already: a slow disk
+can only delay the menu, never the opening of a document. The start
+screen still asks when it is shown, since it has to show the covers.
 
 Testing
 -------
