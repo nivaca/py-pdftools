@@ -6,6 +6,10 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Find a command shows the command chosen last on its top row while the
+  box is empty, marked “chosen last time”, so that Enter runs it again;
+  before, it came first only if it could be used and no other usable one
+  outranked it.
 - Find a command opens sooner: the first time after a new version it shows
   at once, and the list of settings it also finds is made just after (it
   took half a second or more before the box appeared); the words each

@@ -166,3 +166,32 @@ def test_settings_made_after_the_palette_shows(tmp_path, monkeypatch):
             w2.close()
     finally:
         w.close()
+
+
+def test_the_last_command_first(tmp_path, monkeypatch):
+    """With the box empty, the command chosen last is on the first row, marked, even one not usable now (it said
+    why when chosen); typing searches as usual."""
+    from py_pdftools.gui import palette
+    from py_pdftools.gui.window import MainWindow
+
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    w = MainWindow()
+    try:
+        p = palette.Palette(w)
+        usable = next(item.data(palette.ACTION) for item in (p.list.item(i) for i in range(p.list.count()))
+                      if item.data(palette.ACTION).isEnabled())
+        greyed = next(path for path, act in p.found if not act.isEnabled() and id(act) not in p.owners)
+        for path in (greyed, next(path for path, act in p.found if act is usable)):
+            palette.remember(w, path)
+            p.refresh()
+            top = p.list.item(0)
+            assert top.text().startswith(path) or path in top.text()
+            assert top.text().endswith(palette.tr("chosen last time"))
+            assert sum(path in p.list.item(i).text() for i in range(p.list.count())) == 1  # (once only)
+        p.box.setText(palette._label(usable).split()[0])
+        assert not any(p.list.item(i).text().endswith(palette.tr("chosen last time")) for i in range(p.list.count()))
+        p.deleteLater()
+    finally:
+        w.close()

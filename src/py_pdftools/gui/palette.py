@@ -382,7 +382,13 @@ class Palette(QDialog):
     def fill(self, query: str):
         self.list.clear()
         found = self.found + (self.settings if query.strip() else [])
-        hits = matching(found, query, lambda p, a: self.words[(id(a), p)], self.recent, self.owners)[:SHOWN]
+        hits = matching(found, query, lambda p, a: self.words[(id(a), p)], self.recent, self.owners)
+        # Con la casilla vacía, la última orden elegida, arriba de todo (Intro la repite), aunque ahora no se pueda
+        last = self.recent[0] if self.recent and not query.strip() else None
+        first = next((h for h in hits if h[0] == last), None)
+        if first is not None:
+            hits = [first] + [h for h in hits if h is not first]
+        hits = hits[:SHOWN]
         # (sin redibujar a cada fila: la lista se muestra una vez llena)
         self.list.setUpdatesEnabled(False)
         for path, act in hits:
@@ -393,6 +399,8 @@ class Palette(QDialog):
                 text += "    — " + tr("{mode} mode", mode=self._mode_name(owner))
             if act.isCheckable():
                 text = ("☑ " if act.isChecked() else "☐ ") + text
+            if first is not None and path == first[0]:
+                text += "    — " + tr("chosen last time")
             item = QListWidgetItem(act.icon() if not act.icon().isNull() else self.blank, text)
             item.setData(ACTION, act)
             item.setToolTip(act.toolTip() if act.toolTip() != _label(act) else "")

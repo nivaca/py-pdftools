@@ -6,6 +6,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Buscar una orden muestra la última orden elegida en la primera fila
+  mientras la casilla está vacía, marcada “elegida la última vez”, así que
+  Intro la repite; antes iba primero solo si podía usarse y ninguna otra la
+  adelantaba.
 - Buscar una orden se abre antes: la primera vez tras una versión nueva se
   muestra enseguida, y la lista de ajustes que también encuentra se hace
   justo después (tardaba medio segundo o más antes de aparecer la casilla);
