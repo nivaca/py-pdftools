@@ -46,6 +46,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
   hacían Con tamaño reducido y Con las páginas como imágenes: se hacen del
   archivo tal como está guardado, y los cambios faltaban en ellas sin
   aviso.
+- Las casillas que contienen texto se miden por el texto, no en píxeles,
+  de modo que crecen con Configuración > Aspecto > Tamaño de la interfaz:
+  la casilla de la página de la barra (una etiqueta como “xxxviii” se
+  cortaba), el recuento de la barra de búsqueda, los campos de formulario
+  de varias líneas y las listas, la casilla del comentario y las
+  respuestas, los valores de Brillo y contraste y la lista de idiomas del
+  OCR.
 
 ## 1.60.0 — 2026-12-16
 

@@ -32,7 +32,8 @@ class LevelsDialog(QDialog):
                 ("gamma", self.gamma, tr("Gamma:"), tr("More than 1 darkens the greys: faded letters come out"))):
             slider.setToolTip(tip)
             label = QLabel()
-            label.setMinimumWidth(40)
+            # (room for its value, "−100" or "2.50", in letters)
+            label.setMinimumWidth(label.fontMetrics().horizontalAdvance("−100 "))
             self.said[name] = label
             row = QHBoxLayout()
             row.addWidget(slider, 1)

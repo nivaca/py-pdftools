@@ -113,7 +113,8 @@ class FindBar(QFrame):
         for b in (self.o_case, self.o_accents, self.b_all):
             lay.addWidget(b)
         self.said = QLabel()
-        self.said.setMinimumWidth(70)
+        # (en letras: el recuento, "123 of 456", cabe con cualquier tamaño del texto)
+        self.said.setMinimumWidth(self.said.fontMetrics().horizontalAdvance("0") * 10)
         self.said.setAlignment(Qt.AlignmentFlag.AlignCenter)
         # (gris, como el número de páginas: un dato, no un control)
         self.said.setStyleSheet("color: palette(placeholder-text); padding: 0 4px;")

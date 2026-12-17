@@ -32,7 +32,8 @@ class PlainEdit(QPlainTextEdit):
         super().__init__()
         self.done = done
         self.setTabChangesFocus(True)
-        self.setFixedHeight(64)
+        # (three lines of text high, whatever the size of the text: 64 pixels cut them when it was larger)
+        self.setFixedHeight(self.fontMetrics().lineSpacing() * 3 + 2 * self.frameWidth() + 8)
         from .spellcheck import Speller
 
         self.speller = Speller(self.document())  # (las respuestas largas de un formulario, revisadas)
@@ -267,7 +268,9 @@ class FormMixin:
         elif f.kind == "list":
             editor = QListWidget()
             editor.addItems(list(f.options))
-            editor.setFixedHeight(min(120, 22 * max(2, len(f.options)) + 4))
+            # (de dos a cinco filas, a la altura de su texto)
+            row = editor.fontMetrics().lineSpacing() + 6
+            editor.setFixedHeight(row * min(5, max(2, len(f.options))) + 4)
             editor.currentTextChanged.connect(lambda text: self.set_field(name, text))
         else:  # combo
             editor = QComboBox()

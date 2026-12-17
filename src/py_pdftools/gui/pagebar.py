@@ -67,7 +67,9 @@ class PageNumberAction(QWidgetAction):
         box = PageBox(self.window, widget)
         box.setObjectName("page")
         box.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        box.setFixedWidth(64)
+        # (a width in letters, not pixels: room for a label such as "xxxviii" at any size of the text)
+        metrics = box.fontMetrics()
+        box.setFixedWidth(metrics.horizontalAdvance("xxxviii") + 2 * metrics.horizontalAdvance("M"))
         box.setToolTip(self.toolTip())
         box.returnPressed.connect(lambda: self._typed(box))
         # Al salir sin pulsar Intro, la casilla vuelve a mostrar la página visible

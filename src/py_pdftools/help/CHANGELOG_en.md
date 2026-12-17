@@ -40,6 +40,12 @@ Debian package, the RPM, the wheel and the source, are on
   are unsaved changes, as Reduced file size and With pages as pictures
   already did: they are made from the file as saved, and the changes were
   missing from them without a word.
+- Boxes that hold text are sized from the text, not in pixels, so that
+  they grow with Settings > Appearance > Interface size: the page box of
+  the toolbar (a label such as "xxxviii" was cut), the count of the find
+  bar, the multi-line form fields and lists, the comment box and the
+  replies, the values of Brightness and contrast and the list of OCR
+  languages.
 
 ## 1.60.0 — 2026-12-16
 

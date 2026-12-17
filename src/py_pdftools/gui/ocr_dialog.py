@@ -57,7 +57,8 @@ class OcrOptions(QWidget):
         self.languages.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
         self.languages.setToolTip(tr("Tick the languages of the text; drag them to put the main one first. "
                                      "OCR > Languages downloads others, and better models."))
-        self.languages.setMaximumHeight(150)
+        # (unas siete filas, a la altura de su texto)
+        self.languages.setMaximumHeight((self.languages.fontMetrics().lineSpacing() + 4) * 7 + 4)
         self.languages.itemChanged.connect(lambda *_: self.changed.emit())
         self.fill_languages(language)
         from ..core import config
