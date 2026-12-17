@@ -1910,3 +1910,27 @@ def test_the_mark_and_the_last_jump_are_shown(window):
     assert window.a_back.text() == "Previous view (page 5)"
     window._place_texts(False)
     assert window.a_go_mark.text() == "Go to the mark" and window.a_back.text() == "Previous view"
+
+
+def test_the_status_bar_says_what_is_hidden(window, monkeypatch):
+    """View settings that hide part of the document are said in the status bar, each a word that turns it off
+    with a click; with none on, nothing is there."""
+    from py_pdftools.gui import reading
+
+    monkeypatch.setattr(reading, "LEVELS", reading.NORMAL_LEVELS)
+    monkeypatch.setattr(reading, "TINT", None)
+    window.a_no_pictures.setChecked(False)
+    window._show_states()
+    assert window.states_box.isHidden()
+    window.a_no_pictures.setChecked(True)
+    window.a_show.setChecked(False)
+    window.a_turned_right.trigger()
+    words = [b.text() for b in window._state_buttons]
+    assert words == ["No pictures", "Annotations hidden", "Turned 90°"] and not window.states_box.isHidden()
+    window._state_buttons[2].click()  # (upright again)
+    assert window.canvas.turn == 0 and window.a_upright.isChecked()
+    window._state_buttons[0].click()
+    assert not window.a_no_pictures.isChecked()
+    assert [b.text() for b in window._state_buttons] == ["Annotations hidden"]
+    window._state_buttons[0].click()
+    assert window.a_show.isChecked() and window.states_box.isHidden()

@@ -1486,6 +1486,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from .menus import regroup
 
         regroup(self)  # (Archivo, Editar y Ver, en grupos: véase menus.py)
+        # Lo que oculta parte del documento, dicho en la barra de estado (véase _show_states)
+        for act in (self.a_no_pictures, self.a_show, self.a_only_listed):
+            act.toggled.connect(lambda _on: self._show_states())
+        self.panel.visibilityChanged.connect(lambda _on: self._show_states())
+        self._show_states()
         # View > Panels ends with the panels of the mode on
         panels = next(o for o in self.a_thumbs.associatedObjects() if isinstance(o, QMenu) and o is not self.m_view)
         panels.aboutToShow.connect(lambda m=panels: self._panels_menu(m))
@@ -4415,6 +4420,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             name = ""
         self.settings.setValue("reading", name)
         self._check_reading()
+        self._show_states()
         if self.doc is not None:
             page = self.page
             self.canvas.clear_cache()
@@ -4437,6 +4443,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         changed = tuple(reading.LEVELS) != tuple(reading.NORMAL_LEVELS)
         self.a_levels.setChecked(changed)
         self.a_levels_normal.setEnabled(changed)
+        self._show_states()
 
     def set_levels(self, levels: tuple):
         """The brightness, contrast and gamma of the view (see reading.LEVELS): kept, and every window's pages
@@ -4518,6 +4525,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         act = self.__dict__.get("turn_actions", {}).get(self.canvas.turn % 360)
         if act is not None and not act.isChecked():
             act.setChecked(True)  # (in its group: the one ticked before is unticked)
+        self._show_states()
 
     def turn_view(self, degrees: int):
         """Turn the view DEGREES more (the file stays as it is); the page shown stays in view."""
@@ -4535,6 +4543,63 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             self.set_spread(True, across=k)
         elif not any(a.isChecked() for a in self.spread_actions.values()):
             self.set_spread(False)
+
+    def _view_states(self) -> list:
+        """The view settings on now that hide part of the document, and outlive the moment they were chosen:
+        (word for the status bar, tooltip, what turns it off)."""
+        states = []
+        if self.__dict__.get("a_no_pictures") is not None and self.a_no_pictures.isChecked():
+            states.append((tr("No pictures"), tr("The pictures are hidden: a click shows them again"),
+                           lambda: self.a_no_pictures.setChecked(False)))
+        if self.__dict__.get("a_show") is not None and not self.a_show.isChecked():
+            states.append((tr("Annotations hidden"), tr("The annotations are hidden: a click shows them again"),
+                           lambda: self.a_show.setChecked(True)))
+        # (with the panel closed, its filters can't be seen)
+        if self.__dict__.get("a_only_listed") is not None and self.a_only_listed.isChecked() \
+                and not self.panel.isVisible():
+            states.append((tr("Only those listed"), tr("Only the annotations the list lets through are on the "
+                                                       "pages: a click shows them all"),
+                           lambda: self.a_only_listed.setChecked(False)))
+        if reading.TINT is not None:
+            states.append((tr("Reading colours"), tr("The pages in reading colours: a click puts their own back"),
+                           lambda: self.set_reading("")))
+        if tuple(reading.LEVELS) != tuple(reading.NORMAL_LEVELS):
+            states.append((tr("Brightness changed"), tr("Brightness and contrast are not the normal ones: a click "
+                                                        "puts them back"),
+                           lambda: self.set_levels(reading.NORMAL_LEVELS)))
+        if self.canvas.turn % 360:
+            states.append((tr("Turned {degrees}°", degrees=self.canvas.turn % 360),
+                           tr("The view is turned: a click puts it upright"), lambda: self.set_view_turn(0)))
+        return states
+
+    def _show_states(self):
+        """The words of _view_states in the status bar, beside the layout, each a button that turns its state
+        off; none, nothing there."""
+        box = self.__dict__.get("states_box")
+        if box is None:
+            if "layout_button" not in self.__dict__:
+                return  # (the status bar isn't ready yet: _show_layout calls this again)
+            from PySide6.QtWidgets import QHBoxLayout, QToolButton, QWidget
+
+            box = self.states_box = QWidget()
+            QHBoxLayout(box).setContentsMargins(0, 0, 0, 0)
+            self.statusBar().insertPermanentWidget(0, box)
+            self._state_buttons = []
+        from PySide6.QtWidgets import QToolButton
+
+        for b in self._state_buttons:
+            b.deleteLater()
+        self._state_buttons = []
+        for word, tip, off in self._view_states():
+            b = QToolButton()
+            b.setAutoRaise(True)
+            b.setText(word)
+            b.setToolTip(tip)
+            b.setAccessibleName(word)
+            b.clicked.connect(lambda _=False, f=off: (f(), self._show_states()))
+            box.layout().addWidget(b)
+            self._state_buttons.append(b)
+        box.setVisible(bool(self._state_buttons))
 
     def _show_layout(self):
         """The page layout in use, on a button at the right of the status bar (made the first time): how many

@@ -110,6 +110,11 @@ Debian package, the RPM, the wheel and the source, are on
 - Settings sets in bold the label of each setting that is not as it was at
   first, and Show only what I changed, beside the box that finds a
   setting, dims the others.
+- The status bar says, beside the layout, each view setting on that hides
+  part of the document and is kept between sessions: "No pictures",
+  "Annotations hidden", "Only those listed" (with the panel closed),
+  "Reading colours", "Brightness changed", "Turned 90°"; a click on the
+  word turns it off.
 
 ## 1.60.0 — 2026-12-16
 

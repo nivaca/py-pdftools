@@ -19962,4 +19962,48 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>The settings that are as they were at first, dimmed (those changed are in bold)</en>
     <tr>Los ajustes que están como al principio, atenuados (los cambiados están en negrita)</tr>
   </text>
+  <text>
+    <en>No pictures</en>
+    <tr>Sin imágenes</tr>
+  </text>
+  <text>
+    <en>The pictures are hidden: a click shows them again</en>
+    <tr>Las imágenes están ocultas: un clic las muestra otra vez</tr>
+  </text>
+  <text>
+    <en>Annotations hidden</en>
+    <tr>Anotaciones ocultas</tr>
+  </text>
+  <text>
+    <en>The annotations are hidden: a click shows them again</en>
+    <tr>Las anotaciones están ocultas: un clic las muestra otra vez</tr>
+  </text>
+  <text>
+    <en>Only those listed</en>
+    <tr>Solo las de la lista</tr>
+  </text>
+  <text>
+    <en>Only the annotations the list lets through are on the pages: a click shows them all</en>
+    <tr>En las páginas solo están las anotaciones que deja pasar la lista: un clic las muestra todas</tr>
+  </text>
+  <text>
+    <en>The pages in reading colours: a click puts their own back</en>
+    <tr>Las páginas en colores de lectura: un clic les devuelve los suyos</tr>
+  </text>
+  <text>
+    <en>Brightness changed</en>
+    <tr>Brillo cambiado</tr>
+  </text>
+  <text>
+    <en>Brightness and contrast are not the normal ones: a click puts them back</en>
+    <tr>El brillo y el contraste no son los normales: un clic los devuelve</tr>
+  </text>
+  <text>
+    <en>Turned {degrees}°</en>
+    <tr>Girada {degrees}°</tr>
+  </text>
+  <text>
+    <en>The view is turned: a click puts it upright</en>
+    <tr>La vista está girada: un clic la pone sin girar</tr>
+  </text>
 </interface>

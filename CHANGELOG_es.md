@@ -127,6 +127,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Configuración pone en negrita la etiqueta de cada ajuste que no está
   como al principio, y Mostrar solo lo que cambié, junto a la casilla que
   busca un ajuste, atenúa los demás.
+- La barra de estado dice, junto a la disposición, cada ajuste de la vista
+  activo que oculta parte del documento y se guarda de una sesión a otra:
+  “Sin imágenes”, “Anotaciones ocultas”, “Solo las de la lista” (con el
+  panel cerrado), “Colores de lectura”, “Brillo cambiado”, “Girada 90°”;
+  un clic en la palabra lo desactiva.
 
 ## 1.60.0 — 2026-12-16
 
