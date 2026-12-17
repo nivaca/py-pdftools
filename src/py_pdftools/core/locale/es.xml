@@ -20094,4 +20094,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Drawn with</en>
     <tr>Dibujado con</tr>
   </text>
+  <text>
+    <en>Opened where you left it (page {page})</en>
+    <tr>Abierto donde se dejó (página {page})</tr>
+  </text>
+  <text>
+    <en>Go to the start</en>
+    <tr>Ir al principio</tr>
+  </text>
 </interface>

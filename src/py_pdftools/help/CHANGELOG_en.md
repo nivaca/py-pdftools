@@ -138,6 +138,9 @@ Debian package, the RPM, the wheel and the source, are on
   pages (its options) and In grey or CMYK (the colours) remember the
   choices of the last time; which annotations and which pages are asked
   anew.
+- A document that opens past its first page says so in a notice ("Opened
+  where you left it (page 40)") with Go to the start, and the start goes
+  into the history, so Previous view (Alt+Left) goes there too.
 
 ## 1.60.0 — 2026-12-16
 

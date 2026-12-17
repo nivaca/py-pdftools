@@ -156,6 +156,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   páginas escaneadas (sus opciones) y En gris o CMYK (los colores)
   recuerdan las elecciones de la última vez; qué anotaciones y qué páginas
   se preguntan de nuevo.
+- Un documento que se abre más allá de su primera página lo dice en un
+  aviso (“Abierto donde se dejó (página 40)”) con Ir al principio, y el
+  principio entra en el historial, así que Vista anterior (Alt+Izquierda)
+  lleva allí también.
 
 ## 1.60.0 — 2026-12-16
 

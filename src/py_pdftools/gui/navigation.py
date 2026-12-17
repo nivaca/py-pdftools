@@ -609,7 +609,17 @@ class NavigationMixin:
                 self._fit(fit)
             elif isinstance(zoom, (int, float)) and zoom > 0:
                 self.canvas.set_zoom(zoom)
-            self.go_place(max(0, min(int(page), self.count - 1)), top, remember=False)
+            page = max(0, min(int(page), self.count - 1))
+            self.go_place(page, top, remember=False)
+            if page > 0:
+                # El principio, en el historial (Vista anterior vuelve a él) y en un aviso que lo ofrece
+                back = self.__dict__.setdefault("_back", [])
+                if not back:
+                    back.append((0, 0.0))
+                    self._update_history()
+                if hasattr(self, "notify"):
+                    self.notify(tr("Opened where you left it (page {page})", page=page + 1),
+                                [(tr("Go to the start"), lambda: self.go_place(0, 0.0))])
             return
         self._open_as_asked()
         # (Settings > Documents: a zoom of its own, instead of the document's)

@@ -287,6 +287,15 @@ def test_opening_where_it_was_left(window, book, tmp_path):
     assert window.open_path(book)
     assert window.page == 4 and abs(window.canvas.zoom() - 1.5) < 0.01
     assert window._view_top() > 250
+    # Dicho en un aviso, con Ir al principio; el principio, también en el historial (Vista anterior)
+    assert window.notice.text.text() == "Opened where you left it (page 5)"
+    assert window._back == [(0, 0.0)]
+    assert window.history_step(back=True) and window.page == 0
+    window.history_step(back=False)
+    assert window.page == 4
+    go = next(b for b in window.notice.buttons if b.text() == "Go to the start")
+    go.click()
+    assert window.page == 0
 
 
 def test_opening_as_the_document_asks(window, tmp_path):
