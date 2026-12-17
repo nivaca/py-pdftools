@@ -2904,7 +2904,9 @@ too} serves a series taken from the same place, as on a stand.
 \menu{File\then New\then New PDF from a document} makes a PDF of a
 document in Markdown, Word (\texttt{.docx}), ODT, HTML, EPUB, LaTeX,
 reStructuredText, Org, RTF and the other formats Pandoc reads, and opens
-it in a tab. The PDF is offered beside the original, in its folder and
+it in a tab. A Word 97-2003 document (\texttt{.doc}), which Pandoc does
+not read, is first made a \texttt{.docx} by LibreOffice, from the
+system or from Flathub; without it, such files can't be made PDFs. The PDF is offered beside the original, in its folder and
 with its name (\texttt{notes.md} gives \texttt{notes.pdf}); another place
 can be chosen. The same happens when such a document is opened, dropped
 on the window or given to the program with \enquote{Open with}. Pandoc lays the document out anew: its text, headings, lists,

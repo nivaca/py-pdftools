@@ -242,6 +242,14 @@ def documents() -> list[Check]:
     else:
         font = pandoc.serif_font() if maker in ("lualatex", "xelatex") else None
         out.append(Check(OK, what, maker + (f" ({font})" if font else "")))
+    # Los .doc los lee LibreOffice (de la distribución o de Flathub) antes que Pandoc
+    office = pandoc.libreoffice()
+    word97 = tr("Word 97-2003 documents (.doc)")
+    if office is None:
+        out.append(Check(INFO, word97, tr("Not found: Word 97-2003 documents (.doc) can't be made PDFs"),
+                         tr("Install LibreOffice (libreoffice-writer on Fedora, or from Flathub)")))
+    else:
+        out.append(Check(OK, word97, " ".join(office)))
     return out
 
 

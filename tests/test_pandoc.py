@@ -4,9 +4,12 @@ annotations exported as documents, a PDF made from a document, and the entries t
 
 from __future__ import annotations
 
+import os
 import zipfile
+from pathlib import Path
 
 import pymupdf
+
 import pytest
 
 from py_pdftools.core import pandoc
@@ -129,6 +132,44 @@ def test_to_pdf_with_a_link_to_a_heading(tmp_path):
         links = [link for page in d for link in page.get_links()]
         assert any(link.get("kind") in (pymupdf.LINK_GOTO, pymupdf.LINK_NAMED) for link in links)
         assert [title for _level, title, _page in d.get_toc()] == ["Start", "Second"]
+
+
+def test_word97_without_libreoffice(tmp_path, monkeypatch):
+    """A .doc needs LibreOffice (native or from Flathub); without it, the error says so."""
+    monkeypatch.setattr(pandoc.shutil, "which", lambda name: None)
+    assert pandoc.libreoffice() is None
+    (tmp_path / "old.doc").write_bytes(b"\xd0\xcf\x11\xe0")
+    with pytest.raises(pandoc.PandocError, match="LibreOffice"):
+        pandoc.word97_to_docx(tmp_path / "old.doc", tmp_path)
+    assert pandoc.input_kind(tmp_path / "old.doc") == "doc"
+
+
+@needs_engine
+def test_word97_made_docx_then_pdf(tmp_path, monkeypatch):
+    """A .doc goes through LibreOffice (here a stand-in soffice, which writes the .docx it is asked for) and
+    then the usual way, in a folder of the user's cache (the Flatpak doesn't see /tmp), removed after."""
+    docx = tmp_path / "made.docx"
+    pandoc.from_markdown("# Old document\n\nIts text.\n", docx)
+    seen = tmp_path / "args.txt"
+    fake = tmp_path / "bin" / "soffice"
+    fake.parent.mkdir()
+    fake.write_text(f"""#!/bin/sh
+echo "$@" > '{seen}'
+for a; do last="$a"; done
+out=""; prev=""
+for a; do [ "$prev" = "--outdir" ] && out="$a"; prev="$a"; done
+cp '{docx}' "$out/$(basename "$last" .doc).docx"
+""")
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{fake.parent}:{os.environ['PATH']}")
+    source = tmp_path / "old.doc"
+    source.write_bytes(b"\xd0\xcf\x11\xe0 not really")
+    pandoc.to_pdf(source, tmp_path / "old.pdf")
+    assert "Old document" in _pdf_text(tmp_path / "old.pdf")[0]
+    args = seen.read_text()
+    assert "--headless" in args and "--convert-to docx" in args and "-env:UserInstallation=file://" in args
+    cache = Path(os.environ["XDG_CACHE_HOME"]) / "py-pdftools"
+    assert not list(cache.glob("doc-*"))  # (the folder of the conversion, removed)
 
 
 def _pdf_text(path):

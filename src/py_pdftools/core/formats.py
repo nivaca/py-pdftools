@@ -17,6 +17,7 @@ EBOOKS = [("epub", "application/epub+zip"), ("mobi", "application/x-mobipocket-e
 # (.txt is read too, as Markdown, but py-pdftools is not offered for every text file)
 DOCUMENTS = [("md", "text/markdown"), ("markdown", "text/markdown"),
              ("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+             ("doc", "application/msword"),
              ("odt", "application/vnd.oasis.opendocument.text"), ("html", "text/html"), ("htm", "text/html"),
              ("tex", "text/x-tex"), ("rst", "text/x-rst"), ("org", "text/org"), ("rtf", "application/rtf"),
              ("ipynb", "application/x-ipynb+json"), ("typ", ""), ("opml", "text/x-opml+xml")]

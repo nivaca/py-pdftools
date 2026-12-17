@@ -6,6 +6,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- **Los documentos de Word 97-2003 (`.doc`) también se hacen PDF**,
+  abiertos o con Archivo > Nuevo > PDF nuevo a partir de un documento:
+  LibreOffice (del sistema o de Flathub) hace antes de cada uno un `.docx`,
+  en una carpeta de la caché que el Flatpak puede ver, con un perfil
+  propio, y Pandoc sigue como con cualquier `.docx`. El gestor de archivos
+  ofrece py-pdftools para ellos, y Ayuda > Comprobación del sistema dice si
+  LibreOffice está.
 - **Los documentos se hacen PDF en la mitad del tiempo** (Archivo > Nuevo
   > PDF nuevo a partir de un documento, o un archivo de Word o Markdown
   abierto): LaTeX corre una vez y no dos cuando el documento no tiene

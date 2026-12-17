@@ -20210,4 +20210,20 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>{count} pages, without page labels: given by their place in the file.</en>
     <tr>{count} páginas, sin etiquetas de página: se dan por su lugar en el archivo.</tr>
   </text>
+  <text>
+    <en>{path}: a Word 97-2003 document is read with LibreOffice, which is not installed</en>
+    <tr>{path}: un documento de Word 97-2003 se lee con LibreOffice, que no está instalado</tr>
+  </text>
+  <text>
+    <en>Word 97-2003 documents (.doc)</en>
+    <tr>Documentos de Word 97-2003 (.doc)</tr>
+  </text>
+  <text>
+    <en>Not found: Word 97-2003 documents (.doc) can't be made PDFs</en>
+    <tr>No se encontró: los documentos de Word 97-2003 (.doc) no se pueden hacer PDF</tr>
+  </text>
+  <text>
+    <en>Install LibreOffice (libreoffice-writer on Fedora, or from Flathub)</en>
+    <tr>Instale LibreOffice (libreoffice-writer en Fedora, o desde Flathub)</tr>
+  </text>
 </interface>

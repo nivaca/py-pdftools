@@ -3075,7 +3075,10 @@ línea de comandos.)
 \menu{Archivo\then Nuevo\then PDF nuevo a partir de un documento} hace
 un PDF de un documento en Markdown, Word (\texttt{.docx}), ODT, HTML,
 EPUB, LaTeX, reStructuredText, Org, RTF y los demás formatos que lee
-Pandoc, y lo abre en una pestaña. El PDF se ofrece junto al original, en
+Pandoc, y lo abre en una pestaña. Un documento de Word 97-2003
+(\texttt{.doc}), que Pandoc no lee, lo pasa antes a \texttt{.docx}
+LibreOffice, el del sistema o el de Flathub; sin él, esos archivos no se
+pueden hacer PDF. El PDF se ofrece junto al original, en
 su carpeta y con su nombre (\texttt{notas.md} da \texttt{notas.pdf}); se
 puede elegir otro lugar. Lo mismo ocurre cuando un documento así se abre,
 se suelta sobre la ventana o se da al programa con \enquote{Abrir con}.

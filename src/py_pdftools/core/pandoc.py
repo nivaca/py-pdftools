@@ -37,6 +37,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+from contextlib import nullcontext
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import unquote
 
@@ -51,7 +52,9 @@ OUTPUTS = {"docx": ("docx", N_("Word documents (*.docx)")), "odt": ("odt", N_("O
 INPUTS = {"md": "markdown", "markdown": "markdown", "txt": "markdown", "docx": "docx", "odt": "odt",
           "html": "html", "htm": "html", "epub": "epub", "tex": "latex", "rst": "rst", "org": "org",
           "rtf": "rtf", "fb2": "fb2", "ipynb": "ipynb", "typ": "typst", "textile": "textile",
-          "dokuwiki": "dokuwiki", "muse": "muse", "opml": "opml"}
+          "dokuwiki": "dokuwiki", "muse": "muse", "opml": "opml",
+          # (Word 97-2003: Pandoc no lo lee; LibreOffice lo pasa antes a .docx, ver word97_to_docx)
+          "doc": "doc"}
 # Los programas que hacen el PDF, en el orden en que se prueban: LuaLaTeX y XeLaTeX leen Unicode y las fuentes
 # del sistema; Typst es mucho más liviano; pdflatex, el último de los LaTeX.
 ENGINES = ("lualatex", "xelatex", "typst", "pdflatex", "weasyprint", "wkhtmltopdf")
@@ -346,6 +349,61 @@ def needs_second_run(tex: str) -> bool:
     return _CROSS.search(tex) is not None
 
 
+# LibreOffice, de la distribución o de Flathub: lo que convierte un .doc en .docx
+LIBREOFFICE_FLATPAK = "org.libreoffice.LibreOffice"
+
+
+def libreoffice() -> list[str] | None:
+    """How LibreOffice is started (its command, or flatpak run of its app); None if it is not installed."""
+    for name in ("soffice", "libreoffice"):
+        found = shutil.which(name)
+        if found:
+            return [found]
+    flatpak = shutil.which("flatpak")
+    if flatpak:
+        try:
+            if _run([flatpak, "info", LIBREOFFICE_FLATPAK], timeout=30).returncode == 0:
+                return [flatpak, "run", LIBREOFFICE_FLATPAK]
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return None
+
+
+def word97_to_docx(source: Path, folder: Path) -> Path:
+    """The Word 97-2003 document SOURCE as a .docx in FOLDER, made by LibreOffice (Pandoc reads no .doc).
+    FOLDER is under the user's cache, not in /tmp: LibreOffice from Flathub doesn't see the system's /tmp."""
+    office = libreoffice()
+    if office is None:
+        raise PandocError(tr("{path}: a Word 97-2003 document is read with LibreOffice, which is not installed",
+                             path=source.name))
+    # (una copia con un nombre sencillo: la de LibreOffice sale con el mismo, y .docx)
+    copy = folder / "in.doc"
+    shutil.copyfile(source, copy)
+    # Un perfil propio, en la caché: LibreOffice abierto con el del usuario no deja convertir, y se queja
+    profile = _cache_dir() / "libreoffice"
+    try:
+        r = _run([*office, "--headless", "--norestore", "--nolockcheck", f"-env:UserInstallation={profile.as_uri()}",
+                  "--convert-to", "docx", "--outdir", str(folder), str(copy)], cwd=folder)
+    except subprocess.TimeoutExpired:
+        raise PandocError(tr("{command} took too long, and was stopped", command="LibreOffice")) from None
+    except OSError as e:
+        raise PandocError(tr("{command} could not be run: {error}", command="LibreOffice", error=e)) from None
+    made = folder / "in.docx"
+    if r.returncode != 0 or not made.is_file() or made.stat().st_size == 0:
+        lines = [line for line in (r.stderr or r.stdout).splitlines() if line.strip()]
+        raise PandocError(tr("{command} failed: {error}", command="LibreOffice",
+                             error="\n".join(lines[-4:]) or str(r.returncode)))
+    return made
+
+
+def _cache_dir() -> Path:
+    # (la caché del usuario: ~/.cache/py-pdftools en Linux)
+    base = os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    folder = Path(base) / "py-pdftools"
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
 def _engine_env() -> dict[str, str]:
     """The environment of the program that makes the PDF: TeX writes only in its folder, and runs nothing."""
     return {**os.environ, "openin_any": "p", "openout_any": "p", "shell_escape": "f"}
@@ -361,8 +419,14 @@ def to_pdf(source: Path, target: Path) -> str:
     maker = engine()
     if maker is None:
         raise PandocError(tr("Needs a program to make the PDF: LuaLaTeX, XeLaTeX or Typst; install one"))
-    with tempfile.TemporaryDirectory(prefix="py-pdftools-pandoc-") as tmp:
+    with (tempfile.TemporaryDirectory(prefix="py-pdftools-pandoc-") as tmp,
+          tempfile.TemporaryDirectory(prefix="doc-", dir=_cache_dir()) if kind == "doc" else nullcontext() as office):
         work = Path(tmp)
+        if kind == "doc":  # (un .doc: primero un .docx, por LibreOffice; las imágenes, junto al original)
+            folder = source.parent
+            source, kind = word97_to_docx(source, Path(office)), "docx"
+        else:
+            folder = source.parent
         out = work / "out.pdf"
         # Primer paso, en la caja de arena: el documento leído, como árbol (las imágenes de un .docx, un .odt o
         # un .epub, sacadas aquí).
@@ -371,7 +435,7 @@ def to_pdf(source: Path, target: Path) -> str:
                   "--output", str(tree), "--extract-media=media"], work)
         try:
             doc = json.loads(tree.read_text(encoding="utf-8"))
-            tree.write_text(json.dumps(_Cleaner(source.parent, work).clean(doc)), encoding="utf-8")
+            tree.write_text(json.dumps(_Cleaner(folder, work).clean(doc)), encoding="utf-8")
         except (OSError, ValueError, TypeError, KeyError) as e:
             raise PandocError(tr("{command} failed: {error}", command=COMMAND, error=e)) from None
         # Segundo paso: el PDF, del árbol limpio; las imágenes, las de la carpeta temporal.

@@ -6,6 +6,12 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- **Word 97-2003 documents (`.doc`) become PDFs too**, opened or through
+  File > New > New PDF from a document: LibreOffice (from the system or
+  from Flathub) makes each a `.docx` first, in a folder of the cache that
+  the Flatpak can see, with a profile of its own, and Pandoc goes on as
+  with any `.docx`. The file manager offers py-pdftools for them, and
+  Help > System check says whether LibreOffice is there.
 - **Documents become PDFs in half the time** (File > New > New PDF from
   a document, or a Word or Markdown file opened): LaTeX runs once instead of
   twice when the document has no cross-references, contents list or
