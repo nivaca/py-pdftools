@@ -212,3 +212,16 @@ def test_commands_that_need_a_document_are_greyed_without_one(window, tmp_path):
     for name in ("a_fit_height", "a_actual", "a_turn_right", "a_export_pages", "a_protect", "a_goto_page"):
         assert getattr(window, name).isEnabled(), name
     assert all(hasattr(window, n) for n in NEEDS_DOCUMENT)
+
+
+def test_select_all_says_what_it_selects(window):
+    """Edit > Select all on this page names, while the menu is open, what it will take: the text with Select
+    text, the annotations otherwise; closed, the general name again."""
+    window.set_tool("selecttext")
+    window._edit_menu()
+    assert window.a_select_all.text() == "Select all the text of this page"
+    window.set_tool("select")
+    window._edit_menu()
+    assert window.a_select_all.text() == "Select all the annotations of this page"
+    window._edit_menu_closed()
+    assert window.a_select_all.text() == "Select all on this page"

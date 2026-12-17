@@ -4757,6 +4757,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         here = self.doc is not None and any(a.page == self.page for a in self.annotations)
         # (with Select text, Ctrl+A takes the text of the page: annotations or not)
         self.a_select_all.setEnabled(here or (self.doc is not None and self.canvas.mode == TEXT_SELECT))
+        # Lo que tomará, en el nombre: el texto con Seleccionar texto, si no las anotaciones
+        self.a_select_all.setText(tr("Select all the text of this page") if self.canvas.mode == TEXT_SELECT
+                                  else tr("Select all the annotations of this page"))
         self.a_select_kind.setEnabled(bool(self.selected))
         self.a_clear_page.setEnabled(here)
         self.a_lock.setText(tr("Unlock") if self.selected and all(self.annotations[i].locked for i in self.selected)
@@ -4775,6 +4778,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         for act in (self.a_select_all, self.a_select_kind, self.a_clear_page, self.a_group, self.a_ungroup):
             act.setEnabled(True)
         self.m_align.setEnabled(True)
+        self.a_select_all.setText(tr("Select all on this page"))  # (the general name, for the command palette)
         self._document_actions(self.doc is not None)  # (without a document, grey again)
 
     def _undo_texts(self):

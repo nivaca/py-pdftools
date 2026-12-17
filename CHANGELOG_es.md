@@ -78,6 +78,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   pareja de Presentar desde la primera página (Mayús+F11), de modo que
   Pantalla completa para leer (Ctrl+F11) es la única pantalla completa por
   su nombre; las teclas no cambian.
+- Editar > Seleccionar todo en esta página (Ctrl+A) dice, mientras el menú
+  está abierto, qué seleccionará: Seleccionar todo el texto de esta página
+  con Seleccionar texto, Seleccionar todas las anotaciones de esta página
+  con las demás herramientas.
 
 ## 1.60.0 — 2026-12-16
 

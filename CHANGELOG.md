@@ -68,6 +68,9 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Full screen (F11) is called Present from this page, the pair of
   Present from the first page (Shift+F11), so that Full screen for reading
   (Ctrl+F11) is the only full screen by name; the keys are the same.
+- Edit > Select all on this page (Ctrl+A) says, while the menu is open,
+  what it will select: Select all the text of this page with Select text,
+  Select all the annotations of this page otherwise.
 
 ## 1.60.0 — 2026-12-16
 

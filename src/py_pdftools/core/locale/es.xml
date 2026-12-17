@@ -19874,4 +19874,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Present from this page</en>
     <tr>Presentar desde esta página</tr>
   </text>
+  <text>
+    <en>Select all the text of this page</en>
+    <tr>Seleccionar todo el texto de esta página</tr>
+  </text>
+  <text>
+    <en>Select all the annotations of this page</en>
+    <tr>Seleccionar todas las anotaciones de esta página</tr>
+  </text>
 </interface>
