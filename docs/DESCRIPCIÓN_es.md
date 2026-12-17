@@ -1,4 +1,4 @@
-# py-pdftools 1.60.0: descripción
+# py-pdftools 1.61.0: descripción
 
 ## Análisis
 
@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 281 archivos de Python, unas 76 600 líneas, y 4792 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 292 archivos de Python, unas 82 600 líneas, y 4990 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
@@ -86,7 +86,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee e
 
 ## Validación
 
-Hay 1542 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1587 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. Las censuras se aplican también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había bajo los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 
