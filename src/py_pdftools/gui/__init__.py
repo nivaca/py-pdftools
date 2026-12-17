@@ -160,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import QTimer
 
     # (un momento después de mostrarse: el aviso de la versión nueva, sobre las páginas)
-    QTimer.singleShot(1500, lambda: new_version_notice(win))
+    QTimer.singleShot(1500, win, lambda: new_version_notice(win))  # (with WIN as context: not after it is gone)
     return app.exec()
 
 

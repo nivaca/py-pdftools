@@ -260,6 +260,8 @@ def test_keys_for_the_members_of_families(window, tmp_path):
     tree.setCurrentItem(tree.topLevelItem(0))
     tree.setFocus()
     QTest.qWaitForWindowExposed(window)
+    window.activateWindow()  # (active, as in CI: then the window's F2 competes)
+    QTest.qWaitForWindowActive(window)
     QTest.keyClick(tree, Qt.Key.Key_F2)
     assert tree.state() == tree.State.EditingState and files == []
     window.drop_work()

@@ -730,7 +730,7 @@ class SettingsDialog(QDialog):
             self._bolded = []
             from PySide6.QtCore import QTimer
 
-            QTimer.singleShot(0, self.mark_changed)
+            QTimer.singleShot(0, self, self.mark_changed)  # (with the dialog as context)
 
     def _watch(self, buttons: QDialogButtonBox):
         """Any change in any page turns Apply on (the buttons of the row at the bottom are not changes)."""

@@ -73,8 +73,9 @@ class OutlineMixin:
                                                 "makes them from the headings, or reads them from a text file."),
                                        lambda: self.doc is not None and tree.topLevelItemCount() == 0
                                        and not self.outline_filter.text())
-        for keys, slot in (("F2", self.rename_bookmark), ("Delete", self.delete_bookmark)):
-            QShortcut(QKeySequence(keys), tree, slot, context=Qt.ShortcutContext.WidgetShortcut)
+        # (F2 lo toma el árbol en _SelectAllHere: un atajo aquí y el de la ventana, Renombrar el archivo, se
+        # anulaban uno al otro con la ventana activa)
+        QShortcut(QKeySequence("Delete"), tree, self.delete_bookmark, context=Qt.ShortcutContext.WidgetShortcut)
         buttons = QHBoxLayout()
         for text, tip, slot in ((tr("Expand all"), tr("Show every bookmark"), tree.expandAll),
                                 (tr("Top level"), tr("Only the bookmarks of the first level"), self._outline_top),
@@ -775,11 +776,20 @@ class OutlineMixin:
 
 
 class _SelectAllHere(QObject):
-    """Ctrl+A in the tree of bookmarks selects them all (the window's Select all is for annotations)."""
+    """Ctrl+A in the tree of bookmarks selects them all (the window's Select all is for annotations); F2 renames
+    the bookmark (the window's F2 renames the file)."""
 
     def eventFilter(self, obj, event):
         if event.type() == QEvent.Type.ShortcutOverride and event.matches(QKeySequence.StandardKey.SelectAll):
             event.accept()
+            return True
+        plain_f2 = event.type() in (QEvent.Type.ShortcutOverride, QEvent.Type.KeyPress) \
+            and event.key() == Qt.Key.Key_F2 and not event.modifiers()
+        if plain_f2 and event.type() == QEvent.Type.ShortcutOverride:
+            event.accept()  # (the tree's, before the window's shortcut)
+            return True
+        if plain_f2:
+            self.parent().rename_bookmark()
             return True
         # (todos, también los de las ramas cerradas, que la selección de Qt deja fuera)
         if event.type() == QEvent.Type.KeyPress and event.matches(QKeySequence.StandardKey.SelectAll):
