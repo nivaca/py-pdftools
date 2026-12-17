@@ -174,7 +174,7 @@ class SignDialog(QDialog):
         box2 = QVBoxLayout(step2)
         self.places = QButtonGroup(self)
         options = [(tr("On a page: after this, drag a box where it goes"), "draw")]
-        options += [(tr("In the signature field «{name}» of the form", name=name), "field:" + name)
+        options += [(tr("In the signature field “{name}” of the form", name=name), "field:" + name)
                     for name in empty or []]
         options.append((tr("Nowhere: an invisible signature (it is in the file all the same, and can be checked)"),
                         "none"))

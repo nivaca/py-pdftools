@@ -39,7 +39,7 @@ inglés, [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf)).
 
 Soy Nicolas Vaughan (<nicolasvaughan@proton.me>) y lo escribí en 2026. Es
 software libre, bajo la Licencia Pública General de GNU, versión 3 o
-posterior (véase «Licencia»).
+posterior (véase “Licencia”).
 
 Capturas de pantalla
 --------------------
@@ -100,7 +100,7 @@ Lo que cambió al reunirlos:
   anteriores no se lee; los códigos de censura de py-redact (`codes.xml`) y
   los perfiles de encabezados, pies y marcas de agua de py-foliation
   (`header-footer.json`, `watermark.json`) pueden copiarse de sus carpetas
-  a la de py-pdftools (véase «Configuración»).
+  a la de py-pdftools (véase “Configuración”).
 
 Un quinto programa mío entró entero: [pdf2iso](https://github.com/nivaca/pdf2iso),
 que hace las copias como PDF/A y PDF/X. Ya no es un programa que haya que
@@ -166,7 +166,7 @@ En **Windows** 10 o posterior (64 bits) necesita [Inno Setup](https://jrsoftware
 (su `ISCC.exe` se busca solo, o se indica con `--iscc`), y hace
 `build/installers/py-pdftools-VERSIÓN-windows-x64-setup.exe`. Ese instalador instala el
 programa para el usuario (o para todos, si se elige), con una entrada en el
-menú Inicio y py-pdftools en «Abrir con» de los documentos PDF; no le quita
+menú Inicio y py-pdftools en “Abrir con” de los documentos PDF; no le quita
 a nadie su programa predeterminado. Se desinstala desde Configuración >
 Aplicaciones. En **macOS** 15 o posterior, en un Mac con Apple Silicon, hace
 `build/installers/py-pdftools-VERSIÓN-macos-arm64.dmg`, con las herramientas del propio
@@ -295,8 +295,8 @@ administrador, y la configuración nunca se toca.
     $ uv run py-pdftools --help               la línea de comandos
 
 Las copias como PDF/A o PDF/X necesitan Ghostscript, que las hace (pdf2iso,
-que las prepara y las comprueba, es parte de py-pdftools: véase «De dónde
-viene»). Para el OCR, el programa tesseract, con los idiomas de los
+que las prepara y las comprueba, es parte de py-pdftools: véase “De dónde
+viene”). Para el OCR, el programa tesseract, con los idiomas de los
 documentos (`tesseract-langpack-…` en Fedora, `tesseract-ocr-…` en Debian
 y Ubuntu). Pandoc exporta el texto y las anotaciones como documentos de
 Word, ODT, EPUB, HTML o LaTeX, y hace PDF de documentos (Archivo > Nuevo >
@@ -322,7 +322,7 @@ de abrirlo (Configuración > Documentos): en Fedora, `clamav` y
 
 ### Abrir PDF desde Firefox
 
-La extensión «Abrir en py-pdftools» añade a Firefox una entrada para los
+La extensión “Abrir en py-pdftools” añade a Firefox una entrada para los
 enlaces, *Abrir el enlace en py-pdftools*, y un botón que abre el PDF que
 muestra la pestaña. py-pdftools baja el PDF él mismo, con su avance, si el
 sitio se lo da a cualquiera; si el sitio pide iniciar sesión, lo baja

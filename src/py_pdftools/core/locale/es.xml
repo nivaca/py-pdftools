@@ -2297,7 +2297,7 @@
   </text>
   <text>
     <en>Find “{word}” and highlight it…</en>
-    <tr>Buscar «{word}» y resaltarla…</tr>
+    <tr>Buscar “{word}” y resaltarla…</tr>
   </text>
   <text>
     <en>Find:</en>
@@ -3037,11 +3037,11 @@
   </text>
   <text>
     <en>{count} difference marked, tagged “{tag}”</en>
-    <tr>{count} diferencia marcada, con la etiqueta «{tag}»</tr>
+    <tr>{count} diferencia marcada, con la etiqueta “{tag}”</tr>
   </text>
   <text>
     <en>{count} differences marked, tagged “{tag}”</en>
-    <tr>{count} diferencias marcadas, con la etiqueta «{tag}»</tr>
+    <tr>{count} diferencias marcadas, con la etiqueta “{tag}”</tr>
   </text>
   <text>
     <en>Typewriter</en>
@@ -3381,7 +3381,7 @@
   </text>
   <text>
     <en>Redact “{text}” wherever it is…</en>
-    <tr>Censurar «{text}» dondequiera que esté…</tr>
+    <tr>Censurar “{text}” dondequiera que esté…</tr>
   </text>
   <text>
     <en>Select the box of this page</en>
@@ -5579,7 +5579,7 @@ $ampm y $bates; $$ escribe un $. Un salto de línea en el texto (\n en
   </text>
   <text>
     <en>the text of the {place}</en>
-    <tr>el texto del lugar «{place}»</tr>
+    <tr>el texto del lugar “{place}”</tr>
   </text>
   <text>
     <en>the time, as 3:05 PM</en>
@@ -8964,7 +8964,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>(profiles marked “Show on Menu” appear here)</en>
-    <tr>(aquí aparecen los perfiles marcados con «Mostrar en el menú»)</tr>
+    <tr>(aquí aparecen los perfiles marcados con “Mostrar en el menú”)</tr>
   </text>
   <text>
     <en>2-Up Booklet</en>
@@ -9364,7 +9364,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>This command produced several documents. Use “Save…” to save them.</en>
-    <tr>Esta orden produjo varios documentos. Use «Guardar…» para guardarlos.</tr>
+    <tr>Esta orden produjo varios documentos. Use “Guardar…” para guardarlos.</tr>
   </text>
   <text>
     <en>--gutter-v is ignored: there is only one column of pages</en>
@@ -10520,7 +10520,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>Find “{text}”</en>
-    <tr>Buscar «{text}»</tr>
+    <tr>Buscar “{text}”</tr>
   </text>
   <text>
     <en>Mark for redaction</en>
@@ -12856,7 +12856,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>A regular expression that can't be read, “{term}”: {error}</en>
-    <tr>Una expresión regular mal formada, «{term}»: {error}</tr>
+    <tr>Una expresión regular mal formada, “{term}”: {error}</tr>
   </text>
   <text>
     <en>Also the page in the file, where it differs from the label</en>
@@ -13000,7 +13000,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>a file with a term on each line ('#' begins a comment)</en>
-    <tr>un archivo con un término por renglón («#» inicia un comentario)</tr>
+    <tr>un archivo con un término por renglón (“#” inicia un comentario)</tr>
   </text>
   <text>
     <en>a fragment of text around each place (implies --detailed)</en>
@@ -13032,7 +13032,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>every term is a regular expression (or put 're:' before each)</en>
-    <tr>todos los términos son expresiones regulares (o ponga «re:» antes de cada uno)</tr>
+    <tr>todos los términos son expresiones regulares (o ponga “re:” antes de cada uno)</tr>
   </text>
   <text>
     <en>find the terms inside words too (by default, only whole words)</en>
@@ -13076,7 +13076,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>the words or phrases to find; a term that begins with 're:' is a regular expression</en>
-    <tr>las palabras o frases que se han de buscar; un término que empieza por «re:» es una expresión regular</tr>
+    <tr>las palabras o frases que se han de buscar; un término que empieza por “re:” es una expresión regular</tr>
   </text>
   <text>
     <en>{count} term found</en>
@@ -13112,7 +13112,7 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   </text>
   <text>
     <en>“{term}”: not found</en>
-    <tr>«{term}»: sin apariciones</tr>
+    <tr>“{term}”: sin apariciones</tr>
   </text>
   <text>
     <en>How many pages the document has</en>
@@ -14291,8 +14291,8 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Por ejemplo: una dirección de correo</tr>
   </text>
   <text>
-    <en>In the signature field «{name}» of the form</en>
-    <tr>En el campo de firma «{name}» del formulario</tr>
+    <en>In the signature field “{name}” of the form</en>
+    <tr>En el campo de firma “{name}” del formulario</tr>
   </text>
   <text>
     <en>Make a digital ID now: your name, and a password to protect it</en>
@@ -15336,7 +15336,7 @@ Should the saved PDF also contain the annotations?</en>
   </text>
   <text>
     <en>Look up “{text}”</en>
-    <tr>Buscar «{text}» en</tr>
+    <tr>Buscar “{text}” en</tr>
   </text>
   <text>
     <en>One site on each line: its name, a bar, and its address, with {q} where the text goes. They are in the menu of the text selected, in Look up</en>
@@ -16160,7 +16160,7 @@ Should the saved PDF also contain the annotations?</en>
   </text>
   <text>
     <en>Add “{word}” to the dictionary</en>
-    <tr>Añadir «{word}» al diccionario</tr>
+    <tr>Añadir “{word}” al diccionario</tr>
   </text>
   <text>
     <en>Automatic (the language of the interface)</en>
@@ -19224,7 +19224,7 @@ Open that copy, or download it again (the one online may have changed)?</en>
   </text>
   <text>
     <en>The bridge with Firefox's extension 'Open in py-pdftools': the program Firefox gives the PDFs to. The RPM and the .deb install it for everyone; with the AppImage, pip or the source, install it for yourself.</en>
-    <tr>El puente con la extensión de Firefox «Abrir en py-pdftools»: el programa al que Firefox da los PDF. El RPM y el .deb lo instalan para todos; con la AppImage, pip o el código fuente, instálelo para usted.</tr>
+    <tr>El puente con la extensión de Firefox “Abrir en py-pdftools”: el programa al que Firefox da los PDF. El RPM y el .deb lo instalan para todos; con la AppImage, pip o el código fuente, instálelo para usted.</tr>
   </text>
   <text>
     <en>The file is larger than {size} GB</en>
@@ -19248,7 +19248,7 @@ Open that copy, or download it again (the one online may have changed)?</en>
   </text>
   <text>
     <en>let Firefox's extension 'Open in py-pdftools' give PDFs to the window</en>
-    <tr>dejar que la extensión de Firefox «Abrir en py-pdftools» dé los PDF a la ventana</tr>
+    <tr>dejar que la extensión de Firefox “Abrir en py-pdftools” dé los PDF a la ventana</tr>
   </text>
   <text>
     <en>let Firefox's extension give PDFs to this py-pdftools (for this user)</en>
