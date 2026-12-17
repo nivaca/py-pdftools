@@ -20042,4 +20042,20 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Open in a new tab</en>
     <tr>Abrir en una pestaña nueva</tr>
   </text>
+  <text>
+    <en>Recent messages…</en>
+    <tr>Mensajes recientes…</tr>
+  </text>
+  <text>
+    <en>The last messages of the status bar, with their time (a click on the status bar shows them too)</en>
+    <tr>Los últimos mensajes de la barra de estado, con su hora (un clic en la barra de estado también los muestra)</tr>
+  </text>
+  <text>
+    <en>Recent messages</en>
+    <tr>Mensajes recientes</tr>
+  </text>
+  <text>
+    <en>No messages yet.</en>
+    <tr>Todavía no hay mensajes.</tr>
+  </text>
 </interface>

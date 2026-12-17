@@ -1947,3 +1947,27 @@ def test_the_usual_layout_by_name(window):
     window.a_usual_layout.trigger()
     assert window.canvas.spread and window.canvas.across == 3 and window.canvas.turn == 0
     assert window.a_upright.isChecked()
+
+
+def test_the_recent_messages(window):
+    """The status bar's messages are kept (30 at most, a repeated one once), and Help > Recent messages, or a
+    click on the status bar, shows them, the newest first."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QDialog, QPlainTextEdit
+
+    window.messages.clear()
+    for i in range(35):
+        window.status(f"message {i}")
+    window.status("message 34")
+    assert len(window.messages) == 30 and window.messages[-1][1] == "message 34"
+    d = window.recent_messages()
+    lines = d.findChild(QPlainTextEdit).toPlainText().splitlines()
+    assert lines[0].endswith("message 34") and lines[-1].endswith("message 5")
+    d.close()
+    window.show()
+    QTest.mouseClick(window.statusBar(), Qt.MouseButton.LeftButton, pos=QPoint(5, 5))
+    shown = [w for w in window.findChildren(QDialog) if w.windowTitle() == "Recent messages" and w.isVisible()]
+    assert shown
+    shown[0].close()

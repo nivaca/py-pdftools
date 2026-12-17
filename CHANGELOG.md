@@ -124,6 +124,9 @@ Debian package, the RPM, the wheel and the source, are on
   greyed and Remove the missing ones takes it out, and the documents
   pinned on the start screen come first; the right click on the start
   screen also opens a document in a new tab, or its folder.
+- Help > Recent messages (or a click on the status bar) shows the last 30
+  messages of the status bar, the newest first, each with its time: they
+  went away after a few seconds.
 
 ## 1.60.0 — 2026-12-16
 

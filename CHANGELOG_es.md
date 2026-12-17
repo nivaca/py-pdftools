@@ -142,6 +142,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   documentos fijados en la pantalla de inicio van primero; el clic derecho
   en la pantalla de inicio abre además un documento en una pestaña nueva,
   o su carpeta.
+- Ayuda > Mensajes recientes (o un clic en la barra de estado) muestra los
+  últimos 30 mensajes de la barra de estado, el más nuevo primero, cada
+  uno con su hora: se iban a los pocos segundos.
 
 ## 1.60.0 — 2026-12-16
 

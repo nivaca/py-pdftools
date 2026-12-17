@@ -1436,6 +1436,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.a_check = self._action(m, tr("System check…"), self.check_configuration,
                                     tip=tr("Whether py-pdftools has what it needs (Python, its libraries, "
                                            "tesseract, Ghostscript), and whether its settings are right"))
+        self.a_messages = self._action(m, tr("Recent messages…"), self.recent_messages,
+                                       tip=tr("The last messages of the status bar, with their time (a click on "
+                                              "the status bar shows them too)"))
         self.a_whatsnew = self._action(m, tr("What's new…"), self.whats_new,
                                        tip=tr("The changes of the latest versions of py-pdftools"))
         self.a_updates = self._action(m, tr("Check for updates…"), self.check_for_updates,
@@ -1494,6 +1497,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from .menus import regroup
 
         regroup(self)  # (Archivo, Editar y Ver, en grupos: véase menus.py)
+        # Los últimos mensajes de la barra de estado, con su hora: duran 8 segundos, y a veces se leen tarde
+        from collections import deque
+
+        self.messages = deque(maxlen=30)
+        self.statusBar().messageChanged.connect(self._keep_message)
+        self._bar_click = _ClickFilter(self.recent_messages, self.statusBar())
+        self.statusBar().installEventFilter(self._bar_click)
         # Lo que oculta parte del documento, dicho en la barra de estado (véase _show_states)
         for act in (self.a_no_pictures, self.a_show, self.a_only_listed):
             act.toggled.connect(lambda _on: self._show_states())
@@ -6688,6 +6698,50 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
     def about(self):
         about_box(self)
+
+    def _keep_message(self, text: str):
+        # (a message cleared is no message; the same one twice in a row, once)
+        if text and not (self.messages and self.messages[-1][1] == text):
+            import time
+
+            self.messages.append((time.strftime("%H:%M:%S"), text))
+
+    def recent_messages(self) -> QDialog:
+        """Help > Recent messages: the last 30 of the status bar, the newest first, with their time; they can
+        be copied."""
+        from PySide6.QtWidgets import QDialogButtonBox, QPlainTextEdit, QVBoxLayout
+
+        d = QDialog(self)
+        d.setWindowTitle(tr("Recent messages"))
+        text = QPlainTextEdit(readOnly=True)
+        text.setPlainText("\n".join(f"{when}  {said}" for when, said in reversed(self.messages))
+                          or tr("No messages yet."))
+        text.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(d.reject)
+        layout = QVBoxLayout(d)
+        layout.addWidget(text)
+        layout.addWidget(buttons)
+        # (a size from the font, not in pixels: the same on a screen at twice the scale)
+        em = d.fontMetrics().horizontalAdvance("M")
+        d.resize(46 * em, 22 * d.fontMetrics().height())
+        d.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        d.show()
+        return d
+
+
+class _ClickFilter(QObject):
+    """A click on the status bar itself (not on its buttons): what it calls."""
+
+    def __init__(self, call, parent):
+        super().__init__(parent)
+        self.call = call
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.LeftButton:
+            self.call()
+            return True
+        return False
 
 
 def _short_folder(folder: Path) -> str:
