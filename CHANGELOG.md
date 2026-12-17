@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.63.0 — 2026-12-17
 
 - File > Open recent checks whether its documents still exist only when it
   opens; before, it did so after every PDF opened, and a recent file on a
