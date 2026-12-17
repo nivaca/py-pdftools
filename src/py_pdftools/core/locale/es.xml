@@ -13075,8 +13075,8 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>el PDF</tr>
   </text>
   <text>
-    <en>the list in alphabetical order (by default, in the order of the terms)</en>
-    <tr>la lista en orden alfabético (por omisión, en el orden de los términos)</tr>
+    <en>the terms in alphabetical order, in the detailed report too (by default, in the order they were given)</en>
+    <tr>los términos en orden alfabético, también en el informe detallado (por omisión, en el orden en que se dieron)</tr>
   </text>
   <text>
     <en>the password to open the PDF</en>

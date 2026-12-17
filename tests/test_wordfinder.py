@@ -102,6 +102,9 @@ def test_the_report(labelled, tmp_path):
     assert report.splitlines()[0] == "Sharahzad ii [seq. 2], 1 [seq. 3]"
     report, _ = wf.build_report(r, detailed=True)
     assert report.startswith("“Sharahzad”: 2 times on 2 pages")
+    # The alphabetical order holds in the detailed report too
+    report, _ = wf.build_report(r, detailed=True, alphabetical=True)
+    assert report.startswith("“amor”: 3 times on 3 pages") and report.index("“Sharahzad”") > 0
     assert wf.write_txt(tmp_path / "i.txt", r) == 2
     assert (tmp_path / "i.txt").read_text().splitlines()[0] == "amor i, 1, 2"
     wf.write_csv(tmp_path / "i.csv", r)

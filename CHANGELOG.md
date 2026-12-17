@@ -6,6 +6,10 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Tools > Word index and `py-pdftools find-words`: “In alphabetical order”
+  (`--sort`) orders the detailed report too; before, it ordered only the
+  list.
+
 ## 1.61.0 — 2026-12-17
 
 ### Added

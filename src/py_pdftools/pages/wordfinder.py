@@ -228,10 +228,12 @@ def index_lines(result: Result, show_logical: bool = False, alphabetical: bool =
     return lines
 
 
-def detailed_lines(result: Result, show_logical: bool = False) -> list[str]:
-    """How many times each term appears, and a page on each line, with the fragments of context under it."""
+def detailed_lines(result: Result, show_logical: bool = False, alphabetical: bool = False) -> list[str]:
+    """How many times each term appears, and a page on each line, with the fragments of context under it; the
+    terms in alphabetical order with ALPHABETICAL, as in the list."""
     lines: list[str] = []
-    for term in result.terms:
+    # (el orden alfabético vale también aquí, no solo en la lista)
+    for term in alphabetical_terms(result.terms) if alphabetical else result.terms:
         hits = result.hits.get(term, [])
         shown = display_term(term)
         if not hits:
@@ -260,7 +262,7 @@ def build_report(result: Result, *, show_logical: bool = False, detailed: bool =
         notes.append(tr("{empty} of {total} pages have no text (scanned, without OCR?).", empty=result.empty_pages,
                         total=result.total_pages))
     if detailed:
-        lines = detailed_lines(result, show_logical)
+        lines = detailed_lines(result, show_logical, alphabetical)
     else:
         lines = index_lines(result, show_logical, alphabetical)
         missing = [display_term(t) for t in result.terms if not result.hits.get(t)]

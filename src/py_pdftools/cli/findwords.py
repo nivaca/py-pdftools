@@ -53,7 +53,8 @@ def build_parser(prog: str = "py-pdftools find-words") -> argparse.ArgumentParse
     ap.add_argument("--context-width", type=int, default=60, metavar="N",
                     help=tr("characters of context on each side (default: 60)"))
     ap.add_argument("--sort", action="store_true",
-                    help=tr("the list in alphabetical order (by default, in the order of the terms)"))
+                    help=tr("the terms in alphabetical order, in the detailed report too (by default, in the order "
+                            "they were given)"))
     ap.add_argument("--txt", metavar="FILE", help=tr("also write the list, in alphabetical order, to a text file"))
     ap.add_argument("--csv", metavar="FILE", help=tr("also write the results to a CSV file"))
     ap.add_argument("--password", metavar="PASSWORD", help=tr("the password to open the PDF"))

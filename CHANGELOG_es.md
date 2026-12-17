@@ -6,6 +6,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Herramientas > Índice de palabras y `py-pdftools find-words`: “En orden
+  alfabético” (`--sort`) ordena también el informe detallado; antes solo
+  ordenaba la lista.
+
 ## 1.61.0 — 2026-12-17
 
 ### Nuevo
