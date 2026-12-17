@@ -1854,3 +1854,23 @@ def test_the_turn_of_the_view_by_name(window, book):
     assert window.open_path(book)  # (opened again: turned as it was left)
     QApplication.processEvents()
     assert window.canvas.turn == 90 and window.a_turned_right.isChecked()
+
+
+def test_the_fits_and_actual_size_exclude_one_another(window):
+    """The fits and Actual size in one group (radio marks): one ticked while it holds, none at another zoom."""
+    group = window.a_fit.actionGroup()
+    assert group is not None and window.a_actual.actionGroup() is group
+    window.a_fit_width.trigger()
+    QApplication.processEvents()
+    assert window.a_fit_width.isChecked() and not window.a_actual.isChecked()
+    window.a_fit_width.trigger()  # (chosen again: still ticked, since it still holds)
+    QApplication.processEvents()
+    assert window.a_fit_width.isChecked()
+    window.a_actual.trigger()
+    QApplication.processEvents()
+    assert window.a_actual.isChecked() and not any(a.isChecked() for a in window.fit_actions.values())
+    window.a_zoom_in.trigger()
+    from PySide6.QtTest import QTest
+
+    QTest.qWait(600)  # (the zoom is animated)
+    assert not any(a.isChecked() for a in group.actions())

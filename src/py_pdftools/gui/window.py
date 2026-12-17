@@ -1342,8 +1342,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # Los ajustes, marcados mientras valen (como en Okular): al cambiar el tamaño de la ventana se ajustan otra vez
         self.fit_actions = {"page": self.a_fit, "width": self.a_fit_width, "height": self.a_fit_height,
                             "visible": self.a_fit_visible}
-        for act in self.fit_actions.values():
+        # One group (with Actual size, a zoom too): drawn as radio marks, since only one holds; none, at any
+        # other zoom
+        fits = QActionGroup(self)
+        fits.setExclusionPolicy(QActionGroup.ExclusionPolicy.ExclusiveOptional)
+        for act in (*self.fit_actions.values(), self.a_actual):
             act.setCheckable(True)
+            fits.addAction(act)
         m.addSeparator()
         # Girar la vista, no el archivo: el documento se abre otra vez girado como se dejó (view_state).
         self.a_turn_right = self._action(m, tr("Rotate view clockwise"), lambda: self.turn_view(90), "Ctrl+]",
@@ -5743,6 +5748,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.zoom_label.setToolTip(tr("The zoom: type a percentage and press Enter, or choose") + f" ({z * 100:.0f} %)")
         for key, act in getattr(self, "fit_actions", {}).items():
             act.setChecked(key == fit)
+        # (Actual size, ticked while the zoom is its, without a fit)
+        if "a_actual" in self.__dict__:
+            self.a_actual.setChecked(not fit and abs(z - self.canvas.logicalDpiX() / 72) < 0.001)
 
     def _choose_zoom(self, value):
         """A fit ('page', 'width'...), 'actual', a factor, or a percentage typed ('150', '150 %')."""

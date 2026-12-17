@@ -69,6 +69,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Colores de lectura > Brillo y contraste está marcado mientras los
   niveles no son los normales (se guardan de una sesión a otra), y Brillo
   y contraste normales, debajo, los devuelve sin abrir el diálogo.
+- Los cuatro ajustes y Tamaño real son un grupo en el menú Ver, con marcas
+  de opción, pues solo uno vale a la vez, y Tamaño real queda marcado
+  mientras el zoom es el suyo; en Ver > Disposición de página una línea
+  separa las vistas de Mostrar la portada aparte, De derecha a izquierda y
+  las casillas de debajo.
 
 ## 1.60.0 — 2026-12-16
 

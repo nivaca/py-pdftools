@@ -61,6 +61,10 @@ Debian package, the RPM, the wheel and the source, are on
   levels aren't the normal ones (they are kept between sessions), and
   Normal brightness and contrast, below it, puts them back without the
   dialog.
+- The four fits and Actual size are one group in the View menu, drawn as
+  radio marks since only one holds, and Actual size is ticked while the
+  zoom is its; in View > Page layout a line sets the views apart from Show
+  cover page, Right to left and the toggles under them.
 
 ## 1.60.0 — 2026-12-16
 
