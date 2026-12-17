@@ -263,3 +263,24 @@ def test_keys_for_the_members_of_families(window, tmp_path):
     QTest.keyClick(tree, Qt.Key.Key_F2)
     assert tree.state() == tree.State.EditingState and files == []
     window.drop_work()
+
+
+def test_toolbars_and_the_panels_of_the_mode_in_the_menus(window):
+    """Settings > Toolbars lists the toolbars of the mode (ticked: shown); View > Panels ends with the panels
+    of the mode on, under its name: a closed panel comes back without a right click on a toolbar."""
+    from PySide6.QtWidgets import QMenu
+
+    window.set_mode("pages")
+    window._toolbars_menu()
+    listed = {a for a in window.m_toolbars.actions()}
+    assert all(bar.toggleViewAction() in listed for bar in window._bars_of_mode())
+    assert window._bars_of_mode() and all(bar.toggleViewAction() in listed for bar in window.modes["pages"].bars)
+    panels = next(o for o in window.a_thumbs.associatedObjects() if isinstance(o, QMenu) and o is not window.m_view)
+    window._panels_menu(panels)
+    docks = window.modes["pages"].docks
+    assert docks and all(d.toggleViewAction() in panels.actions() for d in docks)
+    assert "Foliate" in [a.text() for a in panels.actions()]
+    # Another mode: its panels instead, not added to the others
+    window.set_mode("read")
+    window._panels_menu(panels)
+    assert not any(d.toggleViewAction() in panels.actions() for d in docks)

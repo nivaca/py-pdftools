@@ -103,6 +103,10 @@ Debian package, the RPM, the wheel and the source, are on
 - File > Tabs has Next tab and Previous tab (Ctrl+Tab, Ctrl+Shift+Tab),
   Close the other tabs, Move to other split view, and the list of the open
   documents (the one shown ticked, those with changes not saved marked *).
+- Settings > Toolbars lists the toolbars of the mode, ticked while shown,
+  and View > Panels ends with the panels of the mode on, under its name
+  (Page labels in Foliate, Redaction marks, OCR): a hidden toolbar or a
+  closed panel came back only through a right click on a toolbar.
 
 ## 1.60.0 — 2026-12-16
 

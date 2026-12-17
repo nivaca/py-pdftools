@@ -1401,7 +1401,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # Barras: cómo se ven todas (el texto, el tamaño de los iconos), bloquearlas y personalizarlas; el menú se
         # hace al abrirse, con lo que está elegido entonces.
         self.m_toolbars = m.addMenu(tr("Toolbars"))
-        self.m_toolbars.aboutToShow.connect(lambda: (self.m_toolbars.clear(), self.looks_menu(self.m_toolbars)))
+        # (las barras de este modo, marcadas las que se ven, y luego su aspecto)
+        self.m_toolbars.aboutToShow.connect(self._toolbars_menu)
         lang = self.m_language = m.addMenu(tr("Language"))
         group = QActionGroup(self)
         for code, name in interface.names().items():
@@ -1485,6 +1486,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from .menus import regroup
 
         regroup(self)  # (Archivo, Editar y Ver, en grupos: véase menus.py)
+        # View > Panels ends with the panels of the mode on
+        panels = next(o for o in self.a_thumbs.associatedObjects() if isinstance(o, QMenu) and o is not self.m_view)
+        panels.aboutToShow.connect(lambda m=panels: self._panels_menu(m))
         # File > Tabs lists the open documents when it opens
         tabs_menu = next(o for o in self.a_open_tab.associatedObjects() if isinstance(o, QMenu) and o is not self.m_file)
         tabs_menu.setToolTipsVisible(True)
@@ -1816,16 +1820,45 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # their parent.
         return [bar for bar in self.findChildren(QToolBar) if bar.parent() is self]
 
+    def _bars_of_mode(self) -> list:
+        """The toolbars of the mode on, and of all (not those of the other modes, nor the bar of the modes)."""
+        mode = self.modes.get(self.mode) if hasattr(self, "modes") else None
+        # Fuera, las barras de los otros modos: mostrarlas dejaría a la vista herramientas desactivadas
+        others = {id(b) for m in getattr(self, "modes", {}).values() if m is not mode for b in m.bars + m.docks}
+        return [bar for bar in self.toolbars() if id(bar) not in others and bar is not getattr(self, "modes_bar", None)]
+
+    def _toolbars_menu(self):
+        """Settings > Toolbars, as it opens: the toolbars of this mode (ticked: shown), then their looks."""
+        m = self.m_toolbars
+        m.clear()
+        for bar in self._bars_of_mode():
+            m.addAction(bar.toggleViewAction())
+        m.addSeparator()
+        self.looks_menu(m)
+
+    def _panels_menu(self, menu):
+        """View > Panels, as it opens: at its end, the panels of the mode on (Page labels in Foliate...), under
+        the mode's name; before, only through a right click on a toolbar."""
+        from .modes import TITLES
+
+        for act in self.__dict__.get("_mode_panels", []):
+            menu.removeAction(act)
+        self._mode_panels = []
+        mode = self.modes.get(self.mode) if hasattr(self, "modes") else None
+        if mode is None or not mode.docks:
+            return
+        self._mode_panels.append(menu.addSection(tr(TITLES.get(mode.key, mode.key))))
+        for dock in mode.docks:
+            act = dock.toggleViewAction()
+            menu.addAction(act)
+            self._mode_panels.append(act)
+
     def createPopupMenu(self) -> QMenu:
         """The menu of the toolbars and panels (a right click on them): only those of the mode on, and of all."""
         menu = QMenu(self)
         mode = self.modes.get(self.mode) if hasattr(self, "modes") else None
-        # Fuera del menú, las barras y paneles de los otros modos: mostrarlos aquí dejaría a la vista herramientas
-        # desactivadas.
-        others = {id(b) for m in getattr(self, "modes", {}).values() if m is not mode for b in m.bars + m.docks}
-        for bar in self.toolbars():
-            if id(bar) not in others and bar is not getattr(self, "modes_bar", None):
-                menu.addAction(bar.toggleViewAction())
+        for bar in self._bars_of_mode():
+            menu.addAction(bar.toggleViewAction())
         if mode is not None and mode.docks:
             menu.addSeparator()
             for dock in mode.docks:

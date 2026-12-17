@@ -119,6 +119,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Ctrl+Mayús+Tab), Cerrar las otras pestañas, Mover a la otra vista
   dividida y la lista de los documentos abiertos (el visible marcado, los
   que tienen cambios sin guardar con *).
+- Configuración > Barras de herramientas hace la lista de las barras del
+  modo, marcadas las que se ven, y Ver > Paneles termina con los paneles
+  del modo en uso, bajo su nombre (Etiquetas de página en Foliar, Marcas
+  de censura, OCR): una barra oculta o un panel cerrado solo volvían con
+  un clic derecho en una barra.
 
 ## 1.60.0 — 2026-12-16
 
