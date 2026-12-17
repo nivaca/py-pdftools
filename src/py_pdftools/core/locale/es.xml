@@ -3128,14 +3128,6 @@
     <tr>Firma guardada: haga clic con la herramienta Firma donde va</tr>
   </text>
   <text>
-    <en>Ignore accents</en>
-    <tr>Sin distinguir acentos</tr>
-  </text>
-  <text>
-    <en>accion finds acción; caesar, cæsar</en>
-    <tr>accion encuentra acción; caesar, cæsar</tr>
-  </text>
-  <text>
     <en>u = v, i = j</en>
     <tr>u = v, i = j</tr>
   </text>
@@ -14203,10 +14195,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Cerrar (Esc)</tr>
   </text>
   <text>
-    <en>Match accents: find only what has the same accents (otherwise «cancion» finds «canción»)</en>
-    <tr>Distinguir acentos: encontrar solo lo que tiene los mismos acentos (si no, «cancion» encuentra «canción»)</tr>
-  </text>
-  <text>
     <en>Match case: find only what has the same capitals</en>
     <tr>Distinguir mayúsculas: encontrar solo lo que tiene las mismas mayúsculas</tr>
   </text>
@@ -19881,5 +19869,25 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>Select all the annotations of this page</en>
     <tr>Seleccionar todas las anotaciones de esta página</tr>
+  </text>
+  <text>
+    <en>Match accents</en>
+    <tr>Distinguir acentos</tr>
+  </text>
+  <text>
+    <en>Find only what has the same accents (otherwise accion finds acción; caesar, cæsar)</en>
+    <tr>Encontrar solo lo que tiene los mismos acentos (si no, accion encuentra acción; caesar, cæsar)</tr>
+  </text>
+  <text>
+    <en>Match accents: find only what has the same accents (otherwise cancion finds canción)</en>
+    <tr>Distinguir acentos: encontrar solo lo que tiene los mismos acentos (si no, cancion encuentra canción)</tr>
+  </text>
+  <text>
+    <en>Find the text only as a word of its own, not inside a longer one</en>
+    <tr>Encontrar el texto solo como palabra propia, no dentro de una más larga</tr>
+  </text>
+  <text>
+    <en>Ignore accents</en>
+    <tr>Sin distinguir acentos</tr>
   </text>
 </interface>

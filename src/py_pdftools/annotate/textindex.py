@@ -125,7 +125,8 @@ class TextIndex:
     def __init__(self, doc: pymupdf.Document):
         self.doc = doc
         self.pages: dict[int, _Page] = {}
-        self.last: tuple[str, bool, bool, frozenset[int]] | None = None  # (the last search done whole, its pages)
+        # (the last search done whole: its text, its options (case, accents, whole words) and its pages)
+        self.last: tuple[str, tuple, frozenset[int]] | None = None
 
     def page(self, number: int) -> _Page:
         p = self.pages.get(number)
@@ -159,7 +160,8 @@ class TextIndex:
         return False
 
     def search(self, query: str, case: bool = False, start: int = 0,
-               progress: Callable[[int, int, list[Hit]], bool] | None = None, accents: bool = False) -> list[Hit]:
+               progress: Callable[[int, int, list[Hit]], bool] | None = None, accents: bool = False,
+               whole: bool = False) -> list[Hit]:
         """Where QUERY is, in the order of the pages, looking first from page START to the end and then from
         the beginning; capitals are minded only with CASE, accents only with ACCENTS. PROGRESS(pages done, pages in all, hits
         so far) is called after each page read for the first time: if it returns False, the search stops."""
@@ -169,20 +171,22 @@ class TextIndex:
             return []
         order = list(range(start, n)) + list(range(0, start))
         # Si el texto continúa el anterior, solo puede estar donde estaba aquel
-        if self.last is not None and self.last[1:3] == (case, accents) and q.startswith(self.last[0]):
-            hits = self.last[3]
+        # (not with whole words: "scrib" is no word on a page where "scribe" is one)
+        if not whole and self.last is not None and self.last[1] == (case, accents, whole) and \
+                q.startswith(self.last[0]):
+            hits = self.last[2]
             order = [p for p in order if p in hits]
         found: list[Hit] = []
         for done, number in enumerate(order, 1):
             fresh = number not in self.pages
-            found.extend(self._find(self.page(number), number, q, case, accents))
+            found.extend(self._find(self.page(number), number, q, case, accents, whole))
             if fresh and progress is not None and progress(done, len(order), found) is False:
                 return sorted(found)  # (sin terminar: no sirve para acotar la búsqueda siguiente)
-        self.last = (q, case, accents, frozenset(h.page for h in found))
+        self.last = (q, (case, accents, whole), frozenset(h.page for h in found))
         return sorted(found)
 
     @staticmethod
-    def _find(page: _Page, number: int, q: str, case: bool, accents: bool) -> list[Hit]:
+    def _find(page: _Page, number: int, q: str, case: bool, accents: bool, whole: bool = False) -> list[Hit]:
         if accents:  # (el texto tal como está, con sus acentos: sus posiciones son las del texto)
             index = None
             hay = page.quoted() if case else page.text_lower()
@@ -199,26 +203,32 @@ class TextIndex:
             while at >= 0:
                 spans.append((at, at + size))
                 at = hay.find(q, at + size)
+        if whole:
+            # Whole words: neither a letter nor a digit just before or just after (in the same text searched)
+            spans = [(s, e) for s, e in spans
+                     if (s == 0 or not plain[s - 1].isalnum()) and (e >= len(plain) or not plain[e].isalnum())]
         if index is None:
             return [Hit(number, s, e) for s, e in spans]
         return [Hit(number, index[s], index[e - 1] + 1) for s, e in spans]
 
-    def query(self, query: str, case: bool = False, accents: bool = False) -> tuple[str, bool, bool]:
+    def query(self, query: str, case: bool = False, accents: bool = False,
+              whole: bool = False) -> tuple[str, bool, bool, bool]:
         """QUERY prepared once (see prepare), with its options: what page_hits and next_hit take."""
-        return prepare(query, case, accents), case, accents
+        return prepare(query, case, accents), case, accents, whole
 
-    def candidates(self, q: tuple[str, bool, bool]) -> frozenset[int] | None:
+    def candidates(self, q: tuple) -> frozenset[int] | None:
         """The only pages where Q can be, if a search done whole before says so (None: any page)."""
         last = self.last
-        if last is not None and last[1:3] == q[1:] and q[0].startswith(last[0]):
-            return last[3]
+        whole = len(q) > 3 and q[3]  # (with whole words, a longer text may be where the shorter wasn't)
+        if not whole and last is not None and last[1] == tuple(q[1:]) and q[0].startswith(last[0]):
+            return last[2]
         return None
 
-    def page_hits(self, number: int, q: tuple[str, bool, bool]) -> list[Hit]:
+    def page_hits(self, number: int, q: tuple) -> list[Hit]:
         """The places of Q on page NUMBER (read now if it wasn't)."""
         return self._find(self.page(number), number, *q) if q[0] else []
 
-    def next_hit(self, q: tuple[str, bool, bool], page: int, at: int, by: int = 1,
+    def next_hit(self, q: tuple, page: int, at: int, by: int = 1,
                  stop: Callable[[], bool] | None = None) -> Hit | None:
         """The first place of Q after the character AT of PAGE (BY 1), or the last one before it (BY -1),
         going round the document; it reads only the pages it must, and stops at the first place it finds.
@@ -243,10 +253,10 @@ class TextIndex:
                 return None
         return None
 
-    def finished(self, q: tuple[str, bool, bool], pages_hit: set[int]):
+    def finished(self, q: tuple, pages_hit: set[int]):
         """A search of Q was done over every page: kept, so that the next one, if it goes on from Q, looks
         only at PAGES_HIT."""
-        self.last = (q[0], q[1], q[2], frozenset(pages_hit))
+        self.last = (q[0], tuple(q[1:]), frozenset(pages_hit))
 
     def rects(self, hit: Hit) -> tuple[tuple[float, float, float, float], ...]:
         """The rectangles of HIT on its page as it is shown: one for each line it is on."""

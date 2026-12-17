@@ -42,10 +42,10 @@ def test_narrowing_and_order(doc):
     while ix.read_some(2):
         pass
     assert ix.complete()
-    assert len(ix.search("scrib")) == 6 and ix.last[3] == frozenset(range(6))
+    assert len(ix.search("scrib")) == 6 and ix.last[2] == frozenset(range(6))
     assert [h.page for h in ix.search("scribe", start=4)] == list(range(6))  # (always in page order)
     # A text that goes on from the last one is looked for only where that one was (here made smaller by hand)
-    ix.last = ("scrib", False, False, frozenset({1, 3}))
+    ix.last = ("scrib", (False, False, False), frozenset({1, 3}))
     assert {h.page for h in ix.search("scribe")} == {1, 3}
     assert len(ix.search("copies")) == 6  # (another text: every page again)
 

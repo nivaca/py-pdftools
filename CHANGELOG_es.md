@@ -82,6 +82,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   está abierto, qué seleccionará: Seleccionar todo el texto de esta página
   con Seleccionar texto, Seleccionar todas las anotaciones de esta página
   con las demás herramientas.
+- La barra de búsqueda y Buscar y resaltar hablan igual: Sin distinguir
+  acentos del diálogo es Distinguir acentos, como en la barra, y
+  Distinguir mayúsculas, Palabras completas y Distinguir acentos son las
+  mismas opciones en los dos, marcadas como se dejaron en uno u otro; la
+  barra tiene Palabras completas en su menú ⋯.
 
 ## 1.60.0 — 2026-12-16
 

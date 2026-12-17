@@ -80,15 +80,22 @@ class FindDialog(QDialog):
         self.case = QCheckBox(tr("Match case"))
         self.whole = QCheckBox(tr("Whole words"))
         self.regex = QCheckBox(tr("Regular expression"))
-        self.accents = QCheckBox(tr("Ignore accents"))
-        self.accents.setToolTip(tr("accion finds acción; caesar, cæsar"))
+        # Como en la barra de búsqueda: "Distinguir acentos", con el mismo estado (marcada, accion no halla acción)
+        self.accents = QCheckBox(tr("Match accents"))
+        self.accents.setToolTip(tr("Find only what has the same accents (otherwise accion finds acción; caesar, "
+                                   "cæsar)"))
         self.uv = QCheckBox(tr("u = v, i = j"))
         self.uv.setToolTip(tr("As in Latin and medieval texts: iustitia finds justitia; uirtus, virtus"))
         self.wildcards = QCheckBox(tr("Wildcards"))
         self.wildcards.setToolTip(tr("* stands for any letters, ? for one: iust* finds iustitia, iustus, iusto…"))
         # Estas tres opciones se recuerdan entre sesiones; las otras (mayúsculas, palabras, regex) empiezan
         # siempre desmarcadas.
-        for box, key, usual in ((self.accents, "find_accents", True), (self.uv, "find_uv", False),
+        # Match case, Whole words and Match accents: the find bar's states, shared with it
+        for box, key in ((self.case, "findbar_case"), (self.whole, "findbar_whole"),
+                         (self.accents, "findbar_accents")):
+            box.setChecked(self.settings.value(key, False, type=bool))
+            box.toggled.connect(lambda on, k=key: self.settings.setValue(k, on))
+        for box, key, usual in ((self.uv, "find_uv", False),
                                 (self.wildcards, "find_wildcards", True)):
             box.setChecked(self.settings.value(key, usual, type=bool))
             box.toggled.connect(lambda on, k=key: self.settings.setValue(k, on))
@@ -275,7 +282,7 @@ class FindDialog(QDialog):
             # Los comodines no se combinan con una expresión regular: con regex, * y ? son de la regex.
             self.matches = find_text(doc, self.query.text(), self.pages(), self.case.isChecked(),
                                      self.whole.isChecked(), self.regex.isChecked(), progress,
-                                     accents=self.accents.isChecked(), uv=self.uv.isChecked(),
+                                     accents=not self.accents.isChecked(), uv=self.uv.isChecked(),
                                      wildcards=self.wildcards.isChecked() and not self.regex.isChecked(),
                                      cache=self.window.text_index(),
                                      near=self.near_words.value()

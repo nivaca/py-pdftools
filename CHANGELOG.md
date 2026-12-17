@@ -71,6 +71,10 @@ Debian package, the RPM, the wheel and the source, are on
 - Edit > Select all on this page (Ctrl+A) says, while the menu is open,
   what it will select: Select all the text of this page with Select text,
   Select all the annotations of this page otherwise.
+- The find bar and Find and highlight speak alike: the dialog's Ignore
+  accents is Match accents, as in the bar, and Match case, Whole words and
+  Match accents are the same options in both, ticked as they were left in
+  either; the bar has Whole words in its ⋯ menu.
 
 ## 1.60.0 — 2026-12-16
 

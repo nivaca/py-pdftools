@@ -107,7 +107,7 @@ class FindBar(QFrame):
         lay.addWidget(self.combo, 1)
         self.o_case = _button("Aa", "", tr("Match case: find only what has the same capitals"), checkable=True)
         self.o_accents = _button("á", "", tr("Match accents: find only what has the same accents (otherwise "
-                                            "«cancion» finds «canción»)"), checkable=True)
+                                            "cancion finds canción)"), checkable=True)
         self.b_all = _button(tr("All"), "", tr("Highlight every place found on the pages, not only the one shown"),
                              self._all_toggled, checkable=True)
         for b in (self.o_case, self.o_accents, self.b_all):
@@ -131,6 +131,10 @@ class FindBar(QFrame):
         self.o_typing = QAction(tr("As you type"), self, checkable=True)
         self.o_typing.setToolTip(tr("Search again at every letter typed or deleted (otherwise, with Enter)"))
         menu.addAction(self.o_typing)
+        # (palabras enteras, como en el diálogo: la misma opción, compartida con él)
+        self.o_whole = QAction(tr("Whole words"), self, checkable=True)
+        self.o_whole.setToolTip(tr("Find the text only as a word of its own, not inside a longer one"))
+        menu.addAction(self.o_whole)
         menu.addSeparator()
         self.b_dialog = menu.addAction(tr("Find and highlight…"), self.open_dialog)
         # (its key is that of Edit > Find and highlight, as it is when the menu opens: not Ctrl+F, the bar's)
@@ -146,10 +150,12 @@ class FindBar(QFrame):
         self.o_typing.setChecked(bool(settings.value("findbar_typing", True, type=bool)))
         self.o_case.setChecked(bool(settings.value("findbar_case", False, type=bool)))
         self.o_accents.setChecked(bool(settings.value("findbar_accents", False, type=bool)))
+        self.o_whole.setChecked(bool(settings.value("findbar_whole", False, type=bool)))
         self.b_all.setChecked(bool(settings.value("findbar_all", True, type=bool)))
         self.o_typing.toggled.connect(lambda on: settings.setValue("findbar_typing", on))
         self.o_case.toggled.connect(lambda on: (settings.setValue("findbar_case", on), self.run()))
         self.o_accents.toggled.connect(lambda on: (settings.setValue("findbar_accents", on), self.run()))
+        self.o_whole.toggled.connect(lambda on: (settings.setValue("findbar_whole", on), self.run()))
         history = settings.value("findbar_history", [])
         if isinstance(history, list):
             self.combo.addItems([t for t in history if isinstance(t, str) and t.strip()][:HISTORY])
@@ -179,8 +185,9 @@ class FindBar(QFrame):
     def text(self) -> str:
         return self.box.text()
 
-    def options(self) -> tuple[bool, bool]:
-        return self.o_case.isChecked(), self.o_accents.isChecked()
+    def options(self) -> tuple[bool, bool, bool]:
+        """Match case, match accents, whole words."""
+        return self.o_case.isChecked(), self.o_accents.isChecked(), self.o_whole.isChecked()
 
     # ----------------------------------------------------------------- opening and closing
 
@@ -196,6 +203,12 @@ class FindBar(QFrame):
 
     def open_bar(self):
         """The panel comes down, with the cursor in its box (with the words selected on the page, if there are)."""
+        # (las opciones compartidas con el diálogo, como las dejó él)
+        for button, key in ((self.o_case, "findbar_case"), (self.o_accents, "findbar_accents"),
+                            (self.o_whole, "findbar_whole")):
+            button.blockSignals(True)
+            button.setChecked(bool(self.window.settings.value(key, False, type=bool)))
+            button.blockSignals(False)
         canvas = self.window.canvas
         chosen = canvas.selected_text().strip() if getattr(canvas, "text_sel", None) else ""
         down, up = self._place()

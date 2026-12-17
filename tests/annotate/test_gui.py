@@ -1366,7 +1366,7 @@ def test_find_dialog_steps_and_history(window):
     assert dialog.results.currentRow() == 0
     assert dialog.history[0] == "line"
     again = FindDialog(window)
-    assert again.history[0] == "line" and again.accents.isChecked()
+    assert again.history[0] == "line" and not again.accents.isChecked()  # (Match accents: off at first)
 
 
 def test_a_strikeout_where_the_saved_one_is(app):

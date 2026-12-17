@@ -257,3 +257,30 @@ def test_the_dialog_named_with_its_own_key(window):
     window.a_find.setShortcut(QKeySequence())
     menu.aboutToShow.emit()
     assert bar.b_dialog.toolTip() == "The dialog with every option, with this text"
+
+
+def test_whole_words_and_the_options_shared_with_the_dialog(window):
+    """The bar has Whole words in its ⋯ menu; Match case, Match accents and Whole words are the same options,
+    by the same names, in the bar and in the dialog Find and highlight."""
+    from py_pdftools.gui.finder import FindDialog
+
+    bar = window.find_bar
+    bar.open_bar()
+    finish_slide(bar)
+    type_in(bar, "scrib")
+    assert len(bar.hits) == 9
+    bar.o_whole.setChecked(True)  # (searched again at once)
+    count(bar)
+    assert not bar.hits
+    type_in(bar, "scribe")
+    assert len(bar.hits) == 9
+    # The dialog starts as the bar left them, and what it changes the bar takes when it opens again
+    dialog = FindDialog(window)
+    assert dialog.whole.isChecked() and not dialog.accents.isChecked() and dialog.accents.text() == "Match accents"
+    dialog.whole.setChecked(False)
+    dialog.accents.setChecked(True)
+    dialog.close()
+    bar.close_bar()
+    bar.open_bar()
+    finish_slide(bar)
+    assert not bar.o_whole.isChecked() and bar.o_accents.isChecked()
