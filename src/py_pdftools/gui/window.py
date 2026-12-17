@@ -1198,7 +1198,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                      tip=tr("Every page in a grid of large thumbnails, to put them in order by dragging "
                                             "them, turn, duplicate or delete them; OK makes it all as one step"))
         # (lambda: the action passes its 'checked', False, which present took for page 0: it began at the first)
-        self.a_present = self._action(m, tr("Full screen"), lambda: self.present(),
+        self.a_present = self._action(m, tr("Present from this page"), lambda: self.present(),
                                       "F11",
                                       tip=tr("The pages one at a time, full screen, from the page in view: arrows or "
                                              "a click turn them, Escape ends it"))

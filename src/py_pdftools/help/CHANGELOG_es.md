@@ -74,6 +74,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   mientras el zoom es el suyo; en Ver > Disposición de página una línea
   separa las vistas de Mostrar la portada aparte, De derecha a izquierda y
   las casillas de debajo.
+- Ver > Pantalla completa (F11) se llama Presentar desde esta página,
+  pareja de Presentar desde la primera página (Mayús+F11), de modo que
+  Pantalla completa para leer (Ctrl+F11) es la única pantalla completa por
+  su nombre; las teclas no cambian.
 
 ## 1.60.0 — 2026-12-16
 

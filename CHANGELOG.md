@@ -65,6 +65,9 @@ Debian package, the RPM, the wheel and the source, are on
   radio marks since only one holds, and Actual size is ticked while the
   zoom is its; in View > Page layout a line sets the views apart from Show
   cover page, Right to left and the toggles under them.
+- View > Full screen (F11) is called Present from this page, the pair of
+  Present from the first page (Shift+F11), so that Full screen for reading
+  (Ctrl+F11) is the only full screen by name; the keys are the same.
 
 ## 1.60.0 — 2026-12-16
 
