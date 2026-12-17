@@ -19910,4 +19910,20 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>{command} (page {page})</en>
     <tr>{command} (página {page})</tr>
   </text>
+  <text>
+    <en>Keep it chosen</en>
+    <tr>Mantenerla elegida</tr>
+  </text>
+  <text>
+    <en>After an annotation, this tool stays chosen (otherwise, Select comes back)</en>
+    <tr>Después de una anotación, esta herramienta sigue elegida (si no, vuelve Seleccionar)</tr>
+  </text>
+  <text>
+    <en>{tool} stays chosen after an annotation</en>
+    <tr>{tool} sigue elegida después de una anotación</tr>
+  </text>
+  <text>
+    <en>{tool} gives way to Select after an annotation</en>
+    <tr>{tool} deja paso a Seleccionar después de una anotación</tr>
+  </text>
 </interface>

@@ -3,8 +3,8 @@ it means to the user), their names, and the squares that show them."""
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QActionGroup, QColor, QIcon, QIconEngine, QPainter, QPixmap
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QActionGroup, QColor, QIcon, QIconEngine, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QMenu
 
 from ..annotate import settings
@@ -146,9 +146,9 @@ def pick(initial, parent=None, title: str = ""):
 class _Striped(QIconEngine):
     """BASE (an icon of the theme, drawn as the theme draws it) with a stripe of COLOR along its bottom."""
 
-    def __init__(self, base: QIcon, color: str):
+    def __init__(self, base: QIcon, color: str, pinned: bool = False):
         super().__init__()
-        self.base, self.color = base, color
+        self.base, self.color, self.pinned = base, color, pinned
 
     def paint(self, painter: QPainter, rect, mode, state):
         self.base.paint(painter, rect, Qt.AlignmentFlag.AlignCenter, mode, state)
@@ -156,6 +156,18 @@ class _Striped(QIconEngine):
             # (una franja del color de la herramienta abajo, como la de los botones de color de Okular)
             high = max(2, rect.height() // 7)
             painter.fillRect(rect.left() + 1, rect.bottom() - high + 1, rect.width() - 2, high, QColor(self.color))
+        if self.pinned:
+            # A small pin at the top right: the tool stays chosen after an annotation (its head and its point)
+            side = max(4, rect.width() // 3)
+            x, y = rect.right() - side + 1, rect.top()
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(200, 40, 40))
+            painter.drawEllipse(QRectF(x + side * 0.2, y, side * 0.6, side * 0.6))
+            painter.setPen(QPen(QColor(90, 90, 90), max(1.0, side / 8)))
+            painter.drawLine(QPointF(x + side * 0.5, y + side * 0.55), QPointF(x + side * 0.5, y + side))
+            painter.restore()
 
     def pixmap(self, size, mode, state):
         pixmap = QPixmap(size)
@@ -166,9 +178,10 @@ class _Striped(QIconEngine):
         return pixmap
 
     def clone(self):
-        return _Striped(self.base, self.color)
+        return _Striped(self.base, self.color, self.pinned)
 
 
-def striped(base: QIcon, color: str) -> QIcon:
-    """BASE with a stripe of COLOR along its bottom (the colour the tool will use)."""
-    return QIcon(_Striped(base, color))
+def striped(base: QIcon, color: str, pinned: bool = False) -> QIcon:
+    """BASE with a stripe of COLOR along its bottom (the colour the tool will use), and a pin if PINNED (the
+    tool stays chosen)."""
+    return QIcon(_Striped(base, color, pinned))

@@ -99,6 +99,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   barra de desplazamiento, y con el menú abierto Ir a la marca, Vista
   anterior y Vista siguiente dicen la página a la que van (“Ir a la marca
   (página 140)”).
+- El menú del botón de una herramienta (con un clic derecho) tiene
+  Mantenerla elegida, la casilla de Propiedades de la herramienta a mano,
+  y una herramienta que sigue elegida después de una anotación lleva un
+  pequeño alfiler en su botón.
 
 ## 1.60.0 — 2026-12-16
 

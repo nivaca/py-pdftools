@@ -1806,7 +1806,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             if not name:
                 continue
             color = self.prefs.style(tool).color if tool in settings.STYLES else ""
-            act.setIcon(colors.striped(icon(name), color) if color else icon(name))
+            pinned = tool in settings.STYLES and tool in ANNOTATING and self.prefs.style(tool).sticky
+            act.setIcon(colors.striped(icon(name), color, pinned) if color or pinned else icon(name))
         self.canvas.pen_looks = {t: (self.prefs.style(t).color, self.prefs.style(t).width,
                                      self.prefs.style(t).opacity) for t in ("ink", "marker") if t in settings.STYLES}
         self.canvas.update_cursor()
@@ -2998,6 +2999,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                 act.setChecked(style.stamp.startswith("formula:"))
                 self._my_stamps_menu(menu, style.stamp)
             menu.addSeparator()
+            # (la misma casilla que en Propiedades de la herramienta, aquí a mano; un alfiler en el botón)
+            keep = menu.addAction(tr("Keep it chosen"))
+            keep.setCheckable(True)
+            keep.setChecked(style.sticky)
+            keep.toggled.connect(lambda on: self.set_tool_sticky(tool, on))
+            keep.setToolTip(tr("After an annotation, this tool stays chosen (otherwise, Select comes back)"))
+            menu.setToolTipsVisible(True)
             menu.addAction(tr("Tool properties…"), lambda: self.tool_dialog(tool))
         if tool == "signature":
             menu.addAction(tr("My signatures (draw them, or use pictures)…"), self.draw_signature)
@@ -3010,6 +3018,12 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # Opening the menu of a tool also chooses it, so that what is picked there applies at once.
         self.set_tool(tool)
         self.show_menu(menu, where)
+
+    def set_tool_sticky(self, tool: str, on: bool):
+        """Keep TOOL chosen after an annotation (ON), or go back to Select: the menu of its button."""
+        self.set_prefs(self.prefs.with_style(tool, dataclasses.replace(self.prefs.style(tool), sticky=on)))
+        self.status(tr("{tool} stays chosen after an annotation", tool=tool_name(tool)) if on
+                    else tr("{tool} gives way to Select after an annotation", tool=tool_name(tool)))
 
     def set_tool_color(self, tool: str, color: str):
         self.set_prefs(self.prefs.with_style(tool, dataclasses.replace(self.prefs.style(tool), color=color)))

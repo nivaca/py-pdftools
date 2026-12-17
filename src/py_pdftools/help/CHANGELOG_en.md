@@ -86,6 +86,9 @@ Debian package, the RPM, the wheel and the source, are on
 - The place marked (Mark this place, Ctrl+M) is a blue line on the scroll
   bar, and while the menu is open Go to the mark, Previous view and Next
   view name the page they go to ("Go to the mark (page 140)").
+- The menu of a tool's button (a right click on it) has Keep it chosen,
+  the check box of Tool properties at hand, and a tool kept chosen after
+  an annotation has a small pin on its button.
 
 ## 1.60.0 — 2026-12-16
 

@@ -1525,3 +1525,17 @@ def test_shift_and_ctrl_while_drawing(window):
     (a, b), = window.annotations[-1].paths
     assert abs(a[1] - b[1]) < 1 and abs(math.hypot(b[0] - a[0], b[1] - a[1]) - math.hypot(100, 7)) < 2
     window.annotations = window.saved = []
+
+
+def test_keep_it_chosen_from_the_tool_menu(window, monkeypatch):
+    """The menu of a tool's button has Keep it chosen, the same as in Tool properties."""
+    shown = []
+    monkeypatch.setattr(window, "show_menu", lambda menu, where: shown.append(menu))
+    window.set_prefs(window.prefs.with_style("rect", dataclasses.replace(window.prefs.style("rect"), sticky=False)))
+    window.tool_menu("rect", None)
+    keep = next(a for a in shown[-1].actions() if a.text() == "Keep it chosen")
+    assert not keep.isChecked()
+    keep.trigger()
+    assert window.prefs.style("rect").sticky
+    window.tool_menu("rect", None)
+    assert next(a for a in shown[-1].actions() if a.text() == "Keep it chosen").isChecked()
