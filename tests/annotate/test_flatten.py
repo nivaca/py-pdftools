@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 import pymupdf
 from test_sidecar import editable, foreign
 
@@ -49,3 +51,39 @@ def test_comment_box_beside():
     assert box.rect[2] <= 595 and box.rect[3] <= 842  # (inside the page)
     assert flatten.comment_box(page, Annotation("freetext", 0, (1, 1, 50, 50), contents="x")) is None
     assert flatten.comment_box(page, Annotation("rect", 0, (1, 1, 50, 50))) is None
+
+
+def _picture_stamp_and_more(path):
+    """A page with a picture stamp, a hidden rectangle and a rectangle to be changed (all as a file has them)."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 60, 30), False)
+    pix.set_rect(pix.irect, (0, 160, 0))
+    pix.set_rect(pymupdf.IRect(10, 5, 50, 25), (255, 255, 0))
+    page.add_stamp_annot(pymupdf.Rect(72, 150, 252, 240), stamp=pix)
+    hidden = page.add_rect_annot(pymupdf.Rect(300, 450, 380, 500))
+    hidden.set_flags(pymupdf.PDF_ANNOT_IS_HIDDEN)
+    hidden.update()
+    page.add_rect_annot(pymupdf.Rect(72, 300, 200, 380))
+    doc.save(path)
+
+
+def test_unchanged_ones_flattened_as_the_file_has_them(tmp_path):
+    """One not changed since it was read is flattened with its own appearance (a picture stamp stays exactly as it
+    looked: made anew, it came out faded); a changed one is drawn anew, as changed; a hidden one stays unseen."""
+    path = tmp_path / "in.pdf"
+    _picture_stamp_and_more(path)
+    items = annots.read(annots.open_pdf(path))
+    assert [a.kind for a in items] == ["stamp", "rect", "rect"]
+    rect = len(items) - 1
+    items[rect] = dataclasses.replace(items[rect], color="#0000ff")  # (changed in the window)
+    out = tmp_path / "flat.pdf"
+    assert flatten.flatten(path, items, list(range(len(items))), out) == 3
+    before, after = pymupdf.open(path)[0], pymupdf.open(out)[0]
+    assert not after.annot_xrefs()
+    stamp = pymupdf.Rect(72, 150, 252, 240)
+    assert before.get_pixmap(clip=stamp, dpi=50).samples == after.get_pixmap(clip=stamp, dpi=50).samples
+    blue = [d for d in after.get_drawings() if d.get("color") and d["color"][2] > 0.9 and d["color"][0] < 0.1]
+    assert blue  # (the changed rectangle, drawn as it is now)
+    hidden = pymupdf.Rect(295, 445, 385, 505)
+    assert set(after.get_pixmap(clip=hidden, dpi=50).samples) == {255}  # (nothing drawn there)

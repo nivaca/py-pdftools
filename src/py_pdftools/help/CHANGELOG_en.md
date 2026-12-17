@@ -6,6 +6,12 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- **Flattening keeps how annotations look**: one not changed since the
+  document was opened is flattened with the drawing the file has, instead
+  of being drawn anew by MuPDF, which faded a stamp with a picture,
+  smoothed a stroke drawn by hand and lost what another program had drawn;
+  an annotation hidden in the PDF (Hidden or NoView) is no longer made
+  visible on the page by flattening it.
 - Find a command shows the command chosen last on its top row while the
   box is empty, marked “chosen last time”, so that Enter runs it again;
   before, it came first only if it could be used and no other usable one

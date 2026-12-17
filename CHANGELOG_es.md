@@ -6,6 +6,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- **Aplanar conserva el aspecto de las anotaciones**: una que no cambió
+  desde que se abrió el documento se aplana con el dibujo que tiene el
+  archivo, en vez de que MuPDF la dibuje de nuevo, lo que destiñía un sello
+  con imagen, suavizaba un trazo a mano y perdía lo que había dibujado otro
+  programa; una anotación oculta en el PDF (Hidden o NoView) ya no aparece
+  en la página al aplanarla.
 - Buscar una orden muestra la última orden elegida en la primera fila
   mientras la casilla está vacía, marcada “elegida la última vez”, así que
   Intro la repite; antes iba primero solo si podía usarse y ninguna otra la

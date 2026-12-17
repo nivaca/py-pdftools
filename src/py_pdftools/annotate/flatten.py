@@ -10,6 +10,12 @@ página, en un recuadro pequeño a su lado: aplanado, ese texto se perdería,
 pues solo queda dibujado su icono o su marca. Los cuadros de texto y las
 llamadas no lo necesitan: su texto ya está en la página.
 
+Las que no cambiaron desde que se leyeron del archivo se aplanan tal como
+este las tiene, con su apariencia (/AP): un sello con imagen, un trazo a mano
+o lo que dibujó otro programa queda igual en la página. Solo las cambiadas o
+nuevas se dibujan de nuevo. Las ocultas (/F Hidden o NoView) no se ven, y
+aplanadas tampoco se ven.
+
 Se aplana en el documento mismo (un cambio del documento, véase
 gui/working.py) o en una copia.
 """
@@ -123,9 +129,14 @@ def flatten(source: Path, annotations: list[Annotation], chosen: list[int], targ
     others = [annotations[i] for i in sorted(keep_idx) if annotations[i].kind != OTHER]
     doc = annots.open_pdf(source, password)
     try:
+        # Las elegidas que el archivo tiene tal cual: se aplanan sus objetos, no unos hechos de nuevo (MuPDF
+        # rehacía su apariencia: un sello con imagen salía desteñido, un trazo a mano, suavizado)
+        on_file = {a.xref: a for a in annots.read(doc) if a.xref and a.kind != OTHER}
+        same = [a for a in flat if a.xref and on_file.get(a.xref) == a]
+        same_xrefs = {a.xref for a in same}
         # 1. Solo las que se quedan; se copian sus objetos, exactos, para devolverlos después del aplanado.
-        annots.apply(doc, others)
-        staying = [a for a in annots.read(doc) if a.kind != OTHER]
+        annots.apply(doc, others + same)
+        staying = [a for a in annots.read(doc) if a.kind != OTHER and a.xref not in same_xrefs]
         raws = {}
         back = []
         for a in staying:
@@ -147,8 +158,16 @@ def flatten(source: Path, annotations: list[Annotation], chosen: list[int], targ
                 if box is not None:
                     boxes.append(box)
         # Sin sus respuestas: aplanadas serían iconos de nota; su texto está en el recuadro del comentario.
-        fresh = [dataclasses.replace(a, xref=0, replies=()) for a in flat] + boxes
+        fresh = same + [dataclasses.replace(a, xref=0, replies=()) for a in flat if a.xref not in same_xrefs] + boxes
         annots.apply(doc, fresh)
+        for a in same:
+            for r in a.replies:
+                annots._delete(doc[a.page], r.xref)
+        # (an annotation hidden, /F Hidden or NoView, is not shown: flattened, it would be; out)
+        for page in doc:
+            for annot in list(page.annots() or []):
+                if annot.flags & (pymupdf.PDF_ANNOT_IS_HIDDEN | pymupdf.PDF_ANNOT_IS_NO_VIEW):
+                    page.delete_annot(annot)
         doc.bake(annots=True, widgets=False)
         # 3. Las demás, de vuelta tal como eran.
         restored = sidecar.restore(doc, raws, back)
