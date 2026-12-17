@@ -4,6 +4,14 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
+  (`py-pdftools-VERSIÓN-source.zip`, hecho con `git archive`, con los
+  manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes
+  era un `.tar.gz`. `tools/zenodo.py` sigue aceptando un depósito con
+  `.tar.gz`, como los borradores de antes.
+
 ## 1.63.0 — 2026-12-17
 
 - Archivo > Abrir reciente comprueba si sus documentos siguen ahí solo al

@@ -4,6 +4,14 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- The Zenodo deposit holds the source of the tag as a `.zip`
+  (`py-pdftools-VERSION-source.zip`, made by `git archive`, manuals
+  included), with its signature, a signed `SHA256SUMS` and the public key;
+  before, it was a `.tar.gz`. `tools/zenodo.py` still takes a deposit with a
+  `.tar.gz`, as older drafts have.
+
 ## 1.63.0 — 2026-12-17
 
 - File > Open recent checks whether its documents still exist only when it

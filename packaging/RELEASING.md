@@ -118,12 +118,12 @@ needs an API token in `~/.config/copr` (it expires after 180 days).
 ## Zenodo
 
 Each release makes in `build/zenodo/` what goes to Zenodo: the tree of the
-tag as `py-pdftools-VERSION-source.tar.gz`, made with `git archive`, its signature,
+tag as `py-pdftools-VERSION-source.zip`, made with `git archive`, its signature,
 a `SHA256SUMS` of only that file with its signature, and the public key.
 `tools/release.py` makes it after the tag (`tools/zenodo.py collect`),
 and checks every signature there with only the public key.
-`tools/zenodo.py collect --packages` also puts the files published with the
-release in it, with their signatures.
+The packages of the release (the wheel, the AppImage, the RPM...) stay on
+GitHub only; Zenodo keeps the source, manuals included.
 
 At the end of each release, `tools/release.py` sends it to Zenodo and
 publishes it (unless `--no-zenodo`; with `--zenodo-draft` it stays a draft;
