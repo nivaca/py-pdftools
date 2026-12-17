@@ -6,18 +6,142 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+## 1.61.0 — 2026-12-16
+
+### Nuevo
+
 - **Ver > Disposición de página > Página a página**: lo contrario de
   Desplazamiento continuo, con nombre, en un grupo con él; una de las dos
   está siempre tildada, de modo que el menú muestra cómo se desplazan las
   páginas.
-- Ver > Disposición de página > De derecha a izquierda queda en gris con
-  una página por fila, donde no cambia nada, como ya lo estaba Mostrar la
-  portada aparte; su marca se conserva para cuando vuelvan a estar lado a
-  lado.
 - La disposición de página en uso aparece a la derecha de la barra de
   estado (“2 páginas lado a lado · portada aparte · página a página”); un
   clic allí abre las entradas de Ver > Disposición de página que la
   cambian.
+- **Un menú de la bandeja más completo**: además de Ventana nueva y Salir,
+  el menú del icono de la bandeja tiene Abrir…, un submenú Documentos
+  recientes con los últimos documentos abiertos (cinco al principio;
+  Configuración > General > Documentos recientes en el menú de la bandeja
+  dice cuántos, o ninguno), Configuración…, Manual de usuario, Novedades…
+  y Acerca de py-pdftools.
+- El lugar marcado (Marcar este lugar, Ctrl+M) es una raya azul en la
+  barra de desplazamiento, y con el menú abierto Ir a la marca, Vista
+  anterior y Vista siguiente dicen la página a la que van (“Ir a la marca
+  (página 140)”).
+- El menú del botón de una herramienta (con un clic derecho) tiene
+  Mantenerla elegida, la casilla de Propiedades de la herramienta a mano,
+  y una herramienta que sigue elegida después de una anotación lleva un
+  pequeño alfiler en su botón.
+- Al empezar por primera vez una versión nueva, un aviso sobre las páginas
+  señala Ayuda > Novedades, una sola vez; Configuración > General >
+  Después de una actualización, decir qué hay de nuevo lo desactiva.
+- Teclas nuevas para los miembros de familias que no tenían: Mayús+F12
+  para Ver > Paneles > Capas (junto a F12 de Marcadores), Alt+Mayús+Abajo
+  y Alt+Mayús+Arriba para Marcador siguiente y anterior (como Alt+Abajo y
+  Alt+Arriba para las anotaciones), F2 para Archivo > Este archivo >
+  Renombrar; en el panel Marcadores, F2 sigue cambiando el nombre del
+  marcador.
+- Archivo > Pestañas tiene Pestaña siguiente y Pestaña anterior (Ctrl+Tab,
+  Ctrl+Mayús+Tab), Cerrar las otras pestañas, Mover a la otra vista
+  dividida y la lista de los documentos abiertos (el visible marcado, los
+  que tienen cambios sin guardar con *).
+- Configuración pone en negrita la etiqueta de cada ajuste que no está
+  como al principio, y Mostrar solo lo que cambié, junto a la casilla que
+  busca un ajuste, atenúa los demás.
+- La barra de estado dice, junto a la disposición, cada ajuste de la vista
+  activo que oculta parte del documento y se guarda de una sesión a otra:
+  “Sin imágenes”, “Anotaciones ocultas”, “Solo las de la lista” (con el
+  panel cerrado), “Colores de lectura”, “Brillo cambiado”, “Girada 90°”;
+  un clic en la palabra lo desactiva.
+- Ver > Disposición de página tiene Disposición de siempre, que dispone el
+  documento como se abren los nuevos (sin girar), y Usar esta disposición
+  para los documentos nuevos, que hace suya la que se ve: cada documento
+  se abre como se dejó, y eso no se decía en ninguna parte.
+- Ayuda > Mensajes recientes (o un clic en la barra de estado) muestra los
+  últimos 30 mensajes de la barra de estado, el más nuevo primero, cada
+  uno con su hora: se iban a los pocos segundos.
+- Imprimir: la pestaña Opciones de py-pdftools tiene Páginas, que admite
+  páginas y rangos (“1-3, 7”) en lugar del rango único de la primera
+  pestaña, Las páginas elegidas cuando hay varias elegidas en las
+  miniaturas, y Vista previa, las hojas como saldrán.
+- Ver > Disposición de página > Motor de dibujo cambia el motor solo del
+  documento a la vista, hasta que se cierra (los demás conservan el de
+  Configuración), y Archivo > Propiedades del documento dice cuál lo dibuja.
+- Un documento que se abre más allá de su primera página lo dice en un
+  aviso (“Abierto donde se dejó (página 40)”) con Ir al principio, y el
+  principio entra en el historial, así que Vista anterior (Alt+Izquierda)
+  lleva allí también.
+- **Desplazar los dos lados juntos** (Archivo > Pestañas, y el clic derecho en
+  una pestaña): en la vista dividida, el otro lado sigue al que se
+  desplaza página a página, con la distancia de páginas que había entre
+  ellos al activarlo; para una traducción junto a su original.
+- **Abrir una segunda vista** (Archivo > Pestañas, y el clic derecho en una
+  pestaña): el mismo documento al otro lado de la vista dividida, en la
+  misma página, para leer las notas del final junto al texto; lo que se
+  anota, deshace o guarda en cualquiera de las dos es lo mismo, y lo
+  guarda la primera; las páginas se cambian solo en la primera, y la
+  segunda la sigue.
+
+### Cambios
+
+- Ver > Disposición de página > De derecha a izquierda queda en gris con
+  una página por fila, donde no cambia nada, como ya lo estaba Mostrar la
+  portada aparte; su marca se conserva para cuando vuelvan a estar lado a
+  lado.
+- Ver > Disposición de página tiene Sin girar, Girada a la derecha, Cabeza
+  abajo y Girada a la izquierda, con el giro de la vista en uso marcado
+  (siempre uno): Girar la vista solo sumaba 90°, y una vista girada, que
+  se guarda con cada documento, no se decía en ninguna parte.
+- Ver > Colores de lectura > Brillo y contraste está marcado mientras los
+  niveles no son los normales (se guardan de una sesión a otra), y Brillo
+  y contraste normales, debajo, los devuelve sin abrir el diálogo.
+- Los cuatro ajustes y Tamaño real son un grupo en el menú Ver, con marcas
+  de opción, pues solo uno vale a la vez, y Tamaño real queda marcado
+  mientras el zoom es el suyo; en Ver > Disposición de página una línea
+  separa las vistas de Mostrar la portada aparte, De derecha a izquierda y
+  las casillas de debajo.
+- Ver > Pantalla completa (F11) se llama Presentar desde esta página,
+  pareja de Presentar desde la primera página (Mayús+F11), de modo que
+  Pantalla completa para leer (Ctrl+F11) es la única pantalla completa por
+  su nombre; las teclas no cambian.
+- Editar > Seleccionar todo en esta página (Ctrl+A) dice, mientras el menú
+  está abierto, qué seleccionará: Seleccionar todo el texto de esta página
+  con Seleccionar texto, Seleccionar todas las anotaciones de esta página
+  con las demás herramientas.
+- La barra de búsqueda y Buscar y resaltar hablan igual: Sin distinguir
+  acentos del diálogo es Distinguir acentos, como en la barra, y
+  Distinguir mayúsculas, Palabras completas y Distinguir acentos son las
+  mismas opciones en los dos, marcadas como se dejaron en uno u otro; la
+  barra tiene Palabras completas en su menú ⋯.
+- Una búsqueda que da la vuelta lo dice: pasado el último lugar hallado,
+  Siguiente en la barra de búsqueda va al primero con una flecha en
+  círculo delante del recuento y “Desde el principio otra vez” en la barra
+  de estado (“Desde el final otra vez” hacia atrás); Anotación siguiente y
+  anterior (Alt+Abajo, Alt+Arriba) lo dicen también en la barra de estado.
+- Acercar y Alejar (Ctrl++, Ctrl+-) van al siguiente valor de la lista de
+  la casilla del zoom, de modo que 87 % pasa a 100 % y luego a 125 %, no a
+  109 % y 136 %; Ctrl con la rueda sigue acercando en cualquier medida.
+- Las anotaciones nuevas siempre tienen autor: con Configuración > General
+  > Autor vacío, se escribe el nombre completo de la cuenta (o el de
+  usuario), y la casilla lo muestra en gris.
+- Configuración > Barras de herramientas hace la lista de las barras del
+  modo, marcadas las que se ven, y Ver > Paneles termina con los paneles
+  del modo en uso, bajo su nombre (Etiquetas de página en Foliar, Marcas
+  de censura, OCR): una barra oculta o un panel cerrado solo volvían con
+  un clic derecho en una barra.
+- Archivo > Abrir reciente distingue sus documentos: un nombre que
+  comparten dos va con su carpeta (“notas.pdf [~/Tesis]”), un archivo que
+  ya no está queda en gris y Quitar los que faltan lo saca, y los
+  documentos fijados en la pantalla de inicio van primero; el clic derecho
+  en la pantalla de inicio abre además un documento en una pestaña nueva,
+  o su carpeta.
+- Aplanar anotaciones (si se escriben los comentarios), Limpiar las
+  páginas escaneadas (sus opciones) y En gris o CMYK (los colores)
+  recuerdan las elecciones de la última vez; qué anotaciones y qué páginas
+  se preguntan de nuevo.
+
+### Correcciones
+
 - Ctrl+A (Seleccionar todo en esta página), Ctrl+G (Agrupar) y las demás
   entradas de Editar que dependen de la página o de la selección ya no se
   quedan en gris después de abrir el menú: quedaban como estaban entonces,
@@ -56,120 +180,6 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Las miniaturas de las páginas y las portadas de la pantalla de inicio se
   dibujan con todos los píxeles de la pantalla: con una escala de 2 se
   dibujaban a la mitad del tamaño y se estiraban, borrosas.
-- **Un menú de la bandeja más completo**: además de Ventana nueva y Salir,
-  el menú del icono de la bandeja tiene Abrir…, un submenú Documentos
-  recientes con los últimos documentos abiertos (cinco al principio;
-  Configuración > General > Documentos recientes en el menú de la bandeja
-  dice cuántos, o ninguno), Configuración…, Manual de usuario, Novedades…
-  y Acerca de py-pdftools.
-- Ver > Disposición de página tiene Sin girar, Girada a la derecha, Cabeza
-  abajo y Girada a la izquierda, con el giro de la vista en uso marcado
-  (siempre uno): Girar la vista solo sumaba 90°, y una vista girada, que
-  se guarda con cada documento, no se decía en ninguna parte.
-- Ver > Colores de lectura > Brillo y contraste está marcado mientras los
-  niveles no son los normales (se guardan de una sesión a otra), y Brillo
-  y contraste normales, debajo, los devuelve sin abrir el diálogo.
-- Los cuatro ajustes y Tamaño real son un grupo en el menú Ver, con marcas
-  de opción, pues solo uno vale a la vez, y Tamaño real queda marcado
-  mientras el zoom es el suyo; en Ver > Disposición de página una línea
-  separa las vistas de Mostrar la portada aparte, De derecha a izquierda y
-  las casillas de debajo.
-- Ver > Pantalla completa (F11) se llama Presentar desde esta página,
-  pareja de Presentar desde la primera página (Mayús+F11), de modo que
-  Pantalla completa para leer (Ctrl+F11) es la única pantalla completa por
-  su nombre; las teclas no cambian.
-- Editar > Seleccionar todo en esta página (Ctrl+A) dice, mientras el menú
-  está abierto, qué seleccionará: Seleccionar todo el texto de esta página
-  con Seleccionar texto, Seleccionar todas las anotaciones de esta página
-  con las demás herramientas.
-- La barra de búsqueda y Buscar y resaltar hablan igual: Sin distinguir
-  acentos del diálogo es Distinguir acentos, como en la barra, y
-  Distinguir mayúsculas, Palabras completas y Distinguir acentos son las
-  mismas opciones en los dos, marcadas como se dejaron en uno u otro; la
-  barra tiene Palabras completas en su menú ⋯.
-- Una búsqueda que da la vuelta lo dice: pasado el último lugar hallado,
-  Siguiente en la barra de búsqueda va al primero con una flecha en
-  círculo delante del recuento y “Desde el principio otra vez” en la barra
-  de estado (“Desde el final otra vez” hacia atrás); Anotación siguiente y
-  anterior (Alt+Abajo, Alt+Arriba) lo dicen también en la barra de estado.
-- Acercar y Alejar (Ctrl++, Ctrl+-) van al siguiente valor de la lista de
-  la casilla del zoom, de modo que 87 % pasa a 100 % y luego a 125 %, no a
-  109 % y 136 %; Ctrl con la rueda sigue acercando en cualquier medida.
-- El lugar marcado (Marcar este lugar, Ctrl+M) es una raya azul en la
-  barra de desplazamiento, y con el menú abierto Ir a la marca, Vista
-  anterior y Vista siguiente dicen la página a la que van (“Ir a la marca
-  (página 140)”).
-- El menú del botón de una herramienta (con un clic derecho) tiene
-  Mantenerla elegida, la casilla de Propiedades de la herramienta a mano,
-  y una herramienta que sigue elegida después de una anotación lleva un
-  pequeño alfiler en su botón.
-- Las anotaciones nuevas siempre tienen autor: con Configuración > General
-  > Autor vacío, se escribe el nombre completo de la cuenta (o el de
-  usuario), y la casilla lo muestra en gris.
-- Al empezar por primera vez una versión nueva, un aviso sobre las páginas
-  señala Ayuda > Novedades, una sola vez; Configuración > General >
-  Después de una actualización, decir qué hay de nuevo lo desactiva.
-- Teclas nuevas para los miembros de familias que no tenían: Mayús+F12
-  para Ver > Paneles > Capas (junto a F12 de Marcadores), Alt+Mayús+Abajo
-  y Alt+Mayús+Arriba para Marcador siguiente y anterior (como Alt+Abajo y
-  Alt+Arriba para las anotaciones), F2 para Archivo > Este archivo >
-  Renombrar; en el panel Marcadores, F2 sigue cambiando el nombre del
-  marcador.
-- Archivo > Pestañas tiene Pestaña siguiente y Pestaña anterior (Ctrl+Tab,
-  Ctrl+Mayús+Tab), Cerrar las otras pestañas, Mover a la otra vista
-  dividida y la lista de los documentos abiertos (el visible marcado, los
-  que tienen cambios sin guardar con *).
-- Configuración > Barras de herramientas hace la lista de las barras del
-  modo, marcadas las que se ven, y Ver > Paneles termina con los paneles
-  del modo en uso, bajo su nombre (Etiquetas de página en Foliar, Marcas
-  de censura, OCR): una barra oculta o un panel cerrado solo volvían con
-  un clic derecho en una barra.
-- Configuración pone en negrita la etiqueta de cada ajuste que no está
-  como al principio, y Mostrar solo lo que cambié, junto a la casilla que
-  busca un ajuste, atenúa los demás.
-- La barra de estado dice, junto a la disposición, cada ajuste de la vista
-  activo que oculta parte del documento y se guarda de una sesión a otra:
-  “Sin imágenes”, “Anotaciones ocultas”, “Solo las de la lista” (con el
-  panel cerrado), “Colores de lectura”, “Brillo cambiado”, “Girada 90°”;
-  un clic en la palabra lo desactiva.
-- Ver > Disposición de página tiene Disposición de siempre, que dispone el
-  documento como se abren los nuevos (sin girar), y Usar esta disposición
-  para los documentos nuevos, que hace suya la que se ve: cada documento
-  se abre como se dejó, y eso no se decía en ninguna parte.
-- Archivo > Abrir reciente distingue sus documentos: un nombre que
-  comparten dos va con su carpeta (“notas.pdf [~/Tesis]”), un archivo que
-  ya no está queda en gris y Quitar los que faltan lo saca, y los
-  documentos fijados en la pantalla de inicio van primero; el clic derecho
-  en la pantalla de inicio abre además un documento en una pestaña nueva,
-  o su carpeta.
-- Ayuda > Mensajes recientes (o un clic en la barra de estado) muestra los
-  últimos 30 mensajes de la barra de estado, el más nuevo primero, cada
-  uno con su hora: se iban a los pocos segundos.
-- Imprimir: la pestaña Opciones de py-pdftools tiene Páginas, que admite
-  páginas y rangos (“1-3, 7”) en lugar del rango único de la primera
-  pestaña, Las páginas elegidas cuando hay varias elegidas en las
-  miniaturas, y Vista previa, las hojas como saldrán.
-- Ver > Disposición de página > Motor de dibujo cambia el motor solo del
-  documento a la vista, hasta que se cierra (los demás conservan el de
-  Configuración), y Archivo > Propiedades del documento dice cuál lo dibuja.
-- Aplanar anotaciones (si se escriben los comentarios), Limpiar las
-  páginas escaneadas (sus opciones) y En gris o CMYK (los colores)
-  recuerdan las elecciones de la última vez; qué anotaciones y qué páginas
-  se preguntan de nuevo.
-- Un documento que se abre más allá de su primera página lo dice en un
-  aviso (“Abierto donde se dejó (página 40)”) con Ir al principio, y el
-  principio entra en el historial, así que Vista anterior (Alt+Izquierda)
-  lleva allí también.
-- Desplazar los dos lados juntos (Archivo > Pestañas, y el clic derecho en
-  una pestaña): en la vista dividida, el otro lado sigue al que se
-  desplaza página a página, con la distancia de páginas que había entre
-  ellos al activarlo; para una traducción junto a su original.
-- Abrir una segunda vista (Archivo > Pestañas, y el clic derecho en una
-  pestaña): el mismo documento al otro lado de la vista dividida, en la
-  misma página, para leer las notas del final junto al texto; lo que se
-  anota, deshace o guarda en cualquiera de las dos es lo mismo, y lo
-  guarda la primera; las páginas se cambian solo en la primera, y la
-  segunda la sigue.
 
 ## 1.60.0 — 2026-12-16
 

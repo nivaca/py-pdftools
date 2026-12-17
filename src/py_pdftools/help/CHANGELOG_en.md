@@ -6,15 +6,126 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+## 1.61.0 — 2026-12-16
+
+### Added
+
 - **View > Page layout > Page by page**: the opposite of Continuous
   scrolling, by name, in a group with it; one of the two is always
   ticked, so that the menu shows how the pages are scrolled.
-- View > Page layout > Right to left is greyed out with one page a row,
-  where it changes nothing, as Show cover page already was; its tick is
-  kept for the next time pages are side by side.
 - The page layout in use is written at the right of the status bar
   ("2 pages side by side · cover apart · page by page"); a click there
   opens the entries of View > Page layout that change it.
+- **A fuller tray menu**: besides New window and Quit, the menu of the
+  tray icon has Open…, a submenu Recent documents with the documents
+  opened last (five at first; Settings > General > Recent documents in the
+  tray menu says how many, or none), Settings…, User manual, What's new…
+  and About py-pdftools.
+- The place marked (Mark this place, Ctrl+M) is a blue line on the scroll
+  bar, and while the menu is open Go to the mark, Previous view and Next
+  view name the page they go to ("Go to the mark (page 140)").
+- The menu of a tool's button (a right click on it) has Keep it chosen,
+  the check box of Tool properties at hand, and a tool kept chosen after
+  an annotation has a small pin on its button.
+- At the first start of a new version, a notice over the pages points to
+  Help > What's new, once; Settings > General > After an update, say
+  what's new turns it off.
+- New keys for the members of families that had none: Shift+F12 for View >
+  Panels > Layers (beside the Bookmarks' F12), Alt+Shift+Down and
+  Alt+Shift+Up for Next and Previous bookmark (as Alt+Down and Alt+Up for
+  the annotations), F2 for File > This file > Rename; in the panel
+  Bookmarks, F2 still renames the bookmark.
+- File > Tabs has Next tab and Previous tab (Ctrl+Tab, Ctrl+Shift+Tab),
+  Close the other tabs, Move to other split view, and the list of the open
+  documents (the one shown ticked, those with changes not saved marked *).
+- Settings sets in bold the label of each setting that is not as it was at
+  first, and Show only what I changed, beside the box that finds a
+  setting, dims the others.
+- The status bar says, beside the layout, each view setting on that hides
+  part of the document and is kept between sessions: "No pictures",
+  "Annotations hidden", "Only those listed" (with the panel closed),
+  "Reading colours", "Brightness changed", "Turned 90°"; a click on the
+  word turns it off.
+- View > Page layout has Usual layout, which lays the document out as new
+  ones open (upright), and Use this layout for new documents, which makes
+  the one shown theirs: each document opens as it was left, and that was
+  said nowhere.
+- Help > Recent messages (or a click on the status bar) shows the last 30
+  messages of the status bar, the newest first, each with its time: they
+  went away after a few seconds.
+- Print: the tab Options of py-pdftools has Pages, which takes pages and
+  ranges ("1-3, 7") instead of the single range of the first tab, The
+  pages chosen when several are chosen in the thumbnails, and Preview, the
+  sheets as they will come out.
+- View > Page layout > Drawing engine changes the engine of the document
+  shown only, until it is closed (the others keep that of Settings), and
+  File > Document properties says which one draws it.
+- A document that opens past its first page says so in a notice ("Opened
+  where you left it (page 40)") with Go to the start, and the start goes
+  into the history, so Previous view (Alt+Left) goes there too.
+- **Scroll the two sides together** (File > Tabs, and the right click on a
+  tab): in the split view, the other side follows the one scrolled page by
+  page, keeping the pages between them as they were when it was turned on;
+  for a translation beside its original.
+- **Open a second view** (File > Tabs, and the right click on a tab): the same
+  document on the other side of the split view, at the same page, to read
+  the notes at the end beside the text; what is annotated, undone or saved
+  in either is the same, kept by the first; the pages are changed only in
+  the first, and the second follows.
+
+### Changed
+
+- View > Page layout > Right to left is greyed out with one page a row,
+  where it changes nothing, as Show cover page already was; its tick is
+  kept for the next time pages are side by side.
+- View > Page layout has Upright, Turned right, Upside down and Turned
+  left, the turn of the view in use ticked (one always is): Rotate view
+  only added 90°, and a turned view, kept per document, was said nowhere.
+- View > Reading colours > Brightness and contrast is ticked while the
+  levels aren't the normal ones (they are kept between sessions), and
+  Normal brightness and contrast, below it, puts them back without the
+  dialog.
+- The four fits and Actual size are one group in the View menu, drawn as
+  radio marks since only one holds, and Actual size is ticked while the
+  zoom is its; in View > Page layout a line sets the views apart from Show
+  cover page, Right to left and the toggles under them.
+- View > Full screen (F11) is called Present from this page, the pair of
+  Present from the first page (Shift+F11), so that Full screen for reading
+  (Ctrl+F11) is the only full screen by name; the keys are the same.
+- Edit > Select all on this page (Ctrl+A) says, while the menu is open,
+  what it will select: Select all the text of this page with Select text,
+  Select all the annotations of this page otherwise.
+- The find bar and Find and highlight speak alike: the dialog's Ignore
+  accents is Match accents, as in the bar, and Match case, Whole words and
+  Match accents are the same options in both, ticked as they were left in
+  either; the bar has Whole words in its ⋯ menu.
+- A search that goes round says so: past the last place found, Next in the
+  find bar goes to the first with a round arrow before the count and "From
+  the start again" in the status bar ("From the end again" backwards);
+  Next and Previous annotation (Alt+Down, Alt+Up) say it in the status bar
+  too.
+- Zoom in and Zoom out (Ctrl++, Ctrl+-) go to the next value of the zoom
+  box's list, so that 87 % goes to 100 % and then 125 %, not to 109 % and
+  136 %; Ctrl with the wheel still zooms by any amount.
+- New annotations always have an author: with Settings > General > Author
+  empty, the full name of the account is written (or its login name), and
+  the box shows it in grey.
+- Settings > Toolbars lists the toolbars of the mode, ticked while shown,
+  and View > Panels ends with the panels of the mode on, under its name
+  (Page labels in Foliate, Redaction marks, OCR): a hidden toolbar or a
+  closed panel came back only through a right click on a toolbar.
+- File > Open recent tells its documents apart: a name two share comes
+  with its folder ("notes.pdf [~/Thesis]"), a file no longer there is
+  greyed and Remove the missing ones takes it out, and the documents
+  pinned on the start screen come first; the right click on the start
+  screen also opens a document in a new tab, or its folder.
+- Flatten annotations (whether the comments are written), Clean scanned
+  pages (its options) and In grey or CMYK (the colours) remember the
+  choices of the last time; which annotations and which pages are asked
+  anew.
+
+### Fixed
+
 - Ctrl+A (Select all on this page), Ctrl+G (Group) and the other entries
   of Edit that depend on the page or the selection no longer stay greyed
   after the menu was opened: they were greyed as things were then, and
@@ -49,107 +160,6 @@ Debian package, the RPM, the wheel and the source, are on
 - The page thumbnails and the covers of the start screen are drawn with
   all the pixels of the screen: at a scale of 2 they were drawn at half
   the size and stretched, blurred.
-- **A fuller tray menu**: besides New window and Quit, the menu of the
-  tray icon has Open…, a submenu Recent documents with the documents
-  opened last (five at first; Settings > General > Recent documents in the
-  tray menu says how many, or none), Settings…, User manual, What's new…
-  and About py-pdftools.
-- View > Page layout has Upright, Turned right, Upside down and Turned
-  left, the turn of the view in use ticked (one always is): Rotate view
-  only added 90°, and a turned view, kept per document, was said nowhere.
-- View > Reading colours > Brightness and contrast is ticked while the
-  levels aren't the normal ones (they are kept between sessions), and
-  Normal brightness and contrast, below it, puts them back without the
-  dialog.
-- The four fits and Actual size are one group in the View menu, drawn as
-  radio marks since only one holds, and Actual size is ticked while the
-  zoom is its; in View > Page layout a line sets the views apart from Show
-  cover page, Right to left and the toggles under them.
-- View > Full screen (F11) is called Present from this page, the pair of
-  Present from the first page (Shift+F11), so that Full screen for reading
-  (Ctrl+F11) is the only full screen by name; the keys are the same.
-- Edit > Select all on this page (Ctrl+A) says, while the menu is open,
-  what it will select: Select all the text of this page with Select text,
-  Select all the annotations of this page otherwise.
-- The find bar and Find and highlight speak alike: the dialog's Ignore
-  accents is Match accents, as in the bar, and Match case, Whole words and
-  Match accents are the same options in both, ticked as they were left in
-  either; the bar has Whole words in its ⋯ menu.
-- A search that goes round says so: past the last place found, Next in the
-  find bar goes to the first with a round arrow before the count and "From
-  the start again" in the status bar ("From the end again" backwards);
-  Next and Previous annotation (Alt+Down, Alt+Up) say it in the status bar
-  too.
-- Zoom in and Zoom out (Ctrl++, Ctrl+-) go to the next value of the zoom
-  box's list, so that 87 % goes to 100 % and then 125 %, not to 109 % and
-  136 %; Ctrl with the wheel still zooms by any amount.
-- The place marked (Mark this place, Ctrl+M) is a blue line on the scroll
-  bar, and while the menu is open Go to the mark, Previous view and Next
-  view name the page they go to ("Go to the mark (page 140)").
-- The menu of a tool's button (a right click on it) has Keep it chosen,
-  the check box of Tool properties at hand, and a tool kept chosen after
-  an annotation has a small pin on its button.
-- New annotations always have an author: with Settings > General > Author
-  empty, the full name of the account is written (or its login name), and
-  the box shows it in grey.
-- At the first start of a new version, a notice over the pages points to
-  Help > What's new, once; Settings > General > After an update, say
-  what's new turns it off.
-- New keys for the members of families that had none: Shift+F12 for View >
-  Panels > Layers (beside the Bookmarks' F12), Alt+Shift+Down and
-  Alt+Shift+Up for Next and Previous bookmark (as Alt+Down and Alt+Up for
-  the annotations), F2 for File > This file > Rename; in the panel
-  Bookmarks, F2 still renames the bookmark.
-- File > Tabs has Next tab and Previous tab (Ctrl+Tab, Ctrl+Shift+Tab),
-  Close the other tabs, Move to other split view, and the list of the open
-  documents (the one shown ticked, those with changes not saved marked *).
-- Settings > Toolbars lists the toolbars of the mode, ticked while shown,
-  and View > Panels ends with the panels of the mode on, under its name
-  (Page labels in Foliate, Redaction marks, OCR): a hidden toolbar or a
-  closed panel came back only through a right click on a toolbar.
-- Settings sets in bold the label of each setting that is not as it was at
-  first, and Show only what I changed, beside the box that finds a
-  setting, dims the others.
-- The status bar says, beside the layout, each view setting on that hides
-  part of the document and is kept between sessions: "No pictures",
-  "Annotations hidden", "Only those listed" (with the panel closed),
-  "Reading colours", "Brightness changed", "Turned 90°"; a click on the
-  word turns it off.
-- View > Page layout has Usual layout, which lays the document out as new
-  ones open (upright), and Use this layout for new documents, which makes
-  the one shown theirs: each document opens as it was left, and that was
-  said nowhere.
-- File > Open recent tells its documents apart: a name two share comes
-  with its folder ("notes.pdf [~/Thesis]"), a file no longer there is
-  greyed and Remove the missing ones takes it out, and the documents
-  pinned on the start screen come first; the right click on the start
-  screen also opens a document in a new tab, or its folder.
-- Help > Recent messages (or a click on the status bar) shows the last 30
-  messages of the status bar, the newest first, each with its time: they
-  went away after a few seconds.
-- Print: the tab Options of py-pdftools has Pages, which takes pages and
-  ranges ("1-3, 7") instead of the single range of the first tab, The
-  pages chosen when several are chosen in the thumbnails, and Preview, the
-  sheets as they will come out.
-- View > Page layout > Drawing engine changes the engine of the document
-  shown only, until it is closed (the others keep that of Settings), and
-  File > Document properties says which one draws it.
-- Flatten annotations (whether the comments are written), Clean scanned
-  pages (its options) and In grey or CMYK (the colours) remember the
-  choices of the last time; which annotations and which pages are asked
-  anew.
-- A document that opens past its first page says so in a notice ("Opened
-  where you left it (page 40)") with Go to the start, and the start goes
-  into the history, so Previous view (Alt+Left) goes there too.
-- Scroll the two sides together (File > Tabs, and the right click on a
-  tab): in the split view, the other side follows the one scrolled page by
-  page, keeping the pages between them as they were when it was turned on;
-  for a translation beside its original.
-- Open a second view (File > Tabs, and the right click on a tab): the same
-  document on the other side of the split view, at the same page, to read
-  the notes at the end beside the text; what is annotated, undone or saved
-  in either is the same, kept by the first; the pages are changed only in
-  the first, and the second follows.
 
 ## 1.60.0 — 2026-12-16
 
