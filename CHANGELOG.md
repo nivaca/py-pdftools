@@ -34,6 +34,12 @@ Debian package, the RPM, the wheel and the source, are on
   Save a copy, Export, Protect, Sign, the checks of Tools, Full screen...):
   they did nothing, or said something untrue; the settings of the view
   stay as they were.
+- Save a copy > As another PDF version, In grey or CMYK, In reading
+  colours, With every font embedded, With text as outlines and Linearized,
+  and Export > Pages as images, ask "Save the changes first?" when there
+  are unsaved changes, as Reduced file size and With pages as pictures
+  already did: they are made from the file as saved, and the changes were
+  missing from them without a word.
 
 ## 1.60.0 — 2026-12-16
 

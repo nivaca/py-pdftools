@@ -39,6 +39,13 @@ AppImage, el RPM, la rueda y el código fuente, están en
   las copias de Guardar una copia, Exportar, Proteger, Firmar, las
   revisiones de Herramientas, Pantalla completa...): no hacían nada, o decían algo
   falso; los ajustes de la vista quedan como estaban.
+- Guardar una copia > Como otra versión de PDF, En gris o CMYK, En colores
+  de lectura, Con todas las fuentes incrustadas, Con el texto como
+  contornos y Linealizada, y Exportar > Páginas como imágenes, preguntan
+  “¿Guardar antes los cambios?” cuando hay cambios sin guardar, como ya lo
+  hacían Con tamaño reducido y Con las páginas como imágenes: se hacen del
+  archivo tal como está guardado, y los cambios faltaban en ellas sin
+  aviso.
 
 ## 1.60.0 — 2026-12-16
 

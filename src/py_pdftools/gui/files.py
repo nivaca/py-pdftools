@@ -191,6 +191,8 @@ class FilesMixin:
 
         if self.path is None:
             return False
+        if not self._saved_first():  # (the copy is made from the file as saved)
+            return False
         try:
             current = version.version_of(self.file, self.password)
         except version.VersionError as e:
@@ -230,6 +232,8 @@ class FilesMixin:
         from .redact import background
 
         if self.path is None:
+            return False
+        if not self._saved_first():  # (the copy is made from the file as saved)
             return False
         components = self.ask_colours()
         if components is None:
@@ -303,6 +307,8 @@ class FilesMixin:
         from .redact import background
 
         if self.path is None:
+            return False
+        if not self._saved_first():  # (the copy is made from the file as saved)
             return False
         chosen = self.ask_reading_copy()
         if chosen is None:
@@ -395,6 +401,8 @@ class FilesMixin:
         named = embedfonts.missing(self.doc)
         if not named:
             self.status(tr("Every font of {name} is embedded already", name=self.path.name))
+            return False
+        if not self._saved_first():  # (the copy is made from the file as saved)
             return False
         target = self.ask_new_pdf(tr("Save a copy with every font embedded"), f"{self.path.stem}-fonts.pdf")
         if target is None or self._same_file(target):
@@ -498,6 +506,8 @@ class FilesMixin:
 
         if self.path is None:
             return False
+        if not self._saved_first():  # (the copy is made from the file as saved)
+            return False
         target = self.ask_new_pdf(tr("Save a copy with text as outlines"), f"{self.path.stem}-outlines.pdf")
         if target is None or self._same_file(target):
             return False
@@ -520,6 +530,8 @@ class FilesMixin:
         from .redact import background
 
         if self.path is None:
+            return False
+        if not self._saved_first():  # (the copy is made from the file as saved)
             return False
         target = self.ask_new_pdf(tr("Save a linearized copy"), f"{self.path.stem}-web.pdf")
         if target is None or self._same_file(target):
@@ -566,6 +578,8 @@ class FilesMixin:
         from .redact import background
 
         if self.path is None:
+            return []
+        if not self._saved_first():  # (the copy is made from the file as saved)
             return []
         chosen = self.ask_export("pages")
         if chosen is None:
@@ -695,6 +709,17 @@ class FilesMixin:
         dialog = ReduceDialog(found, self)
         return dialog.options() if dialog.exec() == QDialog.DialogCode.Accepted else None
 
+    def _saved_first(self, text: str | None = None) -> bool:
+        """A copy made from the file as it is saved: with changes not saved, ask whether to save them first
+        (Save, Don't save, Cancel). False if cancelled, or if saving failed."""
+        if not self.is_modified():
+            return True
+        # (lo que no se guardó no está en el archivo: se pregunta, en todas las copias igual)
+        answer = ask_save(self, tr("Unsaved changes"),
+                          text or tr("The copy is made from the file as it is saved. Save the changes first?"))
+        return not (answer == QMessageBox.StandardButton.Cancel or
+                    answer == QMessageBox.StandardButton.Save and not self.save())
+
     def save_smaller_dialog(self) -> bool:
         """File > Save a copy > Smaller: the document as saved, made smaller (see pages/reduce.py)."""
         from ..pages import reduce
@@ -702,13 +727,8 @@ class FilesMixin:
 
         if self.path is None:
             return False
-        if self.is_modified():
-            # La copia se hace del archivo tal como está guardado: lo que no se guardó, antes.
-            answer = ask_save(self, tr("Unsaved changes"),
-                              tr("The copy is made from the file as it is saved. Save the changes first?"))
-            if answer == QMessageBox.StandardButton.Cancel or \
-                    answer == QMessageBox.StandardButton.Save and not self.save():
-                return False
+        if not self._saved_first():
+            return False
         try:
             found = reduce.where(self.path, self.password)
         except reduce.ReduceError:
@@ -755,13 +775,8 @@ class FilesMixin:
 
         if self.path is None:
             return False
-        if self.is_modified():
-            # Las imágenes se hacen del archivo tal como está guardado: lo que no se guardó, antes.
-            answer = ask_save(self, tr("Unsaved changes"),
-                              tr("The copy is made from the file as it is saved. Save the changes first?"))
-            if answer == QMessageBox.StandardButton.Cancel or \
-                    answer == QMessageBox.StandardButton.Save and not self.save():
-                return False
+        if not self._saved_first():
+            return False
         chosen = self.ask_rasterize()
         if chosen is None:
             return False
