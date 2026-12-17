@@ -132,6 +132,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   “Sin imágenes”, “Anotaciones ocultas”, “Solo las de la lista” (con el
   panel cerrado), “Colores de lectura”, “Brillo cambiado”, “Girada 90°”;
   un clic en la palabra lo desactiva.
+- Ver > Disposición de página tiene Disposición de siempre, que dispone el
+  documento como se abren los nuevos (sin girar), y Usar esta disposición
+  para los documentos nuevos, que hace suya la que se ve: cada documento
+  se abre como se dejó, y eso no se decía en ninguna parte.
 
 ## 1.60.0 — 2026-12-16
 

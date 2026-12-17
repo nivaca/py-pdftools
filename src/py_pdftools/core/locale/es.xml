@@ -20006,4 +20006,28 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>The view is turned: a click puts it upright</en>
     <tr>La vista está girada: un clic la pone sin girar</tr>
   </text>
+  <text>
+    <en>Usual layout</en>
+    <tr>Disposición de siempre</tr>
+  </text>
+  <text>
+    <en>This document laid out as new ones open (its own layout is forgotten)</en>
+    <tr>Este documento dispuesto como se abren los nuevos (su propia disposición se olvida)</tr>
+  </text>
+  <text>
+    <en>Use this layout for new documents</en>
+    <tr>Usar esta disposición para los documentos nuevos</tr>
+  </text>
+  <text>
+    <en>The layout of this document (pages side by side or not, the cover, the margins trimmed) for the documents opened from now on</en>
+    <tr>La disposición de este documento (páginas lado a lado o no, la portada, los márgenes recortados) para los documentos que se abran desde ahora</tr>
+  </text>
+  <text>
+    <en>The usual layout: as new documents open</en>
+    <tr>La disposición de siempre: como se abren los documentos nuevos</tr>
+  </text>
+  <text>
+    <en>New documents will open with this layout</en>
+    <tr>Los documentos nuevos se abrirán con esta disposición</tr>
+  </text>
 </interface>

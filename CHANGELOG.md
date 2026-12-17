@@ -115,6 +115,10 @@ Debian package, the RPM, the wheel and the source, are on
   "Annotations hidden", "Only those listed" (with the panel closed),
   "Reading colours", "Brightness changed", "Turned 90°"; a click on the
   word turns it off.
+- View > Page layout has Usual layout, which lays the document out as new
+  ones open (upright), and Use this layout for new documents, which makes
+  the one shown theirs: each document opens as it was left, and that was
+  said nowhere.
 
 ## 1.60.0 — 2026-12-16
 

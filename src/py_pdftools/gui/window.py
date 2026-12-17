@@ -350,7 +350,7 @@ NEEDS_DOCUMENT = """
     a_links_from_text a_links_remove a_lock_form a_mark_place a_next_bookmark a_prev_bookmark a_outlines
     a_overlay a_pages_copy a_pages_move a_present a_present_start a_print_copy a_protect a_rasterize
     a_reading_copy a_read_columns a_recolor a_reflow a_revert a_screen_down a_screen_up a_select_all
-    a_select_kind a_select_none a_sign a_smaller a_split_doc a_split_photos a_turn_left a_turn_right a_upright a_turned_right a_upside_down a_turned_left
+    a_select_kind a_select_none a_sign a_smaller a_split_doc a_split_photos a_turn_left a_turn_right a_upright a_turned_right a_upside_down a_turned_left a_usual_layout a_layout_default
     a_ungroup a_unlock_form a_unsign a_version a_visual_compare a_redact_apply a_redact_covered
     a_redact_find a_redact_hidden a_redact_meta a_redact_pages a_redact_props a_redact_sanitize
 """.split()
@@ -1366,6 +1366,14 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                                 "for good: Foliate, Rotate)"))
         self.a_turn_left = self._action(m, tr("Rotate view counterclockwise"), lambda: self.turn_view(-90),
                                         "Ctrl+[")
+        # La disposición de siempre, y esta como la de siempre: dichas por su nombre
+        self.a_usual_layout = self._action(m, tr("Usual layout"), self.usual_layout,
+                                           tip=tr("This document laid out as new ones open (its own layout is "
+                                                  "forgotten)"))
+        self.a_layout_default = self._action(m, tr("Use this layout for new documents"), self.layout_for_new,
+                                             tip=tr("The layout of this document (pages side by side or not, the "
+                                                    "cover, the margins trimmed) for the documents opened from now "
+                                                    "on"))
         # El giro en uso, con nombre y marcado: uno siempre (Upright cuando no hay giro)
         turns = QActionGroup(self)
         self.turn_actions = {}
@@ -4513,6 +4521,24 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.canvas.set_gaps(on)
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.show_page(page)
+
+    def usual_layout(self):
+        """View > Page layout > Usual layout: the pages laid out as a new document opens (upright too)."""
+        self.set_view_state(self.usual_view_state())
+        self.set_view_turn(0)
+        self.status(tr("The usual layout: as new documents open"))
+
+    def layout_for_new(self):
+        """View > Page layout > Use this layout for new documents: the layout shown, kept as that of new ones
+        (not its turn, which belongs to a document)."""
+        state = self.view_state()
+        s = self.settings
+        s.setValue("continuous", "true" if state["continuous"] else "false")
+        s.setValue("spread", "true" if state["spread"] else "false")
+        s.setValue("cover", "true" if state["cover"] else "false")
+        s.setValue("across", state["across"])
+        s.setValue("trim", "true" if state["trim"] else "false")
+        self.status(tr("New documents will open with this layout"))
 
     def set_view_turn(self, degrees: int):
         """View > Page layout > Upright, Turned right...: the view turned DEGREES in all (not more)."""

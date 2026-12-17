@@ -1934,3 +1934,16 @@ def test_the_status_bar_says_what_is_hidden(window, monkeypatch):
     assert [b.text() for b in window._state_buttons] == ["Annotations hidden"]
     window._state_buttons[0].click()
     assert window.a_show.isChecked() and window.states_box.isHidden()
+
+
+def test_the_usual_layout_by_name(window):
+    """View > Page layout: Use this layout for new documents keeps the one shown for them; Usual layout lays
+    this document out as new ones open, upright."""
+    window.set_spread(True, across=3)
+    window.layout_for_new()
+    assert window.usual_view_state()["spread"] and window.usual_view_state()["across"] == 3
+    window.set_spread(False, keep=False)
+    window.a_turned_left.trigger()
+    window.a_usual_layout.trigger()
+    assert window.canvas.spread and window.canvas.across == 3 and window.canvas.turn == 0
+    assert window.a_upright.isChecked()
