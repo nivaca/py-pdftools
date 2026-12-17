@@ -937,6 +937,10 @@ class FilesMixin:
         # In the document itself: a change of the document, on a working copy, as a step of the history.
         if not self.press_ok(tr("Flattening the annotations")):
             return False
+        from .twins import refuses
+
+        if refuses(self):  # (in this document: not from a second view)
+            return False
         before = self._state()
         target = self._new_work()
         try:

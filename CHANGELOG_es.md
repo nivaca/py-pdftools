@@ -164,6 +164,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   una pestaña): en la vista dividida, el otro lado sigue al que se
   desplaza página a página, con la distancia de páginas que había entre
   ellos al activarlo; para una traducción junto a su original.
+- Abrir una segunda vista (Archivo > Pestañas, y el clic derecho en una
+  pestaña): el mismo documento al otro lado de la vista dividida, en la
+  misma página, para leer las notas del final junto al texto; lo que se
+  anota, deshace o guarda en cualquiera de las dos es lo mismo, y lo
+  guarda la primera; las páginas se cambian solo en la primera, y la
+  segunda la sigue.
 
 ## 1.60.0 — 2026-12-16
 

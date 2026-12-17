@@ -751,6 +751,10 @@ class RedactMixin:
         """Change the document with JOB(source, target), which writes TARGET from SOURCE (the document with
         its annotations as they are in the window): as a step of the history, like transform. Returns what
         JOB returned (truthy), or False if nothing was changed."""
+        from .twins import refuses
+
+        if refuses(self):  # (a second view: the pages are changed in the first)
+            return False
         if self.path is None or content and not self.press_ok(content):
             return False
         # Lo que esté a medio escribir entra antes de la instantánea del historial.

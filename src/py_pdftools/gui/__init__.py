@@ -314,7 +314,7 @@ def quit_all(windows_only: bool = False) -> bool:
     if not may_close_many(QApplication.activeWindow(), open_now, quitting=True):
         return False
     # (the documents open now are those to open again next time, if the settings say so)
-    save_session([w.path for w in _WINDOWS if w.is_open() and w.path is not None])
+    save_session([w.path for w in _WINDOWS if w.is_open() and w.path is not None and w.twin_of is None])
     _QUITTING = True
     try:
         for win in list(_WINDOWS):

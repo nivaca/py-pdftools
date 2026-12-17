@@ -232,3 +232,46 @@ def test_the_two_sides_scrolled_together(pdfs, tmp_path):
     right.a_tab_other_side.trigger()
     QApplication.processEvents()
     assert not host.together and not left.a_scroll_together.isEnabled()
+
+
+def test_a_second_view_of_the_same_document(pdfs, tmp_path):
+    """Open a second view: the same document on the other side; what is annotated in either is in both (the
+    first keeps it, and its history); the pages are changed only in the first, and the second follows; it
+    never asks on closing, isn't in the session, and goes with the first."""
+    from py_pdftools.annotate.annots import Annotation
+    from py_pdftools.gui.tabs import open_in_tab
+    from py_pdftools.gui.window import _WINDOWS
+
+    path = tmp_path / "long.pdf"
+    doc = pymupdf.open()
+    for _ in range(6):
+        doc.new_page()
+    doc.save(path)
+    first = open_in_tab(path)
+    host = first.host
+    first.show_page(4)
+    twin = first.a_second_view.trigger() or first.twins[0]
+    assert twin.twin_of is first and twin.path == path and twin.page == 4
+    assert host.side_of(twin) is host.sides[1] and twin.work is not None and twin.work != first.work
+    note = Annotation(kind="note", page=1, rect=(10, 10, 30, 30))
+    twin.change([note])  # (annotated in the second: kept by the first)
+    assert first.annotations == [note] and twin.annotations == [note] and first.is_modified()
+    assert not twin.is_modified()
+    twin.undo()
+    assert first.annotations == [] and twin.annotations == []
+    first.redo()
+    assert twin.annotations == [note]
+    # Las páginas: no desde la segunda; desde la primera, la segunda las sigue
+    from py_pdftools.pages import arrange
+
+    assert not twin.arrange_pages(arrange.Delete((1,)), ask=False) and first.count == 6
+    assert first.arrange_pages(arrange.Delete((6,)), ask=False)
+    assert first.count == 5 and twin.count == 5
+    twin_work = twin.work
+    # Al cerrar la primera, la segunda se va (sin preguntar), y su copia también
+    first.annotations = first.saved = []
+    first.drop_work()
+    first.close()
+    QApplication.processEvents()
+    assert not twin.is_open() and not first.twins and not twin_work.exists()  # (the window of tabs, gone too)
+    assert all(w.twin_of is None for w in _WINDOWS if w.is_open())

@@ -58,7 +58,8 @@ class WatchMixin:
         old = self._watcher.files()
         if old:
             self._watcher.removePaths(old)
-        if self.path is not None:
+        # (a second view isn't watched: the first is, and it shows here what it reads again)
+        if self.path is not None and self.__dict__.get("twin_of") is None:
             self._watcher.addPaths([str(p) for p in self._watched()])
             self._disk_stamp = self._stamps()
 

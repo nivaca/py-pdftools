@@ -369,6 +369,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.settings = State("window")  # (en config.toml, tabla [window]: ver state.py)
         self.path: Path | None = None
         self.host = None  # (the window of tabs this one is a tab of: see tabs.py)
+        # Segundas vistas del mismo documento (twins.py): la primera que siguen, o las que la siguen
+        self.twin_of = None
+        self.twins: list = []
         self._init_watch()  # (the file, changed by another program: see watching.py)
         self.password = ""
         self.doc: pymupdf.Document | None = None  # (its pages without the annotations of the list: those are drawn)
@@ -1211,6 +1214,12 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                              "its original"))
         self.a_scroll_together.toggled.connect(self.scroll_together)
         self.addAction(self.a_scroll_together)  # (in File > Tabs: see menus.py)
+        # El mismo documento otra vez, al otro lado (twins.py)
+        self.a_second_view = QAction(tr("Open a second view"), self)
+        self.a_second_view.setToolTip(tr("This document again, on the other side of the split view: the notes "
+                                         "at the end beside the text; what is annotated in either is the same"))
+        self.a_second_view.triggered.connect(self.second_view)
+        self.addAction(self.a_second_view)
         self.a_sorter = self._action(m, tr("Page sorter…"), self.page_sorter, "Ctrl+Alt+G",
                                      tip=tr("Every page in a grid of large thumbnails, to put them in order by dragging "
                                             "them, turn, duplicate or delete them; OK makes it all as one step"))
@@ -2345,19 +2354,29 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         if not self._asked and not self.maybe_discard():
             event.ignore()
             return
+        twin = self.twin_of is not None
+        if twin:  # (a second view: the first goes on, with its recovery copy and its place)
+            if self in self.twin_of.twins:
+                self.twin_of.twins.remove(self)
+        else:
+            from .twins import close_twins
+
+            close_twins(self)
         # El usuario ya aceptó cerrar (guardó o descartó): la copia de recuperación sobra.
-        if self.path is not None:
+        if self.path is not None and not twin:
             recovery.discard(self.path)
         if self.finder is not None:
             self.finder.close()
-        self.remember_file_place()  # (where it was left, to open it there again)
+        if not twin:
+            self.remember_file_place()  # (where it was left, to open it there again)
         self.close_snapshots()  # (kept: they come back with the document)
         from . import _QUITTING, save_session
 
         # The last window closed (not by Quit, which saved them all; nor as a tab of a window of tabs that is closing,
         # which saved all its tabs): its document is the session to reopen.
         closing_host = self.host is not None and getattr(self.host, "session_saved", False)
-        if not _QUITTING and not closing_host and not any(w is not self and w.is_open() for w in _WINDOWS):
+        if not _QUITTING and not closing_host and not twin \
+                and not any(w is not self and w.is_open() for w in _WINDOWS):
             save_session([self.path])
         # Removes the temporary folder of the working copies; unsaved changes of the document itself go with it.
         self.drop_work()
@@ -2390,6 +2409,19 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         """This tab to the other side of its window (the split view), or back."""
         if self.host is None or not self.host.move_to_other_side(self):
             self.status(tr("Open another document in a tab first (File > Open in a new tab)"), error=True)
+
+    def second_view(self):
+        """File > Tabs > Open a second view: see twins.py."""
+        from .twins import open_twin
+
+        if self.doc is None:
+            return None
+        if self.host is None:
+            # (una ventana sin pestañas: la segunda vista necesita una ventana de pestañas)
+            self.status(tr("A second view opens in a window of tabs (Settings > General > Open documents in "
+                           "tabs of one window)"), error=True)
+            return None
+        return open_twin(self)
 
     def scroll_together(self, on: bool):
         if self.host is None or not self.host.scroll_together(on):
@@ -2641,6 +2673,15 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             return self.from_document_dialog(path) is not None
         if not self.maybe_discard():
             return False
+        if self.twin_of is not None:  # (a second view becomes a document of its own)
+            if self in self.twin_of.twins:
+                self.twin_of.twins.remove(self)
+            self.twin_of = None
+            self.drop_work()
+        elif self.twins and path != self.path:  # (another document here: its second views go)
+            from .twins import close_twins
+
+            close_twins(self)
         if self.path is not None:
             recovery.discard(self.path)
         # Se pide la contraseña hasta que el archivo abra o el usuario cancele; open_pdf solo prueba, y se cierra
@@ -2982,6 +3023,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         return target if target.suffix.lower() == f".{ext}" else target.with_suffix(f".{ext}")
 
     def save(self) -> bool:
+        if self.twin_of is not None:  # (a second view saves the first)
+            return self.twin_of.save()
         if self.path is None:
             return False
         return self.save_to(self.path)
@@ -3400,6 +3443,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
     def change(self, annotations: list[Annotation], selected: list[int] | None = None):
         """Make ANNOTATIONS the annotations (so that it can be undone), selecting SELECTED."""
+        if self.twin_of is not None:  # (a second view: the change is the first's, which shows it back here)
+            self.twin_of.change(annotations, selected)
+            self.selected = [i for i in (selected or []) if i < len(self.annotations)]
+            self.refresh(pages=False)
+            return
         if annotations == self.annotations:
             return
         # (those of other kinds, a link, an attached file..., are shown as they are in the document: whatever
@@ -5092,6 +5140,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             self.canvas.flash(first.page, first.rect)  # (traída a la vista, y señalada un momento)
 
     def undo(self):
+        if self.twin_of is not None:  # (the history is the first's)
+            self.canvas.commit_text()
+            return self.twin_of.undo()
         self.canvas.commit_text()
         self.keep_comment()
         what, before = self.step_text(True), self.annotations
@@ -5114,6 +5165,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
     # TODO: unlike undo, redo doesn't commit the text being written on the canvas, nor keep the comment typed
     # in the panel, before it changes the state: they may be lost.
     def redo(self):
+        if self.twin_of is not None:
+            return self.twin_of.redo()
         what, before = self.step_text(False), self.annotations
         if what:
             QTimer.singleShot(0, lambda: self._show_step(before, what, False))
@@ -5671,6 +5724,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
     def refresh(self, pages: bool = True, table: bool = True):
         """Show the annotations again, after a change."""
+        if self.twins:  # (its second views show the same: twins.py)
+            from .twins import follow
+
+            for twin in list(self.twins):
+                follow(twin, self)
         self.history_refresh()  # (cada cambio, deshacer y rehacer pasan por aquí; solo si el panel se ve)
         self._undo_texts()
         if table:
@@ -6585,6 +6643,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
     # ----------------------------------------------------------------- unsaved changes
 
     def is_modified(self) -> bool:
+        if self.twin_of is not None:  # (what it shows is the first's: closing it loses nothing)
+            return False
         # A working copy means changes to the document itself (Pages, Impose) not yet saved.
         return self.annotations != self.saved or self.layers != self.saved_layers or self.work is not None
 

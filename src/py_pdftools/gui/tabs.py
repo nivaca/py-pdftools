@@ -362,6 +362,8 @@ class TabHost(QMainWindow):
         other = menu.addAction(tr("Move to other split view"), lambda: self.move_to_other_side(win))
         other.setEnabled(len(self.windows()) > 1)
         menu.addAction(tr("Move to a window of its own"), lambda: self.detach(win))
+        menu.addAction(win.a_second_view)
+        win.a_second_view.setEnabled(win.doc is not None)
         menu.addAction(win.a_scroll_together)
         menu.addSeparator()
         # (la carpeta del documento, con él elegido: core/reveal.py)
@@ -420,7 +422,7 @@ class TabHost(QMainWindow):
 
             mine = self.windows()
             if not any(w.is_open() for w in _WINDOWS if w not in mine):
-                save_session([w.path for w in mine if w.path is not None])
+                save_session([w.path for w in mine if w.path is not None and w.twin_of is None])
                 self.session_saved = True
         # Cada pestaña se cierra como una ventana (y pregunta por lo que no se guardó); si una se queda, todo se queda.
         self.closing = True

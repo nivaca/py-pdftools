@@ -175,6 +175,10 @@ class WorkingMixin:
         step of the history: see the module. PAGE: the page to show then (else the one shown).
         MESSAGE: for the status bar. CONTENT: what the change does to the content of the pages, if it changes
         it (in a file for print, asked first: see pressing.py). Returns whether it was done."""
+        from .twins import refuses
+
+        if refuses(self):  # (a second view: the pages are changed in the first)
+            return False
         if self.path is None or content and not self.press_ok(content):
             return False
         # Lo que esté a medio escribir (texto en el lienzo, comentario en el panel) entra antes de la instantánea.
@@ -216,6 +220,10 @@ class WorkingMixin:
         history: a change that leaves its pages and annotations as they are (its page labels). Quicker than
         transform: it is made while the annotations are written, and they are not read again. CONTENT: see
         transform."""
+        from .twins import refuses
+
+        if refuses(self):  # (a second view: the pages are changed in the first)
+            return False
         if self.path is None or content and not self.press_ok(content):
             return False
         self.canvas.commit_text()
@@ -239,6 +247,10 @@ class WorkingMixin:
     def adopt_file(self, file: Path, message: str = "") -> bool:
         """Make the PDF FILE the document (the result of an imposition, applied), as a step of the history.
         Its annotations are those FILE has."""
+        from .twins import refuses
+
+        if refuses(self):  # (a second view: the pages are changed in the first)
+            return False
         if self.path is None:
             return False
         before = self._state()

@@ -145,6 +145,11 @@ Debian package, the RPM, the wheel and the source, are on
   tab): in the split view, the other side follows the one scrolled page by
   page, keeping the pages between them as they were when it was turned on;
   for a translation beside its original.
+- Open a second view (File > Tabs, and the right click on a tab): the same
+  document on the other side of the split view, at the same page, to read
+  the notes at the end beside the text; what is annotated, undone or saved
+  in either is the same, kept by the first; the pages are changed only in
+  the first, and the second follows.
 
 ## 1.60.0 — 2026-12-16
 

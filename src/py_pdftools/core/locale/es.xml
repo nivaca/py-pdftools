@@ -20122,4 +20122,24 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Each side scrolls alone</en>
     <tr>Cada lado se desplaza solo</tr>
   </text>
+  <text>
+    <en>Open a second view</en>
+    <tr>Abrir una segunda vista</tr>
+  </text>
+  <text>
+    <en>This document again, on the other side of the split view: the notes at the end beside the text; what is annotated in either is the same</en>
+    <tr>Este documento otra vez, al otro lado de la vista dividida: las notas del final junto al texto; lo que se anota en una está en las dos</tr>
+  </text>
+  <text>
+    <en>A second view opens in a window of tabs (Settings &gt; General &gt; Open documents in tabs of one window)</en>
+    <tr>Una segunda vista se abre en una ventana de pestañas (Configuración &gt; General &gt; Abrir los documentos en pestañas de una sola ventana)</tr>
+  </text>
+  <text>
+    <en>A second view of {name}: what is annotated here goes to the first; the pages are changed there</en>
+    <tr>Una segunda vista de {name}: lo que se anota aquí va a la primera; las páginas se cambian allí</tr>
+  </text>
+  <text>
+    <en>This is a second view: change the pages in the first one</en>
+    <tr>Esta es una segunda vista: las páginas se cambian en la primera</tr>
+  </text>
 </interface>

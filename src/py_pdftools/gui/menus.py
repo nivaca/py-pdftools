@@ -84,7 +84,7 @@ def regroup(window):
         (tr("Compare"), ["a_compare", "a_visual_compare"])])
     moved = frozenset(_all(window.m_utils) | found)
     _fill(window, window.m_file, [
-        "a_open", "a_open_url", (tr("Tabs"), ["a_open_tab", "a_reopen_tab", SEP, "a_next_tab", "a_prev_tab", SEP, "a_close_other_tabs", "a_tab_other_side", "a_scroll_together"]), "m_recent", (tr("New"), ["a_images", "a_from_document", "a_combine", "a_split_doc"]), SEP,
+        "a_open", "a_open_url", (tr("Tabs"), ["a_open_tab", "a_reopen_tab", SEP, "a_next_tab", "a_prev_tab", SEP, "a_close_other_tabs", "a_tab_other_side", "a_second_view", "a_scroll_together"]), "m_recent", (tr("New"), ["a_images", "a_from_document", "a_combine", "a_split_doc"]), SEP,
         "a_save", "a_save_as", "m_save_copy", "m_export", "m_import", SEP,
         (tr("Security"), ["a_protect", SEP, "a_sign", "a_check_signatures", "a_make_id"]),
         "a_doc_props", (tr("This file"), ["a_apart", SEP, "a_reveal", SEP, "a_next_file", "a_prev_file", SEP, "a_rename_file",
