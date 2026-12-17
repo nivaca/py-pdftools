@@ -1893,3 +1893,20 @@ def test_zoom_in_and_out_land_on_round_values(window):
     window.a_zoom_out.trigger()
     QTest.qWait(600)
     assert round(window.canvas.zoom() * 100) == 75
+
+
+def test_the_mark_and_the_last_jump_are_shown(window):
+    """Go to the mark and Previous view name their page while their menu is open, and the place marked is
+    drawn on the scroll bar."""
+    window.show_page(4)
+    QApplication.processEvents()
+    window.a_mark_place.trigger()
+    assert window.canvas.place_mark is not None and window.canvas.place_mark[0] == 4
+    assert window.canvas.scroll_marks.mark_fraction() is not None
+    window.go_place(1)  # (a jump: Previous view comes back to page 5)
+    QApplication.processEvents()
+    window._place_texts()
+    assert window.a_go_mark.text() == "Go to the mark (page 5)"
+    assert window.a_back.text() == "Previous view (page 5)"
+    window._place_texts(False)
+    assert window.a_go_mark.text() == "Go to the mark" and window.a_back.text() == "Previous view"

@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QStyle, QStyleOptionSlider, QWidget
 
 FOUND = QColor(230, 180, 0)  # (the places found)
 CURRENT = QColor(230, 90, 0)  # (the one shown)
+MARK = QColor(30, 120, 220)  # (the place marked: View > Go to > Mark this place)
 
 
 class ScrollMarks(QWidget):
@@ -67,12 +68,27 @@ class ScrollMarks(QWidget):
                                        QStyle.SubControl.SC_ScrollBarGroove, bar)
         return QRectF(r)
 
+    def mark_fraction(self) -> float | None:
+        """Where the place marked is (Mark this place), as a fraction of the height of the layout; None if none."""
+        c = self.canvas
+        mark = getattr(c, "place_mark", None)
+        scene = c.sceneRect()
+        if mark is None or mark[0] not in c.pages or scene.height() <= 0:
+            return None
+        y = c.pages[mark[0]].mapToScene(0, mark[1]).y()
+        return (y - scene.top()) / scene.height()
+
     def paintEvent(self, _event):
         marks = self.fractions()
-        if not marks:
+        marked = self.mark_fraction()
+        if not marks and marked is None:
             return
         groove = self.groove()
         p = QPainter(self)
+        if marked is not None:
+            # (una raya azul, a todo el ancho, debajo de las de la búsqueda)
+            y = round(groove.top() + min(max(marked, 0.0), 1.0) * (groove.height() - 1))
+            p.fillRect(QRectF(groove.left(), y - 1, groove.width(), 3), MARK)
         rows: dict[int, bool] = {}
         for fraction, current in marks:
             y = round(groove.top() + min(max(fraction, 0.0), 1.0) * (groove.height() - 1))

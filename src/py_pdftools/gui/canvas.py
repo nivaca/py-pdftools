@@ -3508,6 +3508,12 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
     _found_current = None
     _found_items: list = []
     _found_drawn: set = set()
+    place_mark: tuple[int, float] | None = None  # (the place marked with Mark this place: page, height in points)
+
+    def set_place_mark(self, place):
+        """The place marked in this document (Mark this place), drawn on the scroll bar; None: none."""
+        self.place_mark = tuple(place) if place is not None else None
+        self.scroll_marks.update()
 
     def set_found(self, rects_of, pages, current: tuple[int, list[Rect]] | None):
         """Highlight the places found by the find bar: RECTS_OF(page) gives the rectangles of those on a page,

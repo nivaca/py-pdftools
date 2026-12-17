@@ -1475,6 +1475,24 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from .menus import regroup
 
         regroup(self)  # (Archivo, Editar y Ver, en grupos: véase menus.py)
+        # Previous view, Next view and Go to the mark name their page while their menu is open
+        for menu in {o for act in (self.a_back, self.a_forward, self.a_go_mark)
+                     for o in act.associatedObjects() if isinstance(o, QMenu)}:
+            menu.aboutToShow.connect(self._place_texts)
+            menu.aboutToHide.connect(lambda: self._place_texts(False))
+
+    def _place_texts(self, open_: bool = True):
+        """Previous view (page 12), Next view (page 30), Go to the mark (page 140): where each goes, while the
+        menu is open (OPEN_); closed, their plain names again (for the command palette and the toolbars)."""
+        back, forward = self.__dict__.get("_back") or [], self.__dict__.get("_forward") or []
+        mark = self.marked_place() if open_ else None
+        for act, name, place in ((self.a_back, tr("Previous view"), back[-1] if back and open_ else None),
+                                 (self.a_forward, tr("Next view"), forward[-1] if forward and open_ else None),
+                                 (self.a_go_mark, tr("Go to the mark"), mark)):
+            if place is not None and self.doc is not None and place[0] < self.count:
+                act.setText(tr("{command} (page {page})", command=name, page=self.label_of(place[0])))
+            else:
+                act.setText(name)
 
     POINTERS = ("select", "objects", "selecttext")  # (what the arrow selects: annotations, objects, text)
 
@@ -2555,6 +2573,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.canvas.backend = backend
         self.remember_file_place()  # (where it was left, to open it there again)
         self.canvas.turn = 0  # (a view turned is of the document left)
+        self.canvas.place_mark = None  # (its mark too)
         self._show_turn()
         self.drop_work()
         # Con miles de anotaciones, las de las páginas lejanas se leen después (véase lateread.py); no si las

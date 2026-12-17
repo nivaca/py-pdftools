@@ -472,6 +472,7 @@ class NavigationMixin:
                 marks.pop(next(iter(marks)))
             self.settings.setValue("marks", json.dumps(marks))
         self._mark_left = None
+        self.canvas.set_place_mark(place)
         labels = self.page_labels()
         label = labels[place[0]] if place[0] < len(labels) and labels[place[0]] else str(place[0] + 1)
         self.status(tr("Place marked, on page {page}: Go to the mark comes back to it", page=label))
@@ -595,6 +596,7 @@ class NavigationMixin:
     def _open_where_left(self):
         from .appearance import value
 
+        self.canvas.set_place_mark(self.marked_place())  # (its mark, on the scroll bar)
         last = self._places().get(self._file_key(self.path)) if self.path is not None and value("places") \
             else None
         # (con el lugar, la disposición de sus páginas, si se guardó: desde la versión 1.26)

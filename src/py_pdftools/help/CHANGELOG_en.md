@@ -83,6 +83,9 @@ Debian package, the RPM, the wheel and the source, are on
 - Zoom in and Zoom out (Ctrl++, Ctrl+-) go to the next value of the zoom
   box's list, so that 87 % goes to 100 % and then 125 %, not to 109 % and
   136 %; Ctrl with the wheel still zooms by any amount.
+- The place marked (Mark this place, Ctrl+M) is a blue line on the scroll
+  bar, and while the menu is open Go to the mark, Previous view and Next
+  view name the page they go to ("Go to the mark (page 140)").
 
 ## 1.60.0 — 2026-12-16
 

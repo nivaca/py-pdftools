@@ -19906,4 +19906,8 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>From the last annotation again</en>
     <tr>Desde la última anotación otra vez</tr>
   </text>
+  <text>
+    <en>{command} (page {page})</en>
+    <tr>{command} (página {page})</tr>
+  </text>
 </interface>

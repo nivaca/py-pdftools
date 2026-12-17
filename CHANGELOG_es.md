@@ -95,6 +95,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Acercar y Alejar (Ctrl++, Ctrl+-) van al siguiente valor de la lista de
   la casilla del zoom, de modo que 87 % pasa a 100 % y luego a 125 %, no a
   109 % y 136 %; Ctrl con la rueda sigue acercando en cualquier medida.
+- El lugar marcado (Marcar este lugar, Ctrl+M) es una raya azul en la
+  barra de desplazamiento, y con el menú abierto Ir a la marca, Vista
+  anterior y Vista siguiente dicen la página a la que van (“Ir a la marca
+  (página 140)”).
 
 ## 1.60.0 — 2026-12-16
 
