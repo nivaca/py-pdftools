@@ -34,6 +34,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   abre otra vez así, como con Ajustar a la página y al ancho (volvía como
   un porcentaje); Configuración > Documentos > Zoom inicial ofrece también
   esos dos ajustes.
+- Sin documento, las órdenes que actúan sobre uno quedan en gris (unas
+  setenta: Ajustar al alto, Tamaño real, Girar la vista, Ir a la página,
+  las copias de Guardar una copia, Exportar, Proteger, Firmar, las
+  revisiones de Herramientas, Pantalla completa...): no hacían nada, o decían algo
+  falso; los ajustes de la vista quedan como estaban.
 
 ## 1.60.0 — 2026-12-16
 

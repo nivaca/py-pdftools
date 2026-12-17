@@ -29,6 +29,11 @@ Debian package, the RPM, the wheel and the source, are on
 - A document left at Fit height or Fit visible content opens again at it,
   as at Fit page and Fit width (it came back as a bare percentage);
   Settings > Documents > Default zoom offers these two fits as well.
+- Without a document, the commands that act on one are greyed (some
+  seventy: Fit height, Actual size, Rotate view, Go to page, the copies of
+  Save a copy, Export, Protect, Sign, the checks of Tools, Full screen...):
+  they did nothing, or said something untrue; the settings of the view
+  stay as they were.
 
 ## 1.60.0 — 2026-12-16
 

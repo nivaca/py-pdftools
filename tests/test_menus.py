@@ -188,3 +188,27 @@ def test_the_edit_menu_greys_only_while_open(window, tmp_path):
     window.show_menu = lambda menu, where: None
     window.annotation_menu(-1, None, 0, None)
     assert all(a.isEnabled() for a in acts)
+
+
+def test_commands_that_need_a_document_are_greyed_without_one(window, tmp_path):
+    """Without a document, the commands that act on one are greyed (they did nothing, or said something
+    untrue); the settings of the view are not. A document opened enables them, and a change of mode doesn't
+    enable them without one."""
+    import pymupdf
+
+    from py_pdftools.gui.window import NEEDS_DOCUMENT
+
+    assert window.doc is None
+    for name in ("a_fit_height", "a_actual", "a_turn_right", "a_export_pages", "a_protect", "a_goto_page"):
+        assert not getattr(window, name).isEnabled(), name
+    assert window.a_spread.isEnabled() and window.a_open.isEnabled() and window.a_settings.isEnabled()
+    window.set_mode("redact")
+    assert not window.a_redact_find.isEnabled()
+    window.set_mode("annotate")
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(tmp_path / "n.pdf")
+    assert window.open_path(tmp_path / "n.pdf")
+    for name in ("a_fit_height", "a_actual", "a_turn_right", "a_export_pages", "a_protect", "a_goto_page"):
+        assert getattr(window, name).isEnabled(), name
+    assert all(hasattr(window, n) for n in NEEDS_DOCUMENT)

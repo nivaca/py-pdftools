@@ -339,6 +339,22 @@ def in_temporary_folder(path: Path) -> bool:
 _SETTINGS_TAB = 0
 
 
+# Commands that act on the document shown: greyed while there is none (window._document_actions). Without
+# one they did nothing, without a word, or said something untrue ("The view is turned 270°"). The settings
+# of the view (layout, gaps, panels...) are not here: they are kept for the next document.
+NEEDS_DOCUMENT = """
+    a_accessibility a_actual a_add_bookmark a_caret a_check_file a_check_signatures a_clean_scans
+    a_clear_page a_comment a_crop a_embed_fonts a_export_images a_export_pages a_export_tables a_export_text
+    a_export_text_txt a_find_all a_find_next a_find_previous a_fit_height a_fit_visible a_flat_form
+    a_go_mark a_goto_page a_group a_halfway_back a_halfway_on a_inspect a_linearize a_link_hints
+    a_links_from_text a_links_remove a_lock_form a_mark_place a_next_bookmark a_prev_bookmark a_outlines
+    a_overlay a_pages_copy a_pages_move a_present a_present_start a_print_copy a_protect a_rasterize
+    a_reading_copy a_read_columns a_recolor a_reflow a_revert a_screen_down a_screen_up a_select_all
+    a_select_kind a_select_none a_sign a_smaller a_split_doc a_split_photos a_turn_left a_turn_right
+    a_ungroup a_unlock_form a_unsign a_version a_visual_compare a_redact_apply a_redact_covered
+    a_redact_find a_redact_hidden a_redact_meta a_redact_pages a_redact_props a_redact_sanitize
+""".split()
+
 class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMixin, OcrMixin, OutlineMixin, ThisFileMixin, ResultsMixin, AttachmentsMixin,
                  LayersMixin, PicturesMixin, SnapshotsMixin, SyncingMixin, AskingMixin, ObjectsMixin,
                  HistoryMixin, NavigationMixin, WatchMixin, PressMixin, StorageMixin, WorkingMixin, FilesMixin, LinkEditMixin, FormMixin, SignMixin,
@@ -1915,6 +1931,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             # diga lo que diga la disposición guardada; View > Panels > Annotations panel (F4) lo muestra igual.
             self.panel.setVisible(bool(appearance.value("annot_panel")))
         self.mode_actions[key].setChecked(True)
+        # (the loop above enabled the actions of the mode: without a document, those that need one are greyed)
+        if self.doc is None:
+            self._document_actions(False)
         if appearance.value("hints"):  # (Settings > Appearance; F1 shows it all the same)
             self.hint.show_text(self.hints.get(key, ""))
         self._mode_enable()
@@ -4707,6 +4726,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         for act in (self.a_select_all, self.a_select_kind, self.a_clear_page, self.a_group, self.a_ungroup):
             act.setEnabled(True)
         self.m_align.setEnabled(True)
+        self._document_actions(self.doc is not None)  # (without a document, grey again)
 
     def _undo_texts(self):
         # (qué deshace y qué rehace, en el menú y su ayuda emergente, como en Xournal++; también en los botones)
@@ -6180,9 +6200,26 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         for w in (self.a_delete, self.b_delete, self.a_props, self.b_props, self.a_copy, self.a_duplicate,
                   self.a_lock):
             w.setEnabled(bool(self.selected))
+        self._document_actions(has)
         # Al final, las acciones de los modos inactivos vuelven a desactivarse: el bucle de arriba las habilitó.
         if hasattr(self, "modes"):
             self._mode_enable()
+
+    def _document_actions(self, has: bool):
+        """The commands of NEEDS_DOCUMENT greyed without a document (HAS false); with one, those greyed so
+        enabled again, and only those: the others keep what other conditions gave them."""
+        greyed = self.__dict__.setdefault("_greyed_without_doc", set())
+        for name in NEEDS_DOCUMENT:
+            act = getattr(self, name, None)
+            if act is None:
+                continue
+            if not has:
+                if act.isEnabled():
+                    act.setEnabled(False)
+                    greyed.add(name)
+            elif name in greyed:
+                act.setEnabled(True)
+                greyed.discard(name)
 
     # ----------------------------------------------------------------- unsaved changes
 
