@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.62.0 — 2026-12-17
 
 - Herramientas > Índice de palabras y `py-pdftools find-words`: “En orden
   alfabético” (`--sort`) ordena también el informe detallado; antes solo

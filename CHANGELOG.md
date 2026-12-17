@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.62.0 — 2026-12-17
 
 - Tools > Word index and `py-pdftools find-words`: “In alphabetical order”
   (`--sort`) orders the detailed report too; before, it ordered only the
