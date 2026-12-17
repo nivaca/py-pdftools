@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and ninety stages.
+I explain how it was made, in a hundred and ninety-three stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5633,10 +5633,55 @@ menu is now filled when it opens, as the tray's was already: a slow disk
 can only delay the menu, never the opening of a document. The start
 screen still asks when it is shown, since it has to show the covers.
 
+191. Word documents, and half the time
+-------------------------------------
+
+A document opened as a PDF went through Pandoc and LaTeX, and LaTeX ran
+twice, always: the second run is what fills cross-references, a contents
+list or citations. Most letters and short papers have none of these, so
+now it runs once when the LaTeX has nothing a second run would fill; a
+nine-page `.docx` took 4.8 seconds instead of 10.7, with the same bookmarks
+and links. The old Word format (`.doc`, Word 97-2003) could not be read by
+Pandoc at all. LibreOffice, from the system or from Flathub, now makes each
+one a `.docx` first, with a profile of its own and in a folder of the cache
+that the Flatpak can also see, and Pandoc goes on from there. Several
+documents chosen at once in the file manager used to open only the first;
+the menu entry now passes all of them, and the program in the background
+converts them one after another.
+
+192. Flattening that keeps the look, and a faster palette
+--------------------------------------------------------
+
+Flattening drew each annotation anew with MuPDF. For an annotation made by
+another program this was a loss: a stamp with a picture came out faded, a
+stroke drawn by hand was smoothed, and what that program had drawn was
+gone. An annotation not changed since the document was opened is now
+flattened with the drawing the file already has, and one hidden in the PDF
+stays hidden. Find a command, the palette of commands, waited half a second
+or more the first time after a new version, while it made the list of
+settings it can also find; it shows at once now, and makes that list just
+after. With the box empty, the command chosen last is on the top row, so
+that Enter runs it again.
+
+193. The AppImage on a new Ubuntu
+---------------------------------
+
+The AppImage of 1.63.0 did not open on a new Ubuntu 22.04: Qt, since 6.5,
+needs `libxcb-cursor` and seven other small X11 libraries for its window,
+and many systems do not install them. Fedora has them all, so I never saw
+it; a container like the test of the catalog of AppImages showed it at
+once ("no Qt platform plugin could be initialized"). The AppImage now
+carries them, from Debian 10, pinned by their SHA-256 and with their
+copyright notices, and the `sitecustomize.py` of its Python loads each one
+only when the system lacks it, before Qt starts. `libxkbcommon` and its x11
+library come together or not at all, since they work only in the same
+version. The `.deb`, which is made from the AppImage, uses them the same
+way.
+
 Testing
 -------
 
-The program has 1,590 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,607 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5658,5 +5703,5 @@ sentence, with the menus, the keys and the dialogs of the program. The RPM runs 
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test, and
 compared there with the one in bash it replaced (stage 178). The
-program has 292 files of Python, around 82,900 lines (some 15 % of them
-comments and docstrings), and 5,007 texts of the interface in Spanish.
+program has 292 files of Python, around 83,100 lines (some 15 % of them
+comments and docstrings), and 5,012 texts of the interface in Spanish.
