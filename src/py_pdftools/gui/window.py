@@ -1241,6 +1241,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                 reading.LEVELS = (int(kept[0]), int(kept[1]), float(kept[2]))
         except ValueError:
             pass
+        # Marcado mientras los niveles no son los normales, y a su lado la vuelta a ellos sin abrir el diálogo
+        self.a_levels.setCheckable(True)
+        self.a_levels_normal = colours.addAction(tr("Normal brightness and contrast"),
+                                                 lambda: self.set_levels(reading.NORMAL_LEVELS))
+        self.a_levels_normal.setToolTip(tr("The pages as they are, without the brightness, contrast and gamma "
+                                           "chosen"))
+        self._show_levels()
         # La barra de lectura, como la de Skim: las flechas la mueven por las líneas (readingbar.py)
         self.a_reading_bar = QAction(tr("Reading bar"), self, checkable=True)
         self.a_reading_bar.setShortcut(QKeySequence("Ctrl+Shift+B"))
@@ -4309,7 +4316,16 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         """View > Reading colours > Brightness and contrast: the sliders, in effect as they move."""
         from .levels_dialog import LevelsDialog
 
-        return LevelsDialog(self.set_levels, self).exec() == QDialog.DialogCode.Accepted
+        accepted = LevelsDialog(self.set_levels, self).exec() == QDialog.DialogCode.Accepted
+        self._show_levels()  # (a click on the entry ticked or unticked it: as the levels say again)
+        return accepted
+
+    def _show_levels(self):
+        """Brightness and contrast ticked while the levels aren't the normal ones; Normal brightness, enabled
+        only then."""
+        changed = tuple(reading.LEVELS) != tuple(reading.NORMAL_LEVELS)
+        self.a_levels.setChecked(changed)
+        self.a_levels_normal.setEnabled(changed)
 
     def set_levels(self, levels: tuple):
         """The brightness, contrast and gamma of the view (see reading.LEVELS): kept, and every window's pages
@@ -4319,7 +4335,10 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             return
         reading.LEVELS = levels
         self.settings.setValue("levels", ",".join(str(v) for v in levels))
+        self._show_levels()
         for win in _WINDOWS:
+            if "a_levels_normal" in win.__dict__:  # (every window: the levels are those of all)
+                win._show_levels()
             if win.doc is not None:
                 win.redraw_pages()
 

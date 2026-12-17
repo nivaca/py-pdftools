@@ -66,6 +66,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   abajo y Girada a la izquierda, con el giro de la vista en uso marcado
   (siempre uno): Girar la vista solo sumaba 90°, y una vista girada, que
   se guarda con cada documento, no se decía en ninguna parte.
+- Ver > Colores de lectura > Brillo y contraste está marcado mientras los
+  niveles no son los normales (se guardan de una sesión a otra), y Brillo
+  y contraste normales, debajo, los devuelve sin abrir el diálogo.
 
 ## 1.60.0 — 2026-12-16
 

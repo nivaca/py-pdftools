@@ -19862,4 +19862,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Turned left</en>
     <tr>Girada a la izquierda</tr>
   </text>
+  <text>
+    <en>Normal brightness and contrast</en>
+    <tr>Brillo y contraste normales</tr>
+  </text>
+  <text>
+    <en>The pages as they are, without the brightness, contrast and gamma chosen</en>
+    <tr>Las páginas tal como son, sin el brillo, el contraste y la gamma elegidos</tr>
+  </text>
 </interface>

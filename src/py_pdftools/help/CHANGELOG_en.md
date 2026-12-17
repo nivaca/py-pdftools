@@ -57,6 +57,10 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Page layout has Upright, Turned right, Upside down and Turned
   left, the turn of the view in use ticked (one always is): Rotate view
   only added 90°, and a turned view, kept per document, was said nowhere.
+- View > Reading colours > Brightness and contrast is ticked while the
+  levels aren't the normal ones (they are kept between sessions), and
+  Normal brightness and contrast, below it, puts them back without the
+  dialog.
 
 ## 1.60.0 — 2026-12-16
 
