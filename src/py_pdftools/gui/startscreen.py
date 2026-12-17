@@ -317,8 +317,7 @@ class StartScreen(QWidget):
 
         kept = [p for p in self.pinned() if p != str(path)] + ([str(path)] if on else [])
         self.window_.settings.setValue("pinned_recent", json.dumps(kept))
-        self.refresh()
-        self.window_._fill_recent_menu()  # (File > Open recent too)
+        self.refresh()  # (File > Open recent reads the pins when it opens)
 
 
 def pinned_paths(settings) -> list[str]:

@@ -4,6 +4,12 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- File > Open recent checks whether its documents still exist only when it
+  opens; before, it did so after every PDF opened, and a recent file on a
+  network share that was away could hold up the opening for seconds.
+
 ## 1.62.0 — 2026-12-17
 
 - Tools > Word index and `py-pdftools find-words`: “In alphabetical order”

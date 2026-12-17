@@ -173,6 +173,7 @@ def test_documents(window, tmp_path, monkeypatch):
     for name in ("b.pdf", "c.pdf"):
         window.open_path(doc(tmp_path / name))
     assert [p.name for p in window.recent_files()] == ["c.pdf", "b.pdf"]
+    window.m_recent.aboutToShow.emit()  # (the menu is filled when it opens)
     assert len([a for a in window.m_recent.actions() if a.text().startswith("&")]) == 2
     opened = []
     monkeypatch.setattr("py_pdftools.gui.navigation.QDesktopServices.openUrl", lambda url: opened.append(url) or True)

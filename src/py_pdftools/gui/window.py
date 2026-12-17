@@ -673,7 +673,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                        tip=tr("Download a PDF from its web address into the Downloads folder, "
                                               "and open it"))
         self.m_recent = m.addMenu(tr("Open recent"))
-        self._recent_menu()
+        # Se llena al abrirse, no antes: comprobar cada archivo podría esperar a un disco de red ausente.
+        self.m_recent.aboutToShow.connect(self._fill_recent_menu)
         self.a_images = self._action(m, tr("New PDF from images…"), lambda: self.images_dialog(),
                                      tip=tr("A PDF of photographs or scans, a page for each, and then, if wished, "
                                             "their text read (OCR)"))
@@ -3399,9 +3400,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self._set_recent([])
 
     def _recent_menu(self):
+        """The list changed: the start screen, if shown, at once; File > Open recent when it opens."""
         if self.__dict__.get("start") is not None and self.start.isVisible():
             self.start.refresh()  # (the list changed: the start screen too)
-        self._fill_recent_menu()
 
     def _fill_recent_menu(self):
         """File > Open recent: the pinned first, a repeated name with its folder, a missing file greyed."""

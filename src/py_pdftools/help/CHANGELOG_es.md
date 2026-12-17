@@ -4,6 +4,12 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Archivo > Abrir reciente comprueba si sus documentos siguen ahí solo al
+  abrirse; antes lo hacía tras abrir cada PDF, y un reciente en una carpeta
+  de red ausente podía demorar la apertura varios segundos.
+
 ## 1.62.0 — 2026-12-17
 
 - Herramientas > Índice de palabras y `py-pdftools find-words`: “En orden

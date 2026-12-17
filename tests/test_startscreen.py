@@ -119,6 +119,7 @@ def test_the_list_cleared_by_its_button(window, tmp_path, monkeypatch):
     assert window.recent_files() == [] and a.exists()
     assert window.start.grid.count() == 0 and not window.start.clear.isVisibleTo(window)
     assert window.start.empty.isVisibleTo(window)
+    window.m_recent.aboutToShow.emit()
     assert not window.m_recent.actions()[-1].isEnabled()  # (File ▸ Open recent: empty too)
 
 
@@ -245,7 +246,11 @@ def test_recent_files_that_tell_themselves_apart(window, tmp_path):
         doc.save(tmp_path / folder / name)
         paths.append(tmp_path / folder / name)
     gone = tmp_path / "gone.pdf"
+    window.m_recent.clear()
     window._set_recent([*paths, gone])
+    # Nada se comprueba hasta que el menú se abre (un disco de red ausente no frena al abrir un PDF).
+    assert window.m_recent.actions() == []
+    window.m_recent.aboutToShow.emit()
     texts = [a.text() for a in window.m_recent.actions() if not a.isSeparator()]
     assert texts[0].startswith("&1 notes.pdf [") and texts[0] != texts[1] and texts[2] == "&3 other.pdf"
     missing = [a for a in window.m_recent.actions() if a.text().endswith("gone.pdf")]
