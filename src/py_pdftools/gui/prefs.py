@@ -159,8 +159,12 @@ class SettingsDialog(QDialog):
             self.quit_all.setChecked(bool(config.get("quit_ends_all")))
         except config.ConfigError:
             pass
-        self.quit_all.setToolTip(tr("Unchecked, File > Quit (Ctrl+Q) closes the windows only, and py-pdftools "
-                                    "goes on waiting in the tray; the tray's Quit ends it"))
+        from .toolbars import with_key
+
+        # (la tecla de Salir, como es ahora en la ventana)
+        self.quit_all.setToolTip(tr("Unchecked, {command} closes the windows only, and py-pdftools goes on waiting "
+                                    "in the tray; the tray's Quit ends it",
+                                    command=with_key(tr("File > Quit"), getattr(parent, "a_quit", None))))
         self.quit_all.setEnabled(self.background.isChecked())
         self.background.toggled.connect(self.quit_all.setEnabled)
         form.addRow("", self.quit_all)
@@ -712,12 +716,18 @@ class SettingsDialog(QDialog):
         form.addRow(tr("Language:"), self.language)
         self.hints = QCheckBox(tr("Show a hint of what can be done when a mode is chosen"))
         self.hints.setChecked(bool(appearance.value("hints")))
-        self.hints.setToolTip(tr("Over the pages, for a few seconds; Help > Tips for this mode (F1) shows it always"))
+        from .toolbars import with_key
+
+        # (las teclas de las órdenes que se nombran, como son ahora en la ventana, si la hay)
+        win = window
+        self.hints.setToolTip(tr("Over the pages, for a few seconds; {command} shows it always",
+                                 command=with_key(tr("Help > Tips for this mode"), getattr(win, "a_tips", None))))
         form.addRow("", self.hints)
         self.annot_panel = QCheckBox(tr("Show the Annotations panel when the mode Annotate is chosen"))
         self.annot_panel.setChecked(bool(appearance.value("annot_panel")))
-        self.annot_panel.setToolTip(tr("Off, the panel stays hidden until View > Panels > Annotations panel (F4) "
-                                       "shows it"))
+        self.annot_panel.setToolTip(tr("Off, the panel stays hidden until {command} shows it",
+                                       command=with_key(tr("View > Panels > Annotations panel"),
+                                                        getattr(win, "a_panel", None))))
         form.addRow("", self.annot_panel)
         self.tooltips = QCheckBox(tr("Show tooltips: what a button, menu or field does, when the mouse rests on it"))
         self.tooltips.setChecked(bool(appearance.value("tooltips")))

@@ -240,3 +240,20 @@ def test_marks_on_the_scroll_bar(window):
     marks.grab()  # (drawn without error)
     type_in(bar, "")
     assert marks.fractions() == []
+
+
+def test_the_dialog_named_with_its_own_key(window):
+    """The ⋯ menu of the bar names the key of Find and highlight (Ctrl+Shift+F), not Ctrl+F, which is the
+    bar's own; changed, the new one; none, none."""
+    from PySide6.QtGui import QKeySequence
+
+    bar = window.find_bar
+    menu = next(m for m in bar.b_dialog.associatedObjects() if hasattr(m, "aboutToShow"))
+    menu.aboutToShow.emit()
+    assert bar.b_dialog.toolTip() == "The dialog with every option, with this text (Ctrl+Shift+F)"
+    window.a_find.setShortcut(QKeySequence("Ctrl+Alt+H"))
+    menu.aboutToShow.emit()
+    assert bar.b_dialog.toolTip().endswith("(Ctrl+Alt+H)")
+    window.a_find.setShortcut(QKeySequence())
+    menu.aboutToShow.emit()
+    assert bar.b_dialog.toolTip() == "The dialog with every option, with this text"

@@ -207,3 +207,23 @@ def test_a_document_replaced_keeps_the_thumbnails(window, tmp_path):
     QApplication.processEvents()
     window.thumbs_box.removeEventFilter(watch)
     assert not hidden and window.thumbs_box.isVisibleTo(window)
+
+
+def test_the_keys_named_are_the_keys_in_use(window):
+    """The start screen names the keys of Open and Find a command as they are now: a profile of keys, or
+    Settings > Shortcuts, may have changed them (with Okular's, Ctrl+Shift+P is Present), or left none."""
+    from PySide6.QtGui import QKeySequence
+
+    start = window.start
+    start.refresh(False)
+    assert "Ctrl+O" in start.empty.text()
+    assert window.a_palette.shortcut().toString(QKeySequence.SequenceFormat.NativeText) in start.empty.text()
+    window.a_palette.setShortcut(QKeySequence("Ctrl+K"))
+    window.a_open.setShortcut(QKeySequence())
+    start.refresh(False)
+    text = start.empty.text()
+    assert "Ctrl+K finds any command" in text and "Ctrl+Shift+P" not in text
+    assert "File ▸ Open, or drop it here" in text and "Ctrl+O" not in text
+    window.a_palette.setShortcut(QKeySequence())
+    start.refresh(False)
+    assert "Help ▸ Find a command… finds any command" in start.empty.text()

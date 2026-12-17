@@ -10571,10 +10571,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Archivo &gt; Salir termina también el programa en segundo plano (y su icono de la bandeja)</tr>
   </text>
   <text>
-    <en>Unchecked, File &gt; Quit (Ctrl+Q) closes the windows only, and py-pdftools goes on waiting in the tray; the tray's Quit ends it</en>
-    <tr>Sin marcar, Archivo &gt; Salir (Ctrl+Q) cierra solo las ventanas, y py-pdftools sigue esperando en la bandeja; lo termina Salir, en el menú de la bandeja</tr>
-  </text>
-  <text>
     <en>When the last window is closed, py-pdftools goes on running (with an icon in the tray, where there is one), and opens the next document at once. The tray's Quit ends it.</en>
     <tr>Al cerrar la última ventana, py-pdftools sigue funcionando (con un icono en la bandeja, donde la hay) y abre el siguiente documento al instante. Lo termina Salir, en el menú de la bandeja.</tr>
   </text>
@@ -12687,10 +12683,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Los diálogos de abrir y guardar empiezan en:</tr>
   </text>
   <text>
-    <en>Over the pages, for a few seconds; Help &gt; Tips for this mode (F1) shows it always</en>
-    <tr>Sobre las páginas, unos segundos; Ayuda &gt; Consejos de este modo (F1) lo muestra siempre</tr>
-  </text>
-  <text>
     <en>Recent files to keep:</en>
     <tr>Archivos recientes que se guardan:</tr>
   </text>
@@ -14183,10 +14175,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
     <tr>Buscar de nuevo con cada letra escrita o borrada (si no, con Intro)</tr>
   </text>
   <text>
-    <en>The dialog with every option, with this text (Ctrl+F)</en>
-    <tr>El diálogo con todas las opciones, con este texto (Ctrl+F)</tr>
-  </text>
-  <text>
     <en>The next place found (Enter)</en>
     <tr>El lugar siguiente (Intro)</tr>
   </text>
@@ -14781,10 +14769,6 @@ repetirse u omitirse; 10-1 va hacia atrás).</tr>
   <text>
     <en>Show the Annotations panel when the mode Annotate is chosen</en>
     <tr>Mostrar el panel de anotaciones al elegir el modo Anotar</tr>
-  </text>
-  <text>
-    <en>Off, the panel stays hidden until View &gt; Panels &gt; Annotations panel (F4) shows it</en>
-    <tr>Desactivado, el panel queda oculto hasta que Ver &gt; Paneles &gt; Panel de anotaciones (F4) lo muestre</tr>
   </text>
   <text>
     <en>Choose another name: this is the document itself</en>
@@ -16233,10 +16217,6 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Each with a picture of its first page, its title and its author; a click opens it</en>
     <tr>Cada uno con la imagen de su primera página, su título y su autor; un clic lo abre</tr>
-  </text>
-  <text>
-    <en>No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here.</en>
-    <tr>No hay documentos recientes. Abra uno con Archivo ▸ Abrir (Ctrl+O), o suéltelo aquí.</tr>
   </text>
   <text>
     <en>Recent documents</en>
@@ -18655,10 +18635,6 @@ Should the saved PDF also contain the annotations?</en>
     <tr>Mantenga pulsado el botón sobre una página: una lupa muestra esa parte más de cerca.</tr>
   </text>
   <text>
-    <en>New here? Help ▸ User manual explains it all; Ctrl+Shift+P finds any command by its name.</en>
-    <tr>¿Es nuevo aquí? Ayuda ▸ Manual de usuario lo explica todo; Ctrl+Mayús+P halla cualquier orden por su nombre.</tr>
-  </text>
-  <text>
     <en>The manual is not installed with this copy of py-pdftools</en>
     <tr>El manual no está instalado con esta copia de py-pdftools</tr>
   </text>
@@ -19109,10 +19085,6 @@ Should the saved PDF also contain the annotations?</en>
   <text>
     <en>Gruvbox light</en>
     <tr>Gruvbox claro</tr>
-  </text>
-  <text>
-    <en>Open a document with File ▸ Open (Ctrl+O), or drop it here.</en>
-    <tr>Abra un documento con Archivo ▸ Abrir (Ctrl+O), o suéltelo aquí.</tr>
   </text>
   <text>
     <en>ClamAV found {threat} in the file: it was deleted, not opened.</en>
@@ -19809,5 +19781,53 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>page by page</en>
     <tr>página a página</tr>
+  </text>
+  <text>
+    <en>The dialog with every option, with this text</en>
+    <tr>El diálogo con todas las opciones, con este texto</tr>
+  </text>
+  <text>
+    <en>New here? Help ▸ User manual explains it all; {key} finds any command by its name.</en>
+    <tr>¿Es nuevo aquí? Ayuda ▸ Manual de usuario lo explica todo; {key} halla cualquier orden por su nombre.</tr>
+  </text>
+  <text>
+    <en>New here? Help ▸ User manual explains it all; Help ▸ Find a command… finds any command by its name.</en>
+    <tr>¿Es nuevo aquí? Ayuda ▸ Manual de usuario lo explica todo; Ayuda ▸ Buscar una orden… halla cualquier orden por su nombre.</tr>
+  </text>
+  <text>
+    <en>Open a document with {command}, or drop it here.</en>
+    <tr>Abra un documento con {command}, o suéltelo aquí.</tr>
+  </text>
+  <text>
+    <en>File ▸ Open</en>
+    <tr>Archivo ▸ Abrir</tr>
+  </text>
+  <text>
+    <en>No recent documents. Open one with {command}, or drop it here.</en>
+    <tr>No hay documentos recientes. Abra uno con {command}, o suéltelo aquí.</tr>
+  </text>
+  <text>
+    <en>Over the pages, for a few seconds; {command} shows it always</en>
+    <tr>Sobre las páginas, unos segundos; {command} lo muestra siempre</tr>
+  </text>
+  <text>
+    <en>Help &gt; Tips for this mode</en>
+    <tr>Ayuda &gt; Consejos de este modo</tr>
+  </text>
+  <text>
+    <en>Off, the panel stays hidden until {command} shows it</en>
+    <tr>Desactivado, el panel queda oculto hasta que {command} lo muestre</tr>
+  </text>
+  <text>
+    <en>View &gt; Panels &gt; Annotations panel</en>
+    <tr>Ver &gt; Paneles &gt; Panel de anotaciones</tr>
+  </text>
+  <text>
+    <en>Unchecked, {command} closes the windows only, and py-pdftools goes on waiting in the tray; the tray's Quit ends it</en>
+    <tr>Sin marcar, {command} cierra solo las ventanas, y py-pdftools sigue esperando en la bandeja; lo termina Salir, en el menú de la bandeja</tr>
+  </text>
+  <text>
+    <en>File &gt; Quit</en>
+    <tr>Archivo &gt; Salir</tr>
   </text>
 </interface>

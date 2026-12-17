@@ -20,6 +20,12 @@ Debian package, the RPM, the wheel and the source, are on
   after the menu was opened: they were greyed as things were then, and
   their keys did nothing until the menu was opened again; with Select
   text, Select all is no longer greyed on a page without annotations.
+- Texts that name a key give the one in use: the ⋯ menu of the find bar
+  said Find and highlight was Ctrl+F (it is Ctrl+Shift+F; Ctrl+F is the
+  bar), and the start screen and three tooltips of Settings named fixed
+  keys (Ctrl+Shift+P, Ctrl+O, F1, F4, Ctrl+Q) that a profile of keys or
+  Settings > Shortcuts may have changed; a command without a key is named
+  without one.
 
 ## 1.60.0 — 2026-12-16
 

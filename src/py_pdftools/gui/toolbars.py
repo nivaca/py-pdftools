@@ -73,6 +73,13 @@ class _DragEnd(QObject):
         return False
 
 
+def with_key(text: str, act: QAction | None) -> str:
+    """TEXT followed by the key of ACT in brackets, as it is now (a profile of keys, or Settings > Shortcuts, may
+    have changed it); TEXT alone when ACT has no key. For texts that name a command and its key."""
+    keys = act.shortcut().toString(QKeySequence.SequenceFormat.NativeText) if act is not None else ""
+    return f"{text} ({keys})" if keys else text
+
+
 def button_tip(act: QAction) -> str:
     """The tooltip of the button of ACT on a toolbar: its name in bold, its shortcut, and what it does."""
     # En los textos de las acciones, & marca la tecla de acceso y && es un & literal; aquí se quiere el texto limpio.

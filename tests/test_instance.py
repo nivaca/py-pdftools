@@ -183,6 +183,9 @@ def test_quit_and_the_setting(app, tmp_path, monkeypatch):
 
     win = gui.open_window(pdf(tmp_path / "doc.pdf"))
     dialog = SettingsDialog(win.prefs, win)
+    # (the keys its tooltips name are those of the window, as they are now)
+    assert "File > Quit (Ctrl+Q)" in dialog.quit_all.toolTip() and "(F1)" in dialog.hints.toolTip()
+    assert "Annotations panel (F4)" in dialog.annot_panel.toolTip()
     assert not dialog.background.isChecked()
     dialog.background.setChecked(True)
     dialog.accept()

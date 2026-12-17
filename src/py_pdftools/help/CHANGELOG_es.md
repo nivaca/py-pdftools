@@ -24,6 +24,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   y sus teclas no hacían nada hasta abrirlo otra vez; con Seleccionar
   texto, Seleccionar todo ya no está en gris en una página sin
   anotaciones.
+- Los textos que nombran una tecla dan la que está en uso: el menú ⋯ de la
+  barra de búsqueda decía que Buscar y resaltar era Ctrl+F (es
+  Ctrl+Mayús+F; Ctrl+F es la barra), y la pantalla de inicio y tres
+  consejos de Configuración nombraban teclas fijas (Ctrl+Mayús+P, Ctrl+O,
+  F1, F4, Ctrl+Q) que un perfil de teclas o Configuración > Atajos pueden
+  haber cambiado; una orden sin tecla se nombra sin ella.
 
 ## 1.60.0 — 2026-12-16
 

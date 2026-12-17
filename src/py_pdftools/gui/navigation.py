@@ -661,7 +661,7 @@ class NavigationMixin:
             kind, mode = self.doc.xref_get_key(self.doc.pdf_catalog(), "PageMode")
         except (RuntimeError, ValueError):
             kind, mode = "null", ""
-        # (/UseOutlines no abre los marcadores: su panel se abre solo cuando el usuario lo pide, con F5)
+        # (/UseOutlines no abre los marcadores: su panel se abre solo cuando el usuario lo pide, con F12)
         if kind == "name" and mode == "/UseThumbs":
             self.a_thumbs.setChecked(True)
         elif kind == "name" and mode == "/FullScreen" and self.ask_full_screen():

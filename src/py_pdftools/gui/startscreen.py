@@ -173,14 +173,26 @@ class StartScreen(QWidget):
 
             recent = bool(config.get("start_screen"))
         # (la primera vez: también dónde está el manual y cómo hallar cualquier orden)
-        help_line = tr("New here? Help ▸ User manual explains it all; Ctrl+Shift+P finds any command by its name.")
+        from PySide6.QtGui import QKeySequence
+
+        from .toolbars import with_key
+
+        # (las teclas como son ahora: un perfil de teclas, o Configuración > Atajos, puede haberlas cambiado)
+        palette = getattr(self.window_, "a_palette", None)
+        keys = palette.shortcut().toString(QKeySequence.SequenceFormat.NativeText) if palette is not None else ""
+        help_line = (tr("New here? Help ▸ User manual explains it all; {key} finds any command by its name.", key=keys)
+                     if keys else tr("New here? Help ▸ User manual explains it all; Help ▸ Find a command… finds "
+                                     "any command by its name."))
+        open_line = tr("Open a document with {command}, or drop it here.",
+                       command=with_key(tr("File ▸ Open"), getattr(self.window_, "a_open", None)))
         if not recent:  # Sin los recientes (el ajuste): ni la lista ni sus dibujos, que retrasaban el arranque
-            self.empty.setText(tr("Open a document with File ▸ Open (Ctrl+O), or drop it here.") + "\n\n" + help_line)
+            self.empty.setText(open_line + "\n\n" + help_line)
             for widget in (self.grid, self.title, self.clear):
                 widget.setVisible(False)
             self.empty.setVisible(True)
             return
-        self.empty.setText(tr("No recent documents. Open one with File ▸ Open (Ctrl+O), or drop it here.") + "\n\n"
+        self.empty.setText(tr("No recent documents. Open one with {command}, or drop it here.",
+                              command=with_key(tr("File ▸ Open"), getattr(self.window_, "a_open", None))) + "\n\n"
                            + help_line)
         # Los fijados primero (en el orden de los recientes), como en la página de inicio de SumatraPDF
         pinned = self.pinned()

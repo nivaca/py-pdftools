@@ -57,6 +57,13 @@ class FindBar(QFrame):
     """The panel Find as you type, over the top right of the pages: its box, Aa, á, All, where the place shown
     is, Previous, Next, its menu, and Close."""
 
+    def _dialog_tip(self):
+        """The tooltip of Find and highlight in the ⋯ menu, with the key the window gives it now."""
+        from .toolbars import with_key
+
+        self.b_dialog.setToolTip(with_key(tr("The dialog with every option, with this text"),
+                                          getattr(self.window, "a_find", None)))
+
     def __init__(self, window):
         super().__init__(window.canvas)
         self.window = window
@@ -125,7 +132,8 @@ class FindBar(QFrame):
         menu.addAction(self.o_typing)
         menu.addSeparator()
         self.b_dialog = menu.addAction(tr("Find and highlight…"), self.open_dialog)
-        self.b_dialog.setToolTip(tr("The dialog with every option, with this text (Ctrl+F)"))
+        # (its key is that of Edit > Find and highlight, as it is when the menu opens: not Ctrl+F, the bar's)
+        menu.aboutToShow.connect(self._dialog_tip)
         self.b_all_places = menu.addAction(tr("Find all…"), self.open_results)
         self.b_all_places.setToolTip(tr("Every place of this text, listed in the panel Search results"))
         more.setMenu(menu)
