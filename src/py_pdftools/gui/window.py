@@ -5755,6 +5755,12 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         """The captions of the thumbnails as the labels are now (see _label_pages)."""
         self._label_pages()
 
+    def _thumb_scale(self, page) -> float:
+        """The scale PAGE is drawn at for its thumbnail: the size of the thumbnails, in pixels of the screen (twice
+        as many at a scale of 2: drawn at the logical size, Qt doubled them, blurred)."""
+        ratio = max(1.0, self.pages.devicePixelRatioF())
+        return ratio * min(self.thumb.width() / page.rect.width, self.thumb.height() / page.rect.height)
+
     def _thumbs_for_start(self):
         """The thumbnails hidden, if the start screen is still shown (see show_start)."""
         try:
@@ -5854,7 +5860,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                     continue
                 self._thumb_asked.add(n)
                 page = self.doc[n]
-                scale = min(self.thumb.width() / page.rect.width, self.thumb.height() / page.rect.height)
+                scale = self._thumb_scale(page)
                 remote.request("thumbs", source, n, round(scale, 4),
                                lambda image, n=n, scale=scale: self._thumb_arrived(source, n, scale, image),
                                backend=self.canvas.backend, prints=not self.canvas._has_print(n))
@@ -5866,7 +5872,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             return
         n = missing[0]
         page = self.doc[n]
-        scale = min(self.thumb.width() / page.rect.width, self.thumb.height() / page.rect.height)
+        scale = self._thumb_scale(page)
         self.thumb_timer.setInterval(0)
         self._thumbs[n] = page_image(page, scale, backend=self.canvas.backend)
         self._keep_thumb(n)
@@ -5882,7 +5888,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         drawing = performance.ANTIALIAS if backend == "mupdf" else (performance.ANTIALIAS, backend)
         if self.layer_overrides:  # (con capas cambiadas en el panel, sus miniaturas son otras)
             drawing = (drawing, self.layer_overrides)
-        return (self.thumb.width(), self.thumb.height()), drawing
+        ratio = max(1.0, self.pages.devicePixelRatioF())
+        return (round(self.thumb.width() * ratio), round(self.thumb.height() * ratio)), drawing
 
     def _disk_thumb(self, n: int) -> QImage | None:
         """The thumbnail of page N kept on disk (see core/thumbcache.py), if there is one."""
@@ -5961,6 +5968,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         p.setPen(QPen(QColor(128, 128, 128)))
         p.drawRect(x, y, image.width() - 1, image.height() - 1)
         p.end()
+        # Painted in its own pixels; shown at the logical size of a thumbnail (the ratio taken from the picture,
+        # which may come from before the window went to another screen)
+        rect = self.doc[n].rect
+        logical = min(self.thumb.width() / rect.width, self.thumb.height() / rect.height) * rect.width
+        pixmap.setDevicePixelRatio(max(1.0, round(image.width() / max(logical, 1), 1)))
         self.pages.item(n).setIcon(QIcon(pixmap))
 
     def _label_pages(self):

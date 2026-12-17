@@ -24,6 +24,15 @@ _SEEN: dict[tuple[str, float], tuple[QImage | None, str, str]] = {}  # ((path, m
 _COUNTS: dict[tuple[str, float], int] = {}  # ((path, mtime): how many pages)
 
 
+def _ratio() -> float:
+    """Pixels of the screen to each logical pixel (2 at a scale of 2): the covers are drawn with that many, or
+    Qt doubles them, blurred."""
+    from PySide6.QtGui import QGuiApplication
+
+    app = QGuiApplication.instance()
+    return max(1.0, app.devicePixelRatio()) if app is not None else 1.0
+
+
 def first_page(path: Path) -> tuple[QImage | None, str, str]:
     """The first page of PATH drawn small, its title and its author (from its metadata; the title, the file's name
     if it has none). No picture if it is locked by a password or can't be read."""
@@ -40,7 +49,7 @@ def first_page(path: Path) -> tuple[QImage | None, str, str]:
                 _COUNTS[key] = doc.page_count
                 if doc.page_count:
                     page = doc[0]
-                    scale = PICTURE / max(page.rect.width, page.rect.height, 1)
+                    scale = PICTURE * _ratio() / max(page.rect.width, page.rect.height, 1)
                     pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False, annots=True)
                     image = QImage(pix.samples, pix.width, pix.height, pix.stride,
                                    QImage.Format.Format_RGB888).copy()
@@ -61,16 +70,23 @@ def page_count(path: Path) -> int:
 def framed(image: QImage | None, read: float | None = None) -> QIcon:
     """IMAGE on a square of PICTURE pixels, with a thin frame (a grey page if there is none); READ (0 to 1), how
     far it was read, as a thin bar along its foot (as KOReader's covers)."""
-    canvas = QPixmap(PICTURE + 8, PICTURE + 8)
+    ratio = _ratio()
+    # (en píxeles de la pantalla, y dibujado en píxeles lógicos: las medidas de abajo no cambian)
+    canvas = QPixmap(round((PICTURE + 8) * ratio), round((PICTURE + 8) * ratio))
+    canvas.setDevicePixelRatio(ratio)
     canvas.fill(Qt.GlobalColor.transparent)
+    side = PICTURE + 8  # (the logical side of the canvas)
     p = QPainter(canvas)
     if image is None:
         w, h = round(PICTURE * 0.72), PICTURE
-        x, y = (canvas.width() - w) // 2, (canvas.height() - h) // 2
+        x, y = (side - w) // 2, (side - h) // 2
         p.fillRect(x, y, w, h, QColor("#d8d8d8"))
     else:
-        w, h = image.width(), image.height()
-        x, y = (canvas.width() - w) // 2, (canvas.height() - h) // 2
+        # (a picture drawn at the screen's ratio: shown at its logical size, with all its pixels)
+        image = QImage(image)
+        image.setDevicePixelRatio(max(1.0, round(max(image.width(), image.height()) / PICTURE, 1)))
+        w, h = round(image.width() / image.devicePixelRatio()), round(image.height() / image.devicePixelRatio())
+        x, y = (side - w) // 2, (side - h) // 2
         p.drawImage(x, y, image)
     p.setPen(QColor(0, 0, 0, 90))
     p.drawRect(x, y, w - 1, h - 1)

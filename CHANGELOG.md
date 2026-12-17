@@ -46,6 +46,9 @@ Debian package, the RPM, the wheel and the source, are on
   bar, the multi-line form fields and lists, the comment box and the
   replies, the values of Brightness and contrast and the list of OCR
   languages.
+- The page thumbnails and the covers of the start screen are drawn with
+  all the pixels of the screen: at a scale of 2 they were drawn at half
+  the size and stretched, blurred.
 
 ## 1.60.0 — 2026-12-16
 

@@ -53,6 +53,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   de varias líneas y las listas, la casilla del comentario y las
   respuestas, los valores de Brillo y contraste y la lista de idiomas del
   OCR.
+- Las miniaturas de las páginas y las portadas de la pantalla de inicio se
+  dibujan con todos los píxeles de la pantalla: con una escala de 2 se
+  dibujaban a la mitad del tamaño y se estiraban, borrosas.
 
 ## 1.60.0 — 2026-12-16
 
