@@ -92,6 +92,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   círculo delante del recuento y “Desde el principio otra vez” en la barra
   de estado (“Desde el final otra vez” hacia atrás); Anotación siguiente y
   anterior (Alt+Abajo, Alt+Arriba) lo dicen también en la barra de estado.
+- Acercar y Alejar (Ctrl++, Ctrl+-) van al siguiente valor de la lista de
+  la casilla del zoom, de modo que 87 % pasa a 100 % y luego a 125 %, no a
+  109 % y 136 %; Ctrl con la rueda sigue acercando en cualquier medida.
 
 ## 1.60.0 — 2026-12-16
 

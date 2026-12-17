@@ -80,6 +80,9 @@ Debian package, the RPM, the wheel and the source, are on
   the start again" in the status bar ("From the end again" backwards);
   Next and Previous annotation (Alt+Down, Alt+Up) say it in the status bar
   too.
+- Zoom in and Zoom out (Ctrl++, Ctrl+-) go to the next value of the zoom
+  box's list, so that 87 % goes to 100 % and then 125 %, not to 109 % and
+  136 %; Ctrl with the wheel still zooms by any amount.
 
 ## 1.60.0 — 2026-12-16
 

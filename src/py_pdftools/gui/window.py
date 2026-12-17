@@ -1367,9 +1367,10 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             self.turn_actions[degrees] = act
         self.a_upright, self.a_turned_right, self.a_upside_down, self.a_turned_left = self.turn_actions.values()
         self.a_upright.setChecked(True)
-        self.a_zoom_in = self._action(m, tr("Zoom in"), lambda: self.canvas.zoom_by(1.25),
+        # (de un valor redondo de la lista de la casilla al siguiente: 87 % pasa a 100 %, no a 109 %)
+        self.a_zoom_in = self._action(m, tr("Zoom in"), lambda: self.zoom_step(1),
                                       [QKeySequence(QKeySequence.StandardKey.ZoomIn), QKeySequence("Ctrl+=")])
-        self.a_zoom_out = self._action(m, tr("Zoom out"), lambda: self.canvas.zoom_by(1 / 1.25),
+        self.a_zoom_out = self._action(m, tr("Zoom out"), lambda: self.zoom_step(-1),
                                        QKeySequence.StandardKey.ZoomOut)
 
         # Tools: what works on the document as a whole, or on several, in every mode (filled in menus.regroup)
@@ -5742,6 +5743,18 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # _page_shown may run while the window is being built, before the modes (and the mode Pages) exist.
         if hasattr(self, "modes"):
             self.pages_page_shown()
+
+    def zoom_step(self, by: int):
+        """Zoom in (BY 1) or out (-1): to the next value of the zoom box's list (ZOOMS), past the zoom now; beyond
+        its ends, by a quarter. Ctrl and the wheel still zoom by any amount."""
+        now = self.canvas.zoom() * 100
+        if by > 0:
+            bigger = [z for z in ZOOMS if z > now * 1.01]
+            target = bigger[0] if bigger else now * 1.25
+        else:
+            smaller = [z for z in ZOOMS if z < now / 1.01]
+            target = smaller[-1] if smaller else now / 1.25
+        self.canvas.zoom_by(target / now)
 
     def _show_zoom(self, z: float):
         """The zoom in its box (not while it is being typed): the name of the fit while one holds, as Okular's

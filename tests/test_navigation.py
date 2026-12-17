@@ -1874,3 +1874,22 @@ def test_the_fits_and_actual_size_exclude_one_another(window):
 
     QTest.qWait(600)  # (the zoom is animated)
     assert not any(a.isChecked() for a in group.actions())
+
+
+def test_zoom_in_and_out_land_on_round_values(window):
+    """Zoom in and Zoom out go to the next value of the zoom box's list: 87 % to 100 %, then 125 %."""
+    from PySide6.QtTest import QTest
+
+    window.canvas.set_zoom(0.87)
+    QApplication.processEvents()
+    window.a_zoom_in.trigger()
+    QTest.qWait(600)  # (animated)
+    assert round(window.canvas.zoom() * 100) == 100
+    window.a_zoom_in.trigger()
+    QTest.qWait(600)
+    assert round(window.canvas.zoom() * 100) == 125
+    window.a_zoom_out.trigger()
+    QTest.qWait(600)
+    window.a_zoom_out.trigger()
+    QTest.qWait(600)
+    assert round(window.canvas.zoom() * 100) == 75
