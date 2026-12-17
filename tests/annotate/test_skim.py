@@ -239,7 +239,9 @@ def test_rtf_long_and_odd():
     """Many escapes are read in linear time; a \\u of thousands of digits is cut, not a crash."""
     start = time.perf_counter()
     assert skim.rtf_text(b"\\x" * 200_000) == ""
-    assert time.perf_counter() - start < 0.5
+    # About 0.06 s alone; 5 s leaves room for a loaded machine (28 tests at once), while a quadratic reading
+    # would take minutes
+    assert time.perf_counter() - start < 5
     assert skim.rtf_text(b"a\\u" + b"9" * 5000 + b" b") == "a" + chr(99999 % 65536) + "b"
     assert skim.rtf_text(b"\\u-" + b"1" * 5000 + b"?") == chr(-11111 % 65536)
 
