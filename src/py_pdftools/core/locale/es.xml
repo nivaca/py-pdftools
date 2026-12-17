@@ -20082,4 +20082,16 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>Print preview</en>
     <tr>Vista previa de impresión</tr>
   </text>
+  <text>
+    <en>Drawing engine</en>
+    <tr>Motor de dibujo</tr>
+  </text>
+  <text>
+    <en>This document drawn with {engine} (the others, as in Settings)</en>
+    <tr>Este documento, dibujado con {engine} (los demás, como en Configuración)</tr>
+  </text>
+  <text>
+    <en>Drawn with</en>
+    <tr>Dibujado con</tr>
+  </text>
 </interface>

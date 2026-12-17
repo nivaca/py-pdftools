@@ -11,14 +11,19 @@ from PySide6.QtWidgets import (
 )
 
 from ..core import docinfo
-from ..core.interface import tr
+from ..core.interface import N_, tr
 
 
 class DocumentPropertiesDialog(QDialog):
-    def __init__(self, doc, path=None, parent=None):
+    def __init__(self, doc, path=None, parent=None, engine: str | None = None):
         super().__init__(parent)
         self.setWindowTitle(tr("Document properties"))
         self.items = docinfo.properties(doc, path)
+        if engine:
+            # (el motor que lo dibuja en esta ventana: View > Drawing engine lo cambia)
+            from ..core import backends
+
+            self.items.append((docinfo.FILE, N_("Drawn with"), tr(backends.NAMES.get(engine, engine))))
         self.font_list = docinfo.fonts(doc)
         tabs = QTabWidget()
         # (la página Documento, larga, con su barra de desplazamiento: no cabe en una pantalla pequeña)

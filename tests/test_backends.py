@@ -180,3 +180,27 @@ def test_system_check():
     assert check.status in (health.OK, health.INFO) and "MuPDF" in check.detail
     config.set("backend", "nothing")
     assert health.engines().status == health.WARNING
+
+
+def test_an_engine_for_this_document(window, pdf, tmp_path, monkeypatch):
+    """View > Drawing engine: another engine for the document shown only (the next opens with that of the
+    settings); those not here greyed; PDF properties says which draws it."""
+    from py_pdftools.core import config
+    from py_pdftools.gui.docprops_dialog import DocumentPropertiesDialog
+
+    monkeypatch.setattr(backends, "available", lambda: [backends.MUPDF, backends.POPPLER])
+    monkeypatch.setattr(backends, "why_not", lambda b: "not here")
+    config.set("backend", backends.MUPDF)
+    config.set("ask_backend", False)
+    assert window.open_path(pdf)
+    window._engine_menu()
+    acts = {a.data(): a for a in window.m_engine.actions()}
+    assert acts[backends.MUPDF].isChecked() and not acts[backends.PDFIUM].isEnabled()
+    acts[backends.POPPLER].trigger()
+    assert window.canvas.backend == backends.POPPLER and config.get("backend") == backends.MUPDF
+    dialog = DocumentPropertiesDialog(window.doc, window.path, window, engine=window.canvas.backend)
+    assert ("File", "Drawn with", "Poppler") in dialog.items
+    dialog.close()
+    other = tmp_path / "other.pdf"
+    other.write_bytes(pdf.read_bytes())
+    assert window.open_path(other) and window.canvas.backend == backends.MUPDF

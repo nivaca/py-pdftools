@@ -131,6 +131,9 @@ Debian package, the RPM, the wheel and the source, are on
   ranges ("1-3, 7") instead of the single range of the first tab, The
   pages chosen when several are chosen in the thumbnails, and Preview, the
   sheets as they will come out.
+- View > Page layout > Drawing engine changes the engine of the document
+  shown only, until it is closed (the others keep that of Settings), and
+  File > Document properties says which one draws it.
 
 ## 1.60.0 — 2026-12-16
 

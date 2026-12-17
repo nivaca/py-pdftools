@@ -149,6 +149,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   páginas y rangos (“1-3, 7”) en lugar del rango único de la primera
   pestaña, Las páginas elegidas cuando hay varias elegidas en las
   miniaturas, y Vista previa, las hojas como saldrán.
+- Ver > Disposición de página > Motor de dibujo cambia el motor solo del
+  documento a la vista, hasta que se cierra (los demás conservan el de
+  Configuración), y Archivo > Propiedades del documento dice cuál lo dibuja.
 
 ## 1.60.0 — 2026-12-16
 

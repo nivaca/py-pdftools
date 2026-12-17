@@ -1222,6 +1222,11 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                             "Shift+F11",
                                             tip=tr("Full screen, as a presentation, from the first page"))
         # Colores de lectura: solo cambia la vista de las páginas, no el archivo ni las miniaturas.
+        # El motor que dibuja este documento: otro que el de Configuración, solo para él (se llena al abrirse:
+        # buscar los motores cuesta)
+        self.m_engine = m.addMenu(tr("Drawing engine"))
+        self.m_engine.setToolTipsVisible(True)
+        self.m_engine.aboutToShow.connect(self._engine_menu)
         colours = self.m_reading = m.addMenu(tr("Reading colours"))
         colours.setToolTipsVisible(True)
         group = QActionGroup(self)
@@ -1808,7 +1813,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             return
         from .docprops_dialog import DocumentPropertiesDialog
 
-        DocumentPropertiesDialog(self.doc, self.path, self).exec()
+        DocumentPropertiesDialog(self.doc, self.path, self, engine=self.canvas.backend).exec()
 
     def page_zoom_bar(self) -> QToolBar:
         """The toolbar Zoom box: the box of the zoom, once fixed above the pages; as a toolbar, it can be moved
@@ -2862,6 +2867,33 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
         dialog = BackendDialog(path.name, here, wanted, self)
         return dialog.choice() if dialog.exec() == QDialog.DialogCode.Accepted else None
+
+    def _engine_menu(self):
+        """View > Drawing engine: the engines, that of this document ticked; those missing here greyed, with
+        why."""
+        from ..core import backends
+
+        m = self.m_engine
+        m.clear()
+        group = QActionGroup(m)
+        here = backends.available()
+        for key in backends.BACKENDS:
+            act = m.addAction(tr(backends.NAMES[key]))
+            act.setCheckable(True)
+            act.setChecked(key == self.canvas.backend)
+            act.setEnabled(key in here and self.doc is not None)
+            act.setToolTip(tr(backends.DESCRIPTIONS[key]) if key in here else backends.why_not(key))
+            act.setData(key)
+            group.addAction(act)
+            act.triggered.connect(lambda _=False, k=key: self.engine_for_document(k))
+
+    def engine_for_document(self, backend: str):
+        """This document drawn with BACKEND, until it is closed (Settings keep the engine of the others)."""
+        from ..core import backends
+
+        self.set_backend(backend)
+        self.status(tr("This document drawn with {engine} (the others, as in Settings)",
+                       engine=tr(backends.NAMES[backend])))
 
     def set_backend(self, backend: str):
         """Draw the pages with the engine BACKEND from now on (the settings changed): drawn anew, thumbnails too."""
