@@ -240,7 +240,7 @@ class RedactMixin:
         # In an Annotation, 'color' is the colour of the text and 'fill' that of the box.
         return Annotation(KIND, page, rect, color=p.text_color, fill=p.color, overlay=p.text,
                           overlay_repeat=p.repeat_text, font_size=p.font_size, align=p.align,
-                          author=self.prefs.author, width=0)
+                          author=self.prefs.author_name(), width=0)
 
     def boxes(self) -> list[int]:
         """The indices of the boxes, among the annotations."""

@@ -608,7 +608,7 @@ class SignMixin:
 
     def ask_id(self):
         """(identity, years, password, where to save it) for a new digital ID; None if cancelled."""
-        dialog = IdDialog(self, self.prefs.author)
+        dialog = IdDialog(self, self.prefs.author_name())
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return None
         name, _ = QFileDialog.getSaveFileName(self, tr("Save the digital ID"),

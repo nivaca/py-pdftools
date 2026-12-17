@@ -3271,7 +3271,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # en proporción: 12 puntos ahí no se leerían (véase annots.page_scale)
         f = self.canvas.page_scale(page)
         a = Annotation(kind, page, rect, style.color, fill=style.fill if kind in FILLED else "",
-                       opacity=style.opacity, width=round(style.width * f, 2), author=self.prefs.author,
+                       opacity=style.opacity, width=round(style.width * f, 2), author=self.prefs.author_name(),
                        font_size=round(style.font_size * f, 1), font=style.font, align=style.align, icon=style.icon,
                        ends=(style.start, style.end), dashed=style.dashed, quads=quads, paths=paths,
                        layer=self.layer)
@@ -3299,7 +3299,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                 data, ratio = found
                 box = (round(x0, 2), round(y0, 2), round(x0 + s, 2), round(y0 + s * ratio, 2))
                 return Annotation("stamp", page, box, "#000000", image=data, contents=tr("Signature"),
-                                  author=self.prefs.author, layer=self.layer)
+                                  author=self.prefs.author_name(), layer=self.layer)
         style = self.prefs.style("ink")
         # The signature is kept in a unit square: it is scaled to its width and placed at the click.
         strokes = kept.strokes if kept is not None and kept.kind == "drawn" else []
@@ -3307,7 +3307,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # Un ancho mínimo, para que la firma no salga demasiado fina con el estilo de la herramienta a mano alzada.
         width = max(style.width, 1.2) * f
         return Annotation("ink", page, annots.frame("ink", paths, width) if paths else rect, style.color, width=width,
-                          paths=paths, author=self.prefs.author, contents=tr("Signature"), layer=self.layer)
+                          paths=paths, author=self.prefs.author_name(), contents=tr("Signature"), layer=self.layer)
 
     def _signatures_menu(self, menu):
         """The signatures kept, in the menu of the Signature tool: the one checked is the one it puts."""
@@ -3422,13 +3422,13 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # Un punto es una elipse rellena, de la mitad del tamaño del recuadro y centrada en él.
         if strokes is None:
             r = (x0 + (x1 - x0) * 0.25, y0 + (y1 - y0) * 0.25, x1 - (x1 - x0) * 0.25, y1 - (y1 - y0) * 0.25)
-            return Annotation("ellipse", page, r, style.color, fill=style.color, width=0, author=self.prefs.author,
+            return Annotation("ellipse", page, r, style.color, fill=style.color, width=0, author=self.prefs.author_name(),
                               layer=self.layer)
         paths = tuple(tuple((round(x0 + u * (x1 - x0), 2), round(y0 + v * (y1 - y0), 2)) for u, v in stroke)
                       for stroke in strokes)
         width = max(style.width, 1.5) * self.canvas.page_scale(page)
         return Annotation("ink", page, annots.frame("ink", paths, width), style.color, width=width, paths=paths,
-                          author=self.prefs.author, layer=self.layer)
+                          author=self.prefs.author_name(), layer=self.layer)
 
     def set_mark(self, mark: str):
         self.mark = mark
@@ -3464,7 +3464,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             a = dataclasses.replace(a, stamp="", image=image, contents=source)
         elif style.stamp.startswith("text:"):
             text = style.stamp[5:]
-            image, (w, h) = text_stamp(text, style.color, self.prefs.author if style.stamp_date else "",
+            image, (w, h) = text_stamp(text, style.color, self.prefs.author_name() if style.stamp_date else "",
                                        style.stamp_date)
             a = dataclasses.replace(a, stamp="", image=image, contents=text)
         else:
@@ -4138,7 +4138,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         if not text and not state:
             return
         a = self.annotations[i]
-        reply = Reply(author=self.prefs.author, contents=text, state=state, created=annots.now())
+        reply = Reply(author=self.prefs.author_name(), contents=text, state=state, created=annots.now())
         self.listing.reply_edit.clear()
         self.replace(i, dataclasses.replace(a, replies=a.replies + (reply,)))
 
@@ -4775,7 +4775,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         annotations = list(self.annotations)
         for i in self.selected:
             a = annotations[i]
-            reply = Reply(self.prefs.author, tr("Status: {status}", status=name), state, annots.now())
+            reply = Reply(self.prefs.author_name(), tr("Status: {status}", status=name), state, annots.now())
             annotations[i] = dataclasses.replace(a, replies=a.replies + (reply,))
         self.change(annotations, self.selected)
 

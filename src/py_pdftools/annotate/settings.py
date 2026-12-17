@@ -137,6 +137,27 @@ CATEGORIES = (N_("Main arguments"), N_("Definitions"), N_("Historical references
               N_("Methodological observations"), N_("Editorial problems"))
 
 
+def account_name() -> str:
+    """The full name of the account (the GECOS field, where there is one), or its login name: the author of new
+    annotations when Settings > General > Author is empty. Empty if neither can be found."""
+    import getpass
+    import os
+
+    try:
+        import pwd  # (not on Windows: there the login name)
+
+        # (el campo GECOS: "Nombre Apellido,oficina,teléfono..."; solo el nombre)
+        full = pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip()
+        if full:
+            return full
+    except (ImportError, KeyError, OSError):
+        pass
+    try:
+        return getpass.getuser()
+    except (OSError, KeyError):
+        return ""
+
+
 @dataclasses.dataclass(frozen=True)
 class Settings:
     author: str = ""  # written in new annotations
@@ -160,6 +181,11 @@ class Settings:
     def style(self, kind: str) -> Style:
         # (a kind of another mode, a redaction box: a style that opens nothing, and keeps its tool)
         return dict(self.styles).get(kind, STYLES.get(kind, OTHER_STYLE))
+
+    def author_name(self) -> str:
+        """The author written in new annotations: the one of the settings, or the account's name if it is empty
+        (never an annotation without an author)."""
+        return self.author.strip() or account_name()
 
     def with_style(self, kind: str, style: Style) -> Settings:
         styles = dict(self.styles)

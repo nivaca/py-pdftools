@@ -133,8 +133,12 @@ class SettingsDialog(QDialog):
         general = QWidget()
         form = QFormLayout(general)
         self.author = QLineEdit(prefs.author)
-        self.author.setPlaceholderText(tr("Your name"))
-        self.author.setToolTip(tr("Written in each new annotation, as its author"))
+        # Vacío, las anotaciones llevan el nombre de la cuenta: se muestra como texto de ayuda
+        from ..annotate.settings import account_name
+
+        self.author.setPlaceholderText(account_name() or tr("Your name"))
+        self.author.setToolTip(tr("Written in each new annotation, as its author; empty, the name of the "
+                                  "account is written"))
         form.addRow(tr("Author:"), self.author)
         self.autosave = QSpinBox()
         # 0 minutes shows as 'Never' (the special value text) and turns the recovery copies off.

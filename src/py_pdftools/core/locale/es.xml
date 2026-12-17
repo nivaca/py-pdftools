@@ -1224,10 +1224,6 @@
     <tr>Escribir una copia del documento con las anotaciones, y seguir con ella</tr>
   </text>
   <text>
-    <en>Written in each new annotation, as its author</en>
-    <tr>Se escribe en cada anotación nueva, como su autor</tr>
-  </text>
-  <text>
     <en>Yellow</en>
     <tr>Amarillo</tr>
   </text>
@@ -19925,5 +19921,9 @@ Open that copy, or download it again (the one online may have changed)?</en>
   <text>
     <en>{tool} gives way to Select after an annotation</en>
     <tr>{tool} deja paso a Seleccionar después de una anotación</tr>
+  </text>
+  <text>
+    <en>Written in each new annotation, as its author; empty, the name of the account is written</en>
+    <tr>Se escribe en cada anotación nueva, como su autor; si está vacío, se escribe el nombre de la cuenta</tr>
   </text>
 </interface>

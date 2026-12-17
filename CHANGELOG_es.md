@@ -103,6 +103,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Mantenerla elegida, la casilla de Propiedades de la herramienta a mano,
   y una herramienta que sigue elegida después de una anotación lleva un
   pequeño alfiler en su botón.
+- Las anotaciones nuevas siempre tienen autor: con Configuración > General
+  > Autor vacío, se escribe el nombre completo de la cuenta (o el de
+  usuario), y la casilla lo muestra en gris.
 
 ## 1.60.0 — 2026-12-16
 
