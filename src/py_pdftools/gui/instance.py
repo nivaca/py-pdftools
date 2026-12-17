@@ -41,6 +41,10 @@ class Instance(QObject):
         self.open_window, self.quit_all = open_window, quit_all
         self.server: QLocalServer | None = None
         self.tray = None
+        # Lo que llega se abre de uno en uno: un documento que se convierte espera en su diálogo (un bucle de
+        # eventos propio), y el siguiente archivo, que llega mientras tanto, no debe abrirse dentro de él.
+        self._waiting: list[str | None] = []
+        self._opening = False
 
     def start(self) -> bool:
         """Listen for the files of other starts, and show the tray icon. Whether the server could start."""
@@ -104,8 +108,21 @@ class Instance(QObject):
         socket.disconnectFromServer()
         if isinstance(message, dict) and message.get("ping"):  # (only whether it runs: see running)
             return
-        for path in files or [None]:
-            self.open_window(path or None)
+        self.take(files or [None])
+
+    def take(self, files: list):
+        """FILES (paths, or None for just a window) opened in order, each after the one before has finished:
+        those that arrive while one opens (several Word documents chosen at once, each asking where its PDF
+        goes) wait their turn instead of being lost in the middle of it."""
+        self._waiting.extend(files)
+        if self._opening:  # (the loop below, further up, takes them)
+            return
+        self._opening = True
+        try:
+            while self._waiting:
+                self.open_window(self._waiting.pop(0) or None)
+        finally:
+            self._opening = False
 
     def _show_tray(self):
         from PySide6.QtWidgets import QMenu, QSystemTrayIcon

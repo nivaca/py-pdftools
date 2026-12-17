@@ -76,7 +76,7 @@ def test_menu_and_uninstall(installer, tmp_path, capsys):
         installer.link_command(command, where)
     installer.menu_linux(where)
     entry = (where["applications"] / "py-pdftools.desktop").read_text()
-    assert f'\nExec="{where["venv"]}/bin/py-pdftools-gui" %f\n' in entry
+    assert f'\nExec="{where["venv"]}/bin/py-pdftools-gui" %F\n' in entry
     assert entry.count("Exec=") == (ROOT / "packaging/py-pdftools.desktop").read_text().count("Exec=")
     icon = where["hicolor"] / "48x48/apps/py-pdftools.png"
     assert icon.read_bytes() == (installer.ICONS / "48x48/apps/py-pdftools.png").read_bytes()
@@ -134,7 +134,7 @@ def test_exec_is_escaped(installer, tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(home))
     where = installer.places("linux")
     line = installer.exec_line(where["venv"])
-    assert line.startswith('Exec="') and line.endswith('" %f')
+    assert line.startswith('Exec="') and line.endswith('" %F')
     # lo que haría un lector del archivo: el escape de las cadenas, luego las comillas y %%
     value = line.removeprefix("Exec=")
     unescaped = re.sub(r"\\(.)", r"\1", value)  # (\\ -> \, the string rule)
@@ -143,7 +143,7 @@ def test_exec_is_escaped(installer, tmp_path, monkeypatch):
     assert argument == str(where["venv"] / "bin/py-pdftools-gui")
     assert value.count("%%") == 1 and "%u" not in value.replace("%%", "")
     # (an ordinary path is written as before)
-    assert installer.exec_line(Path("/home/a/venv")) == 'Exec="/home/a/venv/bin/py-pdftools-gui" %f'
+    assert installer.exec_line(Path("/home/a/venv")) == 'Exec="/home/a/venv/bin/py-pdftools-gui" %F'
     with pytest.raises(SystemExit, match="control character"):
         installer.exec_line(Path("/home/a\nb/venv"))
     installer.menu_linux(where)

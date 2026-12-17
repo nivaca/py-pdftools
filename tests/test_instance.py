@@ -352,6 +352,23 @@ def test_one_name_is_not_a_list_of_letters():
     assert opened == [None]
 
 
+def test_files_that_arrive_while_one_opens_wait_their_turn():
+    """A file that arrives while another is still opening (a document converted asks where its PDF goes, in a
+    loop of events of its own) is opened after it, not inside it; none is lost."""
+    opened, server = [], None
+
+    def open_window(path):
+        opened.append(("start", path))
+        if path == "/a.docx":  # (while a.docx asks, b.docx and c.docx come)
+            server._read(FakeSocket(b'{"open": ["/b.docx", "/c.docx"]}\n'))
+        opened.append(("end", path))
+
+    server = instance.Instance(open_window, lambda: None)
+    server._read(FakeSocket(b'{"open": ["/a.docx"]}\n'))
+    assert opened == [("start", "/a.docx"), ("end", "/a.docx"), ("start", "/b.docx"), ("end", "/b.docx"),
+                      ("start", "/c.docx"), ("end", "/c.docx")]
+
+
 def test_ping_opens_nothing(app, tmp_path):
     assert not instance.running()
     before = len(_WINDOWS)

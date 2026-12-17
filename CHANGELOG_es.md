@@ -6,6 +6,21 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Varios documentos elegidos a la vez en el gestor de archivos (Word,
+  Markdown, OpenDocument...) se abren todos, cada uno hecho PDF a su turno;
+  antes solo se abría uno. La entrada del menú da todos los archivos a un
+  solo arranque (`%F`), y el programa en segundo plano abre lo que recibe
+  uno tras otro, así que un archivo que llega mientras otro se convierte lo
+  espera.
+- La AppImage abre su ventana en sistemas sin las bibliotecas de X11 que Qt
+  6.5 y posteriores necesitan: en un Ubuntu 22.04 recién instalado, que no
+  trae `libxcb-cursor`, `libxcb-icccm`, `libxkbcommon-x11` ni otras cinco,
+  terminaba enseguida con “no Qt platform plugin could be initialized”.
+  Ahora las lleva, de Debian 10 (fijadas por su SHA-256, con sus avisos de
+  copyright), en `opt/x11-libs/`, y `packaging/appimage/x11_libs.py`, al
+  final del `sitecustomize.py` de su Python, carga cada una solo si el
+  sistema no la tiene (`libxkbcommon` y su biblioteca x11, juntas); el
+  `.deb`, hecho de la AppImage, las usa igual.
 - El depósito de Zenodo lleva el código de la etiqueta en un `.zip`
   (`py-pdftools-VERSIÓN-source.zip`, hecho con `git archive`, con los
   manuales), con su firma, un `SHA256SUMS` firmado y la clave pública; antes

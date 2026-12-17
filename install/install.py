@@ -186,7 +186,7 @@ def exec_argument(path: Path) -> str:
 
 def exec_line(venv: Path) -> str:
     """The line Exec= of the menu entry: the window of the environment VENV."""
-    return f"Exec={exec_argument(venv / 'bin' / f'{NAME}-gui')} %f"
+    return f"Exec={exec_argument(venv / 'bin' / f'{NAME}-gui')} %F"
 
 
 def desktop_entry(venv: Path) -> str:

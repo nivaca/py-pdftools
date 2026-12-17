@@ -6,6 +6,20 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Several documents chosen at once in the file manager (Word, Markdown,
+  OpenDocument...) all open, each made a PDF in turn; before, only one did.
+  The menu entry passes all the files to one start (`%F`), and the program
+  in the background opens what it is given one after another, so that a
+  file that comes while another is converted waits for it.
+- The AppImage opens its window on systems without the X11 libraries that Qt
+  6.5 and later needs: on a new Ubuntu 22.04, which has no `libxcb-cursor`,
+  `libxcb-icccm`, `libxkbcommon-x11` and five others, it ended at once with
+  "no Qt platform plugin could be initialized". It now carries them, from
+  Debian 10 (pinned by their SHA-256, with their copyright notices), in
+  `opt/x11-libs/`, and `packaging/appimage/x11_libs.py`, at the end of the
+  `sitecustomize.py` of its Python, loads each one only when the system
+  lacks it (`libxkbcommon` and its x11 library together); the `.deb`, made
+  from the AppImage, uses them the same way.
 - The Zenodo deposit holds the source of the tag as a `.zip`
   (`py-pdftools-VERSION-source.zip`, made by `git archive`, manuals
   included), with its signature, a signed `SHA256SUMS` and the public key;
