@@ -50,3 +50,57 @@ def test_landscape_turned_and_actual_size(tmp_path):
     # (the band crosses the middle row near one side, a twelfth of the width or so: not across the top)
     assert dark and (max(dark) < image.width() // 4 or min(dark) > image.width() * 3 // 4)
     assert len(dark) < image.width() // 6
+
+
+def test_pages_written_chosen_and_previewed(tmp_path, monkeypatch):
+    """Pages written as ranges ("1-3, 7") or the pages chosen in the thumbnails win over the dialog's range,
+    and the preview draws the sheets those give."""
+    import pytest
+    from PySide6.QtPrintSupport import QPrinter
+
+    from py_pdftools.core.pagesel import PageError
+
+    QApplication.instance() or QApplication([])
+    printer = QPrinter()
+    options = printing.PrintOptions({}, chosen=0)
+    assert options.only_chosen.isHidden()
+    assert printing.chosen_numbers(printer, options, 10, 4, []) == list(range(10))
+    options.pages.setText("1-3, 7")
+    assert printing.chosen_numbers(printer, options, 10, 4, []) == [0, 1, 2, 6]
+    options.pages.setText("12")
+    with pytest.raises(PageError):
+        printing.chosen_numbers(printer, options, 10, 4, [])
+    options = printing.PrintOptions({}, chosen=3)
+    assert not options.only_chosen.isHidden()
+    options.pages.setText("2")
+    options.only_chosen.setChecked(True)
+    assert not options.pages.isEnabled()
+    assert printing.chosen_numbers(printer, options, 10, 4, [1, 5, 8]) == [1, 5, 8]
+    # Vista previa: las hojas que se dibujan, sin diálogo a la vista
+    doc = pymupdf.open()
+    for _ in range(4):
+        doc.new_page()
+    drawn = []
+    monkeypatch.setattr(printing, "render", lambda p, d, pages, **kw: drawn.append(pages) or True)
+
+    class Preview:
+        def __init__(self, printer, parent):
+            from PySide6.QtCore import QObject, Signal
+
+            class Box(QObject):
+                paintRequested = Signal(object)
+            self.box = Box()
+            self.paintRequested = self.box.paintRequested
+
+        def setWindowTitle(self, _):
+            pass
+
+        def exec(self):
+            self.paintRequested.emit(printer)
+
+        def deleteLater(self):
+            pass
+
+    monkeypatch.setattr(printing, "QPrintPreviewDialog", Preview)
+    printing.preview(None, printer, lambda them: doc, lambda count: [0, count - 1], options)
+    assert drawn == [[0, 3]]

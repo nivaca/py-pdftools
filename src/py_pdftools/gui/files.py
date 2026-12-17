@@ -1222,8 +1222,11 @@ class FilesMixin:
             # Se imprimen las anotaciones que dejan ver los filtros, pero no los recuadros de censura sin
             # aplicar: en papel parecerían una censura hecha, y el texto seguiría en el archivo.
             chosen = [self.annotations[i] for i in self.shown() if self.annotations[i].kind != "redact"]
-            done = print_document(self, self.file, chosen, self.password, self.page, with_them=True)
-        except (AnnotateError, RuntimeError, ValueError) as e:
+            # (las páginas elegidas en las miniaturas, si son varias: una opción del diálogo)
+            pages = [p - 1 for p in self.selected_pages()] if hasattr(self, "selected_pages") else []
+            done = print_document(self, self.file, chosen, self.password, self.page, with_them=True,
+                                  chosen=pages if len(pages) > 1 else None)
+        except (AnnotateError, RuntimeError, ValueError) as e:  # (PageError too: a page not in the document)
             self.status(str(e), error=True)
             return False
         if done:

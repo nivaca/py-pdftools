@@ -127,6 +127,10 @@ Debian package, the RPM, the wheel and the source, are on
 - Help > Recent messages (or a click on the status bar) shows the last 30
   messages of the status bar, the newest first, each with its time: they
   went away after a few seconds.
+- Print: the tab Options of py-pdftools has Pages, which takes pages and
+  ranges ("1-3, 7") instead of the single range of the first tab, The
+  pages chosen when several are chosen in the thumbnails, and Preview, the
+  sheets as they will come out.
 
 ## 1.60.0 — 2026-12-16
 

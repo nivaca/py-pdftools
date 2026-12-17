@@ -145,6 +145,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ayuda > Mensajes recientes (o un clic en la barra de estado) muestra los
   últimos 30 mensajes de la barra de estado, el más nuevo primero, cada
   uno con su hora: se iban a los pocos segundos.
+- Imprimir: la pestaña Opciones de py-pdftools tiene Páginas, que admite
+  páginas y rangos (“1-3, 7”) en lugar del rango único de la primera
+  pestaña, Las páginas elegidas cuando hay varias elegidas en las
+  miniaturas, y Vista previa, las hojas como saldrán.
 
 ## 1.60.0 — 2026-12-16
 

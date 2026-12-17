@@ -8,8 +8,8 @@ from pathlib import Path
 import pymupdf
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QImage, QPainter, QTransform
-from PySide6.QtPrintSupport import QPrintDialog, QPrinter
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QWidget
+from PySide6.QtPrintSupport import QPrintDialog, QPrinter, QPrintPreviewDialog
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QLineEdit, QPushButton, QWidget
 
 from ..annotate import annots
 from ..annotate.annots import Annotation
@@ -37,7 +37,7 @@ class PrintOptions(QWidget):
     """The tab of the print dialog with this program's own options (as Okular's PDF Options): the annotations or
     not, the pages fitted to the sheet or at their size, and landscape pages turned to fill a portrait sheet."""
 
-    def __init__(self, kept: dict):
+    def __init__(self, kept: dict, chosen: int = 0):
         super().__init__()
         self.setWindowTitle(tr("Options of py-pdftools"))
         form = QFormLayout(self)
@@ -50,13 +50,61 @@ class PrintOptions(QWidget):
         self.scale.setToolTip(tr("Actual size prints the page as large as it is: for forms, and for measuring"))
         self.turn = QCheckBox(tr("Turn landscape pages to fill the sheet"))
         self.turn.setChecked(kept.get("turn", True))
+        # Páginas sueltas y rangos ("1-3, 7"), que el diálogo de Qt no admite: mandan sobre su rango
+        self.pages = QLineEdit()
+        self.pages.setPlaceholderText(tr("e.g. 1-3, 7 (empty: as in the first tab)"))
+        self.pages.setToolTip(tr("Pages and ranges, separated by commas; also odd, even, last"))
+        # (las elegidas en las miniaturas, cuando hay más de una)
+        self.only_chosen = QCheckBox(tr("The pages chosen ({count})", count=chosen))
+        self.only_chosen.setVisible(chosen > 1)
+        self.only_chosen.toggled.connect(lambda on: self.pages.setEnabled(not on))
+        self.preview = QPushButton(tr("Preview…"))
+        self.preview.setToolTip(tr("The sheets as they will be printed, with these options"))
         form.addRow(self.annotations)
         form.addRow(tr("Size:"), self.scale)
         form.addRow(self.turn)
+        form.addRow(tr("Pages:"), self.pages)
+        form.addRow(self.only_chosen)
+        form.addRow(self.preview)
 
     def values(self) -> dict:
         return {"annotations": self.annotations.isChecked(), "scale": self.scale.currentData(),
                 "turn": self.turn.isChecked()}
+
+
+def chosen_numbers(printer: QPrinter, options: PrintOptions, count: int, page: int, chosen: list[int]
+                   ) -> list[int]:
+    """The pages to print (from 0): those chosen, if ticked; else those written in Pages; else the range of the
+    dialog's first tab. A page written that isn't in the document raises PageError."""
+    from ..core.pagesel import parse_pages
+
+    if chosen and options.only_chosen.isChecked():
+        return [n for n in chosen if 0 <= n < count]
+    if options.pages.text().strip():
+        return parse_pages(options.pages.text(), count, keep_order=True)
+    if printer.printRange() == QPrinter.PrintRange.PageRange:
+        # El diálogo cuenta las páginas desde 1; aquí se pasan a índices desde 0, sin salir del documento.
+        return list(range(max(printer.fromPage() - 1, 0), min(printer.toPage(), count)))
+    if printer.printRange() == QPrinter.PrintRange.CurrentPage:
+        return [page]
+    return list(range(count))
+
+
+def preview(parent, printer: QPrinter, make_doc, numbers, options: PrintOptions) -> None:
+    """The sheets drawn as they will be printed, in Qt's preview (MAKE_DOC gives the document with or without
+    the annotations; NUMBERS, the pages from it)."""
+    chosen = options.values()
+    doc = make_doc(chosen["annotations"])
+    try:
+        pages = numbers(doc.page_count)
+        dialog = QPrintPreviewDialog(printer, parent)
+        dialog.setWindowTitle(tr("Print preview"))
+        dialog.paintRequested.connect(lambda p: render(p, doc, pages, actual=chosen["scale"] == "actual",
+                                                       turn=chosen["turn"]))
+        dialog.exec()
+        dialog.deleteLater()
+    finally:
+        doc.close()
 
 
 def _kept(settings) -> dict:
@@ -95,8 +143,9 @@ def _keep(settings, printer: QPrinter, options: dict) -> None:
 
 
 def print_document(parent, source: Path, annotations: list[Annotation], password: str = "", page: int = 0,
-                   with_them: bool = True) -> bool:
-    """Ask for a printer and the pages, and print. Returns whether it was printed."""
+                   with_them: bool = True, chosen: list[int] | None = None) -> bool:
+    """Ask for a printer and the pages, and print (CHOSEN: the pages chosen, from 0, offered as a choice).
+    Returns whether it was printed."""
     settings = getattr(parent, "settings", None)
     kept = _kept(settings)
     printer = _printer(settings, kept)
@@ -109,22 +158,35 @@ def print_document(parent, source: Path, annotations: list[Annotation], password
     dialog.setOption(QPrintDialog.PrintDialogOption.PrintPageRange, True)
     dialog.setOption(QPrintDialog.PrintDialogOption.PrintCurrentPage, True)
     dialog.setMinMax(1, 999999)
-    options = PrintOptions(kept if with_them else {**kept, "annotations": False})
+    chosen = list(chosen or [])
+    options = PrintOptions(kept if with_them else {**kept, "annotations": False}, len(chosen))
     dialog.setOptionTabs([options])
+
+    def numbers(count: int) -> list[int]:
+        # (en la vista previa, el rango de la primera pestaña aún no está en la impresora: todas, o lo escrito)
+        if options.pages.text().strip() or (chosen and options.only_chosen.isChecked()):
+            return chosen_numbers(printer, options, count, page, chosen)
+        return list(range(count))
+
+    def show_preview():
+        from ..core.pagesel import PageError
+
+        try:
+            preview(dialog, printer, lambda them: printable(source, annotations, password, them), numbers,
+                    options)
+        except PageError as e:
+            options.pages.setFocus()
+            options.pages.setToolTip(str(e))
+
+    options.preview.clicked.connect(show_preview)
     if dialog.exec() != QPrintDialog.DialogCode.Accepted:
         return False
-    chosen = options.values()
-    _keep(settings, printer, chosen)
-    doc = printable(source, annotations, password, chosen["annotations"])
+    values = options.values()
+    _keep(settings, printer, values)
+    doc = printable(source, annotations, password, values["annotations"])
     try:
-        if printer.printRange() == QPrinter.PrintRange.PageRange:
-            # El diálogo cuenta las páginas desde 1; aquí se pasan a índices desde 0, sin salir del documento.
-            numbers = list(range(max(printer.fromPage() - 1, 0), min(printer.toPage(), doc.page_count)))
-        elif printer.printRange() == QPrinter.PrintRange.CurrentPage:
-            numbers = [page]
-        else:
-            numbers = list(range(doc.page_count))
-        return render(printer, doc, numbers, actual=chosen["scale"] == "actual", turn=chosen["turn"])
+        numbers = chosen_numbers(printer, options, doc.page_count, page, chosen)
+        return render(printer, doc, numbers, actual=values["scale"] == "actual", turn=values["turn"])
     finally:
         doc.close()
 

@@ -20058,4 +20058,28 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>No messages yet.</en>
     <tr>Todavía no hay mensajes.</tr>
   </text>
+  <text>
+    <en>e.g. 1-3, 7 (empty: as in the first tab)</en>
+    <tr>p. ej. 1-3, 7 (vacío: como en la primera pestaña)</tr>
+  </text>
+  <text>
+    <en>Pages and ranges, separated by commas; also odd, even, last</en>
+    <tr>Páginas y rangos, separados por comas; también odd, even, last</tr>
+  </text>
+  <text>
+    <en>The pages chosen ({count})</en>
+    <tr>Las páginas elegidas ({count})</tr>
+  </text>
+  <text>
+    <en>Preview…</en>
+    <tr>Vista previa…</tr>
+  </text>
+  <text>
+    <en>The sheets as they will be printed, with these options</en>
+    <tr>Las hojas como se imprimirán, con estas opciones</tr>
+  </text>
+  <text>
+    <en>Print preview</en>
+    <tr>Vista previa de impresión</tr>
+  </text>
 </interface>
