@@ -19830,4 +19830,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>File &gt; Quit</en>
     <tr>Archivo &gt; Salir</tr>
   </text>
+  <text>
+    <en>The height of the page</en>
+    <tr>El alto de la página</tr>
+  </text>
+  <text>
+    <en>The visible content of the page</en>
+    <tr>El contenido visible de la página</tr>
+  </text>
 </interface>

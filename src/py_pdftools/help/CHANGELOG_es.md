@@ -30,6 +30,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   consejos de Configuración nombraban teclas fijas (Ctrl+Mayús+P, Ctrl+O,
   F1, F4, Ctrl+Q) que un perfil de teclas o Configuración > Atajos pueden
   haber cambiado; una orden sin tecla se nombra sin ella.
+- Un documento dejado en Ajustar al alto o Ajustar al contenido visible se
+  abre otra vez así, como con Ajustar a la página y al ancho (volvía como
+  un porcentaje); Configuración > Documentos > Zoom inicial ofrece también
+  esos dos ajustes.
 
 ## 1.60.0 — 2026-12-16
 

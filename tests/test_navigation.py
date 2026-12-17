@@ -1806,3 +1806,32 @@ def test_a_window_closed_before_what_waits_for_the_pages(book, tmp_path, monkeyp
     for _ in range(3):
         QApplication.processEvents()
     assert errors == []
+
+
+def test_every_fit_kept_and_offered(window, book, tmp_path):
+    """A document left at Fit height or Fit visible content opens again at it, as at Fit page and Fit width
+    (they came back as a bare percentage); Settings > Documents > Default zoom offers all four."""
+    from py_pdftools.core import config
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    other = tmp_path / "other.pdf"
+    o = pymupdf.open()
+    o.new_page()
+    o.save(other)
+    for fit in ("height", "visible"):
+        assert window.open_path(book)
+        window._fit(fit)
+        assert window.open_path(other)
+        assert window.open_path(book)
+        assert window.canvas.fit == fit, fit
+    dialog = SettingsDialog(window.prefs, window)
+    offered = [dialog.opening.itemData(i) for i in range(dialog.opening.count())]
+    assert {"page", "width", "height", "visible"} <= set(offered)
+    dialog.reject()
+    # A first opening with the default zoom at the height of the page
+    config.set("opening", "height")
+    fresh = tmp_path / "fresh.pdf"
+    f = pymupdf.open()
+    f.new_page()
+    f.save(fresh)
+    assert window.open_path(fresh) and window.canvas.fit == "height"

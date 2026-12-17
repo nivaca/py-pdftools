@@ -911,7 +911,8 @@ class SettingsDialog(QDialog):
         form = QFormLayout(page)
         self.opening = QComboBox()
         for key, name in (("document", N_("As the document asks")), ("page", N_("The whole page")),
-                          ("width", N_("The width of the page")), ("actual", N_("Actual size (100 %)"))):
+                          ("width", N_("The width of the page")), ("height", N_("The height of the page")),
+                          ("visible", N_("The visible content of the page")), ("actual", N_("Actual size (100 %)"))):
             self.opening.addItem(tr(name), key)
         self.opening.setCurrentIndex(max(0, self.opening.findData(appearance.value("opening"))))
         self.opening.setToolTip(tr("The zoom of a document opened for the first time (one opened before opens "

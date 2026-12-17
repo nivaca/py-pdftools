@@ -45,6 +45,9 @@ def remote_path(name: str) -> bool:
     return len(name) - len(name.lstrip("/\\")) >= 2
 
 
+# The fits of the zoom a document can be left at, or opened with (View > Zoom; Settings > Documents)
+FITS = ("page", "width", "height", "visible")
+
 class PageTips(QObject):
     """The details of a page (see page_details) as the tip of its thumbnail, worked out when asked for."""
 
@@ -599,7 +602,8 @@ class NavigationMixin:
                             else self.usual_view_state())
         if isinstance(last, list) and len(last) in (4, 5):
             page, top, zoom, fit = last[:4]
-            if fit in ("page", "width"):
+            # (los cuatro ajustes, no solo página y ancho: alto y contenido visible se perdían)
+            if fit in FITS:
                 self._fit(fit)
             elif isinstance(zoom, (int, float)) and zoom > 0:
                 self.canvas.set_zoom(zoom)
@@ -608,7 +612,7 @@ class NavigationMixin:
         self._open_as_asked()
         # (Settings > Documents: a zoom of its own, instead of the document's)
         how = value("opening")
-        if how in ("page", "width"):
+        if how in FITS:
             self._fit(how)
         elif how == "actual":
             self.canvas.set_zoom(1.0)

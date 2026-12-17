@@ -26,6 +26,9 @@ Debian package, the RPM, the wheel and the source, are on
   keys (Ctrl+Shift+P, Ctrl+O, F1, F4, Ctrl+Q) that a profile of keys or
   Settings > Shortcuts may have changed; a command without a key is named
   without one.
+- A document left at Fit height or Fit visible content opens again at it,
+  as at Fit page and Fit width (it came back as a bare percentage);
+  Settings > Documents > Default zoom offers these two fits as well.
 
 ## 1.60.0 — 2026-12-16
 
