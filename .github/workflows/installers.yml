@@ -85,7 +85,9 @@ jobs:
       - name: Tests, against the program installed
         run: |
           "$VENV/bin/python" -m pip install --quiet pytest==9.2.0  # (the version of uv.lock)
-          "$VENV/bin/python" -m pytest -q -p no:cacheprovider tests --ignore=tests/test_packaging.py
+          # Cada archivo en su proceso, a la vez (tools/test.py): en un solo proceso, las pruebas tardaban 10 min
+          # y su salida otros 12, destruyendo de una vez cada ventana que dejaron.
+          "$VENV/bin/python" tools/test.py -v -x test_packaging
       - name: Uninstall
         run: |
           bash install/install.sh --uninstall

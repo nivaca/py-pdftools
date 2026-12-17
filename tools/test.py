@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Corre a la vez las pruebas de py-pdftools: uv run python tools/test.py [-j N] [-v] [NOMBRE ...]
+"""Corre a la vez las pruebas de py-pdftools: uv run python tools/test.py [-j N] [-v] [-x NOMBRE] [NOMBRE ...]
 
 Cada archivo de pruebas (tests/**/test_*.py) corre en un proceso de pytest propio, tantos a la vez como
 procesadores tenga el computador (-j lo cambia), primero los más lentos (según lo que tardaron la vez anterior,
@@ -96,12 +96,19 @@ def font_cache(env: dict):
         env["TEXMFVAR"] = str(TEXMFVAR)
 
 
-def files(names: list[str]) -> list[Part]:
+def matches(p: Path, names: list[str]) -> bool:
+    """Whether the test file P is one of NAMES: a file (test_findbar), a pattern (test_*bar*) or a folder (pages)."""
+    return any(fnmatch.fnmatch(p.name, n) or fnmatch.fnmatch(p.stem, n) or n in p.relative_to(TESTS).parts[:-1]
+               for n in names)
+
+
+def files(names: list[str], exclude: list[str] = ()) -> list[Part]:
     """The parts to run, the slowest first: by the times kept, else by SLOW, then the rest alphabetically."""
     found = sorted(TESTS.rglob("test_*.py"))
     if names:
-        found = [p for p in found if any(fnmatch.fnmatch(p.name, n) or fnmatch.fnmatch(p.stem, n)
-                                         or n in p.relative_to(TESTS).parts[:-1] for n in names)]
+        found = [p for p in found if matches(p, names)]
+    # (los que se dejan fuera, como test_packaging en la integración continua, que no tiene el árbol de fuentes)
+    found = [p for p in found if not matches(p, list(exclude))]
     parts = []
     for p in found:
         n = SPLIT.get(p.relative_to(TESTS).as_posix(), 1)
@@ -152,8 +159,10 @@ def main(argv=None) -> int:
     parser.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 2,
                         help="how many at a time (default: the processors)")
     parser.add_argument("-v", "--verbose", action="store_true", help="show each file as it ends")
+    parser.add_argument("-x", "--exclude", action="append", default=[], metavar="NAME",
+                        help="leave out these files, patterns or folders (may be given again)")
     args = parser.parse_args(argv)
-    todo = files(args.names)
+    todo = files(args.names, args.exclude)
     if not todo:
         print("tools/test.py: no tests match " + " ".join(args.names), file=sys.stderr)
         return 2
