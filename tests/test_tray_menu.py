@@ -27,8 +27,7 @@ def filled(opened=None):
     tray = instance.Instance((opened if opened is not None else []).append, lambda: None)
     menu = QMenu()
     tray._fill_menu(menu)
-    # (the separators without a title left out: a section's title is a separator with text)
-    return tray, menu, [a for a in menu.actions() if not a.isSeparator() or a.text()]
+    return tray, menu, [a for a in menu.actions() if not a.isSeparator()]
 
 
 def test_the_menu_and_five_recent_documents(tmp_path):
@@ -38,12 +37,16 @@ def test_the_menu_and_five_recent_documents(tmp_path):
     State("window").setValue("recent", json.dumps([str(gone)] + [str(p) for p in paths]))
     opened = []
     tray, menu, acts = filled(opened)
-    texts = [a.text() for a in acts]
-    assert texts[:2] == ["New window", "Open…"]
-    assert texts[-5:] == ["Settings…", "User manual", "What's new…", "About py-pdftools", "Quit py-pdftools"]
-    # (the section's title, then five documents that exist; a & of a name is no access key)
-    assert texts[2] == "Recent documents" and acts[2].isSeparator()
-    recent = acts[3:8]
+    # (the submenu's name ends with two non-breaking spaces, before its arrow)
+    assert acts[2].text().endswith("\u00a0\u00a0")
+    texts = [a.text().rstrip("\u00a0") for a in acts]
+    assert texts == ["New window", "Open…", "Recent documents", "Settings…", "User manual", "What's new…",
+                     "About py-pdftools", "Quit py-pdftools"]
+    # (a submenu, with five documents that exist; a & of a name is no access key)
+    sub = acts[2].menu()
+    assert sub is not None and sub.isEnabled()
+    recent = sub.actions()
+    assert len(recent) == 5
     assert [a.text() for a in recent] == [p.name.replace("&", "&&") for p in paths[:5]]
     assert recent[0].toolTip() == str(paths[0])
     recent[1].trigger()
@@ -55,9 +58,14 @@ def test_as_many_as_the_setting_says(tmp_path):
     State("window").setValue("recent", json.dumps([str(p) for p in paths]))
     config.set("tray_recent", 2)
     assert instance.recent_documents() == paths[:2]
-    config.set("tray_recent", 0)  # (none: no section either)
+    config.set("tray_recent", 0)  # (none: no submenu either)
     _, _, acts = filled()
-    assert "Recent documents" not in [a.text() for a in acts]
+    assert "Recent documents" not in [a.text().rstrip("\u00a0") for a in acts]
+    # (with no recent document, the submenu is there, greyed)
+    config.set("tray_recent", 5)
+    State("window").setValue("recent", "[]")
+    _, _, acts = filled()
+    assert next(a for a in acts if a.text().startswith("Recent documents")).menu().isEnabled() is False
     # Una lista dañada no impide el menú
     config.set("tray_recent", 5)
     State("window").setValue("recent", "{not json")

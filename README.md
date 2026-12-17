@@ -425,7 +425,8 @@ faster: when the last window is closed, py-pdftools goes on running, with
 its pages ready to be drawn and an icon in the tray (where the desktop has
 one), and py-pdftools-gui started again opens its files in it, at once.
 File > Quit ends it. The menu of the tray icon opens a window, a file, or
-one of the documents opened last (five; Settings > General says how many),
+one of the documents opened last, in Recent documents (five; Settings >
+General says how many),
 and has Settings, the manual, What's new, About and Quit. A window is kept ready, hidden, for the next document,
 which then opens in a few hundredths of a second. `py-pdftools-gui
 --no-tray` starts a program of its own this time, whatever the setting says:

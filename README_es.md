@@ -440,7 +440,8 @@ funcionando, con sus procesos de dibujo listos y un icono en la bandeja
 (donde el escritorio la tiene), y py-pdftools-gui, iniciado otra vez, abre
 allí sus archivos al instante. Archivo > Salir lo termina. El menú del
 icono de la bandeja abre una ventana, un archivo o uno de los últimos
-documentos abiertos (cinco; Configuración > General dice cuántos), y tiene
+documentos abiertos, en Documentos recientes (cinco; Configuración >
+General dice cuántos), y tiene
 Configuración, el manual, Novedades, Acerca de y Salir. Una ventana
 queda lista, oculta, para el siguiente documento, que entonces se abre en
 unas centésimas de segundo. `py-pdftools-gui --no-tray` arranca esta vez un

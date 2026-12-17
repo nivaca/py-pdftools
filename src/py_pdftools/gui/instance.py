@@ -133,14 +133,16 @@ class Instance(QObject):
         menu.clear()
         menu.addAction(tr("New window"), lambda: self.open_window(None))
         menu.addAction(tr("Open…"), self._open)
-        recent = recent_documents()
-        if recent:
-            menu.addSection(tr("Recent documents"))
-            for path in recent:
+        # Los recientes en un submenú, gris si no hay ninguno (fuera, con el ajuste en "ninguno")
+        if recent_count():
+            # (two non-breaking spaces after the name: the tray of Plasma put the arrow right against it)
+            sub = menu.addMenu(tr("Recent documents") + "\u00a0\u00a0")
+            for path in recent_documents():
                 # (el nombre, con su carpeta en la ayuda emergente; un & del nombre no es una tecla de acceso)
-                act = menu.addAction(path.name.replace("&", "&&"), lambda p=path: self._open_recent(p))
+                act = sub.addAction(path.name.replace("&", "&&"), lambda p=path: self._open_recent(p))
                 act.setToolTip(str(path))
-            menu.setToolTipsVisible(True)
+            sub.setToolTipsVisible(True)
+            sub.setEnabled(not sub.isEmpty())
         menu.addSeparator()
         menu.addAction(tr("Settings…"), lambda: self._front().settings_dialog())
         from .window import MainWindow
@@ -195,16 +197,22 @@ class Instance(QObject):
         about_box(self._shown())
 
 
+def recent_count() -> int:
+    """How many recent documents the tray's menu shows (the setting tray_recent: 5 at first, 0 none)."""
+    from ..core import config
+
+    try:
+        return max(0, min(int(config.get("tray_recent")), 30))
+    except (TypeError, ValueError, config.ConfigError):
+        return 5
+
+
 def recent_documents() -> list[Path]:
     """The recent documents of the tray's menu: the first of File > Open recent, as many as the setting
     tray_recent says (5 at first; 0, none), those that still exist."""
-    from ..core import config
     from .state import State
 
-    try:
-        count = max(0, min(int(config.get("tray_recent")), 30))
-    except (TypeError, ValueError, config.ConfigError):
-        count = 5
+    count = recent_count()
     if not count:
         return []
     try:

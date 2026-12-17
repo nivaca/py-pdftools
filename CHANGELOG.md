@@ -50,9 +50,10 @@ Debian package, the RPM, the wheel and the source, are on
   all the pixels of the screen: at a scale of 2 they were drawn at half
   the size and stretched, blurred.
 - **A fuller tray menu**: besides New window and Quit, the menu of the
-  tray icon has Open…, the documents opened last (five at first; Settings
-  > General > Recent documents in the tray menu says how many, or none),
-  Settings…, User manual, What's new… and About py-pdftools.
+  tray icon has Open…, a submenu Recent documents with the documents
+  opened last (five at first; Settings > General > Recent documents in the
+  tray menu says how many, or none), Settings…, User manual, What's new…
+  and About py-pdftools.
 
 ## 1.60.0 — 2026-12-16
 
