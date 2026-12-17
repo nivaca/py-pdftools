@@ -1,4 +1,4 @@
-# py-pdftools 1.61.0: descripción
+# py-pdftools 1.62.0: descripción
 
 ## Análisis
 
@@ -10,7 +10,7 @@ Lo demás vino de las diferencias entre ellos. py-annotate guarda en el mismo do
 
 El uso diario trajo más requisitos, tomados de otros visores de PDF: una barra para ir a la primera, la anterior, la siguiente y la última página, con la casilla de la página; una ventana con las propiedades del PDF (sus metadatos, su contenido, su seguridad y sus fuentes); y menos ayudas a la vista: los consejos de los modos y las ayudas emergentes quedaron desactivados al principio, y se activan en Configuración > Aspecto. Después, la barra de las pestañas quedó oculta con un solo documento (salvo que una opción la pida), los botones de página anterior y siguiente quedaron solo en la barra de páginas, y la configuración dejó de pedir otro pdf2iso, que ya forma parte del programa; sus pestañas se desplazan cuando la ventana es pequeña. El panel de los marcadores dejó de abrirse solo: aunque el documento lo pida (`/PageMode /UseOutlines`) o la disposición guardada de un modo lo traiga, está oculto hasta que se abre con F12. Las ayudas emergentes de las barras de herramientas, en cambio, se ven siempre, aunque el ajuste de las demás esté apagado. Y para buscar una palabra sin abrir un diálogo se añadió Buscar mientras se escribe (Ctrl+F). Las barras se agruparon por clases de trabajo, y pueden restablecerse. Las miniaturas quedaron en el centro de su panel, por ancho que sea, y muestran la etiqueta de cada página o, si no la tiene, su número, nunca los dos. Configuración > General tiene además una revisión de la configuración (`core/health.py`, `gui/health_dialog.py`): lo que el programa necesita y si lo tiene, los ajustes del archivo que no valen y los atajos repetidos, cada cosa con lo que hay que hacer. Salir con varios documentos abiertos pregunta antes (una opción lo apaga), y el texto y el informe de anotaciones se exportan también en texto simple.
 
-Por último se incorporó pdf-word-finder, otro programa del autor: dada una lista de palabras, frases o expresiones regulares, dice en qué páginas aparece cada una, según el número impreso en ellas (sus etiquetas), en renglones listos para el índice de un libro. Su búsqueda y su informe se copiaron sin cambiar sus reglas en `pages/wordfinder.py`; el texto lo lee ahora PyMuPDF, y las etiquetas, el mismo lector que el resto del programa. Su ventana pasó a ser Editar > Índice de palabras, y su línea de comandos, `py-pdftools find-words`.
+Por último se incorporó pdf-word-finder, otro programa del autor: dada una lista de palabras, frases o expresiones regulares, dice en qué páginas aparece cada una, según el número impreso en ellas (sus etiquetas), en renglones listos para el índice de un libro. Su búsqueda y su informe se copiaron sin cambiar sus reglas en `pages/wordfinder.py`; el texto lo lee ahora PyMuPDF, y las etiquetas, el mismo lector que el resto del programa. Su ventana pasó a ser Herramientas > Índice de palabras, y su línea de comandos, `py-pdftools find-words`.
 
 ## Diseño
 
@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 292 archivos de Python, unas 82 600 líneas, y 4990 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 292 archivos de Python, unas 82 900 líneas, y 5007 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
@@ -86,7 +86,7 @@ El OCR, el de py-pdfocr, tiene su modo; usa tesseract en varios procesos y lee e
 
 ## Validación
 
-Hay 1587 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
+Hay 1590 pruebas automáticas (`tools/test.py`, en paralelo, unos 30 s): las de los cuatro programas, trasladadas al paquete nuevo (96 de anotaciones, 71 de censura, 115 de páginas, etiquetas y capas, 87 de imposición), y las de lo nuevo: la línea de comandos y su completado en bash y fish, los modos de la ventana, los recuadros como marcas de redacción, las copias de trabajo con deshacer y rehacer, la navegación (marcadores, enlaces, historial, vistas, pestañas), la seguridad (texto solo cubierto, capas ocultas, contraseñas), las barras de herramientas, la combinación de archivos, los PDF de imágenes, las copias más pequeñas, los enlaces, los formularios, las firmas, los menús y las barras, las exportaciones (también a Skim y con Pandoc), los motores de dibujo frente a MuPDF, la partición, la versión de PDF y las copias linealizadas, la interfaz en español (todo traducido, nada de sobra) y el empaquetado.
 
 La ventana se prueba manejándola como lo haría un usuario, con eventos del ratón sobre las páginas, en cada modo. Las censuras se aplican también en un proceso propio, como lo hace la ventana, y se comprueba que nada de lo que había bajo los recuadros pueda leerse; la imposición ejecuta sus órdenes en otro proceso.
 
@@ -98,7 +98,7 @@ Las ventanas se revisaron a ojo, con capturas de cada modo en los dos idiomas, y
 
 Para la imprenta, `tools/printcheck.py` compara un PDF antes y después de cada cambio que no debe tocar sus páginas (estructura, dibujo en CMYK, planchas de Ghostscript, qpdf). En 59 PDF del autor halló cinco fallos, corregidos: el XMP reescrito, los flujos vacíos de un cifrado, un Info que MuPDF no lee, campos duplicados fuera del formulario y un árbol de páginas plano que Ghostscript no dibuja.
 
-Las pruebas corren también en GitHub, en Ubuntu y en Windows, contra el programa instalado; allí aparecieron dos fallos propios de Windows.
+Las pruebas corren también en GitHub, en Ubuntu y Windows, contra el programa instalado; allí aparecieron dos fallos propios de Windows.
 
 En la 1.53 se revisó la seguridad de todo el código, por partes: los documentos abiertos, la red, el puente con Firefox, los programas externos, los archivos escritos y la publicación. Un documento convertido con Pandoc podía leer cualquier archivo del usuario y ponerlo en el PDF; ahora Pandoc lo lee en su caja de arena y el árbol se limpia antes de LaTeX. Se corrigió lo menor: el puente, las contraseñas, los permisos y las carpetas temporales. Cada corrección tiene su prueba.
 

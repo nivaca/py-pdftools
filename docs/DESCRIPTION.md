@@ -8,7 +8,7 @@ their scanned pages, and finds the pages of words for an index. Nicolas
 Vaughan made it in November 2026 by bringing together six earlier programs
 by the same author, each of which did one of those things: py-annotate,
 py-redact, py-foliation, py-imposition, py-pdfocr and pdf-word-finder. Here
-I explain how it was made, in a hundred and eighty-eight stages.
+I explain how it was made, in a hundred and eighty-nine stages.
 
 It is free software, under the GNU General Public License, version 3 or
 later. The pages, the annotations and the redaction are the work of
@@ -5574,10 +5574,54 @@ repeated and the missing files greyed, and the tabs Ctrl+Tab and a list of
 the documents open. One fault of the list, about the tool chosen after an
 annotation, I left for later.
 
+189. The word index, again from pdf-word-finder
+-----------------------------------------------
+
+The word index came from pdf-word-finder at stage 26, and since then that
+program went on by itself. Its version 1.7 got a new window, and most of
+what it learnt there was worth having here too, although the window itself,
+in tkinter, was not: only its ideas came, written again for the Qt dialog.
+
+One thing was a plain fault, and ours had it as well. "In alphabetical
+order" ordered the list but not the detailed report, which kept the order
+in which the terms were written; `find-words --sort` did the same. Now both
+reports follow it.
+
+The rest changes how the dialog is used. Before, every option waited for
+another click on Find. Now the options of the report (the page in the file,
+the order, detailed, the context) only draw the last result again, and
+those of the search start a new search by themselves, a quarter of a second
+after the last change, on the text already read; the fragments of context
+are always made, so that showing them costs nothing. For this the report
+became a list of lines that know what they are (a term, a page, a
+fragment, a term not found), and the dialog uses that to put the terms in
+bold and to highlight each place in the fragments, in the colours of the
+selection, which serve a dark theme as well as a light one. When it opens,
+a line says how the document is numbered ("245 pages, numbered i–xii,
+1–233"), so that one knows at once which labels the index will give. The
+first search reads the text of every page, and on a long book the dialog
+used to freeze under a busy cursor; the document belongs to the main
+thread, so the reading stays there, but a page at a time, with a bar that
+counts them and a Cancel button (or Esc, which closes the dialog only when
+nothing is being read). There are keys for searching, reading a list,
+saving and the help on how to write the terms, and the options are kept
+for the next time.
+
+Keeping them showed a small trap. The dialog called its spin box of
+characters `width`, which hid the window's own `width()`; the code that
+keeps the options asks for the dialog's size, and it failed in silence.
+The box is now `context_width`.
+
+Before the release, the suite in a Fedora 45 container failed a test of
+Skim's notes that times the reading of 200,000 escapes of RTF: 0.06 s
+alone, 0.89 s with all the tests running at once, against a limit of
+half a second. The limit is now five seconds, which a reading in linear
+time never reaches and a quadratic one would pass by minutes.
+
 Testing
 -------
 
-The program has 1,587 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
+The program has 1,590 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
 moved into the new package (96 of annotations, 71 of redaction, 115 of
 pages, labels and layers, 87 of imposition), and those of what is new: the
 command line as a whole and its completion in bash and fish, the modes of
@@ -5589,7 +5633,7 @@ layers, passwords), the toolbars, combining files and PDFs of pictures,
 smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
 exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
 settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the one to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the steps of long work and their time, the version of the Firefox extension and the files changed since it was raised, the smaller copy as PDFCraft makes it (black and white without loss, every picture measured without decoding it, the weight of each step), the configuration parsed once, the balloons of comments of the same size at any zoom, the annotations read in two times (and whole when asked for before), a document handed to the program running without loading Qt nor PyMuPDF, and in the window kept ready, the states shown in the menus and the status bar, the settings that differ from the defaults, the two sides of the split view scrolled together, the second view of a document, the Spanish interface (every text translated, and none left over)
+PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the one to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process doesn't answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the steps of long work and their time, the version of the Firefox extension and the files changed since it was raised, the smaller copy as PDFCraft makes it (black and white without loss, every picture measured without decoding it, the weight of each step), the configuration parsed once, the balloons of comments of the same size at any zoom, the annotations read in two times (and whole when asked for before), a document handed to the program running without loading Qt nor PyMuPDF, and in the window kept ready, the states shown in the menus and the status bar, the settings that differ from the defaults, the two sides of the split view scrolled together, the second view of a document, the word index redrawn, searched again and stopped while it reads, the Spanish interface (every text translated, and none left over)
 and the packaging. The windows of the four modes are tested as a user would
 use them, with mouse events on the pages; the redactions are also applied
 in a process of its own, as the window does it, and imposition runs its
@@ -5599,5 +5643,5 @@ sentence, with the menus, the keys and the dialogs of the program. The RPM runs 
 packages (without pyHanko, so the tests of the signatures are skipped
 there). The Linux installer was run in a home folder made for the test, and
 compared there with the one in bash it replaced (stage 178). The
-program has 292 files of Python, around 82,600 lines (some 15 % of them
-comments and docstrings), and 4,990 texts of the interface in Spanish.
+program has 292 files of Python, around 82,900 lines (some 15 % of them
+comments and docstrings), and 5,007 texts of the interface in Spanish.
