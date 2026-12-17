@@ -134,6 +134,10 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Page layout > Drawing engine changes the engine of the document
   shown only, until it is closed (the others keep that of Settings), and
   File > Document properties says which one draws it.
+- Flatten annotations (whether the comments are written), Clean scanned
+  pages (its options) and In grey or CMYK (the colours) remember the
+  choices of the last time; which annotations and which pages are asked
+  anew.
 
 ## 1.60.0 — 2026-12-16
 

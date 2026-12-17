@@ -92,6 +92,10 @@ class FlattenDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
+        # Lo de la última vez (los comentarios escritos o no); cuáles y dónde dependen del momento
+        from .remember import remember
+
+        remember(self, "flatten", buttons, skip=(self.all, self.some, self.kinds, self.here, self.copy))
 
     def chosen(self) -> list[int]:
         if self.some.isChecked():

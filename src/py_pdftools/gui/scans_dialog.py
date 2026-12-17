@@ -56,6 +56,12 @@ class ScansDialog(QDialog):
         lay.addLayout(form)
         lay.addWidget(note)
         lay.addWidget(buttons)
+        # (las elecciones de la última vez, menos qué páginas: remember.py)
+        from .remember import remember
+
+        remember(self, "clean_scans", buttons, skip=(self.all_pages, self.only_chosen))
+        self.margin.setEnabled(self.crop.isChecked())
+        self.specks.setEnabled(self.even.isChecked())
 
     def options(self) -> tuple[scans.Options, bool]:
         """The options, and whether only the pages chosen."""

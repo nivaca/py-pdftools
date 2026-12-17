@@ -221,10 +221,19 @@ class FilesMixin:
         from ..pages.recolor import SPACES
 
         names = [tr(name) for name in SPACES.values()]
+        # (la de la última vez, primero elegida)
+        try:
+            last = list(SPACES).index(int(self.settings.value("recolor_last", list(SPACES)[0])))
+        except (TypeError, ValueError):
+            last = 0
         name, ok = QInputDialog.getItem(self, tr("Save a copy in other colours"),
                                         tr("Every colour of the pages, their pictures and the annotations, in:"),
-                                        names, 0, False)
-        return list(SPACES)[names.index(name)] if ok else None
+                                        names, last, False)
+        if not ok:
+            return None
+        components = list(SPACES)[names.index(name)]
+        self.settings.setValue("recolor_last", components)
+        return components
 
     def save_recolored_dialog(self) -> bool:
         """File > Save a copy > In grey or CMYK: the document as last saved, its colours changed."""

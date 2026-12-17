@@ -152,6 +152,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Ver > Disposición de página > Motor de dibujo cambia el motor solo del
   documento a la vista, hasta que se cierra (los demás conservan el de
   Configuración), y Archivo > Propiedades del documento dice cuál lo dibuja.
+- Aplanar anotaciones (si se escriben los comentarios), Limpiar las
+  páginas escaneadas (sus opciones) y En gris o CMYK (los colores)
+  recuerdan las elecciones de la última vez; qué anotaciones y qué páginas
+  se preguntan de nuevo.
 
 ## 1.60.0 — 2026-12-16
 
