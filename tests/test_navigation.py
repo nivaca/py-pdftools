@@ -1835,3 +1835,22 @@ def test_every_fit_kept_and_offered(window, book, tmp_path):
     f.new_page()
     f.save(fresh)
     assert window.open_path(fresh) and window.canvas.fit == "height"
+
+
+def test_the_turn_of_the_view_by_name(window, book):
+    """View > Page layout: Upright, Turned right, Upside down, Turned left, one always ticked; the keys that
+    turn 90° more tick the next one, and a document opened again turned shows its turn ticked."""
+    assert window.a_upright.isChecked()
+    window.a_upside_down.trigger()
+    assert window.canvas.turn == 180 and window.a_upside_down.isChecked() and not window.a_upright.isChecked()
+    window.a_turn_right.trigger()  # (90° more)
+    assert window.canvas.turn == 270 and window.a_turned_left.isChecked()
+    # (ticking the one ticked leaves it ticked: one always is)
+    window.a_turned_left.trigger()
+    assert window.a_turned_left.isChecked() and window.canvas.turn == 270
+    window.a_upright.trigger()
+    assert window.canvas.turn == 0 and window.a_upright.isChecked()
+    window.a_turned_right.trigger()
+    assert window.open_path(book)  # (opened again: turned as it was left)
+    QApplication.processEvents()
+    assert window.canvas.turn == 90 and window.a_turned_right.isChecked()

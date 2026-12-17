@@ -62,6 +62,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   Configuración > General > Documentos recientes en el menú de la bandeja
   dice cuántos, o ninguno), Configuración…, Manual de usuario, Novedades…
   y Acerca de py-pdftools.
+- Ver > Disposición de página tiene Sin girar, Girada a la derecha, Cabeza
+  abajo y Girada a la izquierda, con el giro de la vista en uso marcado
+  (siempre uno): Girar la vista solo sumaba 90°, y una vista girada, que
+  se guarda con cada documento, no se decía en ninguna parte.
 
 ## 1.60.0 — 2026-12-16
 

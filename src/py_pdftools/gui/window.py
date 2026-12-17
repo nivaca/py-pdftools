@@ -350,7 +350,7 @@ NEEDS_DOCUMENT = """
     a_links_from_text a_links_remove a_lock_form a_mark_place a_next_bookmark a_prev_bookmark a_outlines
     a_overlay a_pages_copy a_pages_move a_present a_present_start a_print_copy a_protect a_rasterize
     a_reading_copy a_read_columns a_recolor a_reflow a_revert a_screen_down a_screen_up a_select_all
-    a_select_kind a_select_none a_sign a_smaller a_split_doc a_split_photos a_turn_left a_turn_right
+    a_select_kind a_select_none a_sign a_smaller a_split_doc a_split_photos a_turn_left a_turn_right a_upright a_turned_right a_upside_down a_turned_left
     a_ungroup a_unlock_form a_unsign a_version a_visual_compare a_redact_apply a_redact_covered
     a_redact_find a_redact_hidden a_redact_meta a_redact_pages a_redact_props a_redact_sanitize
 """.split()
@@ -1344,6 +1344,17 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                                                 "for good: Foliate, Rotate)"))
         self.a_turn_left = self._action(m, tr("Rotate view counterclockwise"), lambda: self.turn_view(-90),
                                         "Ctrl+[")
+        # El giro en uso, con nombre y marcado: uno siempre (Upright cuando no hay giro)
+        turns = QActionGroup(self)
+        self.turn_actions = {}
+        for degrees, name in ((0, tr("Upright")), (90, tr("Turned right")), (180, tr("Upside down")),
+                              (270, tr("Turned left"))):
+            act = self._action(m, name, lambda _on=False, d=degrees: self.set_view_turn(d))
+            act.setCheckable(True)
+            turns.addAction(act)
+            self.turn_actions[degrees] = act
+        self.a_upright, self.a_turned_right, self.a_upside_down, self.a_turned_left = self.turn_actions.values()
+        self.a_upright.setChecked(True)
         self.a_zoom_in = self._action(m, tr("Zoom in"), lambda: self.canvas.zoom_by(1.25),
                                       [QKeySequence(QKeySequence.StandardKey.ZoomIn), QKeySequence("Ctrl+=")])
         self.a_zoom_out = self._action(m, tr("Zoom out"), lambda: self.canvas.zoom_by(1 / 1.25),
@@ -2531,6 +2542,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.canvas.backend = backend
         self.remember_file_place()  # (where it was left, to open it there again)
         self.canvas.turn = 0  # (a view turned is of the document left)
+        self._show_turn()
         self.drop_work()
         # Con miles de anotaciones, las de las páginas lejanas se leen después (véase lateread.py); no si las
         # anotaciones vienen de un archivo aparte, o si hay una copia de recuperación que comparar con ellas
@@ -4365,10 +4377,23 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.show_page(page)
 
+    def set_view_turn(self, degrees: int):
+        """View > Page layout > Upright, Turned right...: the view turned DEGREES in all (not more)."""
+        if degrees % 360 != self.canvas.turn % 360:
+            self.turn_view(degrees - self.canvas.turn)
+        self._show_turn()
+
+    def _show_turn(self):
+        """The entry of the turn in use, ticked (Upright, Turned right, Upside down, Turned left)."""
+        act = self.__dict__.get("turn_actions", {}).get(self.canvas.turn % 360)
+        if act is not None and not act.isChecked():
+            act.setChecked(True)  # (in its group: the one ticked before is unticked)
+
     def turn_view(self, degrees: int):
         """Turn the view DEGREES more (the file stays as it is); the page shown stays in view."""
         page = self.page
         self.canvas.set_turn(self.canvas.turn + degrees)
+        self._show_turn()
         self.canvas.set_annotations(self.canvas_items(self.shown()), self.selected)
         self.show_page(page)
         self.status(tr("The view is turned {degrees}°", degrees=self.canvas.turn) if self.canvas.turn

@@ -657,6 +657,7 @@ class NavigationMixin:
         if turn in (90, 180, 270) and turn != c.turn % 360:
             c.set_turn(turn)
             c.set_annotations(self.canvas_items(self.shown()), self.selected)
+            self._show_turn()
 
     def _open_as_asked(self):
         """The document's own view on opening: its page, its zoom, and the thumbnails if it asks for them (not

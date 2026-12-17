@@ -54,6 +54,9 @@ Debian package, the RPM, the wheel and the source, are on
   opened last (five at first; Settings > General > Recent documents in the
   tray menu says how many, or none), Settings…, User manual, What's new…
   and About py-pdftools.
+- View > Page layout has Upright, Turned right, Upside down and Turned
+  left, the turn of the view in use ticked (one always is): Rotate view
+  only added 90°, and a turned view, kept per document, was said nowhere.
 
 ## 1.60.0 — 2026-12-16
 
