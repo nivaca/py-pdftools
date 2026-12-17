@@ -107,6 +107,9 @@ Debian package, the RPM, the wheel and the source, are on
   and View > Panels ends with the panels of the mode on, under its name
   (Page labels in Foliate, Redaction marks, OCR): a hidden toolbar or a
   closed panel came back only through a right click on a toolbar.
+- Settings sets in bold the label of each setting that is not as it was at
+  first, and Show only what I changed, beside the box that finds a
+  setting, dims the others.
 
 ## 1.60.0 — 2026-12-16
 

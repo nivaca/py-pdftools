@@ -61,3 +61,29 @@ def test_settings_in_the_palette(window, monkeypatch):
     QApplication.processEvents()
     assert opened == [("General", "Keep running in the background, to open documents faster")]
     p.deleteLater()
+
+
+def test_what_differs_from_the_defaults(window):
+    """Settings sets in bold the label of each setting not as at first, and Show only what I changed dims the
+    others; ticking it is no change to apply."""
+    from py_pdftools.gui.prefs import SettingsDialog
+
+    d = SettingsDialog(window.prefs, window)
+    d.show()
+    QApplication.processEvents()  # (the first marks, once shown)
+    assert d.author not in d.changed_settings()
+    d.author.setText("Ana")
+    d.recent.setValue(3)
+    changed = d.changed_settings()
+    assert d.author in changed and d.recent in changed
+    d.mark_changed()
+    label = d.author.parentWidget().layout().labelForField(d.author)
+    assert label.font().bold()
+    d.apply_button.setEnabled(False)
+    d.only_changed.setChecked(True)
+    assert not d.apply_button.isEnabled()  # (a way of looking, not a change)
+    assert d.author.graphicsEffect() is None and d.lookup.graphicsEffect() is not None
+    d.author.setText("")
+    d.mark_changed()
+    assert not label.font().bold()
+    d.reject()

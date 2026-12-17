@@ -19954,4 +19954,12 @@ Open that copy, or download it again (the one online may have changed)?</en>
     <en>This tab to the other side of the window: the split view begins, or ends</en>
     <tr>Esta pestaña al otro lado de la ventana: empieza la vista dividida, o termina</tr>
   </text>
+  <text>
+    <en>Show only what I changed</en>
+    <tr>Mostrar solo lo que cambié</tr>
+  </text>
+  <text>
+    <en>The settings that are as they were at first, dimmed (those changed are in bold)</en>
+    <tr>Los ajustes que están como al principio, atenuados (los cambiados están en negrita)</tr>
+  </text>
 </interface>

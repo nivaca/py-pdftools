@@ -124,6 +124,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
   del modo en uso, bajo su nombre (Etiquetas de página en Foliar, Marcas
   de censura, OCR): una barra oculta o un panel cerrado solo volvían con
   un clic derecho en una barra.
+- Configuración pone en negrita la etiqueta de cada ajuste que no está
+  como al principio, y Mostrar solo lo que cambié, junto a la casilla que
+  busca un ajuste, atenúa los demás.
 
 ## 1.60.0 — 2026-12-16
 

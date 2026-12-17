@@ -470,8 +470,16 @@ class SettingsDialog(QDialog):
         self.find.setClearButtonEnabled(True)
         self.find.textChanged.connect(self.find_setting)
         self._dimmed: list = []  # (the widgets dimmed by the search, to light again)
+        # (lo que no está como al principio, en negrita; con esta casilla, solo eso a la vista)
+        self.only_changed = QCheckBox(tr("Show only what I changed"))
+        self.only_changed.setToolTip(tr("The settings that are as they were at first, dimmed (those changed are "
+                                        "in bold)"))
+        self.only_changed.toggled.connect(lambda _on: self.find_setting(self.find.text()))
+        top = QHBoxLayout()
+        top.addWidget(self.find, 1)
+        top.addWidget(self.only_changed)
         outer = QVBoxLayout(self)
-        outer.addWidget(self.find)
+        outer.addLayout(top)
         outer.addWidget(tabs)
         outer.addWidget(buttons)
         self.resize(560, 620)
@@ -519,39 +527,27 @@ class SettingsDialog(QDialog):
                 tr("Put every setting of the page {page} back as it was at first? They take effect with OK or "
                    "Apply.", page=name)) != QMessageBox.StandardButton.Yes:
             return False
-        from PySide6.QtWidgets import QDoubleSpinBox, QKeySequenceEdit
+        from PySide6.QtWidgets import QDoubleSpinBox
 
-        usual = self._defaults_dialog()
-        here, there = self.pages_tabs.widget(index), usual.pages_tabs.widget(index)
         kept = self._kept_when_reset()
-        # Widget a widget, en el mismo orden en los dos diálogos (los hace el mismo código)
-        commands = set(self.command_edits.values()) | {self.find_key}
-        for kind in (QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QPlainTextEdit, QKeySequenceEdit):
-            # (las filas de las órdenes y su buscador no los tiene el diálogo de siempre: aparte)
-            mine = [w for w in here.findChildren(kind) if w not in commands and not commands.intersection(
-                {w.parent()})]
-            theirs = [w for w in there.findChildren(kind) if w is not getattr(usual, "find_key", None)
-                      and w.parent() is not getattr(usual, "find_key", None)]
-            if len(mine) != len(theirs):
+        for kind, a, b in self._pairs(index):
+            if a in kept:
                 continue
-            for a, b in zip(mine, theirs):
-                if a in kept or (kind is QLineEdit and isinstance(a.parent(), (QComboBox, QSpinBox))):
-                    continue
-                if kind is QCheckBox:
-                    a.setChecked(b.isChecked())
-                elif kind is QComboBox:
-                    found = a.findData(b.currentData()) if b.currentData() is not None else -1
-                    a.setCurrentIndex(found if found >= 0 else b.currentIndex())
-                    if a.isEditable():
-                        a.setEditText(b.currentText())
-                elif kind in (QSpinBox, QDoubleSpinBox):
-                    a.setValue(b.value())
-                elif kind is QLineEdit:
-                    a.setText(b.text())
-                elif kind is QPlainTextEdit:
-                    a.setPlainText(b.toPlainText())
-                else:
-                    a.setKeySequence(b.keySequence())
+            if kind is QCheckBox:
+                a.setChecked(b.isChecked())
+            elif kind is QComboBox:
+                found = a.findData(b.currentData()) if b.currentData() is not None else -1
+                a.setCurrentIndex(found if found >= 0 else b.currentIndex())
+                if a.isEditable():
+                    a.setEditText(b.currentText())
+            elif kind in (QSpinBox, QDoubleSpinBox):
+                a.setValue(b.value())
+            elif kind is QLineEdit:
+                a.setText(b.text())
+            elif kind is QPlainTextEdit:
+                a.setPlainText(b.toPlainText())
+            else:
+                a.setKeySequence(b.keySequence())
         # Lo que no son casillas ni listas: los colores de la paleta, las teclas, y el estilo de las herramientas
         page = self.pages_tabs.widget(index)
         if page is self._colours_page:
@@ -565,6 +561,76 @@ class SettingsDialog(QDialog):
             self.login.setChecked(False)  # (starting at login is off at first)
         self.apply_button.setEnabled(True)
         return True
+
+    def _pairs(self, index: int):
+        """(kind, widget here, the same widget as it is at first) for each setting of page INDEX: widget by
+        widget, in the same order in both dialogs (the same code makes them)."""
+        from PySide6.QtWidgets import QDoubleSpinBox, QKeySequenceEdit
+
+        usual = self._defaults_dialog()
+        here, there = self.pages_tabs.widget(index), usual.pages_tabs.widget(index)
+        commands = set(self.command_edits.values()) | {self.find_key}
+        for kind in (QCheckBox, QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit, QPlainTextEdit, QKeySequenceEdit):
+            # (las filas de las órdenes y su buscador no los tiene el diálogo de siempre: aparte)
+            mine = [w for w in here.findChildren(kind) if w not in commands and not commands.intersection(
+                {w.parent()})]
+            theirs = [w for w in there.findChildren(kind) if w is not getattr(usual, "find_key", None)
+                      and w.parent() is not getattr(usual, "find_key", None)]
+            if len(mine) != len(theirs):
+                continue
+            for a, b in zip(mine, theirs):
+                if kind is QLineEdit and isinstance(a.parent(), (QComboBox, QSpinBox)):
+                    continue  # (the box inside a list or a number: the list or the number counts)
+                yield kind, a, b
+
+    @staticmethod
+    def _value(kind, w):
+        """What a setting's widget holds, to compare with the defaults."""
+        from PySide6.QtWidgets import QDoubleSpinBox
+
+        if kind is QCheckBox:
+            return w.isChecked()
+        if kind is QComboBox:
+            return w.currentData() if w.currentData() is not None else w.currentText()
+        if kind in (QSpinBox, QDoubleSpinBox):
+            return w.value()
+        if kind is QLineEdit:
+            return w.text()
+        if kind is QPlainTextEdit:
+            return w.toPlainText()
+        return w.keySequence().toString()
+
+    def changed_settings(self) -> set:
+        """The widgets whose setting is not as it is at first (the language and the user's own lists left out)."""
+        kept = self._kept_when_reset()
+        return {a for i in range(self.pages_tabs.count()) for kind, a, b in self._pairs(i)
+                if a not in kept and self._value(kind, a) != self._value(kind, b)}
+
+    def mark_changed(self) -> int:
+        """The settings not as at first, their labels in bold (with Show only what I changed, the others dimmed).
+        How many."""
+        changed = self.changed_settings()
+        for w in self.__dict__.get("_bolded", []):
+            try:
+                f = w.font()
+                f.setBold(False)
+                w.setFont(f)
+            except RuntimeError:
+                pass
+        self._bolded = []
+        for w in changed:
+            # (la etiqueta de su fila, si tiene; una casilla, su propio texto)
+            layout = w.parentWidget().layout() if w.parentWidget() is not None else None
+            label = layout.labelForField(w) if isinstance(layout, QFormLayout) else None
+            target = label if label is not None else (w if isinstance(w, QCheckBox) else None)
+            if target is not None:
+                f = target.font()
+                f.setBold(True)
+                target.setFont(f)
+                self._bolded.append(target)
+        if self.only_changed.isChecked():
+            self.find_setting(self.find.text())
+        return len(changed)
 
     def reset_all(self) -> None:
         """Every page as it was at first (without asking: Settings > Reset to defaults asks once)."""
@@ -588,6 +654,9 @@ class SettingsDialog(QDialog):
         self._dimmed = []
         tabs = self.pages_tabs
         words = _plain(text).split()
+        # Con Mostrar solo lo que cambié, cuentan solo los ajustes que no están como al principio
+        only = self.changed_settings() if self.__dict__.get("only_changed") is not None \
+            and self.only_changed.isChecked() else None
         bar = tabs.tabBar()
         first = None
         total = 0
@@ -595,8 +664,8 @@ class SettingsDialog(QDialog):
             page = tabs.widget(i)
             inner = page.widget() if isinstance(page, QScrollArea) else page
             found = 0
-            for widgets, said in setting_items(inner) if words else []:
-                if all(w in _plain(said) for w in words):
+            for widgets, said in setting_items(inner) if words or only is not None else []:
+                if all(w in _plain(said) for w in words) and (only is None or only.intersection(widgets)):
                     found += 1
                     if first is None:
                         first = (i, page, widgets[0])
@@ -610,7 +679,7 @@ class SettingsDialog(QDialog):
             # (una página sin ninguno, en gris; sin búsqueda, como siempre)
             bar.setTabTextColor(i, self.palette().color(self.palette().ColorGroup.Disabled,
                                                         self.palette().ColorRole.WindowText)
-                                if words and not found else QColor())
+                                if (words or only is not None) and not found else QColor())
         if first is not None:
             i, page, widget = first
             current = tabs.widget(tabs.currentIndex())
@@ -654,14 +723,34 @@ class SettingsDialog(QDialog):
 
         return QDesktopServices.openUrl(self.help_url())
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        # Lo cambiado en negrita, una vez a la vista (el diálogo con los valores de siempre se hace entonces)
+        if self.__dict__.get("_bolded") is None:
+            self._bolded = []
+            from PySide6.QtCore import QTimer
+
+            QTimer.singleShot(0, self.mark_changed)
+
     def _watch(self, buttons: QDialogButtonBox):
         """Any change in any page turns Apply on (the buttons of the row at the bottom are not changes)."""
         from PySide6.QtWidgets import QAbstractButton, QKeySequenceEdit
 
         own = set(buttons.buttons())
-        changed = lambda *_: self.apply_button.setEnabled(True)  # noqa: E731
+        from PySide6.QtCore import QTimer
+
+        # (y las negritas de lo cambiado, al poco: véase mark_changed)
+        self._mark_timer = QTimer(self, singleShot=True, interval=300)
+        self._mark_timer.timeout.connect(self.mark_changed)
+
+        def changed(*_):
+            self.apply_button.setEnabled(True)
+            if self.__dict__.get("_bolded") is not None:  # (once shown: see showEvent)
+                self._mark_timer.start()
+
         for w in self.findChildren(QCheckBox):
-            w.toggled.connect(changed)
+            if w is not self.only_changed:  # (a way of looking, not a setting)
+                w.toggled.connect(changed)
         for w in self.findChildren(QComboBox):
             w.currentIndexChanged.connect(changed)
             if w.isEditable():
