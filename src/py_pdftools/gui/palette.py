@@ -11,7 +11,7 @@ from __future__ import annotations
 import functools
 import unicodedata
 
-from PySide6.QtCore import QEvent, QSize, Qt
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QIcon, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
     QDialog, QLineEdit, QListWidget, QListWidgetItem, QMenu, QToolBar, QVBoxLayout, QWidgetAction,
@@ -26,6 +26,8 @@ SHOWN = 80  # (the best ones only: nobody reads further, and each row costs at e
 @functools.lru_cache(maxsize=8192)  # (each command's words, plain once: then each key typed only compares)
 def _plain(text: str) -> str:
     """TEXT for comparing: no accents, no capitals, no '&' of the menus' keys."""
+    if text.isascii():  # (most of them, in English: nothing to take apart)
+        return text.replace("&&", "\0").replace("&", "").replace("\0", "&").casefold()
     text = unicodedata.normalize("NFD", text.replace("&&", "\0").replace("&", "").replace("\0", "&"))
     return "".join(c for c in text if not unicodedata.combining(c)).casefold()
 
@@ -55,6 +57,10 @@ SYNONYMS = {
 }
 RECENT = 10  # (the commands used last, kept: they come first)
 
+# Las palabras de cada orden, sin acentos ni mayúsculas, comunes a todas las ventanas: {(camino, nombre de la
+# acción): palabras}. Hacerlas costaba unos 50 ms a la primera apertura de la paleta en cada ventana o pestaña.
+_WORDS: dict[tuple[str, str], str] = {}
+
 
 _ENGLISH: dict[str, dict[str, str]] = {}  # language: {translated text, plain: its English}
 
@@ -71,14 +77,30 @@ def _english() -> dict[str, str]:
     return _ENGLISH[code]
 
 
-def words_of(window, path: str, act: QAction) -> str:
-    """What a command is found by: its path, its English name, and the other words for it."""
+def _names(window) -> dict[int, str]:
+    """{id of an action of WINDOW: its name there ('a_combine')}."""
     names = window.__dict__.get("_action_names")
     if names is None:
         names = window._action_names = {id(v): k for k, v in vars(window).items()
                                         if k.startswith("a_") and isinstance(v, QAction)}
+    return names
+
+
+def words_of(window, path: str, act: QAction) -> str:
+    """What a command is found by: its path, its English name, and the other words for it."""
     english = _english().get(_plain(_label(act)), "")
-    return " ".join((path, english, SYNONYMS.get(names.get(id(act), ""), "")))
+    return " ".join((path, english, SYNONYMS.get(_names(window).get(id(act), ""), "")))
+
+
+def plain_words(window, path: str, act: QAction) -> str:
+    """words_of, plain (see _plain), made once for all the windows: the same command has the same words in each."""
+    from ..core import interface
+
+    key = (interface.code(), path, _names(window).get(id(act), ""))
+    found = _WORDS.get(key)
+    if found is None:
+        found = _WORDS[key] = _plain(words_of(window, path, act))
+    return found
 
 
 def _other_modes(window) -> tuple[dict[int, str], dict[int, str], list[tuple[str, object]]]:
@@ -169,6 +191,19 @@ def matching(found: list[tuple[str, QAction]], query: str, words_for=None, recen
 
 
 _SETTINGS: dict[str, list[tuple[str, str]]] = {}  # language: [(page of Settings, name of a setting)]
+
+
+def settings_ready() -> bool:
+    """Whether the list of settings is at hand (made already, or kept in the cache from another run)."""
+    from ..core import interface
+
+    code = interface.code()
+    if code not in _SETTINGS:
+        kept = _kept_settings(code)
+        if kept is None:
+            return False
+        _SETTINGS[code] = kept
+    return True
 
 
 def settings_found(window) -> list[tuple[str, str]]:
@@ -276,7 +311,7 @@ def setting_commands(window, parent) -> list[tuple[str, QAction]]:
 class Palette(QDialog):
     """The box and the list of the commands (see the module's text)."""
 
-    def __init__(self, window):
+    def __init__(self, window, settings_later: bool = False):
         super().__init__(window, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint)
         self.window = window
         self.owners: dict[int, str] = {}
@@ -304,7 +339,23 @@ class Palette(QDialog):
         lay.setContentsMargins(6, 6, 6, 6)
         lay.addWidget(self.box)
         lay.addWidget(self.list)
+        self.settings_later = settings_later  # (los ajustes, después de mostrarse: ver load_settings)
         self.refresh()
+
+    def load_settings(self):
+        """The settings as commands, made after the palette is shown when the list of them was not kept (the
+        Settings dialog is built to read them: half a second or more, once for each version)."""
+        self.settings_later = False
+        if self.settings:
+            return
+        try:
+            self.settings = setting_commands(self.window, self)
+        except Exception:  # noqa: BLE001 (without them the palette still works)
+            self.settings = []
+        for path, act in self.settings:
+            self.words[(id(act), path)] = plain_words(self.window, path, act)
+        if self.box.text().strip():  # (lo escrito mientras tanto, buscado otra vez, con ellos)
+            self.fill(self.box.text())
 
     def refresh(self):
         """The commands as they are now (the mode, what can be used), the box emptied: at each opening. The words
@@ -313,7 +364,7 @@ class Palette(QDialog):
         self.owners = {}  # (las órdenes de otro modo: {id: ese modo})
         self.found = commands(window, everything=True, owners=self.owners)
         # (los ajustes, una vez: no cambian mientras la ventana vive)
-        if not self.settings:
+        if not self.settings and not self.settings_later:
             try:
                 self.settings = setting_commands(window, self)
             except Exception:  # noqa: BLE001 (without them the palette still works)
@@ -321,7 +372,7 @@ class Palette(QDialog):
         self.recent = recent_commands(window)
         for path, act in self.found + self.settings:
             if (id(act), path) not in self.words:
-                self.words[(id(act), path)] = _plain(words_of(window, path, act))
+                self.words[(id(act), path)] = plain_words(window, path, act)
         self.chosen = self.chosen_mode = None
         self.box.blockSignals(True)
         self.box.clear()
@@ -408,12 +459,15 @@ def open_palette(window) -> QAction | None:
     shown again each time (making its window anew each time was most of the wait)."""
     palette = window.__dict__.get("_palette")
     if palette is None:
-        palette = window._palette = Palette(window)
+        # (sin la lista de ajustes guardada, la paleta se abre sin ellos, y se hacen en cuanto se ve)
+        palette = window._palette = Palette(window, settings_later=not settings_ready())
         palette.list.installEventFilter(palette)  # (Escape on the list too)
     else:
         palette.refresh()
     palette.place()
     palette.box.setFocus()
+    if palette.settings_later:
+        QTimer.singleShot(0, palette.load_settings)
     if palette.exec() and palette.chosen is not None:
         act = palette.chosen
         if palette.chosen_mode is not None:

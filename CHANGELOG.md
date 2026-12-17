@@ -6,6 +6,11 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## Unreleased
 
+- Find a command opens sooner: the first time after a new version it shows
+  at once, and the list of settings it also finds is made just after (it
+  took half a second or more before the box appeared); the words each
+  command is found by are made once for every window and tab, not again in
+  each; names without accents are compared without taking them apart.
 - **Word 97-2003 documents (`.doc`) become PDFs too**, opened or through
   File > New > New PDF from a document: LibreOffice (from the system or
   from Flathub) makes each a `.docx` first, in a folder of the cache that

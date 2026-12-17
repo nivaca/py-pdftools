@@ -6,6 +6,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## Sin publicar
 
+- Buscar una orden se abre antes: la primera vez tras una versión nueva se
+  muestra enseguida, y la lista de ajustes que también encuentra se hace
+  justo después (tardaba medio segundo o más antes de aparecer la casilla);
+  las palabras por las que se encuentra cada orden se hacen una vez para
+  todas las ventanas y pestañas, no de nuevo en cada una; los nombres sin
+  tildes se comparan sin descomponerlos.
 - **Los documentos de Word 97-2003 (`.doc`) también se hacen PDF**,
   abiertos o con Archivo > Nuevo > PDF nuevo a partir de un documento:
   LibreOffice (del sistema o de Flathub) hace antes de cada uno un `.docx`,

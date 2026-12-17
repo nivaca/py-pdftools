@@ -126,3 +126,43 @@ def test_escape_closes_and_the_palette_is_kept(tmp_path, monkeypatch):
         assert seen[0].box.text() == "zoom" and seen[0].list.count()  # (emptied at the opening, then typed)
     finally:
         w.close()
+
+
+def test_settings_made_after_the_palette_shows(tmp_path, monkeypatch):
+    """Without the list of settings kept, the palette opens without them and makes them as soon as it is shown
+    (what was typed meanwhile is searched again with them); the words of the commands are shared by the windows."""
+    from py_pdftools.gui import palette
+    from py_pdftools.gui.window import MainWindow
+
+    app = QApplication.instance() or QApplication([])
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setattr(palette, "_SETTINGS", {})
+    assert not palette.settings_ready()
+    w = MainWindow()
+    seen = {}
+
+    def look(self):
+        seen["at first"] = len(self.settings)
+        self.box.setText("background")  # (typed before the settings are there)
+        app.processEvents()  # (shown: the timer that makes them runs)
+        return 0
+
+    monkeypatch.setattr(palette.Palette, "exec", look)
+    try:
+        palette.open_palette(w)
+        app.processEvents()
+        p = w._palette
+        assert seen["at first"] == 0 and p.settings and not p.settings_later
+        assert any(p.list.item(i).text().startswith(palette.tr("Settings")) for i in range(p.list.count()))
+        assert palette.settings_ready()  # (kept now, for the next time)
+        # una segunda ventana usa las palabras ya hechas, y la lista de ajustes guardada
+        before = len(palette._WORDS)
+        w2 = MainWindow()
+        try:
+            p2 = palette.Palette(w2, settings_later=not palette.settings_ready())
+            assert p2.settings and len(palette._WORDS) - before < len(p2.found) // 2
+            p2.deleteLater()
+        finally:
+            w2.close()
+    finally:
+        w.close()
