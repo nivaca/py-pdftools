@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.64.0 — 2026-12-17
 
 - **Aplanar conserva el aspecto de las anotaciones**: una que no cambió
   desde que se abrió el documento se aplana con el dibujo que tiene el

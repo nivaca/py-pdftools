@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.64.0 — 2026-12-17
 
 - **Flattening keeps how annotations look**: one not changed since the
   document was opened is flattened with the drawing the file has, instead

@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.63.0
+Version:        1.64.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,11 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Thu Dec 17 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.64.0-1
+- Word 97-2003 documents become PDFs, documents become PDFs in half the time,
+  flattening keeps how annotations look, and the AppImage carries the X11
+  libraries that Qt needs
+
 * Thu Dec 17 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.63.0-1
 - File > Open recent checks its documents only when it opens, not after every
   PDF opened
