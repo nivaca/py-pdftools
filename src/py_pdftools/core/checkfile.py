@@ -1,6 +1,6 @@
 """Revisar si un PDF está dañado y hacer una copia reparada. MuPDF repara sin decir nada una tabla de
 referencias rota al abrir el archivo (is_repaired), y lo que se cambie en él puede salir mal; qpdf, por medio de
-pikepdf, revisa su estructura (como «qpdf --check») y lo escribe de nuevo, con la tabla rehecha. Si qpdf no puede
+pikepdf, revisa su estructura (como “qpdf --check”) y lo escribe de nuevo, con la tabla rehecha. Si qpdf no puede
 abrirlo, lo intenta MuPDF, que guarda lo que pudo leer (sin el filtro de contenido)."""
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ class Report:
 
 
 def _clean(text: str, path: Path) -> str:
-    # (qpdf empieza cada aviso con «WARNING: archivo:»; el nombre ya se sabe)
+    # (qpdf empieza cada aviso con “WARNING: archivo:”; el nombre ya se sabe)
     text = str(text).strip()
     for head in ("WARNING: ", "ERROR: "):
         if text.startswith(head):

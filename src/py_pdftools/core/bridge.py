@@ -1,4 +1,4 @@
-"""El puente con Firefox: el programa al que la extensión «Abrir en py-pdftools» (carpeta firefox/) manda, por la
+"""El puente con Firefox: el programa al que la extensión “Abrir en py-pdftools” (carpeta firefox/) manda, por la
 mensajería nativa de Firefox, la ruta de un PDF que el navegador ya bajó. Firefox lo arranca, le escribe un mensaje
 (cuatro bytes de largo y un JSON) y lee la respuesta. Solo acepta la ruta de un archivo que existe y es de verdad un
 PDF, por sus primeros bytes; nunca una orden. O la dirección de un PDF de la web: si el sitio lo da a cualquiera (se

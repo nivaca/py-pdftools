@@ -27,7 +27,7 @@ def available() -> bool:
         backend = k.get_keyring()
     except Exception:  # noqa: BLE001
         return False
-    # (el «fail» de keyring, sin depósito de verdad detrás, no sirve)
+    # (el “fail” de keyring, sin depósito de verdad detrás, no sirve)
     return "fail" not in type(backend).__module__ and getattr(backend, "priority", 1) > 0
 
 

@@ -1,7 +1,7 @@
 """Ver > Clasificador de páginas: todas las páginas en una cuadrícula de miniaturas grandes, que ocupa casi
 toda la ventana, para ordenar un documento largo de una vez. Las páginas se arrastran a su nuevo lugar
 (varias elegidas a la vez), se giran, se borran o se duplican; nada cambia en el documento hasta Aceptar,
-que hace todo como un solo cambio (arrange.Sort), deshecho de una vez con Deshacer. «Como estaba» vuelve
+que hace todo como un solo cambio (arrange.Sort), deshecho de una vez con Deshacer. “Como estaba” vuelve
 al orden del documento. Las miniaturas se dibujan solo cuando se ven, para que un libro de cientos de
 páginas se abra enseguida."""
 

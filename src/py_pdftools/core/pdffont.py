@@ -462,7 +462,7 @@ class PdfFont:
             for code in sorted(self.unicode):
                 text = self.unicode[code]
                 text = LIGATURES.get(text, text) if len(text) == 1 else text
-                # (una ligadura, por sus letras: «ffi» → su código, para cuando falten las letras solas)
+                # (una ligadura, por sus letras: “ffi” → su código, para cuando falten las letras solas)
                 if (len(text) == 1 or text in LIGATURES.values()) and text not in rev and self.has_glyph(code):
                     rev[text] = code
             self._reverse = rev

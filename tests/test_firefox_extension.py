@@ -16,7 +16,7 @@ FIREFOX = ROOT / "firefox"
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="no node")
 
-# Un browser de prueba: lo que background.js usa al cargarse, y la mensajería nativa, que responde «ok»
+# Un browser de prueba: lo que background.js usa al cargarse, y la mensajería nativa, que responde “ok”
 MOCK = """
 const listeners = [];
 const event = () => ({addListener: (f) => listeners.push(f), removeListener: () => {}});

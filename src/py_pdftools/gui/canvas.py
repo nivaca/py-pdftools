@@ -193,7 +193,7 @@ def has_comment(a: Annotation) -> bool:
     text = (a.contents or "").strip()
     if not text or a.kind not in COMMENT_SIGN:
         return False
-    # (una firma dibujada es un trazo a mano con el texto «Firma», que pone el programa)
+    # (una firma dibujada es un trazo a mano con el texto “Firma”, que pone el programa)
     return not (a.kind == "ink" and text in ("Signature", tr("Signature")))
 
 

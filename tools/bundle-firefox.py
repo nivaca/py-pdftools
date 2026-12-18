@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La extensión de Firefox «Abrir en py-pdftools» (carpeta firefox/) empaquetada como .xpi, un ZIP con los archivos
+"""La extensión de Firefox “Abrir en py-pdftools” (carpeta firefox/) empaquetada como .xpi, un ZIP con los archivos
 en orden y con fecha fija (el mismo archivo cada vez), en build/firefox/. Firefox, en sus versiones de siempre, solo
 instala las extensiones que firma Mozilla: esta sirve sin firmar para probarla (about:debugging > Este Firefox >
 Cargar complemento temporal) y es la que se manda a firmar."""

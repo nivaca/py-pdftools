@@ -1,7 +1,7 @@
 """Ayuda > Buscar una versión nueva: la última versión publicada de py-pdftools, preguntada a GitHub solo cuando
 el usuario lo pide (nunca por sí solo), y cómo se actualiza la copia que corre, según cómo se instaló.
 
-La petición es simple: no lleva nada del usuario ni del equipo, solo «py-pdftools» como agente.
+La petición es simple: no lleva nada del usuario ni del equipo, solo “py-pdftools” como agente.
 """
 
 from __future__ import annotations

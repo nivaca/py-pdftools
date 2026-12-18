@@ -30,7 +30,7 @@ PATTERNS = [
     ("date", N_("Dates"),
      {"en": r"(?<!\d)(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|"
             r"Oct|Nov|Dec)[a-z]*\.? \d{1,2},? \d{4})(?!\d)",
-      # Los meses van en minúsculas: con «Coincidir mayúsculas» activado, «3 de Marzo» no se encuentra.
+      # Los meses van en minúsculas: con “Coincidir mayúsculas” activado, “3 de Marzo” no se encuentra.
       "es": r"(?<!\d)(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2} de (?:enero|febrero|marzo|abril|"
             r"mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: de \d{4})?)(?!\d)"}),
     ("id", N_("Identity numbers"),

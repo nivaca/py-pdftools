@@ -1,4 +1,4 @@
-"""py-pdftools firefox-bridge: el puente con la extensión de Firefox «Abrir en py-pdftools» (core/bridge.py). install
+"""py-pdftools firefox-bridge: el puente con la extensión de Firefox “Abrir en py-pdftools” (core/bridge.py). install
 escribe el manifiesto que le dice a Firefox dónde está el programa que recibe los PDF (para la AppImage, pip o el
 código fuente: el RPM y el .deb ya lo traen para todos), uninstall lo quita y status dice cuáles halla Firefox."""
 

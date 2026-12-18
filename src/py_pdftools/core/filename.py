@@ -1,6 +1,6 @@
-"""Un nombre de archivo que diga algo (como el de Stirling-PDF): los artículos descargados se llaman «download
-(3).pdf» o «1-s2.0-S0010482518-main.pdf». Si el nombre del archivo no dice nada, se propone el título del documento
-(el de sus metadatos, sin «Microsoft Word - …» ni extensiones) o, sin él, el título más grande de su primera
+"""Un nombre de archivo que diga algo (como el de Stirling-PDF): los artículos descargados se llaman “download
+(3).pdf” o “1-s2.0-S0010482518-main.pdf”. Si el nombre del archivo no dice nada, se propone el título del documento
+(el de sus metadatos, sin “Microsoft Word - …” ni extensiones) o, sin él, el título más grande de su primera
 página. Guardar como y Renombrar lo ofrecen; un nombre que ya dice algo se deja."""
 
 from __future__ import annotations

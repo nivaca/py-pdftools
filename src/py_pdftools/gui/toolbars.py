@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 from ..core.interface import N_, tr
 
 SEPARATOR = "|"
-# Un espacio que se estira, como el «--- expanding spacer ---» de las barras de KDE: al final de una fila empuja lo
+# Un espacio que se estira, como el “--- expanding spacer ---” de las barras de KDE: al final de una fila empuja lo
 # que lo sigue hasta el borde; en otro lugar es un hueco pequeño (SPACER_MIN)
 SPACER = "<->"
 SPACER_NAME = "toolbar-spacer"  # (the object name of its action, by which bar_ids knows it)

@@ -97,7 +97,7 @@ def colors_menu(menu: QMenu, title: str, current: str | None, choose, choices, o
             group.addAction(act)
     sub.addSeparator()
     entry = sub.addAction(tr("Other colour…"), other)
-    # Un color fuera de la paleta se muestra en «Otro color», para que se vea cuál es.
+    # Un color fuera de la paleta se muestra en “Otro color”, para que se vea cuál es.
     if current and current not in [v for v, _ in choices]:
         entry.setText(tr("Other colour ({color})…", color=current))
         entry.setIcon(swatch(current))

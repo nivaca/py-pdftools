@@ -51,7 +51,7 @@ def close_many_unasked(monkeypatch):
 
 # Lo que Configuración > Rendimiento pone en efecto (gui/performance.py: apply) vive en los módulos, no en el archivo
 # de configuración de cada prueba: una prueba que lo aplica lo dejaba puesto para las siguientes del mismo proceso
-# (con la memoria «alta», test_large_documents fallaba después de test_settings_apply).
+# (con la memoria “alta”, test_large_documents fallaba después de test_settings_apply).
 _PERFORMANCE = (("canvas", "CACHE_BYTES"), ("canvas", "MAX_TILES"), ("canvas", "AHEAD"), ("canvas", "TRANSPARENT"),
                 ("window", "MAX_THUMBS"), ("window", "ALL_THUMBS"), ("window", "DISK_THUMBS"),
                 ("textselect", "TRANSPARENT"), ("scrolling", "SMOOTH"), ("scrolling", "WHEEL_SPEED"),

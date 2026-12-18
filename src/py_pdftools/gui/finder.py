@@ -99,7 +99,7 @@ class FindDialog(QDialog):
                                 (self.wildcards, "find_wildcards", True)):
             box.setChecked(self.settings.value(key, usual, type=bool))
             box.toggled.connect(lambda on, k=key: self.settings.setValue(k, on))
-        # Cerca: las palabras en cualquier orden, a no más de tantas palabras (como el «near» de calibre)
+        # Cerca: las palabras en cualquier orden, a no más de tantas palabras (como el “near” de calibre)
         self.near = QCheckBox(tr("Near one another, within"))
         self.near.setToolTip(tr("The words of the search found in any order, with at most so many words from "
                                 "the first to the last (not with a regular expression)"))

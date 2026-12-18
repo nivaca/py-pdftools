@@ -51,7 +51,7 @@ def blocks(page: pymupdf.Page) -> list[Block]:
         # (sin el prefijo de un subconjunto, ABCDEF+: así lo nombra el texto)
         fonts.setdefault(basefont.split("+", 1)[-1], xref)
     out = []
-    # (las ligaduras, como letras sueltas: «ﬀ», un solo carácter, no lo tiene la fuente y se perdía)
+    # (las ligaduras, como letras sueltas: “ﬀ”, un solo carácter, no lo tiene la fuente y se perdía)
     flags = pymupdf.TEXTFLAGS_TEXT & ~pymupdf.TEXT_PRESERVE_LIGATURES
     for b in page.get_text("dict", flags=flags)["blocks"]:
         if b.get("type") != 0:
@@ -146,7 +146,7 @@ def write_text(page: pymupdf.Page, rect, text: str, size: float, colour: int = 0
     lines = [html.escape(line) for line in text.split("\n")]
     if font:
         # Las ligaduras (ff, fi, fl) que la composición forma con la fuente del archivo: en un subconjunto suelen
-        # estar vacías, y «offer» salía «oer»; la segunda letra en un tramo aparte, de la misma fuente, no se une
+        # estar vacías, y “offer” salía “oer”; la segunda letra en un tramo aparte, de la misma fuente, no se une
         lines = [re.sub(r"f([fil])", r"f<span>\1</span>", line) for line in lines]
     if spaceless:  # (un espacio sin anchura en la fuente: cada espacio, de la otra fuente, en su lugar)
         lines = [line.replace(" ", '<span class="space"> </span>') for line in lines]

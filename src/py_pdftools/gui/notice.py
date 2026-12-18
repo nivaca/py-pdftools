@@ -1,5 +1,5 @@
-"""Un aviso con botones sobre las páginas (como los de GNOME Papers, calibre o PDFCraft): «3 anotaciones borradas —
-Deshacer», «Guardado archivo.pdf — Abrir · Mostrar en la carpeta». Se va solo pasados unos segundos, salvo un
+"""Un aviso con botones sobre las páginas (como los de GNOME Papers, calibre o PDFCraft): “3 anotaciones borradas —
+Deshacer”, “Guardado archivo.pdf — Abrir · Mostrar en la carpeta”. Se va solo pasados unos segundos, salvo un
 error, que se queda hasta cerrarlo; la barra de estado decía lo mismo, pero sin botones y donde nadie mira."""
 
 from __future__ import annotations

@@ -37,7 +37,7 @@ def _label(act: QAction) -> str:
 
 
 # Otras palabras para las órdenes, en los dos idiomas (como las etiquetas de las herramientas de Stirling-PDF): quien
-# busca «merge», «compress» o «unlock» halla Combinar, Tamaño reducido o Proteger
+# busca “merge”, “compress” o “unlock” halla Combinar, Tamaño reducido o Proteger
 SYNONYMS = {
     "a_combine": "merge join concatenate append unir juntar fusionar concatenar",
     "a_split_doc": "split burst separate chapters dividir partir separar capítulos",

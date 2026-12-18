@@ -1,6 +1,6 @@
 """Las copias de los manuales que van con el programa (src/py_pdftools/help/MANUAL_en.pdf y MANUAL_es.pdf), que
 Ayuda > Manual de usuario abre: hechas más pequeñas que las de docs/ (sus capturas a 150 ppp, como la copia más
-pequeña «media» del programa), de 7 MB a 1,5 MB cada una. Se rehacen cada vez que cambian los manuales."""
+pequeña “media” del programa), de 7 MB a 1,5 MB cada una. Se rehacen cada vez que cambian los manuales."""
 
 from __future__ import annotations
 

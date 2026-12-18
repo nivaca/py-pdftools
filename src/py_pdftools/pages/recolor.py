@@ -1,11 +1,11 @@
 """Una copia del documento con todos sus colores en gris, en RGB o en CMYK: el contenido de las páginas, sus
-imágenes y sus degradados, por medio de MuPDF (Document.recolor, la idea de «mutool recolor»), y también los
+imágenes y sus degradados, por medio de MuPDF (Document.recolor, la idea de “mutool recolor”), y también los
 colores de las anotaciones. Sirve para imprimir en blanco y negro, para tener un archivo más pequeño o para
 preparar una copia CMYK.
 
 El filtro de contenido de MuPDF, que hace el cambio, pierde un color dado con sc o scn sin un cs antes (legal:
 al empezar una página el espacio es DeviceGray), y un relleno blanco salía negro. Por eso cada página empieza,
-antes, con «/DeviceGray CS /DeviceGray cs», que no cambia nada de lo que dibuja."""
+antes, con “/DeviceGray CS /DeviceGray cs”, que no cambia nada de lo que dibuja."""
 
 from __future__ import annotations
 

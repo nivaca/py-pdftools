@@ -365,7 +365,7 @@ def read_native(pdf: Pdf) -> list[Range]:
         if not 0 <= index < n:
             continue
         s = d.get("/S")
-        # Un /S que no es de la norma se lee como «sin número», y el prefijo se conserva.
+        # Un /S que no es de la norma se lee como “sin número”, y el prefijo se conserva.
         style = str(s)[1:] if isinstance(s, Name) and str(s)[1:] in NATIVE else ""
         prefix = str(d.get("/P", ""))
         try:

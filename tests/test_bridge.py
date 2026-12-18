@@ -200,7 +200,7 @@ def test_the_extension_matches_the_program():
     for path in FIREFOX.glob("*.html"):
         used |= set(re.findall(r'data-i18n="([^"]+)"', path.read_text()))
     assert used <= set(english) and {"name", "description", "openPage", "everyPdf"} <= used | set(english)
-    # Las páginas que nombra el manifiesto están ahí; los permisos de «todos los PDF», solo opcionales
+    # Las páginas que nombra el manifiesto están ahí; los permisos de “todos los PDF”, solo opcionales
     pages = [manifest["options_ui"]["page"]] + [r for w in manifest["web_accessible_resources"] for r in w["resources"]]
     assert all((FIREFOX / page).is_file() for page in pages)
     assert "webRequest" not in manifest["permissions"] and "webRequestBlocking" in manifest["optional_permissions"]
@@ -291,7 +291,7 @@ console.log(JSON.stringify(cases.map(([url, headers]) => isPdf({url, responseHea
 
 @pytest.mark.skipif(not shutil.which("node"), reason="no node")
 def test_the_sites_left_to_firefox(tmp_path):
-    """isLeftToFirefox, in background.js: the list of the options page («*microsoft*», a domain, a whole address)."""
+    """isLeftToFirefox, in background.js: the list of the options page (“*microsoft*”, a domain, a whole address)."""
     harness = tmp_path / "run.js"
     harness.write_text("""
 const stub = () => new Proxy(function () {}, {get: (t, k) => k === "then" ? undefined : stub(),

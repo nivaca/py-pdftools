@@ -1,5 +1,5 @@
 """La firma de la extensión de Firefox en addons.mozilla.org (tools/amo.py), contra un servidor de prueba que hace lo
-que hace AMO: comprueba el JWT de cada petición con el secreto, recibe el .xpi, lo «revisa», crea la extensión o una
+que hace AMO: comprueba el JWT de cada petición con el secreto, recibe el .xpi, lo “revisa”, crea la extensión o una
 versión nueva, y da el archivo firmado (con META-INF/mozilla.rsa). Nunca se habla con AMO de verdad."""
 
 from __future__ import annotations

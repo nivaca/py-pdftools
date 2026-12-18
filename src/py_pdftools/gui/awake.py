@@ -11,7 +11,7 @@ import os
 import subprocess
 import sys
 
-# (el motivo, que el escritorio puede mostrar: «py-pdftools impide que se suspenda la pantalla»)
+# (el motivo, que el escritorio puede mostrar: “py-pdftools impide que se suspenda la pantalla”)
 REASON = "Presentation"
 
 

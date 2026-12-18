@@ -139,7 +139,7 @@ def test_part_of_a_word(window):
     x0, y0, x1, y1, *_ = next(v for v in w.doc[0].get_text("words") if v[4] == "theta")
     letters = canvas.word_letters(0, next(i for i, v in enumerate(canvas.word_texts(0)) if v[4] == "theta"))
     assert len(letters) == 5
-    # (de entre «th» y «eta» hasta el final de «iota»)
+    # (de entre “th” y “eta” hasta el final de “iota”)
     between = QPointF((letters[1][2] + letters[2][0]) / 2, (y0 + y1) / 2)
     drag(w, 0, between, 0, side(w, 0, "iota", True))
     assert canvas.selected_text() == "eta iota"

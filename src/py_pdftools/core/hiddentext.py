@@ -1,5 +1,5 @@
 """El texto invisible del OCR, en cualquier escritura. La Helvetica del PDF (la que usaba insert_text) solo tiene las
-letras de Latin-1: el griego, el cirílico o el hebreo que tesseract leía bien quedaban como «·····», sin poder
+letras de Latin-1: el griego, el cirílico o el hebreo que tesseract leía bien quedaban como “·····”, sin poder
 buscarse ni copiarse. Aquí el texto va con Occulta, la fuente sin dibujos de OCRmyPDF (de James R. Barlow, con
 licencia Apache 2.0, copiada en fonts/): cubre todo el plano básico de Unicode y no pinta nada.
 

@@ -127,7 +127,7 @@ def stream(address: str, model: str, messages: list[dict], stop: Callable[[], bo
                 if stop():
                     return
                 line = raw.decode("utf-8", "replace").strip()
-                # (cada parte: «data: {...}»; la última, «data: [DONE]»)
+                # (cada parte: “data: {...}”; la última, “data: [DONE]”)
                 if not line.startswith("data:"):
                     continue
                 data = line[5:].strip()

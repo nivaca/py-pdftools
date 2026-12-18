@@ -1,5 +1,5 @@
 """Las cuatro esquinas de la página en una foto, puestas a mano: la foto, con un marco de cuatro puntos que se
-arrastran (al principio, donde se hallaron solas: pages/perspective.py), como «Set Corners» en PDF4QT."""
+arrastran (al principio, donde se hallaron solas: pages/perspective.py), como “Set Corners” en PDF4QT."""
 
 from __future__ import annotations
 

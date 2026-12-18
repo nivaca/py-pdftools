@@ -43,7 +43,7 @@ class MetadataDialog(QDialog):
             row = QHBoxLayout()
             if key == "Trapped":
                 field = QComboBox()
-                # La entrada vacía es «sin Trapped»: el campo no se escribe.
+                # La entrada vacía es “sin Trapped”: el campo no se escribe.
                 field.addItem("", "")
                 for value in M.TRAPPED:
                     field.addItem(value, value)

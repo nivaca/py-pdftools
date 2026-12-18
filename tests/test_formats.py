@@ -1,4 +1,4 @@
-"""Lo que py-pdftools abre (core/formats.py) y lo que ofrece en «Abrir con» en cada sistema: el .desktop de
+"""Lo que py-pdftools abre (core/formats.py) y lo que ofrece en “Abrir con” en cada sistema: el .desktop de
 Linux, el instalador de Windows y los Info.plist de macOS deben nombrar lo mismo que la lista."""
 
 import importlib.util

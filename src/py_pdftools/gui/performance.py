@@ -59,7 +59,7 @@ def settings() -> dict:
 
     if out["wheel_accel"] not in scrolling.ACCELERATIONS:
         out["wheel_accel"] = "off"
-    # Antes, «Animar el zoom y la rueda» era una sola casilla: quien la apagó sigue sin deslizamiento
+    # Antes, “Animar el zoom y la rueda” era una sola casilla: quien la apagó sigue sin deslizamiento
     try:
         if "smooth_wheel" not in config.read().get("parameters", {}):
             out["smooth_wheel"] = out["smooth"]
@@ -102,7 +102,7 @@ def apply(values: dict | None = None) -> dict:
     else:
         renderer.WORKERS["thumbs"] = max(1, min(3 if values["memory"] == "normal" else 4, (os.cpu_count() or 2) // 4))
     canvas.TRANSPARENT = textselect.TRANSPARENT = values["transparency"]
-    # (y, tercero, el ancho mínimo de las líneas en píxeles: 1 con «líneas finas visibles», como SumatraPDF; 0, como son)
+    # (y, tercero, el ancho mínimo de las líneas en píxeles: 1 con “líneas finas visibles”, como SumatraPDF; 0, como son)
     ANTIALIAS = (AA_ON if values["text_antialias"] else AA_OFF, AA_ON if values["graphics_antialias"] else AA_OFF,
                  THIN_LINE if values.get("thin_lines") else 0.0)
     set_antialias(ANTIALIAS)

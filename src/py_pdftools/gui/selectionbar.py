@@ -60,7 +60,7 @@ class SelectionBar(QFrame):
         lay.addSpacing(4)
         self.swatches: list[QToolButton] = []
         for n, (color, _meaning) in enumerate(window.prefs.palette, 1):
-            # (su nombre y su sentido, como en los menús de color: «Amarillo — Importante»)
+            # (su nombre y su sentido, como en los menús de color: “Amarillo — Importante”)
             b = self._button(swatch(color), tr("Highlight in this colour: {name} ({key})", name=color_name(color),
                                                 key=n))
             b.setProperty("number", n)

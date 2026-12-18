@@ -1039,7 +1039,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from .findbar import FindBar, keys
 
         # Buscar mientras se escribe: un panel que baja sobre la esquina de las páginas (gui/findbar.py); Ctrl+F
-        # y «/», como en Okular (la tecla es de la casilla o del editor cuando escriben en ellos)
+        # y “/”, como en Okular (la tecla es de la casilla o del editor cuando escriben en ellos)
         self.find_bar = FindBar(self)
         self.a_find_bar = self._action(m, tr("Find as you type"), lambda: self.find_bar.open_bar(), keys(),
                                        tr("A small panel that comes down over the top of the pages, finds as you "
@@ -2761,7 +2761,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self._signed = self.signature_count()
         self.say_opened()
         self.document_notice(path, self._signed)
-        # Un documento abierto empieza en el modo Leer (salvo que Configuración diga «el modo en uso»); el mismo,
+        # Un documento abierto empieza en el modo Leer (salvo que Configuración diga “el modo en uso”); el mismo,
         # abierto de nuevo, se queda en el modo en que estaba
         from ..core import config
 
@@ -5250,7 +5250,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             m.addAction(tr("(no layers yet)")).setEnabled(False)
         m.addSeparator()
         made = m.addMenu(tr("Make new annotations in"))
-        # El nombre vacío es «sin capa».
+        # El nombre vacío es “sin capa”.
         for name in ["", *names]:
             act = made.addAction(name or tr("No layer"), lambda _=False, n=name: setattr(self, "layer", n))
             act.setCheckable(True)
@@ -5704,7 +5704,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             current = box.currentData()
             box.blockSignals(True)
             box.clear()
-            # El filtro de autor usa None para «todos», porque "" es un autor válido (anotaciones sin autor).
+            # El filtro de autor usa None para “todos”, porque "" es un autor válido (anotaciones sin autor).
             box.addItem(everything, None if box is self.f_author else "")
             for value in values:
                 if box is self.f_kind:
@@ -5827,7 +5827,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             pl.blockSignals(False)
             self._update_page_actions()
             self.ocr_refresh()
-            # (cuáles están elegidas, si son varias: «Páginas 1-3, 7 elegidas, de 120», como PDF Arranger)
+            # (cuáles están elegidas, si son varias: “Páginas 1-3, 7 elegidas, de 120”, como PDF Arranger)
             if len(rows) > 1:
                 from ..core.docinfo import page_ranges
 

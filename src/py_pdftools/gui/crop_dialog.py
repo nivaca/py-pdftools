@@ -55,7 +55,7 @@ class CropDialog(QDialog):
         form.addRow(tr("Pages:"), self.all_pages)
         form.addRow("", self.only_chosen)
         lay.addLayout(form)
-        # Quitar lo de fuera, como «mutool trim»: no tiene vuelta atrás una vez guardado
+        # Quitar lo de fuera, como “mutool trim”: no tiene vuelta atrás una vez guardado
         self.remove = QCheckBox(tr("Remove what is outside, for good"))
         self.remove.setToolTip(tr("Without it, what is cropped away is only hidden: it stays in the file, and its "
                                   "text can be copied. With it, it is taken out of the pages (Undo brings it back "
@@ -74,7 +74,7 @@ class CropDialog(QDialog):
         if preview is None:
             self.setLayout(lay)
         else:
-            # La página a la derecha, recortada como se elige; arrastrar un borde de la caja pasa a «estos márgenes»
+            # La página a la derecha, recortada como se elige; arrastrar un borde de la caja pasa a “estos márgenes”
             from .pagepreview import PagePreview, page_picture
 
             outer = QHBoxLayout(self)
@@ -175,7 +175,7 @@ class CropDialog(QDialog):
         self.preview.set_note(note)
 
     def _dragged(self, box: tuple):
-        """An edge of the box dragged: the margins it leaves, in «Take off these margins»."""
+        """An edge of the box dragged: the margins it leaves, in “Take off these margins”."""
         from ..pages import crop
 
         page = self.preview_of["doc"][self.preview_of["page"]].rect

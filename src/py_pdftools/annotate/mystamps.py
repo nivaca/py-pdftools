@@ -1,7 +1,7 @@
 """Los sellos propios: imágenes (un sello oficial, un logotipo, la firma escaneada) que la herramienta Sello pone
 como los sellos de siempre. Se hacen de una imagen (PNG, JPEG...) o de una página de un PDF, de la que se toma
 solo lo dibujado, sobre fondo transparente y a su tamaño verdadero; se guardan como PNG en la carpeta
-«stamps» de la configuración, con su tamaño en puntos en stamps.json. Una anotación de sello con imagen y sin
+“stamps” de la configuración, con su tamaño en puntos en stamps.json. Una anotación de sello con imagen y sin
 nombre estándar ya era un sello de imagen: estos sellos no cambian el modelo, solo lo alimentan."""
 
 from __future__ import annotations

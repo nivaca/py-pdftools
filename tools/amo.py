@@ -72,7 +72,7 @@ def keys() -> tuple[str, str]:
                      f"or the keyring); make them at https://addons.mozilla.org/developers/addon/api/key/ and keep "
                      f'them with: secret-tool store --label="addons.mozilla.org API issuer" service {SERVICE} key '
                      f'jwt-issuer (and the same with "secret" and jwt-secret)')
-    # (una clave copiada con un espacio o con el «…» de un ejemplo no llegaría bien a la cabecera)
+    # (una clave copiada con un espacio o con el “…” de un ejemplo no llegaría bien a la cabecera)
     for name, value in (("issuer", issuer), ("secret", secret)):
         if not value.isascii() or not value.isprintable() or any(c.isspace() for c in value):
             raise Failed(f"the {name} of the addons.mozilla.org API key has spaces or characters that are not ASCII")

@@ -1,5 +1,5 @@
-"""Las páginas de otro PDF encima o debajo de las de este, página por página, como «qpdf --overlay» y
-«--underlay»: un membrete (su primera página en la primera, la segunda en las demás), un fondo, un formulario
+"""Las páginas de otro PDF encima o debajo de las de este, página por página, como “qpdf --overlay” y
+“--underlay”: un membrete (su primera página en la primera, la segunda en las demás), un fondo, un formulario
 impreso sobre el que va el texto. Cada página del otro se pone como un objeto de formulario, a escala para
 caber en la página (sin deformarla) y centrada, o a su tamaño, desde la esquina de arriba a la izquierda."""
 

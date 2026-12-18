@@ -1,15 +1,15 @@
 """Buscar mientras se escribe (Buscar, Alt+Mayús+F): un panel pequeño que baja deslizándose desde el borde de
 arriba de las páginas, en su esquina derecha, sobre ellas, y vuelve a subir al cerrarse (su botón o Esc). Tiene
-la casilla, «Aa» (distinguir mayúsculas), «á» (distinguir acentos), «Todos» (resaltar todos los lugares, o
-solo el actual), dónde está el lugar mostrado («2 de 9»), Anterior y Siguiente, y un menú con «Mientras se
-escribe» y las otras búsquedas con el mismo texto (el diálogo Buscar y resaltar, o Buscar y censurar, y el panel
+la casilla, “Aa” (distinguir mayúsculas), “á” (distinguir acentos), “Todos” (resaltar todos los lugares, o
+solo el actual), dónde está el lugar mostrado (“2 de 9”), Anterior y Siguiente, y un menú con “Mientras se
+escribe” y las otras búsquedas con el mismo texto (el diálogo Buscar y resaltar, o Buscar y censurar, y el panel
 Resultados de la búsqueda). Intro y Mayús+Intro van al lugar siguiente y al anterior. La casilla guarda los
 últimos textos buscados y se vuelve rojiza cuando el texto no está en el documento. Las demás búsquedas
-(Ctrl+F, la casilla de búsqueda rápida, «/») quedan como estaban.
+(Ctrl+F, la casilla de búsqueda rápida, “/”) quedan como estaban.
 
 Tiene que ser instantánea. Cada búsqueda va hacia adelante desde la página mostrada y se detiene en el primer
 lugar que encuentra, que se muestra enseguida; Siguiente y Anterior buscan igual, desde el lugar actual. Contar
-todos los lugares (para «3 de 41» y para resaltarlos) se hace después, por tramos de unos milisegundos cuando
+todos los lugares (para “3 de 41” y para resaltarlos) se hace después, por tramos de unos milisegundos cuando
 el programa está desocupado, así que nunca demora lo que se escribe. Todo se busca en un índice del texto
 (annotate/textindex.py), cuyas páginas se leen una vez, también por tramos, mientras el panel está abierto.
 Solo se resaltan las páginas que se ven."""

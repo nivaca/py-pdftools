@@ -44,7 +44,7 @@ def _has_text(doc: pymupdf.Document) -> bool:
 
 def _repeated(doc: pymupdf.Document) -> set[str]:
     """The texts of the edges of the pages that come back on many of them: running heads, page numbers (with
-    their digits taken out, so «12» and «13» are one)."""
+    their digits taken out, so “12” and “13” are one)."""
     seen: dict[str, int] = {}
     for page in doc:
         h, turn = page.rect.height, page.rotation_matrix
@@ -179,7 +179,7 @@ def to_html(doc: pymupdf.Document, archive: pymupdf.Archive) -> str:
             if biggest >= body * 1.25 and len(text) < 200:
                 parts.append(f"<h2>{html.escape(text)}</h2>")
             elif parts and parts[-1].startswith("<p>") and text[:1].islower() \
-                    and not parts[-1][:-4].rstrip().endswith((".", ":", ";", "!", "?", "»", '"')):
+                    and not parts[-1][:-4].rstrip().endswith((".", ":", ";", "!", "?", "»", "”", '"')):
                 # (un párrafo partido por el final de una página: una sola pieza otra vez)
                 parts[-1] = parts[-1][:-4] + " " + html.escape(text) + "</p>"
             else:

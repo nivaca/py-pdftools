@@ -1,5 +1,5 @@
 """Paquetes opcionales instalados por el usuario con pip (pyHanko, para las firmas) cuando el programa corre
-con un Python que no los mira: el paquete RPM de Fedora arranca con «python3 -s», que deja fuera la carpeta
+con un Python que no los mira: el paquete RPM de Fedora arranca con “python3 -s”, que deja fuera la carpeta
 de paquetes del usuario (~/.local/lib/python3.X/site-packages), donde pip los instala. Si el módulo no está
 en los del sistema pero sí en esa carpeta, se añade al final de sys.path: lo del sistema sigue primero, y
 nada suyo queda sustituido."""

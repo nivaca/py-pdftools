@@ -73,7 +73,7 @@ class SelectAllPages(QObject):
         kind = event.type()
         if kind == QEvent.Type.ShortcutOverride and (event.matches(QKeySequence.StandardKey.SelectAll)
                                                      or event.key() == Qt.Key.Key_Delete):
-            event.accept()  # (así la tecla llega a la lista: «seleccionar todo», o borrar las páginas)
+            event.accept()  # (así la tecla llega a la lista: “seleccionar todo”, o borrar las páginas)
             return True
         if kind == QEvent.Type.KeyPress and event.key() == Qt.Key.Key_Delete and not event.modifiers():
             window = self.parent()

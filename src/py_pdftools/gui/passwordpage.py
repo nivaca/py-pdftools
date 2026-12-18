@@ -1,5 +1,5 @@
 """La contraseña de un documento protegido, pedida en una página de la ventana, como en GNOME Papers, no en una
-casilla suelta: el nombre del archivo, el campo (con un botón para ver lo escrito), «Recordarla» en el depósito
+casilla suelta: el nombre del archivo, el campo (con un botón para ver lo escrito), “Recordarla” en el depósito
 de claves del sistema si lo hay (core/keyring_store.py), y el error en la misma página si no era. Mientras está,
 lo demás de la ventana no responde, como con la casilla de antes; ask() espera la respuesta."""
 

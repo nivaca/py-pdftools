@@ -3,7 +3,7 @@ alrededor de lo impreso (para que el texto no salte de una página a otra, como 
 unos márgenes dados, o a una zona enmarcada en la vista (como Recortar a la selección de Okular); y las páginas
 enteras otra vez. Lo impreso se busca en un dibujo pequeño de la página, sin sus anotaciones, como hace PDF
 Arranger con sus bordes blancos. Recortar solo esconde lo de fuera: sigue en el archivo, y su texto puede
-copiarse; con remove_outside, como «mutool trim», lo de fuera se quita del contenido de la página
+copiarse; con remove_outside, como “mutool trim”, lo de fuera se quita del contenido de la página
 (pdf_clip_page de MuPDF), y ya no está."""
 
 from __future__ import annotations

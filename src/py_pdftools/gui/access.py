@@ -2,7 +2,7 @@
 paso del foco de un panel a otro con el teclado (Ver > Panel siguiente, Ctrl+F6; Panel anterior, Ctrl+Mayús+F6).
 
 Las casillas y listas que no recibieron un nombre propio lo toman de su texto de ejemplo o de la primera frase
-de su ayuda emergente; sin uno ni otra, el lector de pantalla solo diría «casilla» o «lista». Se nombran al
+de su ayuda emergente; sin uno ni otra, el lector de pantalla solo diría “casilla” o “lista”. Se nombran al
 abrirse la ventana y al cambiar de modo, porque algunos paneles se hacen al entrar en el suyo."""
 
 from __future__ import annotations

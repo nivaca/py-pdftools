@@ -358,7 +358,7 @@ class ArrangeDialog(QDialog):
         self.at_level.setValue(1)
         self.most.setMinimum(0.1)
         self.most.setValue(10)
-        # (aquí cada manera tiene su botón: sin «no», que Qt muestra en el mínimo, y el mínimo es ya 1)
+        # (aquí cada manera tiene su botón: sin “no”, que Qt muestra en el mínimo, y el mínimo es ya 1)
         for field in (self.every, self.at_level, self.most):
             field.setSpecialValueText("")
         self.split_fields = {"every": self.every, "at": self.at, "bookmarks": self.at_level, "size": self.most}

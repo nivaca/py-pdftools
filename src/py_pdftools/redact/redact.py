@@ -50,7 +50,7 @@ class Box:
         """The pages (0-based) it covers, in a document of COUNT pages."""
         if not self.repeat.strip():
             return [self.page] if self.page < count else []
-        # Las páginas que no existen se dejan fuera sin error: «1-200» sirve en un documento de 50.
+        # Las páginas que no existen se dejan fuera sin error: “1-200” sirve en un documento de 50.
         return parse_pages(self.repeat, count, allow_out_of_range=True)
 
     def on(self, page: int, count: int) -> bool:
@@ -565,7 +565,7 @@ def sanitize(source: Path, target: Path, password: str = "", kinds: set[str] | N
         steps.step(measured=False)
         hidden.remove(doc, kinds)
         steps.step(measured=False)
-        # Sin «unused», garbage=1 y sin clean: el resto del archivo cambia lo menos posible.
+        # Sin “unused”, garbage=1 y sin clean: el resto del archivo cambia lo menos posible.
         doc.save(tmp, garbage=4 if "unused" in kinds else 1, deflate=True, clean="unused" in kinds,
                  encryption=pdfdoc.kept_encryption(doc))
         doc.close()

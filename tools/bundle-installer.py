@@ -11,11 +11,11 @@ recortado como en la AppImage):
 
 * Windows: build/installers/py-pdftools-VERSIÓN-windows-x64-setup.exe, hecho con Inno Setup
   (packaging/installer/py-pdftools.iss): para el usuario (sin permisos de administrador) o para todos, con
-  la entrada del menú Inicio, un ícono en el escritorio si se pide, py-pdftools en «Abrir con» de los PDF y
+  la entrada del menú Inicio, un ícono en el escritorio si se pide, py-pdftools en “Abrir con” de los PDF y
   el desinstalador en Configuración > Aplicaciones. Necesita ISCC, es decir, Windows.
 * macOS: build/installers/py-pdftools-VERSIÓN-macos-arm64.dmg (Apple Silicon, macOS 15 o posterior: pikepdf y PyMuPDF ya
   no publican nada para los Mac con Intel), una imagen de disco con py-pdftools.app,
-  que se arrastra a Aplicaciones; la aplicación abre los PDF («Abrir con» del Finder). Necesita macOS
+  que se arrastra a Aplicaciones; la aplicación abre los PDF (“Abrir con” del Finder). Necesita macOS
   (hdiutil y codesign).
 
 Desde diciembre de 2026 ninguna publicación los trae: quien necesite uno lo hace con este guion en su sistema,
@@ -349,7 +349,7 @@ def info_plist() -> dict:
         "NSHighResolutionCapable": True,
         "NSHumanReadableCopyright": "© 2026 Nicolas Vaughan. GPL-3.0-or-later.",
         # Los PDF, por su extensión y su tipo MIME (como la aplicación que hace install/install.py): py-pdftools
-        # en su «Abrir con», sin quitarle a nadie su programa
+        # en su “Abrir con”, sin quitarle a nadie su programa
         "CFBundleDocumentTypes": [{
             "CFBundleTypeName": "PDF document",
             "CFBundleTypeRole": "Editor",

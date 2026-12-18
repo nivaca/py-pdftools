@@ -24,7 +24,7 @@ def sample(path, pages=3):
 def test_ready_imports_what_the_first_page_uses(monkeypatch):
     from py_pdftools import core
 
-    # (fuera de sys.modules y del paquete: con todas las pruebas en un proceso, «from . import» tomaba el atributo
+    # (fuera de sys.modules y del paquete: con todas las pruebas en un proceso, “from . import” tomaba el atributo
     # del paquete, ya cargado, sin volver a ponerlo en sys.modules)
     for name in ("backends", "pageprint"):
         monkeypatch.delitem(sys.modules, f"py_pdftools.core.{name}", raising=False)

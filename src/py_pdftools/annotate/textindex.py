@@ -1,7 +1,7 @@
 """Un índice del texto de un documento, para buscar mientras se escribe (la barra Buscar mientras se escribe).
 
 El texto de cada página se lee una sola vez y se guarda también sin acentos y en minúsculas (y, si se piden los
-acentos, en minúsculas con ellos), así que buscar es solo str.find sobre cadenas ya preparadas. Si el texto buscado continúa el anterior («scri», luego «scrib»),
+acentos, en minúsculas con ellos), así que buscar es solo str.find sobre cadenas ya preparadas. Si el texto buscado continúa el anterior (“scri”, luego “scrib”),
 solo se busca en las páginas donde estaba el anterior. Un lugar encontrado es solo (página, inicio, fin): sus
 rectángulos se calculan cuando hace falta mostrarlo, y solo para las páginas que se ven.
 

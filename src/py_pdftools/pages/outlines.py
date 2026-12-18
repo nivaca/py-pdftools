@@ -1,5 +1,5 @@
 """Una copia del documento con el texto de sus páginas hecho contornos: cada letra, un trazado, como hace
-«mutool clean -v» (pdf_vectorize_page de MuPDF). Se ve igual y sigue nítido a cualquier tamaño, pero ya no
+“mutool clean -v” (pdf_vectorize_page de MuPDF). Se ve igual y sigue nítido a cualquier tamaño, pero ya no
 necesita sus fuentes (para una imprenta, o una fuente cuya licencia no deja incrustarla); a cambio, su texto
 no se puede buscar, copiar ni extraer. Las anotaciones quedan como están."""
 

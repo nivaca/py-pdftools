@@ -1,5 +1,5 @@
-"""Abrir la carpeta que contiene un archivo, con el archivo señalado si el sistema lo permite (como «Abrir la
-carpeta contenedora» de Evince): en Linux, por el servicio de los gestores de archivos de freedesktop
+"""Abrir la carpeta que contiene un archivo, con el archivo señalado si el sistema lo permite (como “Abrir la
+carpeta contenedora” de Evince): en Linux, por el servicio de los gestores de archivos de freedesktop
 (org.freedesktop.FileManager1.ShowItems, que Dolphin, Nautilus y otros atienden), y si no, la carpeta sin más; en
 Windows, el Explorador con /select; en macOS, open -R."""
 

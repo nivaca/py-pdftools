@@ -1,8 +1,8 @@
 """Una copia en colores de lectura (blanco sobre negro, amarillo sobre negro, un par propio), en el archivo mismo,
 para lectores sin esos colores o para quien ve poco, como la de Stirling-PDF. No se reescriben los colores del
 contenido, que tiene muchas formas de ponerlos: sobre cada página se ponen hasta tres rectángulos con modos de
-fusión de PDF 1.4, sobre una hoja blanca puesta debajo. «Difference» con blanco invierte la página (el texto negro, blanco; el papel, negro);
-«Multiply» con el color del texto tiñe lo claro; «Screen» con el color del papel aclara lo negro. El texto sigue
+fusión de PDF 1.4, sobre una hoja blanca puesta debajo. “Difference” con blanco invierte la página (el texto negro, blanco; el papel, negro);
+“Multiply” con el color del texto tiñe lo claro; “Screen” con el color del papel aclara lo negro. El texto sigue
 siendo texto. Las imágenes, si se pide, quedan fuera de los rectángulos (recortadas con la regla par-impar). Las
 anotaciones, encima del contenido, conservan sus colores."""
 
