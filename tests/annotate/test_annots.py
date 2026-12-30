@@ -495,3 +495,33 @@ def test_a_notes_popup(sample, tmp_path, rotation):
     # (kept in the exchange as JSON, and in the recovery copies, which use it; none stays none)
     assert exchange.from_data(exchange.to_data(away)) == dataclasses.replace(away, xref=0)
     assert exchange.from_data(exchange.to_data(made[1])).popup is None
+
+
+def test_boxes_kept_through_saves(sample, tmp_path):
+    """A framed rectangle and a text box keep their place, saved again and again: PyMuPDF 2.3 left /RD out of
+    annot.rect, and each save took the border off once more."""
+    made = [Annotation("rect", 0, (60, 60, 160, 160), "#ff0000", width=4),
+            Annotation("freetext", 2, (100, 200, 260, 240), "#000000", contents="Box", width=2)]
+    path = tmp_path / "out.pdf"
+    annots.write(sample, made, path)
+    for _ in range(3):
+        got = annots.read(annots.open_pdf(path))
+        annots.write(path, got, path)
+    got = annots.read(annots.open_pdf(path))
+    assert [g.kind for g in got] == ["rect", "freetext"]
+    assert all(close(g.rect, m.rect) for g, m in zip(got, made, strict=True))
+
+
+@pytest.mark.parametrize("turn", [0, 90, 180, 270])
+def test_annot_rect_is_the_files(turn):
+    """annot_rect gives the /Rect of the file on the page as it is unturned, whatever PyMuPDF's annot.rect says."""
+    from py_pdftools.core.pdfdoc import annot_rect
+    doc = pymupdf.open()
+    page = doc.new_page(width=500, height=700)
+    page.set_rotation(turn)
+    annot = page.add_rect_annot((60, 60, 160, 120))
+    annot.set_border(width=4)
+    annot.update()
+    x0, y0, x1, y1 = (float(v) for v in doc.xref_get_key(annot.xref, "Rect")[1].strip("[]").split())
+    # (en el PDF se cuenta desde abajo: 700 de alto)
+    assert close(annot_rect(annot), (x0, 700 - y1, x1, 700 - y0), 0.01)

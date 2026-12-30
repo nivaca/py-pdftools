@@ -52,7 +52,7 @@ import pymupdf
 
 from ..core import pdfdoc
 from ..core.interface import N_, tr
-from ..core.pdfdoc import nearest_word, normalized, rgb  # noqa: F401  (also annots.rgb ... for the others)
+from ..core.pdfdoc import annot_rect, nearest_word, normalized, rgb  # noqa: F401  (also annots.rgb ... for the others)
 from ..core.replacing import replace
 
 Rect = tuple[float, float, float, float]  # x0, y0, x1, y1
@@ -731,7 +731,7 @@ def _stamp_image(annot: pymupdf.Annot, page: pymupdf.Page | None = None) -> byte
         pix = annot.get_pixmap(matrix=pymupdf.Matrix(3, 3), alpha=True)
         # En una página girada, si la imagen sale apaisada al revés que la caja mostrada, se dibuja otra vez, girada.
         if page is not None and page.rotation % 180:
-            shown = annot.rect * page.rotation_matrix
+            shown = annot_rect(annot) * page.rotation_matrix
             if (pix.width > pix.height) != (abs(shown.width) > abs(shown.height)):
                 pix = annot.get_pixmap(matrix=pymupdf.Matrix(3, 3).prerotate(page.rotation), alpha=True)
         return pix.tobytes("png")
@@ -750,7 +750,7 @@ def standard_stamp(name: str) -> tuple[bytes, tuple[float, float]]:
         page = doc.new_page()
         # MuPDF knows the standard stamps by their index, in the order of STAMPS.
         annot = page.add_stamp_annot(pymupdf.Rect(0, 0, 160, 50), stamp=list(STAMPS).index(name))
-        _STANDARD[name] = _stamp_image(annot), (_r(annot.rect.width), _r(annot.rect.height))
+        _STANDARD[name] = _stamp_image(annot), (_r(annot_rect(annot).width), _r(annot_rect(annot).height))
         doc.close()
     return _STANDARD[name]
 
@@ -823,13 +823,13 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
         # The vertices of text markup: four points for each line (a quad).
         quads = [_shown_rect(page, bounds(vertices[i:i + 4])) for i in range(0, len(vertices) - 3, 4)]
         if not quads:
-            quads = [_shown_rect(page, annot.rect)]
+            quads = [_shown_rect(page, annot_rect(annot))]
         return Annotation(rect=union(quads), color=stroke or "#ffeb3b", quads=tuple(quads), **fields)
     if kind in TEXTUAL:
         color, size, font = _text_style(doc, annot.xref)
         rich, border, color, size, font = _rich_text(doc, annot.xref, fields["contents"], color, size, font)
         # /RD gives the room between /Rect and the box itself (the /Rect of a callout also holds its line).
-        r = pymupdf.Rect(annot.rect)
+        r = pymupdf.Rect(annot_rect(annot))
         rd = doc.xref_get_key(annot.xref, "RD")
         delta = [float(v) for v in rd[1].strip("[]").split()] if rd[0] == "array" else []
         if len(delta) == 4 and any(delta):
@@ -864,7 +864,7 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
                           rich=rich, border=border, align=align, paths=paths, ends=ends if kind == "callout" else ("None", "None"),
                           **fields)
     if kind in ("rect", "ellipse", "area"):  # (its rectangle holds the line, half of it outside the shape)
-        r = pymupdf.Rect(annot.rect)
+        r = pymupdf.Rect(annot_rect(annot))
         half = width / 2
         if r.width > 2 * half and r.height > 2 * half:
             r = pymupdf.Rect(r.x0 + half, r.y0 + half, r.x1 - half, r.y1 - half)
@@ -892,7 +892,7 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
         ic = doc.xref_get_key(annot.xref, "IC")
         fill = hex_color(ic[1].strip("[]").split()) if ic[0] == "array" else ""
         q = doc.xref_get_key(annot.xref, "Q")
-        return Annotation(rect=_shown_rect(page, annot.rect), color=color if kind_ == "string" else "#ffffff",
+        return Annotation(rect=_shown_rect(page, annot_rect(annot)), color=color if kind_ == "string" else "#ffffff",
                           fill=fill or "", font_size=_r(size),
                           align={"0": "left", "2": "right"}.get(q[1], "center") if q[0] == "int" else "center",
                           overlay=_pdf_text(doc, annot.xref, "OverlayText"),
@@ -901,7 +901,7 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
     if kind == "stamp":
         # /Name tells a standard stamp; the others (images, names of other programs) keep their look in IMAGE.
         name = doc.xref_get_key(annot.xref, "Name")[1].lstrip("/")
-        return Annotation(rect=_shown_rect(page, annot.rect), color=stroke or "#000000",
+        return Annotation(rect=_shown_rect(page, annot_rect(annot)), color=stroke or "#000000",
                           stamp=name if name in STAMPS else "", image=_stamp_image(annot, page), **fields)
     if kind == "attachment":
         # Un archivo adjunto dañado no impide leer la anotación: queda sin datos.
@@ -910,13 +910,13 @@ def _read_annotation(doc: pymupdf.Document, page: pymupdf.Page, annot: pymupdf.A
         except (RuntimeError, ValueError):
             data, found = b"", {}
         icon = doc.xref_get_key(annot.xref, "Name")[1].lstrip("/")
-        return Annotation(rect=_shown_rect(page, annot.rect), color=stroke or "#1e88e5", data=data,
+        return Annotation(rect=_shown_rect(page, annot_rect(annot)), color=stroke or "#1e88e5", data=data,
                           filename=found.get("filename", "") or "", icon=icon if icon in ATTACH_ICONS else "Paperclip",
                           **fields)
     # (a note, or a caret)
     icon = info.get("name", "") or "Note"
     popup = _read_popup(doc, page, annot) if kind == "note" else None
-    return Annotation(rect=_shown_rect(page, annot.rect), color=stroke or ("#ffd54f" if kind == "note" else "#1e88e5"),
+    return Annotation(rect=_shown_rect(page, annot_rect(annot)), color=stroke or ("#ffd54f" if kind == "note" else "#1e88e5"),
                       icon=icon if icon in ICONS else "Note", popup=popup, **fields)
 
 
@@ -1208,7 +1208,7 @@ def _others(doc: pymupdf.Document, page: pymupdf.Page, items: list | None = None
             if kind == pymupdf.PDF_ANNOT_FILE_ATTACHMENT:
                 with_file = (annot.file_info or {}).get("filename", "")
                 text = " — ".join(t for t in (with_file, text) if t)
-            out.append(Annotation(OTHER, page.number, _shown_rect(page, annot.rect), "#808080", contents=text,
+            out.append(Annotation(OTHER, page.number, _shown_rect(page, annot_rect(annot)), "#808080", contents=text,
                                   author=info.get("title", "") or "", locked=True, other=other, xref=xref,
                                   created=info.get("creationDate", "") or "", modified=info.get("modDate", "") or ""))
         # A damaged annotation of another kind is left out of the list: it is not ours to repair.
@@ -1357,7 +1357,7 @@ def _placed(page: pymupdf.Page, make, rect: Rect, size: tuple[float, float]) -> 
     # El rectángulo pedido, en la página sin girar; MuPDF hace la anotación a partir de su esquina.
     where = _real_rect(page, (x0, y0, x0 + w, y0 + h))
     annot = make(where.tl)
-    shift = where.tl - annot.rect.tl
+    shift = where.tl - annot_rect(annot).tl
     if abs(shift.x) > 0.01 or abs(shift.y) > 0.01:  # (on a turned page, MuPDF puts it beside the point)
         page.delete_annot(annot)
         annot = make(where.tl + shift)

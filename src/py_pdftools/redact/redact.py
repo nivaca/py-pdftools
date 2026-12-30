@@ -26,7 +26,7 @@ from ..core import pdfdoc
 from ..core import progress as steps  # (cuánto lleva: ver core/progress.py)
 from ..core.replacing import replace  # (con los permisos del archivo que reemplaza)
 from ..core.interface import tr
-from ..core.pdfdoc import nearest_word, normalized, rgb  # noqa: F401  (also redact.rgb ... for the others)
+from ..core.pdfdoc import annot_rect, nearest_word, normalized, rgb  # noqa: F401  (also redact.rgb ... for the others)
 from ..core.pagesel import parse_pages
 
 Rect = tuple[float, float, float, float]  # x0, y0, x1, y1
@@ -145,7 +145,7 @@ def redact_page(page: pymupdf.Page, boxes: list[Box], images: str = "pixels", dr
         return 0
     # (annotations and form fields over the boxes would keep what they say)
     for annot in list(page.annots() or []):
-        if annot.type[0] != pymupdf.PDF_ANNOT_REDACT and any(annot.rect.intersects(a) for a in areas):
+        if annot.type[0] != pymupdf.PDF_ANNOT_REDACT and any(annot_rect(annot).intersects(a) for a in areas):
             page.delete_annot(annot)
     for widget in list(page.widgets() or []):
         if any(widget.rect.intersects(a) for a in areas):

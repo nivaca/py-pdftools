@@ -24,6 +24,23 @@ def normalized(rect: Rect) -> Rect:
     return min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)
 
 
+def annot_rect(annot: pymupdf.Annot) -> pymupdf.Rect:
+    """The /Rect of an annotation as the file gives it, on its page (unturned, from the top left): the
+    annot.rect of PyMuPDF up to 2.2. Since 2.3 (MuPDF 1.28.7) annot.rect leaves out the margins of /RD."""
+    page = annot.parent
+    doc = page.parent
+    kind, value = doc.xref_get_key(annot.xref, "Rect")
+    try:
+        numbers = [float(v) for v in value.strip("[]").split()] if kind == "array" else []
+    except ValueError:
+        numbers = []
+    if len(numbers) != 4:
+        # (sin /Rect legible: lo que diga PyMuPDF)
+        return pymupdf.Rect(annot.rect)
+    # De las coordenadas del PDF (desde abajo) a las de la página, como hacía PyMuPDF.
+    return (pymupdf.Rect(numbers) * page.transformation_matrix).normalize()
+
+
 def rgb(color: str) -> tuple[float, float, float]:
     """'#rrggbb' as PyMuPDF's (r, g, b), each from 0 to 1."""
     c = color.lstrip("#")

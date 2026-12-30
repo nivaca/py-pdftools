@@ -4,6 +4,17 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- With PyMuPDF 2.3, a rectangle, an ellipse, a text box or a callout
+  shrank a little at each save (2 points a side with a border of 4), and
+  the annotations changed were written again at the end of the page, in
+  the wrong order and out of their layers: PyMuPDF 2.3 gives the
+  rectangle of an annotation without the margins of its `/RD`, and the
+  border was taken off once more. The rectangle is now read from the
+  file's `/Rect` (`pdfdoc.annot_rect`), the same with every PyMuPDF;
+  redaction uses it too.
+
 ## 1.65.0 — 2026-12-30
 
 - A document opened from the file manager or the menu while the program

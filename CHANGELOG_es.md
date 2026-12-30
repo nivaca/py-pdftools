@@ -4,6 +4,17 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Con PyMuPDF 2.3, un rectángulo, una elipse, un cuadro de texto o un
+  globo se encogían un poco en cada guardado (2 puntos por lado con un
+  borde de 4), y las anotaciones cambiadas se escribían de nuevo al final
+  de la página, en otro orden y fuera de sus capas: PyMuPDF 2.3 da el
+  rectángulo de una anotación sin los márgenes de su `/RD`, y el borde se
+  quitaba otra vez. Ahora el rectángulo se lee del `/Rect` del archivo
+  (`pdfdoc.annot_rect`), igual con cualquier PyMuPDF; la censura lo usa
+  también.
+
 ## 1.65.0 — 2026-12-30
 
 - Un documento abierto desde el gestor de archivos o el menú mientras el
