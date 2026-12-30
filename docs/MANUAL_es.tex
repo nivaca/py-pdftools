@@ -483,7 +483,10 @@ Arrancar un programa con Qt y PyMuPDF tarda uno o dos segundos. Si está
 marcada \menu{Configuración\then General\then Seguir funcionando en
 segundo plano} (lo está al principio), cerrar la última ventana no termina el programa: queda en
 memoria, con un icono en la bandeja del escritorio (donde el escritorio
-tenga una) y una ventana preparada, oculta, para el próximo documento.
+tenga una) y una ventana preparada, oculta, para el próximo documento
+(se hace de nuevo después de cada documento abierto, cuando el ratón y el
+teclado llevan un segundo quietos, para que nunca detenga las páginas que
+se están desplazando).
 Volver a ejecutar \texttt{py-pdftools-gui}, o abrir un PDF desde el gestor
 de archivos, muestra entonces esa ventana en unas centésimas de segundo, al
 frente: en Wayland, el permiso para pasar al frente que el escritorio da al

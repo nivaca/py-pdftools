@@ -92,8 +92,11 @@ def main(argv: list[str] | None = None) -> int:
     # nada del programa y llenaban la terminal; QT_LOGGING_RULES, si el usuario la pone, manda sobre esto.
     QLoggingCategory.setFilterRules("kf.*=false")
 
-    # An application may exist already (the tests make one): it is reused.
-    app = QApplication.instance() or QApplication([sys.argv[0]] + argv)
+    # An application may exist already (the tests make one): it is reused. The program's own takes the events Qt
+    # gives only to it (the pen's: see application.py).
+    from .application import Application
+
+    app = QApplication.instance() or Application([sys.argv[0]] + argv)
     app.setApplicationName("py-pdftools")
     app.setOrganizationName("py-pdftools")
     app.setDesktopFileName("py-pdftools")
@@ -369,6 +372,11 @@ def background(on: bool) -> bool:
 # would show them as they were (see _looks).
 _SPARE: tuple | None = None  # (the window, the settings it was made with)
 SPARE_DELAY_MS = 1500  # (made a moment after the program is idle, not while the user waits)
+# Y no mientras se trabaja: hacerla ocupa el programa unos 350 ms (más de 900 con el procesador frenado), y si
+# se está desplazando las páginas recién abiertas, se notaba como un tirón. Se espera a que el ratón y el
+# teclado lleven IDLE_S quietos, mirando de nuevo cada SPARE_RETRY_MS.
+IDLE_S = 1.0
+SPARE_RETRY_MS = 500
 
 
 def _looks() -> tuple:
@@ -390,7 +398,20 @@ def _looks() -> tuple:
 def _later_spare():
     from PySide6.QtCore import QTimer
 
-    QTimer.singleShot(SPARE_DELAY_MS, prepare_spare)
+    QTimer.singleShot(SPARE_DELAY_MS, _spare_when_idle)
+
+
+def _spare_when_idle():
+    """The window kept ready made now, if the mouse and the keyboard have been still for IDLE_S; else a moment
+    later."""
+    from PySide6.QtCore import QTimer
+
+    from .sidebuttons import idle_for
+
+    if idle_for() < IDLE_S:
+        QTimer.singleShot(SPARE_RETRY_MS, _spare_when_idle)
+        return
+    prepare_spare()
 
 
 def prepare_spare():

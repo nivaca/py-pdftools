@@ -434,7 +434,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         self._build_modes()
         from . import sidebuttons
 
-        sidebuttons.install()  # (los botones Atrás y Adelante del ratón: el historial de saltos)
+        sidebuttons.install(self)  # (los botones Atrás y Adelante del ratón: el historial de saltos)
         commandkeys.apply(self)  # (las teclas de las órdenes cambiadas en Configuración > Atajos)
         self._init_toolbars()  # (antes de _restore: las barras añadidas por el usuario también se colocan)
         self._restore()
@@ -2344,6 +2344,9 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
     def showEvent(self, event):
         super().showEvent(event)
+        from . import sidebuttons
+
+        sidebuttons.watch(self)  # (the filter of the side buttons, on the QWindow it is shown in: its own or the tabs')
         hidden, self._floating_hidden = self._floating_hidden, []
         for part in hidden:
             if part.isFloating():  # (back, as they were: unless they were docked meanwhile)

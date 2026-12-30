@@ -473,7 +473,9 @@ Starting a program with Qt and PyMuPDF takes a second or two. If
 \menu{Settings\then General\then Keep running in the background} is ticked
 (as it is at first), closing the last window does not end the program: it stays in memory, with
 an icon in the tray of the desktop (where the desktop has one), and a
-window ready for the next document, hidden. Running
+window ready for the next document, hidden (made again after each
+document opened, once the mouse and the keyboard have been still for a
+second, so that it never stops the pages being scrolled). Running
 \texttt{py-pdftools-gui} again, or opening a PDF from the file manager,
 then shows that window in a few hundredths of a second, brought to the
 front: on Wayland the permission to come forward that the desktop gives

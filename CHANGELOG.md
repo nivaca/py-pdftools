@@ -28,6 +28,17 @@ Debian package, the RPM, the wheel and the source, are on
   (most of those not made with LaTeX) is no longer opened a second time,
   with pikepdf, to find that out at each opening (some 12 ms): its catalog,
   in the document already open, says so.
+- No filter of events for the whole program any more: the mouse's side
+  buttons are caught on each window of the program, and the pen coming
+  near the screen by the program's own application
+  (`gui/application.py`); the two filters saw every event of every object
+  (some 10,000 while a window is built), each through Python. Making a
+  window went from about 900 to 550 ms on a slow processor, and the first
+  page of a document opened from the file manager came twice as soon.
+- The window kept ready in the background is made again only once the
+  mouse and the keyboard have been still for a second, not 1.5 s after
+  each opening whatever one was doing: making it stopped the pages being
+  scrolled for a moment.
 
 ## 1.64.0 — 2026-12-17
 

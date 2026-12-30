@@ -72,8 +72,8 @@ class Touch(QObject):
 
 
 class _Proximity(QObject):
-    """The pen near the screen or gone: Qt tells only the application, so one filter of it, for every window (a
-    filter of each window would see every event of the program once more)."""
+    """The pen near the screen or gone: Qt tells only the application. The program's own says it here (tell);
+    another application (the tests') gets one filter, for every window."""
 
     _one = None
 
@@ -90,12 +90,20 @@ class _Proximity(QObject):
             return
         if cls._one is None:
             cls._one = cls()
-            # Instalado un momento después: un filtro de la aplicación ve cada evento, y mientras se construye la
-            # ventana son miles (unos 12 ms de arranque); en ese segundo y medio nadie acerca el lápiz.
-            from PySide6.QtCore import QTimer
+            # La aplicación del programa (gui/application.py) avisa ella misma: sin filtro, que vería cada evento
+            # de cada objeto. Con otra (la de los tests), el filtro, instalado un momento después: mientras se
+            # construye la ventana son miles (unos 12 ms de arranque), y en ese segundo y medio nadie acerca el lápiz.
+            if not getattr(app, "tells_proximity", False):
+                from PySide6.QtCore import QTimer
 
-            QTimer.singleShot(LATER_MS, cls._one._install)
+                QTimer.singleShot(LATER_MS, cls._one._install)
         cls._one.touches.add(touch)
+
+    @classmethod
+    def tell(cls, near: bool):
+        """The pen came near the screen (NEAR) or went away: said by the program's application."""
+        if cls._one is not None:
+            cls._one._near(near)
 
     def _install(self):
         app = QApplication.instance()
@@ -105,10 +113,12 @@ class _Proximity(QObject):
     def eventFilter(self, obj, event):
         kind = event.type()
         if kind in (QEvent.Type.TabletEnterProximity, QEvent.Type.TabletLeaveProximity):
-            near = kind == QEvent.Type.TabletEnterProximity
-            for touch in list(self.touches):
-                try:
-                    touch.set_pen_near(near)
-                except RuntimeError:  # (its window is gone)
-                    pass
+            self._near(kind == QEvent.Type.TabletEnterProximity)
         return False
+
+    def _near(self, near: bool):
+        for touch in list(self.touches):
+            try:
+                touch.set_pen_near(near)
+            except RuntimeError:  # (its window is gone)
+                pass

@@ -30,6 +30,18 @@ AppImage, el RPM, la rueda y el código fuente, están en
   mayoría de los que no se hicieron con LaTeX) ya no se abre una segunda
   vez, con pikepdf, para saberlo en cada apertura (unos 12 ms): lo dice su
   catálogo, en el documento ya abierto.
+- Ya no hay filtros de eventos de todo el programa: los botones laterales
+  del ratón se recogen en cada ventana del programa, y el lápiz que se
+  acerca a la pantalla, en la aplicación propia del programa
+  (`gui/application.py`); los dos filtros veían cada evento de cada objeto
+  (unos 10.000 mientras se construye una ventana), cada uno pasando por
+  Python. Hacer una ventana pasó de unos 900 a 550 ms con un procesador
+  lento, y la primera página de un documento abierto desde el gestor de
+  archivos llegó en la mitad del tiempo.
+- La ventana preparada en segundo plano se hace de nuevo solo cuando el
+  ratón y el teclado llevan un segundo quietos, no 1,5 s después de cada
+  apertura, se estuviera haciendo lo que fuera: hacerla detenía por un
+  momento las páginas que se desplazaban.
 
 ## 1.64.0 — 2026-12-17
 
