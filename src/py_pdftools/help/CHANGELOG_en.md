@@ -16,6 +16,10 @@ Debian package, the RPM, the wheel and the source, are on
   twice (the try of the password is the document shown); the annotations
   of the pages far from the start are read after the first page, not up to
   80 ms of them before it; and the copy they are read from is opened then.
+- `config.toml` is no longer parsed again after the program writes it (it
+  does at every opening, for the recent documents and the places left at):
+  what was written is kept as read; with the places of 300 documents the
+  file is 59 KB, and reading it took some 13 ms of each opening.
 
 ## 1.64.0 — 2026-12-17
 

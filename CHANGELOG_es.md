@@ -17,6 +17,11 @@ AppImage, el RPM, la rueda y el código fuente, están en
   anotaciones de las páginas lejanas se leen después de la primera página,
   no hasta 80 ms de ellas antes, y la copia de la que se leen se abre
   entonces.
+- `config.toml` ya no se vuelve a analizar después de que el programa lo
+  escribe (lo hace en cada apertura, por los documentos recientes y los
+  lugares donde se dejaron): lo escrito queda como leído; con los lugares
+  de 300 documentos el archivo tiene 59 KB, y leerlo costaba unos 13 ms de
+  cada apertura.
 
 ## 1.64.0 — 2026-12-17
 

@@ -253,8 +253,30 @@ def write(data: dict) -> Path:
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     os.replace(tmp, path)
-    _CACHE.clear()  # (lo escrito se lee de nuevo la próxima vez, ya con su sello)
+    # Lo escrito queda como ya leído, con el sello del archivo nuevo: leerlo otra vez (59 KB, con los lugares de
+    # 300 documentos) costaba 13 ms en cada apertura, que escribe el documento reciente y su lugar
+    try:
+        _CACHE[:] = [path, _stamp(path), _as_read({n: data[n] for n in names if isinstance(data[n], dict)})]
+    except OSError:
+        _CACHE.clear()  # (se lee de nuevo la próxima vez)
     return path
+
+
+def _as_read(table: dict) -> dict:
+    """TABLE as reading back what write made of it gives it: keys as text, tuples as lists, and what is not a
+    number, a string or a list as its text (see _value)."""
+    # (in the order of the file: the plain values of the table first, then its tables, as _table writes them)
+    out = {str(k): _plain(v) for k, v in table.items() if not isinstance(v, dict)}
+    out.update({str(k): _as_read(v) for k, v in table.items() if isinstance(v, dict)})
+    return out
+
+
+def _plain(value):
+    if isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return str(value)  # (_value writes anything else as its text; a table inside a list too)
 
 
 def write_table(name: str, values: dict) -> Path:

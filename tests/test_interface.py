@@ -158,13 +158,18 @@ def test_config_file(tmp_path, monkeypatch):
 
 
 def test_config_parsed_once(tmp_path, monkeypatch):
-    """The file is parsed again only when it changed; each read() is a copy of its own."""
+    """The file is parsed again only when another program changed it (what the program writes is kept as
+    read); each read() is a copy of its own."""
     import tomllib
     monkeypatch.setenv(config.ENV, str(tmp_path))
     config.set_many({"interface": "es", "lookup": ["a | b"]})
     calls = []
     loads = tomllib.loads
     monkeypatch.setattr(config.tomllib, "loads", lambda text: calls.append(1) or loads(text))
+    for _ in range(5):
+        assert config.get("interface") == "es"
+    assert calls == []  # (written by the program: not parsed again)
+    config._CACHE.clear()  # (as at a new start)
     for _ in range(5):
         assert config.get("interface") == "es"
     assert len(calls) == 1
