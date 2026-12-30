@@ -323,6 +323,11 @@ class PagesMixin:
             return PagesState()
         if self._pages_cache is not None and self._pages_cache[0] == key:
             return self._pages_cache[1]
+        # Un documento sin etiquetas ni vista al abrir (lo dice su catálogo, en el documento ya abierto): no hay
+        # nada que leer, y abrirlo con pikepdf costaba unos 12 ms de cada apertura
+        if self._nothing_to_read(key):
+            self._pages_cache = (key, PagesState())
+            return self._pages_cache[1]
         try:
             # (lo añadido por las cabeceras y marcas de agua no se lee aquí: solo lo piden sus menús, y recorrer
             # cada página para hallarlo costaba 20 ms con 5.000 páginas a cada cambio; véase pages_added)
@@ -334,6 +339,24 @@ class PagesMixin:
             state = PagesState()
         self._pages_cache = (key, state)
         return state
+
+    # (the keys of the catalog that labels.read_labels and view.read_view read)
+    STATE_KEYS = ("PageLabels", "PageLayout", "PageMode", "OpenAction", "ViewerPreferences")
+
+    def _nothing_to_read(self, key: tuple) -> bool:
+        """Whether the file of KEY (path, mtime, size) is the document open in the window, as it was opened, and
+        its catalog has none of STATE_KEYS."""
+        doc, source = self.doc, getattr(self.canvas, "source", None)
+        if doc is None or source is None or not doc.is_pdf:
+            return False
+        # (the window's document is that file, unchanged since it was opened: the stamp _source took then)
+        try:
+            if source[0] != str(Path(key[0]).resolve()) or tuple(source[2]) != key[1:]:
+                return False
+            catalog = doc.pdf_catalog()
+            return all(doc.xref_get_key(catalog, name)[0] == "null" for name in self.STATE_KEYS)
+        except (RuntimeError, ValueError, TypeError, IndexError, OSError):
+            return False  # (whatever is odd: read with pikepdf, as before)
 
     def pages_added(self) -> tuple:
         """What the headers and footers and the watermarks of the mode added to the pages (read once for each

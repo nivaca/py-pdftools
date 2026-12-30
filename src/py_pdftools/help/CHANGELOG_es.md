@@ -26,6 +26,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   (`core/lazyoutline.py`), no cada vez que lo abre: los procesos que dibujan
   las páginas, que nunca los usan, abren el manual en 0,7 ms en lugar de
   8,4.
+- Un documento sin etiquetas de página ni vista propia al abrirse (la
+  mayoría de los que no se hicieron con LaTeX) ya no se abre una segunda
+  vez, con pikepdf, para saberlo en cada apertura (unos 12 ms): lo dice su
+  catálogo, en el documento ya abierto.
 
 ## 1.64.0 — 2026-12-17
 

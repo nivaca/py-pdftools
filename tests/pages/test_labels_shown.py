@@ -89,3 +89,40 @@ def test_select_all_thumbnails(window, monkeypatch):
     every = next(a for a in shown["menu"].actions() if a.text() == "Select all the pages")
     every.trigger()
     assert window.selected_pages() == [1, 2, 3, 4, 5, 6]
+
+
+def test_a_document_without_labels_is_not_read_again(tmp_path, monkeypatch):
+    """A document whose catalog has no labels and no view on opening is not opened again with pikepdf to find
+    that out; one that has them is, and a change of the file from outside is read again."""
+    QApplication.instance() or QApplication([])
+    monkeypatch.setenv("HOME", str(tmp_path))
+    opened = []
+    real = paging.pikepdf.open
+    monkeypatch.setattr(paging.pikepdf, "open", lambda *a, **k: opened.append(a[0]) or real(*a, **k))
+    plain, labelled = tmp_path / "plain.pdf", tmp_path / "labelled.pdf"
+    for path, rules in ((plain, None), (labelled, [{"startpage": 0, "prefix": "", "style": "r", "firstpagenum": 1}])):
+        d = pymupdf.open()
+        for i in range(3):
+            d.new_page()
+        if rules:
+            d.set_page_labels(rules)
+        d.save(path)
+    w = MainWindow()
+    w.ask_recover = lambda when: False
+    w.show()
+    try:
+        assert w.open_path(plain)
+        assert w.page_labels() == ["1", "2", "3"] and opened == []
+        assert w.open_path(labelled)
+        assert w.page_labels() == ["i", "ii", "iii"] and opened == [labelled]
+        # (el mismo archivo, cambiado por otro programa: ya no es el documento abierto, y se lee)
+        d = pymupdf.open(plain)
+        d.set_page_labels([{"startpage": 0, "prefix": "A-", "style": "D", "firstpagenum": 1}])
+        d.save(labelled, garbage=1)
+        d.close()
+        opened.clear()
+        w._pages_cache = None
+        assert w.pages_state().ranges and opened == [labelled]
+    finally:
+        w.drop_work()
+        w.close()

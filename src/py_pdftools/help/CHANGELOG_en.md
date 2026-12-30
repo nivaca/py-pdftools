@@ -24,6 +24,10 @@ Debian package, the RPM, the wheel and the source, are on
   (`core/lazyoutline.py`), not every time it opens it: the processes that
   draw the pages, which never use them, open the manual in 0.7 ms instead
   of 8.4.
+- A document without page labels and without a view of its own on opening
+  (most of those not made with LaTeX) is no longer opened a second time,
+  with pikepdf, to find that out at each opening (some 12 ms): its catalog,
+  in the document already open, says so.
 
 ## 1.64.0 — 2026-12-17
 
