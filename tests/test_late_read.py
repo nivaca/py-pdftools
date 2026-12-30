@@ -91,7 +91,9 @@ def test_asked_early_they_come_whole(window, doc_path):
     assert w.annotations[:-1] == w.saved
 
 
-def test_another_document_meanwhile(window, doc_path, tmp_path):
+def test_another_document_meanwhile(window, doc_path, tmp_path, monkeypatch):
+    # (each step reads nothing: on a fast machine one step of STEP_MS read it all, and closed the copy)
+    monkeypatch.setattr(lateread, "STEP_MS", 0)
     w = window
     assert w.open_path(doc_path)
     pending = w.__dict__["_reading"]
