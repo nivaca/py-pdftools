@@ -22,6 +22,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   lugares donde se dejaron): lo escrito queda como leído; con los lugares
   de 300 documentos el archivo tiene 59 KB, y leerlo costaba unos 13 ms de
   cada apertura.
+- PyMuPDF lee los marcadores de un documento solo cuando se piden
+  (`core/lazyoutline.py`), no cada vez que lo abre: los procesos que dibujan
+  las páginas, que nunca los usan, abren el manual en 0,7 ms en lugar de
+  8,4.
 
 ## 1.64.0 — 2026-12-17
 

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pymupdf
 
+from . import lazyoutline  # noqa: F401 (the outline read when asked for)
 from .interface import tr
 
 Rect = tuple[float, float, float, float]

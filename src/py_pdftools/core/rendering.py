@@ -19,6 +19,8 @@ import sys
 
 import pymupdf
 
+from . import lazyoutline  # noqa: F401 (los procesos que dibujan tampoco leen el índice al abrir)
+
 KEPT = 3  # documents kept open (one per window, usually)
 # (path, bare) -> (stamp, the document): a document whose pages are drawn without their annotations (bare)
 # is a copy of its own, apart from the one drawn whole, since taking them out of a page is for good

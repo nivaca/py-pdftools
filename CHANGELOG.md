@@ -20,6 +20,10 @@ Debian package, the RPM, the wheel and the source, are on
   does at every opening, for the recent documents and the places left at):
   what was written is kept as read; with the places of 300 documents the
   file is 59 KB, and reading it took some 13 ms of each opening.
+- PyMuPDF reads a document's bookmarks only when they are asked for
+  (`core/lazyoutline.py`), not every time it opens it: the processes that
+  draw the pages, which never use them, open the manual in 0.7 ms instead
+  of 8.4.
 
 ## 1.64.0 — 2026-12-17
 
