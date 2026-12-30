@@ -24,6 +24,10 @@ def press(widget, button):
     pos = QPointF(widget.mapTo(top, QPoint(10, 10)))
     QApplication.sendEvent(top.windowHandle(), QMouseEvent(QEvent.Type.MouseButtonPress, pos, top.mapToGlobal(pos),
                                                            button, button, Qt.KeyboardModifier.NoModifier))
+    # (and let go: a press with no release leaves Qt thinking a button is held, for the tests that follow)
+    QApplication.sendEvent(top.windowHandle(), QMouseEvent(QEvent.Type.MouseButtonRelease, pos, top.mapToGlobal(pos),
+                                                           button, Qt.MouseButton.NoButton,
+                                                           Qt.KeyboardModifier.NoModifier))
 
 
 @pytest.fixture
