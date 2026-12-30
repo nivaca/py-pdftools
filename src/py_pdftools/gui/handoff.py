@@ -15,6 +15,9 @@ from pathlib import Path
 from ..core import config
 
 TIMEOUT_MS = 1500  # (to reach the program running: if it doesn't answer by then, another one is started)
+# La variable del permiso de activación de Wayland (xdg-activation): el lanzador la pone, Qt la lee al
+# traer una ventana al frente
+ACTIVATION = "XDG_ACTIVATION_TOKEN"
 
 
 # (a Unix socket's path can't be longer than about 108 bytes)
@@ -223,4 +226,11 @@ def send(files: list[str]) -> bool:
         return str(Path(path).resolve()) + rest
 
     # (una dirección de la web va tal cual: el programa que corre la baja)
-    return _ask({"open": [f if is_url(f) else absolute(f) for f in files]})
+    message = {"open": [f if is_url(f) else absolute(f) for f in files]}
+    # El permiso de Wayland para pasar al frente, que el escritorio dio a este arranque (Dolphin, el menú): sin
+    # él, KWin dejaba la ventana del programa que corre detrás de las otras, y el icono del arranque seguía
+    # saltando hasta su plazo
+    token = os.environ.get(ACTIVATION)
+    if token:
+        message["token"] = token
+    return _ask(message)

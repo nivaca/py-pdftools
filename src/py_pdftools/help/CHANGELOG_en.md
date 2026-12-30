@@ -4,6 +4,14 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- A document opened from the file manager or the menu while the program
+  runs in the background comes to the front on Wayland: the new start hands
+  its `XDG_ACTIVATION_TOKEN` to the program running with the files, so that
+  KWin brings its window up (it could stay behind the others) and the
+  bouncing icon of the start stops at once.
+
 ## 1.64.0 — 2026-12-17
 
 - **Flattening keeps how annotations look**: one not changed since the

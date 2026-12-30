@@ -4,6 +4,14 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Un documento abierto desde el gestor de archivos o el menú mientras el
+  programa corre en segundo plano pasa al frente en Wayland: el nuevo
+  arranque entrega su `XDG_ACTIVATION_TOKEN` al programa que corre junto
+  con los archivos, y KWin trae su ventana (podía quedarse detrás de las
+  otras) y el icono que salta al arrancar se detiene enseguida.
+
 ## 1.64.0 — 2026-12-17
 
 - **Aplanar conserva el aspecto de las anotaciones**: una que no cambió

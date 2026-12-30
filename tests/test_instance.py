@@ -352,6 +352,36 @@ def test_one_name_is_not_a_list_of_letters():
     assert opened == [None]
 
 
+def test_the_permission_to_come_to_the_front(app, monkeypatch):
+    """The start's XDG_ACTIVATION_TOKEN goes with its files; on Wayland, the program running puts it where Qt
+    reads it while the window comes up, and takes it away when it was not used."""
+    from PySide6.QtGui import QGuiApplication
+
+    asked = []
+    monkeypatch.setattr(handoff, "_ask", lambda message: asked.append(message) or True)
+    monkeypatch.setenv("XDG_ACTIVATION_TOKEN", "abc-123")
+    assert handoff.send(["/tmp/book.pdf"])
+    assert asked[-1]["token"] == "abc-123"
+    monkeypatch.delenv("XDG_ACTIVATION_TOKEN")
+    handoff.send(["/tmp/book.pdf"])
+    assert "token" not in asked[-1]  # (started from a terminal: there is none)
+    # (el programa que corre: el permiso está puesto mientras se abre la ventana)
+    monkeypatch.setattr(instance, "TOKEN_MS", 50)
+    monkeypatch.setattr(QGuiApplication, "platformName", staticmethod(lambda: "wayland"))
+    seen = []
+    server = instance.Instance(lambda path: seen.append(os.environ.get("XDG_ACTIVATION_TOKEN")), lambda: None)
+    server._read(FakeSocket(b'{"open": ["/a.pdf"], "token": "tok-1"}\n'))
+    assert seen == ["tok-1"]
+    wait(app, lambda: "XDG_ACTIVATION_TOKEN" not in os.environ, seconds=2)
+    assert "XDG_ACTIVATION_TOKEN" not in os.environ  # (unused: gone, never to bring up a window later)
+    # (fuera de Wayland, o con algo que no es un permiso, nada se pone)
+    for line, platform in [(b'{"open": [], "token": "tok-2"}\n', "xcb"), (b'{"open": [], "token": 5}\n', "wayland")]:
+        monkeypatch.setattr(QGuiApplication, "platformName", staticmethod(lambda p=platform: p))
+        seen.clear()
+        server._read(FakeSocket(line))
+        assert seen == [None]
+
+
 def test_files_that_arrive_while_one_opens_wait_their_turn():
     """A file that arrives while another is still opening (a document converted asks where its PDF goes, in a
     loop of events of its own) is opened after it, not inside it; none is lost."""

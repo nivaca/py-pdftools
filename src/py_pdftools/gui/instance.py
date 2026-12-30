@@ -11,6 +11,7 @@ only, unless Settings > General says it ends the program too (the setting 'quit_
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -20,7 +21,11 @@ from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from ..core.interface import tr
 # Lo que usa el arranque que da sus archivos al programa que corre: en handoff.py, sin Qt (aquí, para quien lo
 # buscaba en este módulo)
-from .handoff import MAX_PATH, TIMEOUT_MS, enabled, running, send, server_name  # noqa: F401
+from .handoff import (ACTIVATION, MAX_PATH, TIMEOUT_MS, enabled, running, send,  # noqa: F401
+                      server_name)
+
+TOKEN_MS = 3000  # (how long a start's permission to come to the front waits to be used)
+
 
 def tray_icon():
     """The icon of the menu bar of macOS: in black, a template that the system colours for the bar (light or
@@ -108,7 +113,28 @@ class Instance(QObject):
         socket.disconnectFromServer()
         if isinstance(message, dict) and message.get("ping"):  # (only whether it runs: see running)
             return
+        token = message.get("token") if isinstance(message, dict) else None
+        if isinstance(token, str) and token:
+            self.hold_token(token)
         self.take(files or [None])
+
+    def hold_token(self, token: str):
+        """The other start's permission to come to the front (Wayland's xdg-activation, from whoever started it):
+        put where Qt's plugin of Wayland reads it when a window is brought up (and then forgets it); one not
+        used in TOKEN_MS is taken away, so that it never brings up a window later, for something else."""
+        from PySide6.QtCore import QTimer
+        from PySide6.QtGui import QGuiApplication
+
+        # (only Wayland's: X11 and the other systems have nothing to do with it)
+        if QGuiApplication.platformName() != "wayland" or len(token) > 512:
+            return
+        os.environ[ACTIVATION] = token
+        QTimer.singleShot(TOKEN_MS, self, lambda: self._drop_token(token))
+
+    @staticmethod
+    def _drop_token(token: str):
+        if os.environ.get(ACTIVATION) == token:  # (not used: a newer one stays)
+            del os.environ[ACTIVATION]
 
     def take(self, files: list):
         """FILES (paths, or None for just a window) opened in order, each after the one before has finished:
