@@ -21,18 +21,33 @@ from PySide6.QtCore import QTimer
 
 from ..annotate import annots
 
-# (lo que se lee de una vez, antes de dar paso a los eventos: la primera vez, en _load; luego, a cada rato)
-FIRST_MS = 80
+# (lo que se lee de una vez, antes de dar paso a los eventos: la primera vez, en _load; luego, a cada rato).
+# La primera, corta: lo que lee va antes de la primera página (con 80 ms, las 801 del manual, leídas enteras,
+# la retrasaban unos 70 ms); un documento con pocas cabe igual de una vez
+FIRST_MS = 10
 STEP_MS = 15
 NEAR = (-2, 4)  # (the pages read first: from two before the start to three after it)
 
 
 class _Reading:
     """What is left to read: the reader, its own copy of the document (the window's has its annotations
-    taken out), and the pages put first."""
+    taken out), and the pages put first. The copy is opened only when the reading goes on (see ready), after
+    the first page: opening it cost some 8 ms of each opening."""
 
-    def __init__(self, reader: annots.Reader, doc, first: list[int]):
-        self.reader, self.doc, self.first = reader, doc, first
+    def __init__(self, reader: annots.Reader, path: Path, password: str, first: list[int]):
+        self.reader, self.path, self.password, self.first = reader, path, password, first
+        self.doc = None
+
+    def ready(self):
+        """The reader on a copy of its own, opened now if it isn't yet (raises if the file can't be opened)."""
+        if self.doc is None:
+            self.doc = annots.open_pdf(self.path, self.password)
+            self.reader.doc, self.reader.targets = self.doc, annots._Targets(self.doc)
+        return self.reader
+
+    def close(self):
+        if self.doc is not None:
+            self.doc.close()
 
 
 def _late(name: str) -> property:
@@ -76,13 +91,8 @@ class LateReadMixin:
             reader.read((number,))
         if reader.done():
             return reader.result()
-        try:
-            copy = annots.open_pdf(path, password)
-        except Exception:  # noqa: BLE001 (the file can't be opened again: everything now, as before)
-            reader.read(range(doc.page_count))
-            return reader.result()
-        reader.doc, reader.targets = copy, annots._Targets(copy)
-        self.__dict__["_pending"] = _Reading(reader, copy, first)
+        # (el resto, de una copia propia que se abre después: véase _Reading.ready)
+        self.__dict__["_pending"] = _Reading(reader, path, password, first)
         return reader.result(first)
 
     def read_later(self) -> None:
@@ -102,9 +112,9 @@ class LateReadMixin:
         pending = self.__dict__.get("_reading")
         if pending is None:
             return
-        reader = pending.reader
         began = time.perf_counter()
         try:
+            reader = pending.ready()  # (la copia, abierta la primera vez)
             for number in range(reader.doc.page_count):
                 if time.perf_counter() - began > STEP_MS / 1000:
                     break
@@ -125,6 +135,7 @@ class LateReadMixin:
             return
         reader = pending.reader
         try:
+            reader = pending.ready()
             reader.read(range(reader.doc.page_count))
             found = reader.result(pending.first)
         except Exception as e:  # noqa: BLE001
@@ -132,7 +143,7 @@ class LateReadMixin:
             found = reader.result(pending.first)
             self.status(str(e), error=True)
         finally:
-            pending.doc.close()
+            pending.close()
         self.__dict__["_file_annotations"] = list(found)
         self.__dict__["_annotations"], self.__dict__["_saved"] = list(found), list(found)
         used = {a.layer for a in found}
@@ -156,4 +167,4 @@ class LateReadMixin:
         for key in ("_reading", "_pending") if pending else ("_reading",):
             left = self.__dict__.pop(key, None)
             if left is not None:
-                left.doc.close()
+                left.close()

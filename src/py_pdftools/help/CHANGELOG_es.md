@@ -11,6 +11,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   arranque entrega su `XDG_ACTIVATION_TOKEN` al programa que corre junto
   con los archivos, y KWin trae su ventana (podía quedarse detrás de las
   otras) y el icono que salta al arrancar se detiene enseguida.
+- Un documento abre antes (con el manual, aquí, el trabajo previo a su
+  primera página pasó de 165 a 88 ms): su archivo se abre una vez y no dos
+  (la prueba de la contraseña es el documento que se muestra); las
+  anotaciones de las páginas lejanas se leen después de la primera página,
+  no hasta 80 ms de ellas antes, y la copia de la que se leen se abre
+  entonces.
 
 ## 1.64.0 — 2026-12-17
 

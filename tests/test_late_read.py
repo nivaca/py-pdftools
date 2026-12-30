@@ -94,7 +94,11 @@ def test_asked_early_they_come_whole(window, doc_path):
 def test_another_document_meanwhile(window, doc_path, tmp_path):
     w = window
     assert w.open_path(doc_path)
-    copy = w.__dict__["_reading"].doc
+    pending = w.__dict__["_reading"]
+    assert pending.doc is None  # (the copy is opened only when the reading goes on, after the opening)
+    w._read_more_annotations()
+    copy = pending.doc
+    assert copy is not None and not copy.is_closed
     other = tmp_path / "other.pdf"
     doc = pymupdf.open()
     doc.new_page()
@@ -102,6 +106,23 @@ def test_another_document_meanwhile(window, doc_path, tmp_path):
     assert w.open_path(other)
     assert not w.annotations_pending() and w.annotations == []
     assert copy.is_closed  # (la copia del anterior, cerrada)
+
+
+def test_the_file_is_opened_once(window, doc_path, monkeypatch):
+    """Opening a document opens its file once (the try of the password is the document then shown); the copy
+    the rest is read from waits until then."""
+    opened = []
+    real = annots.open_pdf
+    monkeypatch.setattr(annots, "open_pdf", lambda *a, **k: opened.append(a[0]) or real(*a, **k))
+    w = window
+    assert w.open_path(doc_path)
+    assert opened == [doc_path] and w.annotations_pending()
+    for _ in range(1000):
+        if not w.annotations_pending():
+            break
+        QApplication.processEvents()
+    assert opened == [doc_path, doc_path]  # (the copy, once the reading went on)
+    assert by_xref(w.annotations) == by_xref(expected(doc_path))
 
 
 def test_a_few_are_read_at_once(window, doc_path, monkeypatch):

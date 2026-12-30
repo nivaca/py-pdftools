@@ -2685,8 +2685,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             close_twins(self)
         if self.path is not None:
             recovery.discard(self.path)
-        # Se pide la contraseña hasta que el archivo abra o el usuario cancele; open_pdf solo prueba, y se cierra
-        # enseguida.
+        # Se pide la contraseña hasta que el archivo abra o el usuario cancele; lo que abrió pasa a _load, que no
+        # lo abre otra vez (abrirlo dos veces costaba unos 8 ms de cada apertura).
         from ..core import keyring_store
 
         tried = bool(password)
@@ -2698,7 +2698,6 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
                 probe = annots.open_pdf(path, password)
                 # (MuPDF repara al abrir, sin decirlo, un archivo dañado: se avisa abajo)
                 self._damaged = bool(probe.is_repaired)
-                probe.close()
                 break
             except PasswordError:
                 if remembered:  # (la guardada ya no lo abre: se olvida, y se pregunta)
@@ -2726,6 +2725,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         # pregunta deja el documento de antes como estaba.
         backend = self.ask_backend(path)
         if backend is None:
+            probe.close()
             return False
         # From here on the old document is gone: its working copies are removed (the history is cleared below).
         self.canvas.backend = backend
@@ -2739,7 +2739,8 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         from ..annotate import sidecar
 
         late = sidecar.find(path) is None and recovery.find(path) is None
-        found = self._load(path, password, late=late, start=self._start_page(path, place) if late else 0)
+        found = self._load(path, password, late=late, start=self._start_page(path, place) if late else 0,
+                           opened=probe)
         if found is None:
             return False
         # Las del archivo aparte, si el documento lo tiene, en lugar de las del PDF (véase storing.py).
@@ -2832,19 +2833,24 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
 
     def _load(self, path: Path, password: str, page: int = 0,
               known: list[Annotation] | None = None, carry: bool = False,
-              late: bool = False, start: int = 0) -> list[Annotation] | None:
+              late: bool = False, start: int = 0, opened=None) -> list[Annotation] | None:
         """Open PATH: its pages are shown without the annotations that can be
         edited, which are returned (None if it can't be opened). KNOWN: those annotations, if
         they are known already (just written): they are not read again. CARRY: PATH is another state of the
         document shown (a change, undo, saving): the pictures of the pages it didn't change are kept. LATE: the
-        annotations far from page START may be read later (see lateread.py; open_path then calls read_later)."""
+        annotations far from page START may be read later (see lateread.py; open_path then calls read_later).
+        OPENED: PATH already opened (by open_path, to try the password), taken over and closed if it fails."""
+        doc = opened
         try:
-            doc = annots.open_pdf(path, password)
+            if doc is None:
+                doc = annots.open_pdf(path, password)
             # Las anotaciones editables se quitan del documento en memoria: la ventana las dibuja por su cuenta, encima.
             found = self.read_first(doc, path, password, start, late) if known is None else list(known)
             annots.remove_editable(doc)
         except (AnnotateError, RuntimeError, ValueError) as e:
             self.drop_late_read(pending=True)
+            if doc is not None:  # (abierto, pero no se pudo leer: no se queda abierto)
+                doc.close()
             self.status(str(e), error=True)
             return None
         # The old document is closed only once the new one has opened: on an error, the window keeps showing it.

@@ -11,6 +11,11 @@ Debian package, the RPM, the wheel and the source, are on
   its `XDG_ACTIVATION_TOKEN` to the program running with the files, so that
   KWin brings its window up (it could stay behind the others) and the
   bouncing icon of the start stops at once.
+- A document opens sooner (on this machine, the work before its first page
+  went from 165 to 88 ms with the manual): its file is opened once, not
+  twice (the try of the password is the document shown); the annotations
+  of the pages far from the start are read after the first page, not up to
+  80 ms of them before it; and the copy they are read from is opened then.
 
 ## 1.64.0 — 2026-12-17
 
