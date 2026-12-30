@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.64.0
+Version:        1.65.0
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Wed Dec 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.65.0-1
+- Version 1.65.0: the program comes to the front on Wayland, and documents open
+  sooner
+
 * Thu Dec 17 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.64.0-1
 - Word 97-2003 documents become PDFs, documents become PDFs in half the time,
   flattening keeps how annotations look, and the AppImage carries the X11

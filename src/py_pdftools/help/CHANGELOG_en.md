@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.65.0 — 2026-12-30
 
 - A document opened from the file manager or the menu while the program
   runs in the background comes to the front on Wayland: the new start hands

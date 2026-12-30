@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.65.0 — 2026-12-30
 
 - Un documento abierto desde el gestor de archivos o el menú mientras el
   programa corre en segundo plano pasa al frente en Wayland: el nuevo
