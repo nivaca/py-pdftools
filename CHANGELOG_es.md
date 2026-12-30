@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.65.1 — 2026-12-30
 
 - Con PyMuPDF 2.3, un rectángulo, una elipse, un cuadro de texto o un
   globo se encogían un poco en cada guardado (2 puntos por lado con un

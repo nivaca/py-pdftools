@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.65.1 — 2026-12-30
 
 - With PyMuPDF 2.3, a rectangle, an ellipse, a text box or a callout
   shrank a little at each save (2 points a side with a border of 4), and
