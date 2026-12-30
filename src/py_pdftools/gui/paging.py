@@ -482,7 +482,7 @@ class PagesMixin:
         rest = [r for r in ranges if r.page not in (old.page, new.page)] + [new]
         # Diferido con singleShot: set_ranges reconstruye la tabla, y destruir el widget que emitió la señal
         # dentro de su propio manejador hace fallar a Qt.
-        QTimer.singleShot(0, lambda: self.set_ranges(rest, select=new.page))
+        QTimer.singleShot(0, self, lambda: self.set_ranges(rest, select=new.page))
 
     def start_range_at(self, page: int):
         """Select the range that starts at PAGE, or start one there."""

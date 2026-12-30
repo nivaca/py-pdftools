@@ -655,7 +655,7 @@ class Workspace(QMainWindow):
         if isinstance(state, QByteArray):
             self.restoreState(state)
         else:
-            QTimer.singleShot(0, lambda: self.resizeDocks([self.docks[0]], [190], Qt.Orientation.Vertical))
+            QTimer.singleShot(0, self, lambda: self.resizeDocks([self.docks[0]], [190], Qt.Orientation.Vertical))
         self.auto.setChecked(self.settings.value("auto_preview", "true") != "false")
         # carry_options is False here: py-pdftools always starts the commands at their defaults, so this branch
         # is kept only for py-imposition's behaviour.

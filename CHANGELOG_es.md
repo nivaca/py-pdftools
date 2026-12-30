@@ -14,6 +14,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   quitaba otra vez. Ahora el rectángulo se lee del `/Rect` del archivo
   (`pdfdoc.annot_rect`), igual con cualquier PyMuPDF; la censura lo usa
   también.
+- Una ventana cerrada justo después de abrirse (la de imposición, la de
+  ordenar páginas, una barra de herramientas que se arrastra, los ajustes)
+  ya no muestra “Algo salió mal” por un objeto ya borrado: los 14
+  temporizadores del programa que llamaban a una función en la siguiente
+  vuelta del bucle de eventos quedan atados a la ventana sobre la que
+  actúan, y Qt los descarta con ella.
 
 ## 1.65.0 — 2026-12-30
 

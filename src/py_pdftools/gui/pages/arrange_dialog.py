@@ -165,7 +165,7 @@ class PageList(QListWidget):
             event.setDropAction(Qt.DropAction.CopyAction)
             event.accept()
             if source.owner is not self.owner:
-                QTimer.singleShot(0, lambda: self.pages_dragged_in.emit(source, before))
+                QTimer.singleShot(0, self, lambda: self.pages_dragged_in.emit(source, before))
             return
         # Solo se aceptan archivos .pdf; los demás se descartan sin aviso.
         if event.mimeData().hasUrls():
@@ -176,14 +176,14 @@ class PageList(QListWidget):
             if paths:
                 # Emitted after the drop ends, so that the window can open dialogs without the drag
                 # still running.
-                QTimer.singleShot(0, lambda: self.files_dropped.emit(paths, before))
+                QTimer.singleShot(0, self, lambda: self.files_dropped.emit(paths, before))
             return
         pages = sorted(self.row(i) + 1 for i in self.selectedItems())
         copied = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
         event.setDropAction(Qt.DropAction.IgnoreAction)  # (the window does it, and fills the list again)
         event.accept()
         if pages:  # (once the drag is over: the window may ask what the labels do)
-            QTimer.singleShot(0, lambda: self.moved.emit(pages, before, copied))
+            QTimer.singleShot(0, self, lambda: self.moved.emit(pages, before, copied))
 
 
 def ask_labels(parent) -> tuple[str, bool] | None:

@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
         # (después de mostrarse la ventana: la descarga muestra su avance sobre ella)
         from PySide6.QtCore import QTimer
 
-        QTimer.singleShot(0, lambda url=files[0]: win.open_url(url, pdf_only=True))
+        QTimer.singleShot(0, win, lambda url=files[0]: win.open_url(url, pdf_only=True))
     elif files:
         path, place = split_place(files[0])
         win.open_path(Path(path), place)

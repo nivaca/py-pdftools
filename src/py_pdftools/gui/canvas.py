@@ -643,7 +643,7 @@ class TextEditor(QGraphicsTextItem):
         if event.reason() != Qt.FocusReason.PopupFocusReason and not self.busy:  # (not for its own menu)
             # Se difiere al siguiente turno del bucle de eventos: quitar el editor de la escena dentro de su
             # propio focusOutEvent no es seguro.
-            QTimer.singleShot(0, lambda: self.canvas.commit_text(only=self))
+            QTimer.singleShot(0, self, lambda: self.canvas.commit_text(only=self))
 
     def _format(self, what: str, color: str = "", family: str = ""):
         from . import richtext

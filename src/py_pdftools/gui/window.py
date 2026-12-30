@@ -2912,7 +2912,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         c.verticalScrollBar().setValue(v)
         self._view_kept = True
         # (only for the show_page of this same change: cleared once it is done, if nobody called it)
-        QTimer.singleShot(0, lambda: setattr(self, "_view_kept", False))
+        QTimer.singleShot(0, self, lambda: setattr(self, "_view_kept", False))
 
     def ask_backend(self, path: Path) -> str | None:
         """The engine that draws the pages of the document at PATH (see core/backends.py): that of the settings, or,
@@ -4493,14 +4493,14 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         _SETTINGS_TAB = tabs.currentIndex()
         if (done or dialog.applied) and dialog.language_changed:
             # (after the dialog: the windows are built again)
-            QTimer.singleShot(0, lambda code=dialog.language.currentData(): self.change_language(code))
+            QTimer.singleShot(0, self, lambda code=dialog.language.currentData(): self.change_language(code))
 
     def open_setting(self, *_):
         """A setting chosen in the command palette: Settings at its page, with it found."""
         act = self.sender()
         tab, name = act.data() if act is not None and isinstance(act.data(), (tuple, list)) else ("", "")
         # (después de cerrarse la paleta: el diálogo no queda debajo)
-        QTimer.singleShot(0, lambda: self.settings_dialog(tab, name))
+        QTimer.singleShot(0, self, lambda: self.settings_dialog(tab, name))
 
     def set_snap(self, on: bool):
         """Edit > Arrange > Snap while drawing: on or off, and kept."""
@@ -5158,7 +5158,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
         what, before = self.step_text(True), self.annotations
         if what:
             # (al final, dicho y mostrado: _show_step)
-            QTimer.singleShot(0, lambda: self._show_step(before, what, True))
+            QTimer.singleShot(0, self, lambda: self._show_step(before, what, True))
         if self.undo_stack and isinstance(self.undo_stack[-1], DocState):  # (a change of the document itself)
             state = self.undo_stack.pop()
             # Antes de volver atrás, el estado actual (archivo, anotaciones y página) se guarda para poder rehacer;
@@ -5179,7 +5179,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             return self.twin_of.redo()
         what, before = self.step_text(False), self.annotations
         if what:
-            QTimer.singleShot(0, lambda: self._show_step(before, what, False))
+            QTimer.singleShot(0, self, lambda: self._show_step(before, what, False))
         if self.redo_stack and isinstance(self.redo_stack[-1], DocState):
             state = self.redo_stack.pop()
             self.undo_stack.append(dataclasses.replace(self._state(), what=state.what))
@@ -6766,7 +6766,7 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             number, _at = self._page_at_drop(event)
             event.acceptProposedAction()
             # (después del diálogo: el arrastre del gestor de archivos no debe quedar esperando)
-            QTimer.singleShot(0, lambda: self.dropped_pdfs(pdfs, number))
+            QTimer.singleShot(0, self, lambda: self.dropped_pdfs(pdfs, number))
             return
         # El primero se abre aquí, como siempre; los demás, cada uno en una pestaña propia junto a él
         self.open_paths([p for p in paths if self._openable(p)])

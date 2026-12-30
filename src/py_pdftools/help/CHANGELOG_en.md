@@ -14,6 +14,12 @@ Debian package, the RPM, the wheel and the source, are on
   border was taken off once more. The rectangle is now read from the
   file's `/Rect` (`pdfdoc.annot_rect`), the same with every PyMuPDF;
   redaction uses it too.
+- A window closed right after it opened (the imposition window, the
+  arrangement of pages, a toolbar being dragged, the settings) no longer
+  shows “Something went wrong” for an object already deleted: the 14
+  timers of the program that called a function at the next turn of the
+  event loop are now tied to the window they act on, and Qt drops them
+  with it.
 
 ## 1.65.0 — 2026-12-30
 

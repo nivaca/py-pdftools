@@ -185,7 +185,7 @@ class ButtonDrag(QObject):
             event.acceptProposedAction()
             self._dropped = True
             # (después del soltar: la barra se rehace, y con ella el botón que se arrastraba)
-            QTimer.singleShot(0, lambda: self.move(src, name, bar, index))
+            QTimer.singleShot(0, self, lambda: self.move(src, name, bar, index))
             return True
         return False
 
