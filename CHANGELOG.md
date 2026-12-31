@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.65.3 — 2026-12-31
 
 - **No Flatpak in the releases** any more (1.65.2 has the last one):
   `tools/release.py` makes it only with `--flatpak` (in place of
