@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.65.1
+Version:        1.65.2
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,10 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Thu Dec 31 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.65.2-1
+- Version 1.65.2: a PDF reloaded while another program still writes it no
+  longer makes the window fail
+
 * Wed Dec 30 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.65.1-1
 - Version 1.65.1: annotations keep their boxes with PyMuPDF 2.3, and a window
   closed at once no longer shows an error

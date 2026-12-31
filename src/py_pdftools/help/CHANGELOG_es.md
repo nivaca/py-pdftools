@@ -4,7 +4,7 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Sin publicar
+## 1.65.2 — 2026-12-31
 
 - Un PDF que otro programa aún escribe (LaTeX, una descarga) ya no hace
   fallar la ventana al volver a abrirlo: MuPDF abre ese archivo reparado y

@@ -4,7 +4,7 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
-## Unreleased
+## 1.65.2 — 2026-12-31
 
 - A PDF that another program is still writing (LaTeX, a download) no
   longer makes the window fail when it reloads it: MuPDF opens such a file
