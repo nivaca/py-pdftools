@@ -771,6 +771,26 @@ def test_reloading_a_file_changed_on_disk(window, book, monkeypatch):
     assert window.file_changed() and window.count == 9 and not window.is_modified()
 
 
+
+@pytest.mark.skipif(sys.platform == "win32",
+                    reason="Windows doesn't let another program replace a file open in the window")
+def test_a_file_still_being_written(window, book):
+    """A PDF caught half written (MuPDF opens it repaired, with no pages) is not shown: the document stays as it
+    was, and it is read again once it is whole."""
+    import time
+
+    whole = book.read_bytes()
+    time.sleep(0.01)
+    # (el comienzo de un PDF que se escribe: aún sin páginas; MuPDF lo repara y lo abre vacío)
+    book.write_bytes(b"%PDF-1.7\n1 0 obj\n<< /Producer (pdfTeX) >>\nendobj\n")
+    assert pymupdf.open(book).page_count == 0
+    window.show_page(2)
+    assert not window.file_changed()
+    assert window.count == 6 and window.page == 2 and window.canvas.doc.page_count == 6
+    time.sleep(0.01)
+    book.write_bytes(whole)  # (ya entero: cambia otra vez)
+    assert window.file_changed() and window.count == 6 and window.page == 2
+
 def test_the_details_of_a_page_on_hover(window, tmp_path, monkeypatch):
     from PySide6.QtCore import QEvent
     from PySide6.QtGui import QHelpEvent

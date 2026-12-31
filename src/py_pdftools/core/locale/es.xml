@@ -1296,6 +1296,10 @@
     <tr>{path} está protegido con contraseña</tr>
   </text>
   <text>
+    <en>{path} has no pages: perhaps it is still being written</en>
+    <tr>{path} no tiene páginas: quizá todavía se está escribiendo</tr>
+  </text>
+  <text>
     <en>{path} not found</en>
     <tr>No se encontró {path}</tr>
   </text>

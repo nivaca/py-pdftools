@@ -1069,6 +1069,9 @@ class PageCanvas(TextSelectMixin, LinksMixin, ReadingBarMixin, CaretMixin, Boxes
         # En la vista de una página solo está su fila (una página, o dos lado a lado); el min() cubre un documento
         # que perdió páginas.
         rows = self.rows() if self.continuous else [self.row_of(min(self.page, self.doc.page_count - 1))]
+        if not rows or not any(rows):  # (a document without pages: nothing to lay out)
+            scene.setSceneRect(QRectF())
+            return
         sizes = {n: self.page_rect(n) for row in rows for n in row}
         trims = {n: self.trim_rect(n, sizes[n]) for n in sizes} if self.trim else {}
         # (as the view turns them; from SIZES, not asking MuPDF for each page a second time)

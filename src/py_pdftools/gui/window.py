@@ -2720,6 +2720,12 @@ class MainWindow(LateReadMixin, EditPdfMixin, ImposeMixin, PagesMixin, RedactMix
             except AnnotateError as e:
                 self.status(str(e), error=True)
                 return False
+        # Un PDF que otro programa aún escribe (LaTeX, una descarga) se abre reparado y sin páginas: se deja el
+        # documento de antes; cuando el archivo esté entero cambiará otra vez, y se volverá a abrir.
+        if probe.page_count == 0:
+            probe.close()
+            self.status(tr("{path} has no pages: perhaps it is still being written", path=path), error=True)
+            return False
         # (la contraseña que abrió, guardada en el depósito de claves si se pidió en la página)
         if self._keep_password and password and not remembered:
             if keyring_store.keep(path, password):

@@ -4,6 +4,15 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Unreleased
+
+- A PDF that another program is still writing (LaTeX, a download) no
+  longer makes the window fail when it reloads it: MuPDF opens such a file
+  repaired and with no pages, and the layout of no pages raised
+  `ValueError: max() iterable argument is empty`. The document shown now
+  stays as it was, the status bar says the file has no pages yet, and the
+  file is read again when it changes once more, whole.
+
 ## 1.65.1 — 2026-12-30
 
 - With PyMuPDF 2.3, a rectangle, an ellipse, a text box or a callout

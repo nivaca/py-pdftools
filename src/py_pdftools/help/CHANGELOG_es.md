@@ -4,6 +4,15 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## Sin publicar
+
+- Un PDF que otro programa aún escribe (LaTeX, una descarga) ya no hace
+  fallar la ventana al volver a abrirlo: MuPDF abre ese archivo reparado y
+  sin páginas, y la disposición de ninguna página daba `ValueError: max()
+  iterable argument is empty`. Ahora el documento mostrado queda como
+  estaba, la barra de estado dice que el archivo aún no tiene páginas, y
+  se vuelve a leer cuando cambia otra vez, ya entero.
+
 ## 1.65.1 — 2026-12-30
 
 - Con PyMuPDF 2.3, un rectángulo, una elipse, un cuadro de texto o un
