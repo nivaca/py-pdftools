@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publica una versión de py-pdftools en GitHub (con gh): la etiqueta vVERSION (la versión de
 pyproject.toml), firmada, con la rueda, el paquete fuente, un ZIP del código fuente, la AppImage, el paquete de Debian,
-el Flatpak (un solo archivo, .flatpak),
+con --flatpak el Flatpak (un solo archivo, .flatpak; las versiones después de la 1.65.2 no lo traen),
 la extensión de Firefox firmada por Mozilla y el RPM firmado adjuntos (el RPM
 también va a Copr), cada uno con su firma (FILE.asc), con SHA256SUMS y su firma, y con la clave
 pública que los comprueba todos; y (--pypi) la rueda y el paquete fuente en PyPI.
@@ -10,7 +10,7 @@ Todo se firma con la clave del proyecto (SIGNING_KEY de packaging/build-rpm.sh),
 comprueba, con la clave pública que se publica, antes de publicar nada.
 
     uv run python tools/release.py [--notes TEXT | --notes-file FILE] [--no-rpm | --no-copr] [--pypi]
-                                   [--no-build] [--no-appimage] [--no-flatpak] [--no-firefox]
+                                   [--no-build] [--no-appimage] [--flatpak] [--no-firefox]
                                    [--no-tests] [--redo]
                                    [--dry-run] [--yes]
 
@@ -26,7 +26,7 @@ En orden, y cada paso solo si hace falta:
 2. corre las pruebas (salvo con --no-tests);
 3. hace la rueda y el paquete fuente (uv build), el ZIP del código
    fuente (git archive de HEAD), la AppImage (tools/bundle-appimage.py)
-   y el paquete de Debian que sale de ella (tools/bundle-deb.py), salvo con --no-flatpak el Flatpak
+   y el paquete de Debian que sale de ella (tools/bundle-deb.py), solo con --flatpak el Flatpak
    (tools/bundle-flatpak.py, sobre el runtime de freedesktop),
    en build/release/, y, salvo con --no-firefox, la extensión de Firefox si cambió
    (su versión, en firefox/manifest.json, es entonces la de esta entrega; si cambió
@@ -238,7 +238,7 @@ class Release:
         tools = ["git", "uv", "gh", "gpg"]
         if self.args.rpm:
             tools += ["rpmbuild", "rpmsign"] + ([] if self.args.no_copr else ["copr-cli"])
-        if not self.args.no_flatpak and not self.args.no_build:
+        if self.args.flatpak and not self.args.no_build:
             tools += ["flatpak", "flatpak-builder"]
         for tool in tools:
             if not shutil.which(tool):
@@ -412,7 +412,8 @@ class Release:
         a = self.args
         a.rpm = not a.no_rpm  # (the signed RPM, always, unless --no-rpm)
         self.files = [WHEEL, SDIST, ZIP] + ([] if a.no_appimage else [APPIMAGE, DEB])
-        if not a.no_flatpak:
+        # El Flatpak, solo si se pide: las versiones ya no lo traen
+        if a.flatpak:
             self.files += [FLATPAK]
         # La extensión de Firefox, solo si cambió: su versión es entonces la de esta entrega (ver extension_news)
         if not a.no_firefox and extension_version() == VERSION:
@@ -453,7 +454,7 @@ class Release:
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="tools/release.py",
                                      description=f"Publish {TAG} on GitHub, with the wheel, the source "
-                                                 "package, the ZIP, the AppImage, the Flatpak and the RPM (also on Copr), all "
+                                                 "package, the ZIP, the AppImage and the RPM (also on Copr), all "
                                                  "signed.")
     notes = parser.add_mutually_exclusive_group()
     notes.add_argument("--notes", metavar="TEXT", help="the notes of a new release")
@@ -469,7 +470,8 @@ def main(argv=None):
     parser.add_argument("--no-build", action="store_true",
                         help="use the files in build/release/ (and build/rpm/) as they are")
     parser.add_argument("--no-appimage", action="store_true", help="without the AppImage (nor the Debian package)")
-    parser.add_argument("--no-flatpak", action="store_true", help="without the Flatpak")
+    parser.add_argument("--flatpak", action="store_true",
+                        help="also make the Flatpak (tools/bundle-flatpak.py), sign it and attach it")
     parser.add_argument("--no-firefox", action="store_true",
                         help="without the Firefox extension (else signed by Mozilla, with the API keys of "
                              "addons.mozilla.org in the keyring: see tools/amo.py)")

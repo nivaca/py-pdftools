@@ -110,7 +110,10 @@ def test_installation_in_a_flatpak(tmp_path, monkeypatch):
     monkeypatch.setattr(programs.sys, "platform", "linux")
     monkeypatch.setenv("FLATPAK_ID", "io.github.nivaca.py-pdftools")
     assert updates.installation(Path("/app/lib/python3.14/site-packages/py_pdftools")) == "flatpak"
-    assert "flatpak install --user py-pdftools-9.1.0-x86_64.flatpak" in updates.how_to_update("flatpak", "9.1.0")
+    # (las versiones ya no traen el Flatpak: se hace desde el código)
+    advice = updates.how_to_update("flatpak", "9.1.0")
+    assert "tools/bundle-flatpak.py" in advice and "py-pdftools-9.1.0.zip" in advice
+    assert "flatpak install --user build/release/py-pdftools-9.1.0-x86_64.flatpak" in advice
     # (sin el archivo, no es un Flatpak aunque la variable esté)
     info.unlink()
     assert updates.installation(Path("/usr/lib/python3.14/site-packages/py_pdftools")) == "rpm"

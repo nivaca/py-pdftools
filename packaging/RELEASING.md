@@ -19,9 +19,10 @@
    ```
 
    This runs the tests; makes the wheel, the source package, the ZIP of the
-   source, the AppImage, the Debian package, the Flatpak (`tools/bundle-flatpak.py`,
-   which needs flatpak-builder and the SDK: `flatpak install --user flathub
-   org.freedesktop.Sdk//26.08`; `--no-flatpak` leaves it out), the Firefox extension signed by
+   source, the AppImage, the Debian package, only with `--flatpak` the Flatpak
+   (`tools/bundle-flatpak.py`, which needs flatpak-builder and the SDK: `flatpak
+   install --user flathub org.freedesktop.Sdk//26.08`; releases after 1.65.2 have
+   none), the Firefox extension signed by
    Mozilla (`tools/amo.py`: sent to addons.mozilla.org as an unlisted version,
    with the API keys kept in the keyring; `--no-firefox` leaves it out), only
    when its version is that of the release: unchanged, it isn't sent again, and

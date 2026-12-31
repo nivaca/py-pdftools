@@ -101,8 +101,10 @@ def how_to_update(kind: str, version: str) -> str:
         return tr("Download its package (py-pdftools_{version}-1_amd64.deb) from the page of the release, and "
                   "install it: sudo apt install ./py-pdftools_{version}-1_amd64.deb", version=version)
     if kind == "flatpak":
-        return tr("Download its Flatpak (py-pdftools-{version}-x86_64.flatpak) from the page of the release, and "
-                  "install it: flatpak install --user py-pdftools-{version}-x86_64.flatpak", version=version)
+        # (las versiones ya no traen el Flatpak: se hace con el código de la versión)
+        return tr("Download its source (py-pdftools-{version}.zip) from the page of the release, make the Flatpak "
+                  "in its folder with uv run python tools/bundle-flatpak.py, and install it: flatpak install --user "
+                  "build/release/py-pdftools-{version}-x86_64.flatpak", version=version)
     if kind == "appimage":
         return tr("Download its AppImage (py-pdftools-{version}-x86_64.AppImage) from the page of the release, "
                   "make it executable, and use it in place of this one", version=version)

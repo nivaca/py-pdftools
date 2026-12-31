@@ -121,7 +121,6 @@ on GitHub, with these files:
 
     py-pdftools-VERSION.zip                 the source, with the installers
     py-pdftools-VERSION-x86_64.AppImage     the AppImage (Linux)
-    py-pdftools-VERSION-x86_64.flatpak      the Flatpak (Linux)
     py-pdftools_VERSION-1_amd64.deb         the Debian and Ubuntu package
     py-pdftools-VERSION-1.fc45.noarch.rpm   the Fedora package, signed
     py_pdftools-VERSION.tar.gz              the source package, for Python
@@ -243,10 +242,14 @@ Qt and libraries, and runs with glibc 2.34 or later (Ubuntu 22.04, Debian
 
 **Flatpak (any Linux).** One file with the program, Qt and its libraries,
 on the Freedesktop runtime 26.08 (which has Python 3.14); Flatpak downloads
-the runtime from Flathub the first time, if it isn't there. A new version is
-installed in the same way, over the old one:
+the runtime from Flathub the first time, if it isn't there. The releases
+have no Flatpak after 1.65.2: you make it from the source (the ZIP, or a
+clone), with `flatpak-builder` and the SDK (`flatpak install --user flathub
+org.freedesktop.Sdk//26.08`). A new version is made and installed in the
+same way, over the old one:
 
-    $ flatpak install --user py-pdftools-*-x86_64.flatpak
+    $ uv run python tools/bundle-flatpak.py
+    $ flatpak install --user build/release/py-pdftools-*-x86_64.flatpak
     $ flatpak run io.github.nivaca.py-pdftools [file.pdf]                 the window
     $ flatpak run io.github.nivaca.py-pdftools impose booklet book.pdf    a command
 
@@ -738,7 +741,7 @@ each with what to do, and a report that can be copied.
 Help > Check for updates asks GitHub for the latest release (only
 then: the program never asks by itself, and sends nothing about the user)
 and, if there is a newer one, says how to install it for the way this copy
-was installed (`dnf upgrade` for the RPM, the new `.deb`, AppImage or Flatpak, the
+was installed (`dnf upgrade` for the RPM, the new `.deb` or AppImage, a Flatpak made from the new source, the
 installers again, `git pull`, or the wheel with pip), with a button that
 opens the page of the release.
 

@@ -203,8 +203,6 @@ page), with these files:
 \begin{itemize}
 \item \texttt{py-pdftools-VERSION-x86\_64.AppImage}: the AppImage, for any
   Linux;
-\item \texttt{py-pdftools-VERSION-x86\_64.flatpak}: the Flatpak, for any
-  Linux;
 \item \texttt{py-pdftools\_VERSION-1\_amd64.deb}: the package for Debian and
   Ubuntu;
 \item \texttt{py-pdftools-VERSION-1.fc45.noarch.rpm}: the Fedora package,
@@ -362,11 +360,15 @@ $ ./py-pdftools-*-x86_64.AppImage impose booklet book.pdf
 The Flatpak is one file with the program, Qt and its libraries, pyHanko
 among them, on the Freedesktop runtime 26.08, which has Python 3.14;
 Flatpak downloads the runtime from Flathub the first time, if it isn't
-there. A new version is installed in the same way, over the old one. With
+there. The releases have no Flatpak after 1.65.2: you make it from the
+source (the ZIP, or a clone), with \texttt{flatpak-builder} and the SDK
+(\texttt{flatpak install --user flathub org.freedesktop.Sdk//26.08}). A
+new version is made and installed in the same way, over the old one. With
 a command after its name, it works as the command line:
 
 \begin{verbatim}
-$ flatpak install --user py-pdftools-*-x86_64.flatpak
+$ uv run python tools/bundle-flatpak.py
+$ flatpak install --user build/release/py-pdftools-*-x86_64.flatpak
 $ flatpak run io.github.nivaca.py-pdftools book.pdf
 $ flatpak run io.github.nivaca.py-pdftools impose booklet book.pdf
 \end{verbatim}
@@ -3305,7 +3307,8 @@ itself, and the question carries nothing about you or your computer. If
 there is a newer version, it says how to install it, which depends on how
 this copy was installed: with the package of Fedora, \texttt{sudo dnf
 upgrade py-pdftools}; with the package of Debian or Ubuntu, the
-AppImage or the Flatpak, the new one, downloaded from the page of the release; with the
+AppImage, the new one, downloaded from the page of the release; with the
+Flatpak, one made from the source of the new version; with the
 installers, the source of the new version, and its installer run again;
 from a clone of the source, \texttt{git pull}. \menu{Open the page of the
 release} opens that page in the browser, with every file of the version.

@@ -204,8 +204,6 @@ página), con estos archivos:
 \begin{itemize}
 \item \texttt{py-pdftools-VERSIÓN-x86\_64.AppImage}: la AppImage, para
   cualquier Linux;
-\item \texttt{py-pdftools-VERSIÓN-x86\_64.flatpak}: el Flatpak, para
-  cualquier Linux;
 \item \texttt{py-pdftools\_VERSIÓN-1\_amd64.deb}: el paquete para Debian y
   Ubuntu;
 \item \texttt{py-pdftools-VERSIÓN-1.fc45.noarch.rpm}: el paquete de
@@ -366,11 +364,15 @@ $ ./py-pdftools-*-x86_64.AppImage impose booklet libro.pdf
 El Flatpak es un solo archivo con el programa, Qt y sus bibliotecas,
 pyHanko entre ellas, sobre el runtime de Freedesktop 26.08, que trae
 Python 3.14; Flatpak baja el runtime de Flathub la primera vez, si no
-está. Una versión nueva se instala del mismo modo, sobre la anterior. Con
-una orden tras su nombre, funciona como la línea de comandos:
+está. Las versiones después de la 1.65.2 no traen Flatpak: se hace desde
+el código (el ZIP, o un clon), con \texttt{flatpak-builder} y el SDK
+(\texttt{flatpak install -{}-user flathub org.freedesktop.Sdk//26.08}).
+Una versión nueva se hace y se instala del mismo modo, sobre la anterior.
+Con una orden tras su nombre, funciona como la línea de comandos:
 
 \begin{verbatim}
-$ flatpak install --user py-pdftools-*-x86_64.flatpak
+$ uv run python tools/bundle-flatpak.py
+$ flatpak install --user build/release/py-pdftools-*-x86_64.flatpak
 $ flatpak run io.github.nivaca.py-pdftools libro.pdf
 $ flatpak run io.github.nivaca.py-pdftools impose booklet libro.pdf
 \end{verbatim}
@@ -3495,7 +3497,8 @@ lo hace por sí solo, y la pregunta no lleva nada de usted ni de su
 computador. Si hay una versión más nueva, dice cómo instalarla, lo que
 depende de cómo se instaló esta copia: con el paquete de Fedora,
 \texttt{sudo dnf upgrade py-pdftools}; con el paquete de Debian o Ubuntu,
-la AppImage o el Flatpak, el nuevo, descargado de la página de la versión; con los
+la AppImage, el nuevo, descargado de la página de la versión; con el
+Flatpak, uno hecho con el código de la versión nueva; con los
 instaladores, el código fuente de la versión nueva, y su instalador
 ejecutado otra vez; desde una copia clonada del código, \texttt{git pull}.
 \menu{Abrir la página de la versión} abre esa página en el navegador, con
