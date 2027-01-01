@@ -60,7 +60,7 @@ pypdfium2.
 |---|---|---|
 | [PDFium](https://pdfium.googlesource.com/pdfium/) (el motor de PDF de Chrome), de Google y Foxit | BSD-3-Clause | Dibuja las páginas, si se elige |
 | [pypdfium2](https://github.com/pypdfium2-team/pypdfium2) | Apache-2.0 OR BSD-3-Clause | PDFium para Python, con su propia compilación de PDFium |
-| [Qt PDF](https://doc.qt.io/qt-6/qtpdf-index.html) (de Qt 6, en el PySide6 de Fedora) | LGPL-3.0-only (o GPL-2.0-only o GPL-3.0-only) | PDFium a través de Qt, donde lo hay |
+| [Qt PDF](https://doc.qt.io/qt-6/qtpdf-index.html) (de Qt 6, en el PySide6 de Fedora) | LGPL-3.0-only (o GPL-2.0-only o GPL-3.0-only) | PDFium por medio de Qt, donde lo hay |
 
 
 Ortografía (opcional)

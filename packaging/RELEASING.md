@@ -25,7 +25,7 @@
    none), the Firefox extension signed by
    Mozilla (`tools/amo.py`: sent to addons.mozilla.org as an unlisted version,
    with the API keys kept in the keyring; `--no-firefox` leaves it out), only
-   when its version is that of the release: unchanged, it isn't sent again, and
+   when its version is that of the release: unchanged, it is not sent again, and
    the notes say which release has the latest; changed since its version was
    raised, without a new one, it stops before starting, and names the files) and
    the signed RPM (always now; `--no-rpm` leaves it out); signs every file (`FILE.asc`), with
@@ -100,7 +100,7 @@ machine's gpg keyring. A copy of the public key is
 
 The same key signs everything a release publishes: the RPM (inside it), each
 file (a detached signature, `FILE.asc`), `SHA256SUMS`, and the tag. A
-release stops before publishing anything if one signature doesn't verify
+release stops before publishing anything if one signature does not verify
 with the published key. gpg must have the key's passphrase cached when the
 release runs in the background (sign anything once first, e.g. `echo test |
 gpg --clearsign -u 81870643CA221AF90C30554EBE6832CD35994948 > /dev/null`).
@@ -132,7 +132,7 @@ publishes it (unless `--no-zenodo`; with `--zenodo-draft` it stays a draft;
 with the metadata of `.zenodo.json`, the version, the date of the tag,
 a link to the tag on GitHub, and the whole `README.md` of the tag
 as the description, in HTML (headings become bold paragraphs and images are
-left out, since Zenodo doesn't take them). What Zenodo's deposit API doesn't
+left out, since Zenodo does not take them). What Zenodo's deposit API does not
 take is then set on the draft through its records API: the languages
 (`languages` in `.zenodo.json`), the copyright (the year of the tag and the
 first creator), the repository on GitHub, the programming language and the

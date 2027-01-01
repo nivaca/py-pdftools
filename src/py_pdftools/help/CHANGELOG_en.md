@@ -222,7 +222,7 @@ Debian package, the RPM, the wheel and the source, are on
   left, the turn of the view in use ticked (one always is): Rotate view
   only added 90°, and a turned view, kept per document, was said nowhere.
 - View > Reading colours > Brightness and contrast is ticked while the
-  levels aren't the normal ones (they are kept between sessions), and
+  levels are not the normal ones (they are kept between sessions), and
   Normal brightness and contrast, below it, puts them back without the
   dialog.
 - The four fits and Actual size are one group in the View menu, drawn as
@@ -355,7 +355,7 @@ Debian package, the RPM, the wheel and the source, are on
   something needs them); a document whose only annotations are links is
   drawn from its file, without a copy taken out of its annotations.
 - The window is built sooner: what notices a pen near a touch screen is
-  set up a moment after the start, so it doesn't look at the thousands of
+  set up a moment after the start, so it does not look at the thousands of
   events of building the window.
 
 ## 1.56.0 — 2026-12-13
@@ -364,7 +364,7 @@ Debian package, the RPM, the wheel and the source, are on
   each file, for the steps that can tell how far they are (the colours, the
   outlines, the reading colours, the fonts), and names the part of the step
   it is in. What a long work reports is now kept apart for each thread: work
-  run in the window meanwhile doesn't take the reports of the steps, nor
+  run in the window meanwhile does not take the reports of the steps, nor
   they its own.
 
 - Reading scanned pages with OCR, a searchable copy, measuring scanned pages
@@ -403,7 +403,7 @@ Debian package, the RPM, the wheel and the source, are on
   only to measure its resolution, which kept the bar still for half a minute
   with a scanned book. The
   box shows the time taken and an estimate of the time the step still
-  needs; a step that can't be measured says so.
+  needs; a step that cannot be measured says so.
 
 ## 1.54.0 — 2026-12-11
 
@@ -446,12 +446,12 @@ Debian package, the RPM, the wheel and the source, are on
   own, used once, so no other page can drive it; a `file:` link to another
   computer is refused.
 - Downloads: a redirection from `https` to `http` is refused, a name too
-  long for the disk is shortened, and a name that can't be written stops
+  long for the disk is shortened, and a name that cannot be written stops
   the download with a message instead of an error. The bridge's launcher
   starts Python with `-P`, in the home folder, so that no module of
   Firefox's folder is taken for one of Python's.
 - Exports to CSV (annotations, form data) put a `'` before a cell that
-  starts with `=`, `+`, `-` or `@`, so that a spreadsheet doesn't take
+  starts with `=`, `+`, `-` or `@`, so that a spreadsheet does not take
   text of a document for a formula; reading form data from CSV takes it
   away again.
 - A form's date format with too many fields, or a very long value, could
@@ -561,11 +561,11 @@ Debian package, the RPM, the wheel and the source, are on
   opening, with a button to treat it as an ordinary file; Settings >
   Annotations > Files for print can also count files with spot colours or
   bleed, or none.
-- A PDF whose Info dictionary MuPDF can't read no longer stops the notice
+- A PDF whose Info dictionary MuPDF cannot read no longer stops the notice
   shown on opening it.
 - A long notice over the pages, with buttons, is no longer cut: its text has
   the whole width and the height it needs, and the buttons go on a row under
-  it when the text doesn't fit on one line beside them.
+  it when the text does not fit on one line beside them.
 - Moving, turning, deleting, duplicating or inserting pages no longer writes
   the XMP metadata of the document again: it was laid out anew, without its
   padding, on every such change, though nothing in it had changed.
@@ -578,7 +578,7 @@ Debian package, the RPM, the wheel and the source, are on
   every page drawn, and with Ghostscript every plate); with --corpus, it
   makes each change that should leave the pages as they are on copies of the
   PDFs of a folder, and compares them with the originals.
-- A PDF whose Info dictionary MuPDF can't read (a name with a space in it, as
+- A PDF whose Info dictionary MuPDF cannot read (a name with a space in it, as
   some publishers' tools write) no longer loses it when it is saved whole (a
   bookmark added, for one): its title, dates, PDF/X version and trapping key
   were left out; it is mended now, with every value.
@@ -586,7 +586,7 @@ Debian package, the RPM, the wheel and the source, are on
   widget of a field, one more widget of it; a field that is its own widget,
   a field of its own with a name of its own); before, they were out of it.
 - Pages moved, deleted or inserted in a long document no longer leave one flat
-  list of pages: Ghostscript, which many printing workflows use, couldn't draw
+  list of pages: Ghostscript, which many printing workflows use, could not draw
   any page after the 1021st of such a list. The page tree is balanced again.
 - File > This file > Annotations in a separate file, a toggle, also on a toolbar of its own
   in the mode Annotate (Saving the annotations): it shows whether the
@@ -630,15 +630,15 @@ Debian package, the RPM, the wheel and the source, are on
   nearest to the click, at the foot of the line.
 - The insert-text mark (of Insert text, Replace text, and the menu of the
   text selected) has its tip exactly on the baseline of the line, at the
-  edge between letters, and it can't be dragged or moved with the arrows,
-  as the marks over text can't.
+  edge between letters, and it cannot be dragged or moved with the arrows,
+  as the marks over text cannot.
 - New defaults, those I work with: the program keeps running in the
   background, and File > Quit ends it too; the documents of the last
   session open again; documents open in tabs, with the tabbar shown even
   for one; memory High; thin lines at least a pixel wide; thumbnails kept
   on disk; toolbar icons of 22 points; page labels keep their places when
   pages move; new redaction boxes white, and the redacted copy without
-  hidden information. Settings already saved don't change.
+  hidden information. Settings already saved do not change.
 - With Insert text, the pointer over text is the text cursor, showing where
   the mark goes; away from the text it stays a cross.
 
@@ -646,9 +646,9 @@ Debian package, the RPM, the wheel and the source, are on
 
 - Each release has a Flatpak too, `py-pdftools-VERSION-x86_64.flatpak`: one
   file, installed with `flatpak install --user`, on the Freedesktop runtime
-  26.08 (Flatpak downloads it from Flathub if it isn't there), and run with
+  26.08 (Flatpak downloads it from Flathub if it is not there), and run with
   `flatpak run io.github.nivaca.py-pdftools`, the window or, with a command,
-  the command line. In its box it doesn't reach the programs installed outside
+  the command line. In its box it does not reach the programs installed outside
   it (LaTeX, Pandoc, Tesseract, Ghostscript...).
 - In the Flatpak, Check for updates says how to install the new one; starting
   with the session and the bridge of the Firefox extension go through
@@ -680,7 +680,7 @@ Debian package, the RPM, the wheel and the source, are on
   opens, in the notice over the pages, with a button to Document properties:
   changes saved in it, annotations included, may make it no longer conform.
   Document properties shows the standards it claims (PDF/A-2b, PDF/X-4…), which
-  it didn't.
+  it did not.
 - Settings opens at the tab seen last since the program started (in any of its
   windows), not always at General; a new session starts at General again.
 
@@ -689,13 +689,13 @@ Debian package, the RPM, the wheel and the source, are on
 - The space behind the pages was light blue (#98acd4) in a window run with Qt
   from pip (a source copy, `pip install`, or the bridge of Firefox installed from
   one) beside a dark KDE theme: that Qt has no KDE style and makes up its own dark
-  colour. Now a dark colour that isn't darker than the window gives way to the
+  colour. Now a dark colour that is not darker than the window gives way to the
   window's colour, darkened.
 - The Firefox extension needs Firefox 140, the first that knows its declaration
   of data collection (addons.mozilla.org warned about 128).
 - The dialog of a download showed the count twice ("120 of 800" and "120 of 800
-  KB"): now once, in KB. A download whose size the site doesn't say shows how many
-  KB have come, which it didn't show at all.
+  KB"): now once, in KB. A download whose size the site does not say shows how many
+  KB have come, which it did not show at all.
 - A PDF sent from Firefox could abort the window at once, with PySide6 installed by
   `pip install --user`: the RPM runs Python with `-sP`, which keeps `~/.local` out,
   but the bridge started the window without them, so Qt's parts came from two
@@ -706,7 +706,7 @@ Debian package, the RPM, the wheel and the source, are on
 
 - The Firefox extension hands the address of the PDF to py-pdftools, whose window
   downloads it, with its progress and Cancel, the checks of File > Open online PDF
-  and the ClamAV setting. Only when the site doesn't give the PDF without the
+  and the ClamAV setting. Only when the site does not give the PDF without the
   browser (a login page; its first bytes are asked for, without cookies) does
   Firefox download it, with the site's cookies, as before; and always in a private
   window. A notice then says why Firefox downloads it: the site asks to log in
@@ -842,7 +842,7 @@ Debian package, the RPM, the wheel and the source, are on
 - Edit text keeps the text's own font, size and colour. The new words are
   written in the page's own text, on the same lines: only the lines that
   change are written again, letters left as they were keep their look (a
-  word in italics stays so), and what follows doesn't move. A letter the
+  word in italics stays so), and what follows does not move. A letter the
   file's font lacks is set in the standard font of its family, for that
   word only. Before, the whole block was set anew, often in another font
   and smaller.
@@ -960,7 +960,7 @@ Debian package, the RPM, the wheel and the source, are on
   there; a PDF dropped on an open document asks whether to open it in a
   tab, insert its pages after the page under the pointer, or combine it
   with this document (before, it was opened in its place).
-- Settings has a box to find a setting: those that don't match are dimmed,
+- Settings has a box to find a setting: those that do not match are dimmed,
   the tabs with none greyed, and the tab of the first found is shown; the
   command palette lists the settings too, each opening Settings with it
   found.
@@ -1007,7 +1007,7 @@ Debian package, the RPM, the wheel and the source, are on
 - View > Full screen for reading (Ctrl+F11): the menus, toolbars and status
   bar hidden, the pages and every tool as they are; Alt shows the menus,
   Escape or Ctrl+F11 brings everything back. F11 stays the presentation.
-- Fixed: pinching to zoom on a Mac touchpad didn't keep the place under the
+- Fixed: pinching to zoom on a Mac touchpad did not keep the place under the
   fingers.
 - 1.34.0 came out without its Windows and macOS installers (GitHub never
   gave a machine to the macOS one); this version has both.
@@ -1015,7 +1015,7 @@ Debian package, the RPM, the wheel and the source, are on
 ## 1.34.0 — 2026-11-30
 
 - Fixed: on Windows, File > This file > Rename failed, since a file held
-  open can't be renamed there: the document is now let go first, and
+  open cannot be renamed there: the document is now let go first, and
   opened again under its new name.
 - The zoom box says which fit holds (Fit width, Fit page...) instead of a
   percentage, which its tooltip gives, and View > Zoom ticks it.
@@ -1121,14 +1121,14 @@ Debian package, the RPM, the wheel and the source, are on
   only of the tools as in 1.32.0 (whose notes said every command): each
   with its place in the menus, a field to find a command or a key, a key
   shared with another command marked red as it is typed.
-- Fixed: started from the desktop's menu, the program didn't find LaTeX,
+- Fixed: started from the desktop's menu, the program did not find LaTeX,
   Pandoc or other programs installed in folders that only the shell's
   configuration adds to PATH (a TeX Live in /opt/texlive set in
   config.fish, for instance). It now asks the shells installed (Fish, Zsh,
   Bash) for their PATH, in the background, keeps what it found for the
   next start, and looks in TeX Live's usual folders too.
 - The manuals said the pages could be dragged in the thumbnails, which
-  they can't: they now name where they can (the list of pages of Foliate,
+  they cannot: they now name where they can (the list of pages of Foliate,
   and Tools > Page sorter).
 - Fixed: By name, in New PDF from images, sorted the names as text
   (scan_10 before scan_2); numbers are now sorted as numbers.
@@ -1187,7 +1187,7 @@ Debian package, the RPM, the wheel and the source, are on
   drawn, a draft without pictures, thin lines thickened, the text (and the
   lines) in black, other colours kept.
 - Settings > Performance > Show thin lines at least one pixel wide: the
-  hairlines of tables and drawings don't vanish when zoomed out.
+  hairlines of tables and drawings do not vanish when zoomed out.
 - View > Page layout > Hide the pictures: the pages drawn with their text and
   drawings only.
 - Ctrl+V pastes a picture copied in another program as a stamp, in the
@@ -1366,7 +1366,7 @@ Debian package, the RPM, the wheel and the source, are on
 - Reading colours: Dark, keeping the colours (highlights stay yellow), and
   Leave the pictures in their colours.
 - Compare visually first pairs the pages by what they have, so that a page
-  added or taken out doesn't make every later page differ.
+  added or taken out does not make every later page differ.
 - EPUB, MOBI, FB2, CBZ and XPS open, made a PDF first (and DjVu, with
   DjVuLibre's ddjvu).
 - The text exported reads the columns of a page one after the other, and
@@ -1385,7 +1385,7 @@ Debian package, the RPM, the wheel and the source, are on
   at once. The panel of the mode OCR and the searchable copies start from
   them.
 - System check is in the menu Help only.
-- Document properties scroll when they don't fit.
+- Document properties scroll when they do not fit.
 - The tool Link is only in Edit > Links (and on its toolbar), and
   Searchable (OCR) only in the menu OCR.
 
@@ -1540,7 +1540,7 @@ Debian package, the RPM, the wheel and the source, are on
   two positions of the mouse; it erases along the whole way now.
 - With the pages drawn by the graphics card, highlights, areas and the
   marker are drawn see-through instead of multiplied, which OpenGL's
-  painter can't do: it printed "Unsupported composition mode" for each.
+  painter cannot do: it printed "Unsupported composition mode" for each.
 - The messages of KDE's libraries (`kf.*`, from Plasma's file dialog)
   no longer fill the terminal; `QT_LOGGING_RULES` still overrides this.
 - Fixed: saving, a change of the document itself that leaves its pages as
@@ -1581,7 +1581,7 @@ Debian package, the RPM, the wheel and the source, are on
   from the 40th to the 19th: the list of thumbnails, made again, was taken
   for a click on one of them.
 - After a change of the document itself, undoing it, or saving, the pages
-  and thumbnails the change didn't touch are shown at once as they were
+  and thumbnails the change did not touch are shown at once as they were
   drawn, wherever they went, instead of being drawn again; only the pages
   changed are. On a scanned dictionary the pages in view came back after
   about 0.1 s instead of 0.5 to 0.8.
@@ -1634,7 +1634,7 @@ Debian package, the RPM, the wheel and the source, are on
 - An attached file that would run instead of opening (`.exe`, `.js`,
   `.sh`, `.app`…) is not opened; it can be saved. A link to such a file is
   refused too.
-- An error the program didn't expect shows a dialog with its details,
+- An error the program did not expect shows a dialog with its details,
   which a button copies for a report.
 - A presentation keeps the screen on.
 - Fixed: Close document (Ctrl+W) asked about unsaved changes after the
@@ -1696,7 +1696,7 @@ Debian package, the RPM, the wheel and the source, are on
   README of the tag, in HTML. The draft also gets the contributor (the
   project leader), the languages, the copyright, the repository on GitHub,
   the programming language and the development status, these last through
-  Zenodo's records API (its deposit API doesn't take them). The token can
+  Zenodo's records API (its deposit API does not take them). The token can
   be kept in the desktop keyring (`secret-tool store --label="Zenodo
   token" service zenodo`) instead of `$ZENODO_TOKEN`; `tools/zenodo.py
   check-token` says whether there is one.
@@ -1749,7 +1749,7 @@ Debian package, the RPM, the wheel and the source, are on
   document that they share. Find all on a thousand pages took nearly half a
   minute; now under two seconds the first time, and a tenth of a second
   after. The places found are the same as before.
-- **Find all doesn't freeze the window**: the places come into the list as
+- **Find all does not freeze the window**: the places come into the list as
   they are found (the first ones at once), a new search or the panel closed
   stops the one running, and the pages are read ahead while the panel is
   open.
@@ -1818,7 +1818,7 @@ Debian package, the RPM, the wheel and the source, are on
   at the first place found, shown at once; Next and Previous search on from
   there. The other places are counted afterwards, a little at a time while
   the program is idle; meanwhile the bar says the page of the place shown.
-  A text that isn't in the document still reads every page not read yet,
+  A text that is not in the document still reads every page not read yet,
   and the bar says how far it has got.
 
 ## 1.12.0 — 2026-11-23
@@ -1847,7 +1847,7 @@ Debian package, the RPM, the wheel and the source, are on
 - **Run steps on several files** (Tools): some of OCR, a header or footer,
   a watermark, a reduced file size and PDF/A, in the order chosen, on each
   file of a list; the results go to a folder, never over another file, and
-  a file that fails doesn't stop the others. The steps can be kept as
+  a file that fails does not stop the others. The steps can be kept as
   named recipes.
 - **History** (View > Panels, F10): every step of undo since the document
   was opened, each said in a few words; a click on a step undoes or redoes
@@ -1934,7 +1934,7 @@ Debian package, the RPM, the wheel and the source, are on
   Ctrl++ or the wheel: only the part in view is drawn, in tiles.
 - **A list of OCR languages to download**: in OCR > Languages, each language
   has a box; those ticked make a list, shown under the table, which
-  Download takes one after another. One that can't be downloaded doesn't
+  Download takes one after another. One that cannot be downloaded does not
   stop the others, and is said at the end.
 
 ## 1.8.15 — 2026-11-22
@@ -1957,7 +1957,7 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## 1.8.14 — 2026-11-22
 
-- **The RPM on Copr**, which 1.8.13 didn't reach: one test made Python
+- **The RPM on Copr**, which 1.8.13 did not reach: one test made Python
   crash when it ended, after all of them had passed (the program was not
   affected); the test is mended.
 - **Windows**: Start with the session (Settings > General) is now a value in
@@ -1992,7 +1992,7 @@ Debian package, the RPM, the wheel and the source, are on
 - **Documents with many links open faster**: where each link goes is read
   from the link itself (PyMuPDF listed the annotations of the page again for
   every link); the manual, with 590 links, is read three times as fast.
-  Links with addresses PyMuPDF doesn't take as web addresses, which showed
+  Links with addresses PyMuPDF does not take as web addresses, which showed
   nothing in the list of annotations, now show the address.
 
 - **Help > Check for a new version** asks GitHub for the latest version
@@ -2004,8 +2004,8 @@ Debian package, the RPM, the wheel and the source, are on
   `--uninstall`, as the Python to use, and said that Python 3.14 was
   missing; it now takes `--uninstall`, `--desktop` and `--python` as well
   as `-Uninstall`, `-Desktop` and `-Python`, says that any other word is an
-  unknown option, and that a Python given with `-Python` isn't usable when
-  it isn't.
+  unknown option, and that a Python given with `-Python` is not usable when
+  it is not.
 
 ## 1.8.11 — 2026-11-22
 
@@ -2020,7 +2020,7 @@ Debian package, the RPM, the wheel and the source, are on
 - **Settings > Colours** shows each colour as a patch of it, with its name
   in the tip, instead of its name and meaning, which repeated the field
   beside it.
-- **pyHanko with the RPM**: installed with `pip install --user`, it wasn't
+- **pyHanko with the RPM**: installed with `pip install --user`, it was not
   found, since the RPM starts Python with `-s`, which leaves out the user's
   packages; the program now looks there for it (after the system's), and
   Check the configuration and the menu say how to install it for each kind
@@ -2087,7 +2087,7 @@ Debian package, the RPM, the wheel and the source, are on
 ## 1.8.7 — 2026-11-21
 
 - **Check the configuration** stopped with an error when an OCR language
-  chosen in Settings wasn't installed, the very case it should report; it
+  chosen in Settings was not installed, the very case it should report; it
   now says which ones are missing (found by the tests on GitHub, whose
   computers have only English).
 
@@ -2104,11 +2104,11 @@ Debian package, the RPM, the wheel and the source, are on
   py-pdftools needs and whether it has it (Python and its libraries,
   pyHanko, tesseract and the OCR languages chosen, Ghostscript, the space
   of the temporary folder), whether the configuration file can be read and
-  written, which of its values aren't valid or known, and shortcuts used
+  written, which of its values are not valid or known, and shortcuts used
   twice, each with what to do; the report can be copied as text.
 - **Graphics card**: Settings > Performance > Draw the pages with the
   graphics card (OpenGL), off at first, from the next start, for smoother
-  scrolling and zooming. Where OpenGL doesn't work, the pages are drawn as
+  scrolling and zooming. Where OpenGL does not work, the pages are drawn as
   usual, and Check the configuration says why.
 - **Impose**: F5 runs Preview again. It was also the key of the bookmarks
   panel, and with two actions on one key Qt ran neither; the bookmarks are
@@ -2144,7 +2144,7 @@ Debian package, the RPM, the wheel and the source, are on
 ## 1.8.3 — 2026-11-21
 
 - **Windows**: Protect with passwords failed, since it writes over the file
-  the window had open, which Windows doesn't allow; the document is now
+  the window had open, which Windows does not allow; the document is now
   closed first, and shown again if the protection fails. The processes that
   draw the pages read the document into memory there, so as not to keep its
   file open, which could make saving fail too.
@@ -2200,7 +2200,7 @@ Debian package, the RPM, the wheel and the source, are on
   Customize the toolbars, where its box can also go on any other toolbar.
 - **File > PDF properties**: what the document is (title, author, dates,
   the programs that made it, PDF version, pages and page size, whether it
-  is tagged, linearized, signed or encrypted, what it doesn't allow) and the
+  is tagged, linearized, signed or encrypted, what it does not allow) and the
   fonts it uses, with their type, encoding, embedding and pages; Copy puts
   it all on the clipboard.
 - **Sharper text**: after the gamma, an unsharp mask makes the edges of the
@@ -2267,7 +2267,7 @@ Debian package, the RPM, the wheel and the source, are on
   label (`py-pdftools pages --split-bookmarks`, `--split-size`).
 - **The PDF version**: File > Save a copy > With another PDF version, and
   `py-pdftools pdf-version`; what the document uses that the version
-  chosen doesn't have is named.
+  chosen does not have is named.
 - **Page labels under the thumbnails, in every mode**: a label changed
   outside Foliate (Labels > Number this page, on the thumbnails' menu)
   was not seen, since only Foliate showed labels; the status bar now says

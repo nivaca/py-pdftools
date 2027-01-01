@@ -5,9 +5,10 @@ py-pdftools
 
 py-pdftools edita documentos PDF. Los anota, los censura, cambia sus
 etiquetas de página, sus encabezados, pies de página y marcas de agua y el
-orden de sus páginas, los impone para imprenta, lee el texto de sus
-páginas escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sola ventana y una sola línea de
-comandos, lo que hacían por separado seis programas anteriores míos:
+orden de sus páginas, los impone para imprenta, lee el texto de sus páginas
+escaneadas y cambia su texto y sus imágenes mismos. Reúne, en una sola
+ventana y una sola línea de comandos, lo que hacían por separado seis
+programas anteriores míos:
 
 * [py-annotate](https://github.com/nivaca/py-annotate): resaltados, notas,
   cuadros de texto, formas, dibujos y sellos, escritos como anotaciones PDF

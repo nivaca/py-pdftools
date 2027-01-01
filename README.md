@@ -5,9 +5,9 @@ py-pdftools
 
 py-pdftools edits PDF documents. It annotates them, redacts them, changes
 their page labels, headers, footers, watermarks and the order of their
-pages, imposes them for printing, reads the text of their scanned pages,
-and changes their text and pictures themselves. It brings together, in one window and one command line, what six
-earlier programs of mine did apart:
+pages, imposes them for printing, reads the text of their scanned pages, and
+changes their text and pictures themselves. It brings together, in one
+window and one command line, what six earlier programs of mine did apart:
 
 * [py-annotate](https://github.com/nivaca/py-annotate): highlights, notes,
   text boxes, shapes, drawings and stamps, written as ordinary PDF
@@ -15,7 +15,7 @@ earlier programs of mine did apart:
 * [py-redact](https://github.com/nivaca/py-redact): boxes over what is to be
   removed, and a redacted copy in which it is removed for good, and checked;
 * [py-foliation](https://github.com/nivaca/py-foliation): page labels (roman
-  numbers, folios, prefixes), headers and footers with Bates numbers,
+  numerals, folios, prefixes), headers and footers with Bates numbers,
   watermarks, the view when the document is opened, and the order of the
   pages;
 * [py-imposition](https://github.com/nivaca/py-imposition): booklets, n-up,
@@ -70,7 +70,7 @@ configuration, the conversion to PDF/A and PDF/X, the packaging) and that
 the same document often went through more than one of them: annotated,
 then redacted, then given its page labels, then imposed for printing. So I
 brought them together. Their code was copied into py-pdftools, not used
-from them: py-pdftools doesn't need them installed, and they stay as they
+from them: py-pdftools does not need them installed, and they stay as they
 were, each with its own repository and releases.
 
     py-annotate 1.1.0      the mode Annotate; the window itself (its pages,
@@ -242,7 +242,7 @@ Qt and libraries, and runs with glibc 2.34 or later (Ubuntu 22.04, Debian
 
 **Flatpak (any Linux).** One file with the program, Qt and its libraries,
 on the Freedesktop runtime 26.08 (which has Python 3.14); Flatpak downloads
-the runtime from Flathub the first time, if it isn't there. The releases
+the runtime from Flathub the first time, if it is not there. The releases
 have no Flatpak after 1.65.2: you make it from the source (the ZIP, or a
 clone), with `flatpak-builder` and the SDK (`flatpak install --user flathub
 org.freedesktop.Sdk//26.08`). A new version is made and installed in the
@@ -309,7 +309,7 @@ The spelling of what is written in annotations needs enchant: on Fedora,
 pyenchant comes in the installers (`pip install 'py-pdftools[spelling]'`
 elsewhere).
 Digital signatures need pyHanko: the AppImage and the installers bring it;
-elsewhere, `pip install 'py-pdftools[signatures]'`. Fedora doesn't package
+elsewhere, `pip install 'py-pdftools[signatures]'`. Fedora does not package
 it: with the RPM, `python3 -m pip install --user pyhanko` installs it in
 your own packages, where the program looks for it.
 File > Open online PDF can scan what it downloads with ClamAV first
@@ -347,7 +347,7 @@ Flatpak, and
 `firefox-bridge status` to see whether Firefox finds it). The bridge takes
 only the path of a file that really is a PDF, and scans it with ClamAV
 first if Settings > Documents asks for it. Firefox installed as a Snap or a
-Flatpak can't start programs outside its box, so the bridge works only with
+Flatpak cannot start programs outside its box, so the bridge works only with
 Firefox from the distribution's packages or from Mozilla.
 
 The window
@@ -419,7 +419,7 @@ Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with an
 address for each, in Settings > Documents), or to ask a language model
 about it (Ask about it: explain, translate, summarise, define, a question
 of your own; off at first, and meant for a model server on this computer,
-Ollama or LM Studio, so that the text doesn't leave it). A small toolbar beside the
+Ollama or LM Studio, so that the text does not leave it). A small toolbar beside the
 text selected highlights, underlines, strikes out or copies it with one
 click (Settings > General can turn it off).
 
@@ -530,7 +530,7 @@ file manager. Tools > Compare > Compare visually shows this document and
 another PDF page by page, side by side with what differs framed, or one over
 the other (this one red, the other blue, black where they agree), and goes
 from one page that differs to the next; the pages are first paired by what
-they have, so that one added or taken out doesn't make all the later ones
+they have, so that one added or taken out does not make all the later ones
 differ.
 
 Tools > Word index (from pdf-word-finder; also a button on the toolbar
@@ -578,7 +578,7 @@ struck out, or Text (plain, UTF-8), its columns one after the other; its
 tables, in Markdown or as CSV files; HTML
 too), and the annotations as a report in Markdown or in plain text; File > Save a
 copy > As another PDF version makes a copy that says it is PDF 1.3 to
-2.0, naming what the document uses that the version chosen doesn't have;
+2.0, naming what the document uses that the version chosen does not have;
 Save a copy > Linearized (fast web view) writes the document with its first
 page first, so that a browser shows it before the whole file has come;
 Save a copy > In grey or CMYK makes every colour of the pages, their
@@ -728,7 +728,7 @@ documents open at the end) goes in the same file, after the settings, in
 the tables `[window]` and `[impose]`; older versions kept it in a second
 file, `py-pdftools.conf`, which is moved into `config.toml` at the first
 start. Each setting is checked when it is read, so a file edited by hand
-can't stop the program. Each page of Settings has Help, a page of the web
+cannot stop the program. Each page of Settings has Help, a page of the web
 browser that explains every setting (in English or Spanish), and Reset this page, and
 Settings > Reset to defaults puts every page back as it was at first, at
 once (after a warning; the language, the recent files and the places of the
@@ -736,7 +736,7 @@ documents stay).
 Help > System check lists what py-pdftools needs
 and whether it has it (Python and its libraries, pyHanko, tesseract and the
 OCR languages chosen, Ghostscript, Pandoc, the space of the temporary folder),
-which settings in the file aren't valid or known, and shortcuts used twice;
+which settings in the file are not valid or known, and shortcuts used twice;
 each with what to do, and a report that can be copied.
 Help > Check for updates asks GitHub for the latest release (only
 then: the program never asks by itself, and sends nothing about the user)
@@ -775,7 +775,7 @@ watch them on the desktop) choose otherwise. See
     $ uv run python tools/printcheck.py --corpus FOLDER --report report.txt
 
 With two files, it says everything that differs between them: page by page,
-the content (decoded, so that other compression doesn't count), the fonts,
+the content (decoded, so that other compression does not count), the fonts,
 pictures, colour spaces, overprint settings, patterns and shadings, the five
 boxes and the turn; of the document, the output intents, the XMP metadata,
 the Info dictionary, the tags and the catalogue. It also compares every page
@@ -794,9 +794,9 @@ the pages compared in each file, `--only` the actions, `--limit` the files.
 `tests/test_printsafety.py` does the same with a PDF/X-4 made for it, and
 checks that each kind of damage a press would mind is caught.
 
-It doesn't say whether a file conforms to PDF/X: that is the work of a
+It does not say whether a file conforms to PDF/X: that is the work of a
 preflight program. Before a file goes to press, keep its SHA-256
-(`sha256sum`): if the file sent doesn't match it, something changed it.
+(`sha256sum`): if the file sent does not match it, something changed it.
 
 Code signing policy
 -------------------

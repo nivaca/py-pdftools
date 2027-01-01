@@ -359,7 +359,7 @@ $ ./py-pdftools-*-x86_64.AppImage impose booklet book.pdf
 \index{flatpak@Flatpak}\index{command line}%
 The Flatpak is one file with the program, Qt and its libraries, pyHanko
 among them, on the Freedesktop runtime 26.08, which has Python 3.14;
-Flatpak downloads the runtime from Flathub the first time, if it isn't
+Flatpak downloads the runtime from Flathub the first time, if it is not
 there. The releases have no Flatpak after 1.65.2: you make it from the
 source (the ZIP, or a clone), with \texttt{flatpak-builder} and the SDK
 (\texttt{flatpak install --user flathub org.freedesktop.Sdk//26.08}). A
@@ -441,7 +441,7 @@ Four programs, installed apart, add what they do; without them,
 The program finds them where the shell of a terminal would: besides the
 folders of the system, those that the configuration of Fish, Zsh or Bash
 adds (a TeX Live installed in \texttt{/opt/texlive}, for instance), even
-when the program is started from the menu of the desktop, which doesn't
+when the program is started from the menu of the desktop, which does not
 read that configuration. Another one can be chosen for each in
 \menu{Settings\then Programs}, and \menu{Help\then System check} says
 where each was found (section~\ref{sec:programs}).
@@ -491,8 +491,8 @@ py-pdftools} and \menu{Quit py-pdftools}, which ends the program. \menu{File\the
 (\key{Ctrl+Q}) closes the windows only, and the program goes on waiting in
 the tray; with \menu{Settings\then General\then File > Quit also ends the
 program in the background} ticked (as at first), it ends it too. \texttt{py-pdftools-gui --no-tray} starts a
-program of its own that time, whatever the setting says: it doesn't go
-into the background, doesn't hand its files to the program running, and
+program of its own that time, whatever the setting says: it does not go
+into the background, does not hand its files to the program running, and
 ends with its last window; the setting stays as it is. It serves to try a
 version from the source code beside the one installed.
 
@@ -578,7 +578,7 @@ anything else, and, if \menu{Settings\then Documents} asks for it, scans
 it with ClamAV first, as \menu{File\then Open online PDF} does: a threat
 is deleted, and Firefox says why it was not opened. A file that was not a
 PDF (a site's login page, most often) is removed from Firefox's downloads.
-Firefox installed as a Snap or a Flatpak can't start programs outside its
+Firefox installed as a Snap or a Flatpak cannot start programs outside its
 box: the bridge works with Firefox from the distribution's packages or
 from Mozilla.
 
@@ -677,7 +677,7 @@ or accents, and so do other words for it (\enquote{merge} finds
 \menu{Protect}) and, in Spanish, its English name. The arrows choose one
 and \key{Enter} runs it; \key{Esc} closes the box. Those run last come first, and the very last
 one, marked \enquote{chosen last time}, is on the top row while the box is
-empty, so that \key{Enter} runs it again; those that can't be
+empty, so that \key{Enter} runs it again; those that cannot be
 used at that moment are listed after the others, in grey, and say why. The
 settings are there too, once something is typed (\menu{Settings
 \textrightarrow{} General \textrightarrow{} Keep running in the
@@ -939,7 +939,7 @@ document valid for what they signed. \menu{File\then Save as}
 (\key{Ctrl+Shift+S}) writes a copy and goes on with it. \menu{File\then This file\then
 Revert} (\key{F5}) goes back to the document as it was last saved: its file
 is opened again, at the same page, and every change made since is
-dropped, after asking if there is any (this can't be undone).
+dropped, after asking if there is any (this cannot be undone).
 
 \index{modes}\index{undo and redo}\index{annotations}\index{page labels}\index{imposition}%
 \menu{Edit\then Undo} (\key{Ctrl+Z}) and \menu{Redo} (\key{Ctrl+Shift+Z})
@@ -1017,7 +1017,7 @@ another PDF under or over the pages, cleaning scanned pages, removing what
 is outside a crop, cropping, which may cut away the bleed, OCR, flattening
 annotations) asks first, once for the
 document, and suggests saving a copy before. What leaves the content of the
-pages as it is doesn't ask: moving, turning, inserting or deleting pages,
+pages as it is does not ask: moving, turning, inserting or deleting pages,
 bookmarks, page labels, links.
 Copies (smaller, in grey, recoloured, redacted, as PDF/A or PDF/X) are new
 files, and leave this one alone.
@@ -1027,7 +1027,7 @@ for this time. \menu{Settings\then Annotations\then Files for print}
 chooses which files count: those that say they are PDF/X (at first); also
 those with spot colours or bleed and trim boxes smaller than the page,
 which are looked for in the background once the document is shown (many
-books from publishers have them too, so it isn't the first choice); or
+books from publishers have them too, so it is not the first choice); or
 none.
 
 \index{files!names}%
@@ -1041,7 +1041,7 @@ first page. A name that says something is left as it is.
 A document that has a separate file is always opened with it, and saved
 there. \menu{Settings\then Annotations\then Save those of new documents
 in a separate file} says where the annotations of the others go: checked, in a
-separate file; unchecked (the usual way), in the PDF itself. If the folder of the PDF can't be written, the separate
+separate file; unchecked (the usual way), in the PDF itself. If the folder of the PDF cannot be written, the separate
 file goes to the folder \texttt{annotations} of the configuration (see
 section~\ref{sec:files-kept}).
 
@@ -1051,7 +1051,7 @@ files. If another program changes the PDF afterwards, the annotations
 still find their place: those it added are shown too, and those on a page
 it turned are turned with it. A copy of the program on another computer
 (through a synchronised folder, for instance) that saves the separate file
-is noticed as a change of the document. A separate file that can't be read
+is noticed as a change of the document. A separate file that cannot be read
 is not lost: the next save keeps it beside, with \texttt{.unreadable}
 added to its name.
 
@@ -1089,7 +1089,7 @@ PDF version, PDF/A and PDF/X\ldots), \menu{Export}, \menu{Import} and
   its contents (pages, page size, named as A4 or US Letter, and, when the
   pages differ, each size with how many pages have it; whether it is tagged, has a form, layers,
   attached files, signatures, bookmarks), its encryption and what it
-  doesn't allow; and, in a second tab, the fonts it uses, with their type,
+  does not allow; and, in a second tab, the fonts it uses, with their type,
   their encoding, whether they are embedded (whole or a subset) and the
   pages they are used on. \menu{Copy} puts all of it on the clipboard.
 \item[This file] \index{files!next in the folder}\index{files!renaming}%
@@ -1256,7 +1256,7 @@ says so in the panel, with the ways to make them; the panel Annotations does
 the same while there are none.
 
 The panel is hidden each time the program starts, and opening a document
-doesn't show it, even when the document asks for its bookmarks to be
+does not show it, even when the document asks for its bookmarks to be
 shown: only \key{F12} or the menu opens it. Once open, it stays in every
 mode until it is closed, except Impose, which shows no pages; it comes back
 on leaving Impose.
@@ -1292,10 +1292,10 @@ and highlight} (or \menu{Find and redact}) and to the panel \menu{Search
 results}. Past the last place found, the next is the first again: the
 count shows a round arrow before it, and the status bar says \enquote{From the
 start again} (or, going back, \enquote{From the end again}). The box keeps the last texts searched, in its list, and turns
-reddish when the text isn't in the document. The search is instantaneous
+reddish when the text is not in the document. The search is instantaneous
 even in long documents, since it stops at the first place found and the
 text of each page is read only once (ahead, while the panel is open); only
-a text that isn't in the document makes it read every page not read yet,
+a text that is not in the document makes it read every page not read yet,
 and then it says how far it has got.
 
 \shot{findbar_en}{0.9}{Find as you type, come down over the pages: the
@@ -1323,7 +1323,7 @@ The list is emptied when the document changes. In a long document the
 places come into the list as they are found, so the first ones are there
 at once, and the window keeps answering; a new search, or closing the
 panel, stops the one running. While the panel is open the pages are read
-ahead, when the program is idle, so that searching doesn't wait for them.
+ahead, when the program is idle, so that searching does not wait for them.
 
 \index{layers!of the pages}%
 \menu{View\then Panels\then Layers} (\key{Shift+F12}) lists the layers of the pages'
@@ -1331,7 +1331,7 @@ contents (the optional content of a PDF: the layers of a plan, a
 translation set apart, a watermark), each with a box to show or hide it.
 Only the view changes: the file stays as it is, and the document opens
 again with its layers as it has them; \menu{As the document has them} puts
-them back at once. A locked layer can't be changed. (The layers of the
+them back at once. A locked layer cannot be changed. (The layers of the
 annotations are in the panel of the annotations.)
 
 \index{attached files}%
@@ -1431,7 +1431,7 @@ the text. It is off at first: \menu{Settings\then Documents\then Ask about
 the selection} turns it on and sets the address of the model server and
 the model (\menu{Find the models} asks the server for them). The server is
 one on this computer, Ollama, LM Studio or llama.cpp, through the API they
-share; then the text doesn't leave the computer. Another address can be
+share; then the text does not leave the computer. Another address can be
 written, and the settings say then, in red, where the text will be sent.
 
 \subsection{Zoom and layout}
@@ -1460,7 +1460,7 @@ touchpad or a touch screen, pinching zooms too, about the fingers); with the
 wheel, the place under the pointer stays under it. \index{touch screen}On a
 touch screen, one finger moves the pages, which go on a little after it
 lets go; a quick stroke sideways turns the page when one page is shown at
-a time; and while the pen is near the screen, touches don't count, so a
+a time; and while the pen is near the screen, touches do not count, so a
 hand resting on it moves nothing. The tool Zoom to area (\key{Z})
 zooms to a frame dragged on a page, or zooms in where it clicks. The tool
 Magnifier (\key{Shift+Z}), beside it, leaves the zoom as it is: while the
@@ -1519,14 +1519,14 @@ listed} (with the panel closed), \enquote{Reading colours},
 turns it off.
 \menu{Pages at one width} \index{pages!of different sizes}shows a page
 wider or narrower than most at their width, so that a scan of uneven pages
-doesn't jump in width as it scrolls; the file doesn't change.
+does not jump in width as it scrolls; the file does not change.
 \menu{Hide the pictures} \index{pictures!hidden}draws the pages without
 their pictures, text and drawings only: faster through a large scanned or
 illustrated file, or to read a text over a busy background. Unticking \menu{Show gaps between pages} makes
 them one long sheet. \menu{Trim margins} shows only the part of each page
 that has ink, so that a fitted page shows its text larger; the part is the
 same for all the pages of one size, found on a dozen of them, so that the
-text doesn't jump from page to page. \menu{Rotate the view} (\key{Ctrl+]} and \key{Ctrl+[})
+text does not jump from page to page. \menu{Rotate the view} (\key{Ctrl+]} and \key{Ctrl+[})
 turns every page in the window, but not in the file; to turn pages for
 good, use the mode Foliate. The turn in use is ticked below them, in
 \menu{Upright}, \menu{Turned right}, \menu{Upside down} and \menu{Turned
@@ -1561,7 +1561,7 @@ contrast}\menu{Brightness and contrast}, in the same menu, has three
 sliders for faded scans: brightness, contrast, and the gamma, which above 1
 darkens the greys, so that pale letters come out while the paper stays
 white. The pages change as the sliders move, in every window, and the
-values are kept; \menu{Normal} puts them back. While they aren't the normal
+values are kept; \menu{Normal} puts them back. While they are not the normal
 ones, the entry is ticked, and \menu{Normal brightness and contrast}, below
 it, puts them back without opening the dialog.
 
@@ -1655,7 +1655,7 @@ is drawn has no border; with Note and Attach file, a frame the size of the
 icon shows where it goes while the mouse button is held. Dragging with
 Note gives the note's pop-up window, where readers show its text, the
 place and size of the box dragged; the icon stays where the drag began.
-(The icon itself can't be made larger: readers draw it at a size of
+(The icon itself cannot be made larger: readers draw it at a size of
 their own.)
 
 \index{tools!hand@Hand}\index{links}\index{annotations}\index{annotations!highlight}\index{annotations!underline, strikeout}\index{annotations!note}\index{annotations!text box}\index{annotations!callout}\index{annotations!typewriter}\index{annotations!stamp}\index{annotations!check mark}\index{signature, handwritten}\index{annotations!attached file}\index{annotations!shapes}\index{annotations!freehand}\index{tools!eraser@Eraser}\index{tablet pen}\index{links!making}\index{forms}%
@@ -1675,7 +1675,7 @@ Insert text & \key{I} & Marks where text should be inserted, and writes it; on t
 Replace text & \key{Shift+I} & Strikes out the text dragged over and writes the new one at its end.\\
 Note & \key{N} & A note, shown as an icon, with its text in the panel; dragged, the box is its pop-up window.\\
 Text box & \key{T} & A box with text, dragged or clicked.\\
-Callout & \key{Shift+T} & A text with a line that points at a place.\\
+Callout & \key{Shift+T} & A text with a line that points to a place.\\
 Typewriter & \key{Y} & Text written straight on the page, without box or border.\\
 Signature & \key{Shift+K} & Your handwritten signature, drawn once or from a picture.\\
 Attached file & \key{Shift+A} & A file attached to the page.\\
@@ -1713,7 +1713,7 @@ the bar of text) draws a box instead: an area highlight, in the colour of
 Highlight, over a picture or a scanned page, without changing tools.
 
 \index{annotations!highlight}%
-A mark over text that covers the wrong words needn't be made again:
+A mark over text that covers the wrong words need not be made again:
 \menu{Mark other text instead\dots} in its right click switches to Select
 text, and the text selected next, once the mouse is let go, is what it
 marks; the tool of before comes back. Its colour, comment, replies and
@@ -1722,8 +1722,8 @@ With the mark selected and text selected too, the right click on the text
 offers the same (\menu{Mark it with the annotation selected, instead of
 its text}). The text must be on the mark's own page. The strikeout of a
 replacement takes its insert-text mark to its new end. An insert-text
-mark, like the marks over text, can't be dragged or moved with the arrows:
-it belongs to the place in the text it points at (to put it elsewhere,
+mark, like the marks over text, cannot be dragged or moved with the arrows:
+it belongs to the place in the text it points to (to put it elsewhere,
 delete it and click again). The text of the mark, in the
 panel and when copied, is then only the letters marked.
 
@@ -1806,7 +1806,7 @@ set as a displayed formula; with \texttt{\$} or an environment such as
 \texttt{align*}, as written; \texttt{amsmath} and \texttt{amssymb} are
 loaded), see it with \menu{Preview}, and then a click puts it, in the
 colour of the tool, or a drag gives its width. LaTeX's own message says
-what is wrong in a formula that can't be set. The LaTeX is kept as the
+what is wrong in a formula that cannot be set. The LaTeX is kept as the
 stamp's text. It needs LuaLaTeX or pdflatex (TeX Live).
 
 \index{settings!shortcuts}%
@@ -1864,7 +1864,7 @@ On the page, an annotation whose comment nothing else shows (a highlight,
 an underline, a box, an ellipse, a line, an arrow, a drawing) has a small
 speech balloon beside its top right corner, in its colour, the same size
 whatever the zoom; pointing at it, or at the annotation, shows the comment.
-A note, a text box or a callout don't need it: what they say is on the
+A note, a text box or a callout do not need it: what they say is on the
 page. An annotation with replies or a status has also a small coloured
 bubble there.
 
@@ -1875,7 +1875,7 @@ bubble there.
 all the properties of the annotations selected (figure~\ref{fig:annot_props_en}):
 their colours, border, font, alignment and opacity, their text, author,
 tags and categories, and whether they are locked (a locked annotation
-can't be moved, resized, erased or deleted). With several selected, what is
+cannot be moved, resized, erased or deleted). With several selected, what is
 changed changes in all of them. \menu{Use this style for new annotations of
 this kind} makes the tool give that look to the next ones.
 
@@ -1946,7 +1946,7 @@ be hidden, so it is drawn again at the front, free of it, and the status bar
 says so. Brought to the front or sent to the back, an object keeps its
 transparency and what cut it. Text can be moved, resized, turned and
 coloured here (its words are changed with \menu{Edit text}, in the mode Edit
-PDF); a drawing that also cuts what follows can't be moved; and what lies
+PDF); a drawing that also cuts what follows cannot be moved; and what lies
 inside a group of drawings moves with the group.
 
 \subsection{Find and highlight}
@@ -2013,7 +2013,7 @@ the links} takes every link out of the document.
   no squiggly underline, area highlight, polygon or callout: they go as an
   underline, a filled rectangle, a drawing and a text box. Insert-text marks,
   stamps and attached files are left out, and so are replies, tags and
-  categories, which Skim doesn't have;
+  categories, which Skim does not have;
 \item as a summary of the comments (PDF): each page with annotations,
   beside a numbered list of them, with the text they mark, their comments
   and their replies.
@@ -2031,7 +2031,7 @@ added twice.
 \menu{Annotate\then Flatten annotations} (also \menu{Flatten} in the
 right-click menu of those selected, and \menu{File\then Save a copy\then
 With annotations flattened}) makes annotations part of the pages: they are
-seen and printed everywhere, but can't be edited or removed any more. Its
+seen and printed everywhere, but cannot be edited or removed any more. Its
 dialog asks which: all, those selected, or those of some kinds (the
 highlights and drawings, say, leaving the notes editable); the others stay
 annotations, exactly as they were. It also asks whether to write their
@@ -2083,7 +2083,7 @@ with the document, with \menu{File\then Save}.
 The buttons of the panel reset the form to its default values, export its
 values (JSON, CSV, XFDF or FDF), and import them, to fill the form with
 data kept elsewhere. \menu{File\then Save a copy\then With the form
-flattened} makes what the fields show part of the pages, so that it can't
+flattened} makes what the fields show part of the pages, so that it cannot
 be changed any more. \index{forms!locking}\menu{With form fields locked}
 keeps them as fields, with their values, but read-only (a filled form to
 send), and \menu{With form fields unlocked} makes read-only fields editable
@@ -2101,7 +2101,7 @@ printer); a draft, each picture replaced by a box with a cross (to
 proofread the text of a heavy illustrated file on paper); thin lines made
 at least as wide as a value (the rules of tables that some printers lose);
 and the text, and if wished the lines, in black, so that grey or coloured
-text doesn't print faint in black and white. \texttt{py-pdftools
+text does not print faint in black and white. \texttt{py-pdftools
 for-print} does the same.
 
 \index{forms!filling from a table}%
@@ -2224,7 +2224,7 @@ while the document is not saved. Once it is saved, what was removed is
 gone from the file for good. The question has a box, \menu{Also remove
 hidden information}, ticked at first, which removes as well what the
 document holds besides its pages: its title, author and other metadata,
-text that isn't shown, layers switched off, attached files, JavaScript and
+text that is not shown, layers switched off, attached files, JavaScript and
 links. \menu{Redact\then Metadata} (\key{Ctrl+Shift+M}) shows and changes
 the metadata of the document, or removes it, also at once. To have a
 PDF/A or a PDF/X, apply the redactions and then use \menu{File\then Save a
@@ -2261,7 +2261,7 @@ under a box is always removed.
 \label{sec:ocr}
 
 \index{tesseract@Tesseract}\index{modes}\index{modes!ocr@OCR}\index{undo and redo}\index{redaction}\index{ocr@OCR}%
-A scanned page is a picture: its text can't be found, selected or marked.
+A scanned page is a picture: its text cannot be found, selected or marked.
 The mode OCR (figure~\ref{fig:ocr_en}) reads that text with Tesseract and
 writes it into the document, invisible, under the picture of each page, so
 that it can be found, copied, highlighted and redacted like any other. It
@@ -2282,7 +2282,7 @@ taking their old text out first (the panel says how many there are), and
 \texttt{py-pdftools ocr -{}-again} does the same. A page with visible text
 is read only when forced: \menu{Even the pages with visible text} (and
 \texttt{-{}-force}) makes each such page a picture of itself first, since
-its text can't be taken out without what it shows, and reads it; its
+its text cannot be taken out without what it shows, and reads it; its
 annotations and form fields stay as they were, but its text, fonts and
 drawings become pixels. The languages are ticked in its list, the main
 one first; reading in the right languages matters a great deal for the
@@ -2311,7 +2311,7 @@ accurate models (\enquote{tessdata\_best}), and \enquote{osd}, which finds
 how pages are turned. This needs the internet, once. To download several
 languages at once, tick their boxes: the languages ticked make a list,
 shown under the table, and \menu{Download} takes them one after another (a
-language that can't be downloaded doesn't stop the others, and is said at
+language that cannot be downloaded does not stop the others, and is said at
 the end; \menu{Stop} leaves the rest in the list). With nothing ticked,
 \menu{Download} takes the rows chosen. The languages read by default are
 set in \menu{Settings\then General\then OCR languages}.
@@ -2352,7 +2352,7 @@ that would make the same labels from the command line.
 \index{thumbnails}\index{page labels}\index{page labels!styles}%
 The page labels are the numbers a PDF viewer shows for its pages, instead
 of 1, 2, 3: a book's front matter in roman numerals, its text from 1, an
-appendix as A-1, A-2. They don't change the pages; they are what the
+appendix as A-1, A-2. They do not change the pages; they are what the
 reader types to go to page \enquote{xiv}, and what the thumbnails show.
 
 \index{page labels}\index{page labels!ranges}\index{page labels!styles}%
@@ -2740,14 +2740,14 @@ when the text has grown by some lines, which may then run into what
 follows. The text never goes past its room: a paragraph keeps its own
 width, a line on its own may grow up to the next column or the right edge
 of the page's text, a word too long for the line is broken, and a text
-that would run below the lowest text of the page isn't written (the status
+that would run below the lowest text of the page is not written (the status
 bar says so). A font kept in the file as a subset holds only the letters the
 document uses: a word with a letter it lacks is set in the standard font of
 its family (Times, Helvetica or Courier, bold or italic as it was), and the
 status bar says so. A new size, colour, font or alignment chosen in the
 dialog applies to the whole block. An empty text takes the block away. The
 text written is real text, which can be found and copied. Text that the
-page doesn't draw itself (inside a group of drawings) is taken out and set
+page does not draw itself (inside a group of drawings) is taken out and set
 anew in its box instead.
 
 \menu{Add text} takes a box dragged on the page and the text to write
@@ -2821,7 +2821,7 @@ the colours, the outlines, the reading colours, the fonts; the bar then
 names the part of the step it is in); \menu{Stop} ends the work after the step it is doing. Each
 result is saved in the folder chosen, with the ending given after its name
 (\texttt{-processed} at first): the originals are never written over, nor
-any file that is already there. A file that fails in a step doesn't stop
+any file that is already there. A file that fails in a step does not stop
 the others; at the end, the list under the bar says what became of each.
 The steps chosen, with their settings, can be kept under a name with
 \menu{Save as}, and chosen again from \menu{Recipe} another time.
@@ -2850,7 +2850,7 @@ copy reckons it from the sizes of the pictures and streams, before
 starting); within the step, the pictures of a smaller copy count by their
 pixels, since a large scan takes far longer than an icon.
 After two seconds the box says how long the work has taken, and, once it can
-be guessed, how long the step still needs. A step whose progress can't be
+be guessed, how long the step still needs. A step whose progress cannot be
 measured (writing the file, Ghostscript embedding fonts) says so, and its
 bar moves to and fro while it lasts. Cancelled, the work leaves
 nothing behind: a new file half written is removed, and a file being written
@@ -2919,7 +2919,7 @@ document in Markdown, Word (\texttt{.docx}), ODT, HTML, EPUB, LaTeX,
 reStructuredText, Org, RTF and the other formats Pandoc reads, and opens
 it in a tab. A Word 97-2003 document (\texttt{.doc}), which Pandoc does
 not read, is first made a \texttt{.docx} by LibreOffice, from the
-system or from Flathub; without it, such files can't be made PDFs. The PDF is offered beside the original, in its folder and
+system or from Flathub; without it, such files cannot be made PDFs. The PDF is offered beside the original, in its folder and
 with its name (\texttt{notes.md} gives \texttt{notes.pdf}); another place
 can be chosen. The same happens when such a document is opened, dropped
 on the window or given to the program with \enquote{Open with}. Pandoc lays the document out anew: its text, headings, lists,
@@ -2964,7 +2964,7 @@ grey JPEG. The grey that parts ink from paper is found for the whole page
 (Otsu's method); \menu{Text scans in black and white, uneven light} finds
 it in each part of the page instead, for a shadow at the fold or a darker
 corner. Photographs, and pictures shown at less than 150 dpi, are left as
-they are; and a picture that wouldn't get smaller too.
+they are; and a picture that would not get smaller too.
 (\texttt{py-pdftools reduce --level bitonal} or \texttt{bitonal-uneven}
 from the command line.)
 
@@ -3027,9 +3027,9 @@ saved; once written, it opens in a new tab. On the command line it is
 Some programs and offices ask for a PDF of a given version.
 \menu{File\then Save a copy\then As another PDF version}
 (figure~\ref{fig:version_en}) makes a copy that says it is PDF 1.3 to 2.0,
-and names what the document uses that the version chosen doesn't have
+and names what the document uses that the version chosen does not have
 (transparency, objects in compressed streams, layers, JPEG 2000
-pictures, encryption with AES; a document encrypted with AES-256 can't go
+pictures, encryption with AES; a document encrypted with AES-256 cannot go
 below 1.7).
 
 \shot{version_en}{0.5}{Saving a copy as PDF 1.3.}
@@ -3063,7 +3063,7 @@ PDF 1.4, which every common viewer draws.
 \menu{File\then Save a copy\then With text as outlines} makes every letter
 of the pages a drawn path, as \texttt{mutool clean -v} does. The copy looks
 the same and stays sharp at any size, but needs none of its fonts: for a
-print shop, or for a font whose licence doesn't allow it to be embedded.
+print shop, or for a font whose licence does not allow it to be embedded.
 Its text can then no longer be found, copied or extracted; the
 annotations stay as they are.
 
@@ -3095,7 +3095,7 @@ changed in it may come out wrong. The status bar says so when such a file
 is opened. \menu{Tools\then Check the file} has qpdf check the structure
 of the file of the document and lists what it finds; for a damaged file,
 \menu{Save a repaired copy} writes it again with its structure made anew
-(by qpdf, or by MuPDF where qpdf can't read it), and checks the copy.
+(by qpdf, or by MuPDF where qpdf cannot read it), and checks the copy.
 
 \index{objects of a PDF}\index{inspecting a file}%
 \menu{Tools\then Inspect the file} shows what the PDF is made of. Its tab
@@ -3129,10 +3129,10 @@ pictures of it, embedded fonts, text readable as Unicode), forms (fields
 with a description, tab order), alternative text (figures, links), tables
 (header cells), lists (list items), headings (in order, H1 before H2) and
 navigation (bookmarks in a long document). Each rule is passed, failed, to
-be checked by hand, or doesn't apply. Three have a quick fix, each a step
+be checked by hand, or does not apply. Three have a quick fix, each a step
 of the history: \menu{Set the language}, \menu{Show the title} and
 \menu{Order the tabs by the structure}. \menu{Save the report} writes it
-as a web page. It doesn't tag a document: an untagged one has to be tagged
+as a web page. It does not tag a document: an untagged one has to be tagged
 where it was made (in the word processor, or in LaTeX with
 \texttt{tagging=on}). From the command line, \texttt{py-pdftools
 accessibility FILE --html REPORT}, which ends with status 1 if a rule
@@ -3200,13 +3200,13 @@ to it (a drawn one goes as a picture), with the name and the time in
 small letters under it. \menu{Size} is how much of the height of the box
 the picture takes (75\,\% at first): the larger it is, the larger the
 signature, and the name and the time are written over its foot if they
-don't fit under it. \menu{Choose a picture} adds one, if there is none
+do not fit under it. \menu{Choose a picture} adds one, if there is none
 yet. Third, \menu{Why you sign}, if one
 wishes. \menu{More options} has the place, a contact, \menu{Certify}
 (for the first signature of a document: what may still be changed after
 it, nothing, filling the form, or filling and annotating), \menu{Lock the
 fields of the form once signed}, and a timestamp server, which adds a time
-that doesn't depend on the computer's clock. \menu{Sign and save} then asks
+that does not depend on the computer's clock. \menu{Sign and save} then asks
 where the signed document goes: it is a new file, and the signature covers
 it as it is saved then; the document open stays as it is.
 
@@ -3231,7 +3231,7 @@ opens the document as it was when that signature was made.
 the one seen last since the program started (at the first, in a new
 session). The box
 above them finds a setting by any words of its name or its tip: the
-settings that don't have them are dimmed, the tabs with none are greyed,
+settings that do not have them are dimmed, the tabs with none are greyed,
 and the tab of the first found is shown.
 \index{settings!apply}%
 As in KDE Plasma, \menu{OK} keeps the changes and closes the window,
@@ -3279,7 +3279,7 @@ made again.
 whether it has it, each marked as fine, a note, a warning or a problem,
 with what to do about it: the versions of Python and of its libraries;
 pyHanko, for digital signatures; whether the configuration file can be
-read and its folder written to, and which of its values aren't valid
+read and its folder written to, and which of its values are not valid
 (the program uses the usual ones instead) or unknown to this version;
 tesseract and whether the OCR languages chosen are installed;
 Ghostscript, for PDF/A and PDF/X; the free space of the temporary
@@ -3323,7 +3323,7 @@ section~\ref{sec:files-kept}).
 
 \index{modes}\index{hints of the modes}\index{toolbars}\index{toolbars!icons and text}\index{sharpness of text}\index{annotations!locking}\index{settings!appearance}\index{language of the interface}%
 \begin{description}
-\item[Theme] as the system, light, dark, high contrast, Breeze or Breeze dark (KDE's colours), Adwaita or Adwaita dark (GNOME's), Nord (dark blue-grey), Solarized light or dark, Gruvbox light or dark, Catppuccin Latte or Mocha, Dracula, or Sepia (warm paper and brown ink), at once and whatever the desktop's own theme; light and dark also take the light or dark variant of the desktop's icons, where it is installed (breeze and breeze-dark, for one); the program's own icons, those the desktop's theme hasn't, are drawn with light lines on a dark interface; on Windows and macOS, whose own look ignores the program's colours, the program's themes take Qt's Fusion look. A theme of the program stays when the desktop's colours are changed while the program runs; with the system's, the program follows the system when it turns light or dark. High contrast is white on black, with what is chosen in yellow and black, links in cyan, a white border around every field and list, and a thicker yellow one around the one that has the keyboard.
+\item[Theme] as the system, light, dark, high contrast, Breeze or Breeze dark (KDE's colours), Adwaita or Adwaita dark (GNOME's), Nord (dark blue-grey), Solarized light or dark, Gruvbox light or dark, Catppuccin Latte or Mocha, Dracula, or Sepia (warm paper and brown ink), at once and whatever the desktop's own theme; light and dark also take the light or dark variant of the desktop's icons, where it is installed (breeze and breeze-dark, for one); the program's own icons, those the desktop's theme has not, are drawn with light lines on a dark interface; on Windows and macOS, whose own look ignores the program's colours, the program's themes take Qt's Fusion look. A theme of the program stays when the desktop's colours are changed while the program runs; with the system's, the program follows the system when it turns light or dark. High contrast is white on black, with what is chosen in yellow and black, links in cyan, a white border around every field and list, and a thicker yellow one around the one that has the keyboard.
 \item[Icons] those of the desktop's icon theme (with the program's own where it has none), the program's own everywhere, or any other icon theme installed, listed by its name; at once, also from \menu{View\then Icons}.
 \item[Interface size] the size of the letters of the menus,
   panels and dialogs: 90\,\% to 150\,\%.
@@ -3468,7 +3468,7 @@ The page \menu{OCR} holds everything of reading scanned pages:
   black and white} parts ink and paper at the best grey (Otsu's method), for
   a grey or yellowed scan with faint letters.
 \item[Skip blank pages] a page with hardly any ink is not read: it goes
-  faster, and tesseract doesn't take a stain for letters (on at first).
+  faster, and tesseract does not take a stain for letters (on at first).
 \item[Check the doubtful words before the text is written, Doubtful below]
   whether the words read with
   less confidence than that are shown to be checked before the text is
@@ -3539,8 +3539,8 @@ the three has a button to bring back the usual ones.
   pages are drawn faster but rougher.
 \item[Show thin lines at least one pixel wide] \index{thin lines}the
   hairlines of tables, drawings and maps, thinner than a pixel, are drawn
-  a pixel wide, so that they don't vanish when the page is zoomed out (on
-  at first; the file doesn't change).
+  a pixel wide, so that they do not vanish when the page is zoomed out (on
+  at first; the file does not change).
 \item[Animate zooming] the zoom grows or shrinks in a few frames instead
   of jumping, and the sharp picture of the pages comes when it stops. On at
   first; smoother still with the graphics card. The wheel's glide, and its
@@ -3550,7 +3550,7 @@ the three has a button to bring back the usual ones.
   the graphics card instead of the processor. Turning PDF pages into
   pictures is still done by the processor, so a page that takes a moment
   to appear takes it all the same. Off at first; it changes the next time
-  the program starts. Where OpenGL doesn't work (some virtual machines and
+  the program starts. Where OpenGL does not work (some virtual machines and
   remote displays), the pages are drawn as usual, and \menu{Check the
   configuration} says why; if the pages show black or flicker, turn it
   off.
@@ -3569,7 +3569,7 @@ the three has a button to bring back the usual ones.
   finding, saving, printing and exporting are done by MuPDF with any of
   them. Before another engine draws a page, MuPDF takes out of it the
   annotations the window draws itself, so that none shows twice. An
-  engine that isn't installed is greyed out, with what it needs; one that
+  engine that is not installed is greyed out, with what it needs; one that
   fails with a page leaves it to MuPDF. PDFium comes with Fedora's Qt PDF,
   and with pypdfium2 in the AppImage and the installers
   (\texttt{pip install 'py-pdftools[pdfium]'} elsewhere).
@@ -3604,11 +3604,11 @@ folder: \texttt{\textasciitilde/.config/py-pdftools/} on Linux,
 \texttt{\textasciitilde/Library/Application Support/py-pdftools/} on macOS,
 \texttt{\%APPDATA\%\textbackslash py-pdftools\textbackslash} on Windows, or
 the folder named by the environment variable \texttt{PY\_PDFTOOLS\_CONFIG}.
-Each setting is checked when it is read, so a file edited by hand can't
-stop the program: a value that can't be read is replaced by its default.
+Each setting is checked when it is read, so a file edited by hand cannot
+stop the program: a value that cannot be read is replaced by its default.
 The certificates of the signers trusted are kept in the same folder, in
 \texttt{trusted}, and in \texttt{annotations} the separate files of
-annotations of documents whose folder can't be written (see
+annotations of documents whose folder cannot be written (see
 section~\ref{sec:apart}). What the window keeps of itself (how each mode arranges
 it, the toolbars, the documents open at the end) goes in the same
 \texttt{config.toml}, after the settings, in the tables
@@ -3819,7 +3819,7 @@ Key & Action\\
   (\texttt{pip install 'py-pdftools[signatures]'}; with the RPM,
   \texttt{python3 -m pip install --user pyhanko}), or use the AppImage.
 \item[Applying the redactions warns that text can still be read] some text under
-  a box was not removed (it may be in a form that can't be parsed): look at
+  a box was not removed (it may be in a form that cannot be parsed): look at
   the pages named, and put a box over the whole area, or use \menu{Find
   text only covered}.
 \item[The program ended without saving] open the document again: it
@@ -3838,7 +3838,7 @@ Key & Action\\
 Problems and wishes can be written as issues on GitHub (the address is
 on the first page), or sent to
 \href{mailto:nicolasvaughan@proton.me}{\texttt{nicolasvaughan@proton.me}}.
-When the program meets an error it didn't expect, a dialog says so and
+When the program meets an error it did not expect, a dialog says so and
 shows the details (the error, where it happened, the versions of the
 program and of its libraries); \menu{Copy the details} copies them, to be
 pasted into the report.
