@@ -6,7 +6,7 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## 1.65.4 — 2027-01-01
 
-- La documentación, revisada en español y en inglés: redacción más llana.
+- La documentación, revisada en español y en inglés: redacción más sucinta.
 - El complemento de Firefox no cambió: su última versión, la 1.56.0, está
   entre los archivos de la 1.56.0.
 
