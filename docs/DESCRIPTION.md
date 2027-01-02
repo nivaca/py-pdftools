@@ -351,18 +351,18 @@ The last requests were about working in the window, and for most of them I
 read again how PDFCraft does it. The thumbnails take several pages now, with
 Ctrl and Shift, without moving the view, in any mode, and their right click
 gives the menu of pages Foliate had: the pages chosen there and in Foliate's
-list are the same. The box of the page shows its label (iv, 12v), and takes a
-label, (n) for the n-th page, or a number. OCR became a mode of its own,
+list are the same. The box of the page shows its label (iv, 12v), and takes
+a label, (n) for the n-th page, or a number. OCR became a mode of its own,
 between Read and Redact, since marking text needs the text first: its panel
 chooses the pages, ticks and orders the languages, and sets how sure is sure
 enough; a manager of languages lists every one tesseract can read, and
 downloads or removes its better models. A tool to select text, beside Hand
 in every mode, selects as in a text editor: by dragging, across pages too, a
 column with Alt, a word or a line with two or three clicks, and offers to
-copy, mark, redact or find what it selected.
-The menu of the pages, long by then, went into groups: the actions used most
-at its top, and submenus for moving, inserting, labels, headers and
-watermarks, and the view on opening, under a heading that names the pages.
+copy, mark, redact or find what it selected. The menu of the pages, long by
+then, went into groups: the actions used most at its top, and submenus for
+moving, inserting, labels, headers and watermarks, and the view on opening,
+under a heading that names the pages.
 
 Two settings came from the help of other programs. One keeps py-pdftools
 running when its last window closes, with an icon in the tray, so that the
@@ -455,13 +455,13 @@ found that a file with only a permissions password lost it when its
 annotations were saved, because the program kept the encryption only of
 files that ask for a password to open; it now keeps it for these too.
 
-Last, the buttons of the modes got icons, and so did the few buttons
-left without one, and the toolbars became editable: the buttons of each one and their order, from
-every action of the menus, and toolbars of one's own. Each action is kept
-by the name of its attribute in the window, which does not change with the
-language. The first icons I drew had names that the icon theme of the
-desktop also had, so the theme put its own in their place, the same gear
-for two different buttons; they have names of their own now.
+Last, the buttons of the modes got icons, and so did the few buttons left
+without one, and the toolbars became editable: the buttons of each one and
+their order, from every action of the menus, and toolbars of one's own. Each
+action is kept by the name of its attribute in the window, which does not
+change with the language. The first icons I drew had names that the icon
+theme of the desktop also had, so the theme put its own in their place, the
+same gear for two different buttons; they have names of their own now.
 
 19. Combining files, and PDFs of pictures
 ----------------------------------------
@@ -850,14 +850,14 @@ the box itself, since a shortcut of the window took it first.
 33. Thumbnails in the middle
 ----------------------------
 
-The thumbnails are a list in its icon mode, one column, each cell as wide
-as a thumbnail and its margin; a panel made wider left the column on its
-left side. The list does not center an item in a wider cell, so both must
-grow: the cells are now as wide as the panel, laid out again when it
-changes width, and a delegate of the list makes each item as large as its
-cell, which the list then draws in the middle. A first try that changed
-the size of each item was dropped: with thousands of pages, it would run
-through all of them at each change of width.
+The thumbnails are a list in its icon mode, one column, each cell as wide as
+a thumbnail and its margin; a panel made wider left the column on its left
+side. The list does not centre an item in a wider cell, so both must grow:
+the cells are now as wide as the panel, laid out again when it changes
+width, and a delegate of the list makes each item as large as its cell,
+which the list then draws in the middle. A first try that changed the size
+of each item was dropped: with thousands of pages, it would run through all
+of them at each change of width.
 
 The thumbnails also stopped showing a page's number in the file beside its
 label ("2  1"), and the count by the box of the page stopped showing it
@@ -1728,30 +1728,30 @@ what is optional and says what the two files it makes are for.
 75. A signature from a picture
 ------------------------------
 
-The handwritten signature could only be drawn in the program, with a pen
-or the mouse, and many people already have theirs scanned, or can
-photograph it. The dialog My signature can now take a picture. A photo of
-a signature is mostly paper, and paper is never quite white; put on a page
-as it is, it would be a grey box with a signature in it. So the paper is
-made transparent: each pixel becomes as transparent as it is light, all
-of it paper above a certain grey, all of it ink below a darker one, and
-the edges of the strokes in between stay soft. MuPDF's pixmaps do this
-with a table of 256 values applied to all the pixels at once, in a few
-tens of milliseconds, and the picture is then cut to the rows and columns
-that have ink. My first version took those two greys as fixed, a light
-one and a dark one, and a photo taken under a lamp, its paper grey and
-bluish, came out as a blue-grey box: none of its paper was light enough.
-Now they are measured in each picture: most of a picture of a signature is
-paper, so the median grey is the paper's, and the two thresholds are set
-below it; and only what is clearly dark counts when the picture is cut, so
-that a few faint specks of the paper do not widen it. A picture that was
-transparent already came out as its negative: under its transparent
-pixels it kept black, which is not seen until the transparency is taken
-away; it is now put on white first, as a page would show it. And the
-signature can be any size: a box dragged with the tool sets its width,
-and My signature the width of a click, in centimetres. The Signature tool puts the
-drawing or the picture, whichever was chosen last; the picture goes as an
-image stamp, which the program already knew how to read and write.
+The handwritten signature could only be drawn in the program, with a pen or
+the mouse, and many people already have theirs scanned, or can photograph
+it. The dialog My signature can now take a picture. A photo of a signature
+is mostly paper, and paper is never quite white; put on a page as it is, it
+would be a grey box with a signature in it. So the paper is made
+transparent: each pixel becomes as transparent as it is light, all of it
+paper above a certain grey, all of it ink below a darker one, and the edges
+of the strokes in between stay soft. MuPDF's pixmaps do this with a table of
+256 values applied to all the pixels at once, in a few tens of milliseconds,
+and the picture is then cut to the rows and columns that have ink. My first
+version took those two greys as fixed, a light one and a dark one, and a
+photo taken under a lamp, its paper grey and bluish, came out as a blue-grey
+box: none of its paper was light enough. Now they are measured in each
+picture: most of a picture of a signature is paper, so the median grey is
+the paper's, and the two thresholds are set below it; and only what is
+clearly dark counts when the picture is cut, so that a few faint specks of
+the paper do not widen it. A picture that was transparent already came out
+as its negative: under its transparent pixels it kept black, which is not
+seen until the transparency is taken away; it is now put on white first, as
+a page would show it. And the signature can be any size: a box dragged with
+the tool sets its width, and My signature the width of a click, in
+centimetres. The Signature tool puts the drawing or the picture, whichever
+was chosen last; the picture goes as an image stamp, which the program
+already knew how to read and write.
 
 76. The picture in a digital signature
 --------------------------------------
@@ -1804,29 +1804,29 @@ keeps F11.
 79. Every search as quick as the find bar
 -----------------------------------------
 
-Measured on a document of a thousand pages, almost everything took less
-than a tenth of a second, and Find all took nearly half a minute, with the
-window still. A profile showed why: nine tenths of the time went into
-reading the text of the pages, where each character became a rectangle
-turned as the page is shown, two million of them; the same fault the find
-bar had (stage 66), which its index had avoided only for itself. Find and
-highlight, Find and redact's search for words and Find all still went
-through the old reader. Now find_text reads the pages as the index does,
-keeps the text also without accents, turns only the boxes of what it finds,
-and gives exactly the same places, as a test checks against the old way on
-turned pages and with every option. And the window keeps one index for the
-document shown, which all the searches share: a page read by one is read
-for all. Find all on a thousand pages takes now under two seconds the first
-time, and a tenth of a second after. Find all also stopped freezing the window: it
-puts the places of each page in its list as soon as that page is searched
-(the first ones show within a fifth of a second), a new search or the
-panel closed stops the one running (before, a second search could start
-inside the first, which then wrote its stale list over it), and the panel
-reads the pages ahead while it is open. The same measure found the mode OCR slow to
-open, almost half a second on a thousand pages: to tell which pages are
-scans without text it read the text of every page. It now looks first for
-images, which is cheap, and reads the text only of the pages that have
-some; a book made of text opens the mode in a twentieth of a second.
+Measured on a document of a thousand pages, almost everything took less than
+a tenth of a second, and Find all took nearly half a minute, with the window
+still. A profile showed why: nine tenths of the time went into reading the
+text of the pages, where each character became a rectangle turned as the
+page is shown, two million of them; the same fault the find bar had (stage
+66), which its index had avoided only for itself. Find and highlight, Find
+and redact's search for words and Find all still went through the old
+reader. Now find_text reads the pages as the index does, keeps the text also
+without accents, turns only the boxes of what it finds, and gives exactly
+the same places, as a test checks against the old way on turned pages and
+with every option. And the window keeps one index for the document shown,
+which all the searches share: a page read by one is read for all. Find all
+on a thousand pages takes now under two seconds the first time, and a tenth
+of a second after. Find all also stopped freezing the window: it puts the
+places of each page in its list as soon as that page is searched (the first
+ones show within a fifth of a second), a new search or the panel closed
+stops the one running (before, a second search could start inside the first,
+which then wrote its stale list over it), and the panel reads the pages
+ahead while it is open. The same measure found the mode OCR slow to open,
+almost half a second on a thousand pages: to tell which pages are scans
+without text it read the text of every page. It now looks first for images,
+which is cheap, and reads the text only of the pages that have some; a book
+made of text opens the mode in a twentieth of a second.
 
 80. Starting without the tray
 -----------------------------
@@ -1981,15 +1981,15 @@ protection of the file stay as they were.
 ----------------------------
 
 With a single annotation, the properties dialog had grown taller than a
-laptop's screen, and most of its height went to the part Textual
-criticism, which few annotations use. I made it
-collapsible. Its fields now fold under one line that shows the entry as
-in an apparatus (`Conjecture: lemma ] reading A`), cut at sixty
-characters with the whole of it in the tooltip; an arrow unfolds them, and
-ticking the part unfolds them as well, since then they have to be filled.
-The dialog is about 250 pixels lower. Making it lower again on folding
-needed the layouts to be done anew by hand, after Qt's own pass: before
-that, the minimum height still counted the folded fields.
+laptop's screen, and most of its height went to the part Textual criticism,
+which few annotations use. I made it collapsible. Its fields now fold under
+one line that shows the entry as in an apparatus
+(`Conjecture: lemma ] reading A`), cut at sixty characters with the whole of
+it in the tooltip; an arrow unfolds them, and ticking the part unfolds them
+as well, since then they have to be filled. The dialog is about 250 pixels
+lower. Making it lower again on folding needed the layouts to be done anew
+by hand, after Qt's own pass: before that, the minimum height still counted
+the folded fields.
 
 88. Resetting all settings
 --------------------------
@@ -2040,20 +2040,19 @@ page is the same, byte for byte.
 90. Closing a document, not the program
 ---------------------------------------
 
-Ctrl+W had to close the current document (its tab) and
-leave the program open, and Alt+F4 the program. Ctrl+W was
-Close window: with the last window it ended the program. It is now File >
-Close document. With other documents open it closes its tab, or its window
-if it has one of its own; with the last one, an empty window (or tab) is
-opened first and then the document's is closed, since with no window left
-Qt would end the program. The question about unsaved changes comes before
-that, while the document is still in front: at first it came after, when
-the empty tab had already taken its place, and I saw the document
-closed before being asked about it. If the user keeps the document, nothing
-else happens. Quit keeps Ctrl+Q and
-takes Alt+F4 as well. On Linux desktops the window manager usually takes
-Alt+F4 before the program sees it, and closes the window in front: with
-one window, which is the usual case, that ends the program as well.
+Ctrl+W had to close the current document (its tab) and leave the program
+open, and Alt+F4 the program. Ctrl+W was Close window: with the last window
+it ended the program. It is now File > Close document. With other documents
+open it closes its tab, or its window if it has one of its own; with the
+last one, an empty window (or tab) is opened first and then the document's
+is closed, since with no window left Qt would end the program. The question
+about unsaved changes comes before that, while the document is still in
+front: at first it came after, when the empty tab had already taken its
+place, and I saw the document closed before being asked about it. If the
+user keeps the document, nothing else happens. Quit keeps Ctrl+Q and takes
+Alt+F4 as well. On Linux desktops the window manager usually takes Alt+F4
+before the program sees it, and closes the window in front: with one window,
+which is the usual case, that ends the program as well.
 
 91. A larger picture in a digital signature
 -------------------------------------------
@@ -2399,31 +2398,31 @@ four runs of every test at once, with 28 processes, passed.
 110. Sharp pages with the graphics card
 ---------------------------------------
 
-I found the text blurred at every zoom, even at 180 %. The pictures
-of the pages are rendered at the zoom of the view, a pixel of the picture
-for a pixel of the screen, so nothing should have been scaled; and
-offscreen, where the tests draw, a capture of the view was identical,
-pixel by pixel, to MuPDF's own rendering. But I draw the pages with
-the graphics card (stage 35), which the offscreen display does not have. In
-Xvfb, whose OpenGL is done in software, I captured the screen with
-ImageMagick's `import` (a capture of the OpenGL surface itself comes out
-white), and the text had twice as many grey pixels between black and white
-as MuPDF's. The cause was where the page falls: centred in a window, it
-began at 63.5 pixels, and its top at 21.6. Qt's painter for the processor
-moves a picture that is only moved, not scaled, to a whole pixel; OpenGL
-samples it where it falls, between two pixels, and smooths every letter.
-The pictures of the pages, and the tiles of a deep zoom, now draw
-themselves: when one is shown at its own size (within a pixel over its
-width, as the zoom and the scale of the rendering are rounded to three
-decimals) it is put on whole pixels and copied as it is, without
-smoothing. Both edges of the picture are rounded, not only its corner: the
-tiles of a deep zoom, each rounded alone, could otherwise leave a column
-of white between them. A stand-in, a thumbnail or a rendering of another zoom shown
-until the right one comes, is still scaled smoothly by Qt. With the
-graphics card the captures are now identical to MuPDF's at 73, 100, 180
-and 237 %. A test paints a page's picture at 63.5 and 21.6 pixels and
-checks that it is drawn at 64 and 22, without smoothing; another lays
-three tiles side by side, a little stretched, and finds no seam.
+I found the text blurred at every zoom, even at 180 %. The pictures of the
+pages are rendered at the zoom of the view, a pixel of the picture for a
+pixel of the screen, so nothing should have been scaled; and offscreen,
+where the tests draw, a capture of the view was identical, pixel by pixel,
+to MuPDF's own rendering. But I draw the pages with the graphics card (stage
+35), which the offscreen display does not have. In Xvfb, whose OpenGL is
+done in software, I captured the screen with ImageMagick's `import` (a
+capture of the OpenGL surface itself comes out white), and the text had
+twice as many grey pixels between black and white as MuPDF's. The cause was
+where the page falls: centred in a window, it began at 63.5 pixels, and its
+top at 21.6. Qt's painter for the processor moves a picture that is only
+moved, not scaled, to a whole pixel; OpenGL samples it where it falls,
+between two pixels, and smooths every letter. The pictures of the pages, and
+the tiles of a deep zoom, now draw themselves: when one is shown at its own
+size (within a pixel over its width, as the zoom and the scale of the
+rendering are rounded to three decimals) it is put on whole pixels and
+copied as it is, without smoothing. Both edges of the picture are rounded,
+not only its corner: the tiles of a deep zoom, each rounded alone, could
+otherwise leave a column of white between them. A stand-in, a thumbnail or a
+rendering of another zoom shown until the right one comes, is still scaled
+smoothly by Qt. With the graphics card the captures are now identical to
+MuPDF's at 73, 100, 180 and 237 %. A test paints a page's picture at 63.5
+and 21.6 pixels and checks that it is drawn at 64 and 22, without smoothing;
+another lays three tiles side by side, a little stretched, and finds no
+seam.
 
 111. What Calibre and PDFCraft had left for speed
 --------------------------------------------------
@@ -2684,26 +2683,26 @@ nuisance in all three cases.
 Skim's way did not fit as it was. Extended attributes are lost by many
 copies, by mail and by Git, so I chose a visible file beside the PDF:
 `book.pdf.pdfnotes`, or, if the folder cannot be written, one in the
-configuration's folder. The name keeps the whole name of the PDF, so the
-two sort together and cannot be mixed up, and ends in an extension of its
-own rather than `.xml`, so that the desktop can tell these files apart.
-I also wanted them out of sight in the file manager. By default
-the name begins with a dot (`.book.pdf.pdfnotes`), which Linux and macOS
-hide, and on Windows, where a dot hides nothing, the file is given the
-attribute of hidden after each save (and has it taken away just before,
-since Windows may refuse to put a file in the place of a hidden one). A
-setting turns this off; both names are looked for when opening, and the
-next save moves the file to the name the setting asks for. It is XML of the program's own, not XFDF, because
-XFDF has no place for the tags, categories, groups, layers, attached files
-and textual criticism, and nothing may be lost when going from one way to
-the other. Skim also leaves the PDF's own annotations where they are, and
-lets you edit them only after converting them. Here the separate file holds
-the whole state of the annotations, and those of the PDF are edited too:
-each one that came from the PDF keeps its object number and a fingerprint
-of how it was. On opening, the PDF's annotations that are still as they
-were give way to those of the file, changed or deleted; those that another
-program added or changed are shown as well. The fingerprint, not the
-number, recognises them, since a program that saves the PDF whole
+configuration's folder. The name keeps the whole name of the PDF, so the two
+sort together and cannot be mixed up, and ends in an extension of its own
+rather than `.xml`, so that the desktop can tell these files apart. I also
+wanted them out of sight in the file manager. By default the name begins
+with a dot (`.book.pdf.pdfnotes`), which Linux and macOS hide, and on
+Windows, where a dot hides nothing, the file is given the attribute of
+hidden after each save (and has it taken away just before, since Windows may
+refuse to put a file in the place of a hidden one). A setting turns this
+off; both names are looked for when opening, and the next save moves the
+file to the name the setting asks for. It is XML of the program's own, not
+XFDF, because XFDF has no place for the tags, categories, groups, layers,
+attached files and textual criticism, and nothing may be lost when going
+from one way to the other. Skim also leaves the PDF's own annotations where
+they are, and lets you edit them only after converting them. Here the
+separate file holds the whole state of the annotations, and those of the PDF
+are edited too: each one that came from the PDF keeps its object number and
+a fingerprint of how it was. On opening, the PDF's annotations that are
+still as they were give way to those of the file, changed or deleted; those
+that another program added or changed are shown as well. The fingerprint,
+not the number, recognises them, since a program that saves the PDF whole
 renumbers its objects. Going back to the PDF is then an ordinary save: the
 annotations that came from it are changed where they are, as py-pdftools
 always does, and the deleted ones are taken out.
@@ -4656,21 +4655,20 @@ it all against a small server that answers as addons.mozilla.org does.
 ----------------------------
 
 With the first version of the extension, Firefox downloaded the PDF and
-py-pdftools showed nothing until it was complete. The download could as
-well be py-pdftools' own, as in File > Open online PDF, which shows its
-progress, can be cancelled and checks what arrives. The difficulty was
-the logins: py-pdftools has none of Firefox's cookies, and passing them
-would mean an extension allowed to read the cookies of every site, and a
-session handed to another program. So the extension now sends the
-address, and the bridge asks the site for the first kilobyte only,
-without cookies. If that is a PDF, the window downloads it; if it is a
-login page, or the site cannot be reached from there, the bridge answers
-so, and the extension downloads the file with Firefox, as before, with a
-notice that says why: when it said nothing, a members' PDF of TUGboat,
-which answers 401 without the login only Firefox has, looked like a
-fault. A private window always leaves it to Firefox. A test serves both kinds of
-address to the bridge, and anything that is not a web address is still
-refused.
+py-pdftools showed nothing until it was complete. The download could as well
+be py-pdftools' own, as in File > Open online PDF, which shows its progress,
+can be cancelled and checks what arrives. The difficulty was the logins:
+py-pdftools has none of Firefox's cookies, and passing them would mean an
+extension allowed to read the cookies of every site, and a session handed to
+another program. So the extension now sends the address, and the bridge asks
+the site for the first kilobyte only, without cookies. If that is a PDF, the
+window downloads it; if it is a login page, or the site cannot be reached
+from there, the bridge answers so, and the extension downloads the file with
+Firefox, as before, with a notice that says why: when it said nothing, a
+members' PDF of TUGboat, which answers 401 without the login only Firefox
+has, looked like a fault. A private window always leaves it to Firefox. A
+test serves both kinds of address to the bridge, and anything that is not a
+web address is still refused.
 
 160. Every PDF
 --------------
@@ -4694,21 +4692,20 @@ test runs the check of the headers with node.
 161. A blue background
 ----------------------
 
-After 1.44.0, the space behind the pages was sometimes light blue, in
-the windows Firefox started. The bridge on my computer ran the source
-copy, with Qt from pip, which cannot load KDE's style: Qt then uses
-Fusion, reads the window colour of the dark theme, but makes up its own
-"dark" colour, #98acd4, where the RPM's Qt gives #1b1f26. The canvas now
-takes the palette's dark colour only if it is darker than the window's,
-and the window's colour darkened otherwise. In the same days Mozilla's
-check of the extension warned that its declaration of data collection
-exists only since Firefox 140, so that is now the version it asks for;
-and, one version later, that on Android it exists only since 142, so
-the manifest gives Android a minimum of its own.
-And the dialog of a download said its count twice: the dialog adds "120
-of 800" to every report, and the download's report was "120 of 800 KB".
-A report that already begins with the count is now shown alone; and one
-without a total, as a download whose size the site does not say, is
+After 1.44.0, the space behind the pages was sometimes light blue, in the
+windows Firefox started. The bridge on my computer ran the source copy, with
+Qt from pip, which cannot load KDE's style: Qt then uses Fusion, reads the
+window colour of the dark theme, but makes up its own "dark" colour,
+#98acd4, where the RPM's Qt gives #1b1f26. The canvas now takes the
+palette's dark colour only if it is darker than the window's, and the
+window's colour darkened otherwise. In the same days Mozilla's check of the
+extension warned that its declaration of data collection exists only since
+Firefox 140, so that is now the version it asks for; and, one version later,
+that on Android it exists only since 142, so the manifest gives Android a
+minimum of its own. And the dialog of a download said its count twice: the
+dialog adds "120 of 800" to every report, and the download's report was "120
+of 800 KB". A report that already begins with the count is now shown alone;
+and one without a total, as a download whose size the site does not say, is
 shown too, where before the dialog said nothing.
 
 The RPM's bridge, the first time it really ran, made the window abort
@@ -4782,16 +4779,16 @@ node, with names that must match and names that only look alike.
 166. A Flatpak
 --------------
 
-I wanted a Flatpak beside the AppImage. Flatpak puts a program on a runtime, and the
-Freedesktop runtime 26.08 is the first with Python 3.14 (25.08 has 3.13),
-so the package needs no Python of its own: `tools/bundle-flatpak.py`
+I wanted a Flatpak beside the AppImage. Flatpak puts a program on a runtime,
+and the Freedesktop runtime 26.08 is the first with Python 3.14 (25.08 has
+3.13), so the package needs no Python of its own: `tools/bundle-flatpak.py`
 writes the manifest from the version and the wheel just made, and
 flatpak-builder installs the wheel and its dependencies from PyPI into
 `/app`, leaves out the parts of PySide6 the program does not use, as the
-AppImage does, and makes one file, a bundle, which knows where to find
-its runtime on Flathub. Flathub itself builds without the network, so
-this is a bundle of my own, signed and published with the rest, not a
-program of Flathub's catalogue.
+AppImage does, and makes one file, a bundle, which knows where to find its
+runtime on Flathub. Flathub itself builds without the network, so this is a
+bundle of my own, signed and published with the rest, not a program of
+Flathub's catalogue.
 
 Three things stopped the first builds. The icons went one folder too
 high. The metadata named the old names of the desktop file and the icon,
@@ -5669,7 +5666,7 @@ that Enter runs it again.
 The AppImage of 1.63.0 did not open on a new Ubuntu 22.04: Qt, since 6.5,
 needs `libxcb-cursor` and seven other small X11 libraries for its window,
 and many systems do not install them. Fedora has them all, so I never saw
-it; a container like the test of the catalog of AppImages showed it at
+it; a container like the test of the catalogue of AppImages showed it at
 once ("no Qt platform plugin could be initialized"). The AppImage now
 carries them, from Debian 10, pinned by their SHA-256 and with their
 copyright notices, and the `sitecustomize.py` of its Python loads each one
@@ -5799,27 +5796,87 @@ release chooses no Flatpak unless it is asked for one.
 Testing
 -------
 
-The program has 1,620 tests (`uv run python tools/test.py` runs them at once, each file in a process of its own, in some thirty seconds; `uv run pytest`, one after the other): those of the four programs,
-moved into the new package (96 of annotations, 71 of redaction, 115 of
-pages, labels and layers, 87 of imposition), and those of what is new: the
-command line as a whole and its completion in bash and fish, the modes of
-the window, the boxes as redaction marks, the working copies with their
-undo and redo, the page labels written by PyMuPDF as pikepdf writes them,
-the moving through a document (bookmarks, links, the history, the views,
-tabs, reloading), the security of documents (text only covered, hidden
-layers, passwords), the toolbars, combining files and PDFs of pictures,
-smaller copies, pages made pictures, links, forms and signatures, the menus and toolbars, the
-exports, splitting, the PDF version and linearized copies, copies in grey and with text as outlines, damaged files, the layers panel, the new ways of moving and finding, pictures of areas, the toolbar of the selection, the start in the background and the
-settings, the toolbar of the pages, the tooltips, quick find, the check of the configuration, the properties of a
-PDF, the word index, what the start leaves for later, what the window keeps of itself in the file of configuration, the annotations kept in a separate file (every field there and back, with the PDF changed by another program, a page turned since, the switch both ways, and the exact copies of what is taken out of the PDF), Skim's notes in both their forms and back again, the documents made by Pandoc, the engines that draw the pages (each one against MuPDF, on turned and cropped pages and in tiles, also with Fedora's Qt PDF), the start with the session on Windows (in a registry made in the test) and the events of macOS, the signing of a release (with a key made in the test), the check for a new version (against an answer made in the test: the tests never go to the network), tables, the user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with pdflatex where it is installed), black and white scans, the object inspector, photographs flattened, the accessibility check, asking a language model (against a server made in the test), the objects of the page moved, resized, deleted and recoloured, scanned pages cleaned, the caret, the one to six pages across, the outlines of links and pictures, formulas (with LaTeX where it is installed), the order of the text by columns, Revert, the formats offered to the file managers, the fingerprints computed by the drawing processes, a page given up for when its process does not answer, the fast reading of annotations on turned pages, the cells of a comparison grouped, the panel closed and opened again, the text of OCR in every script and on turned pages, the bookmarks as text and back, OCR read again (with tesseract where it is installed), the user's own comments, the contents page (with and without labels), objects moved with the clips of their own and freed from those they share, text written again in its own font (every block of a page, unchanged, the same to the pixel; a letter its subset lacks; the margins), the bookmark named in its panel, the split before the pages chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails evenly spaced, the touchpad and the speeds of scrolling, the profiles of keys, documents opened in Read, the one arrow, the nine new themes, the names an icon theme lacks remembered, the processes that draw made ready before the first page, the recent documents left out at first, documents converted without reading other files or the network, the bridge and the downloads taking only PDFs, passwords kept off command lines, the permissions of files saved, the private folders and the socket's owner, rich text that loads nothing, document strings shown as plain text, links to other computers and schemes, the extension's tokens (with node, where it is installed), the downloads of the release pinned by their hashes, the order of turned pages and their copy for small screens, the default tool, the steps of long work and their time, the version of the Firefox extension and the files changed since it was raised, the smaller copy as PDFCraft makes it (black and white without loss, every picture measured without decoding it, the weight of each step), the configuration parsed once, the balloons of comments of the same size at any zoom, the annotations read in two times (and whole when asked for before), a document handed to the program running without loading Qt nor PyMuPDF, with its permission to come to the front, and in the window kept ready, the states shown in the menus and the status bar, the settings that differ from the defaults, the two sides of the split view scrolled together, the second view of a document, the word index redrawn, searched again and stopped while it reads, the file opened once, the configuration kept as written, the outline read when asked for, the side buttons caught on each window, the rectangles of annotations kept through saves whatever PyMuPDF gives, a file reloaded while it is still being written, the Flatpak made only when asked for, the Spanish interface (every text translated, and none left over)
-and the packaging. The windows of the four modes are tested as a user would
-use them, with mouse events on the pages; the redactions are also applied
-in a process of its own, as the window does it, and imposition runs its
-commands in one. The window was checked by eye as well, with screenshots of
-each mode in both languages, and the user manual was compared, sentence by
-sentence, with the menus, the keys and the dialogs of the program. The RPM runs all the tests again with Fedora's
-packages (without pyHanko, so the tests of the signatures are skipped
-there). The Linux installer was run in a home folder made for the test, and
-compared there with the one in bash it replaced (stage 178). The
+The program has 1,620 tests (`uv run python tools/test.py` runs them at
+once, each file in a process of its own, in some thirty seconds;
+`uv run pytest`, one after the other): those of the four programs, moved
+into the new package (96 of annotations, 71 of redaction, 115 of pages,
+labels and layers, 87 of imposition), and those of what is new: the command
+line as a whole and its completion in bash and fish, the modes of the
+window, the boxes as redaction marks, the working copies with their undo and
+redo, the page labels written by PyMuPDF as pikepdf writes them, the moving
+through a document (bookmarks, links, the history, the views, tabs,
+reloading), the security of documents (text only covered, hidden layers,
+passwords), the toolbars, combining files and PDFs of pictures, smaller
+copies, pages made pictures, links, forms and signatures, the menus and
+toolbars, the exports, splitting, the PDF version and linearized copies,
+copies in grey and with text as outlines, damaged files, the layers panel,
+the new ways of moving and finding, pictures of areas, the toolbar of the
+selection, the start in the background and the settings, the toolbar of the
+pages, the tooltips, quick find, the check of the configuration, the
+properties of a PDF, the word index, what the start leaves for later, what
+the window keeps of itself in the file of configuration, the annotations
+kept in a separate file (every field there and back, with the PDF changed by
+another program, a page turned since, the switch both ways, and the exact
+copies of what is taken out of the PDF), Skim's notes in both their forms
+and back again, the documents made by Pandoc, the engines that draw the
+pages (each one against MuPDF, on turned and cropped pages and in tiles,
+also with Fedora's Qt PDF), the start with the session on Windows (in a
+registry made in the test) and the events of macOS, the signing of a release
+(with a key made in the test), the check for a new version (against an
+answer made in the test: the tests never go to the network), tables, the
+user's words and the cleaning of OCR, snapshots, spelling, SyncTeX (with
+pdflatex where it is installed), black and white scans, the object
+inspector, photographs flattened, the accessibility check, asking a language
+model (against a server made in the test), the objects of the page moved,
+resized, deleted and recoloured, scanned pages cleaned, the caret, the one
+to six pages across, the outlines of links and pictures, formulas (with
+LaTeX where it is installed), the order of the text by columns, Revert, the
+formats offered to the file managers, the fingerprints computed by the
+drawing processes, a page given up for when its process does not answer, the
+fast reading of annotations on turned pages, the cells of a comparison
+grouped, the panel closed and opened again, the text of OCR in every script
+and on turned pages, the bookmarks as text and back, OCR read again (with
+tesseract where it is installed), the user's own comments, the contents page
+(with and without labels), objects moved with the clips of their own and
+freed from those they share, text written again in its own font (every block
+of a page, unchanged, the same to the pixel; a letter its subset lacks; the
+margins), the bookmark named in its panel, the split before the pages
+chosen, the menu Edit > Pages, several bookmarks at once, the thumbnails
+evenly spaced, the touchpad and the speeds of scrolling, the profiles of
+keys, documents opened in Read, the one arrow, the nine new themes, the
+names an icon theme lacks remembered, the processes that draw made ready
+before the first page, the recent documents left out at first, documents
+converted without reading other files or the network, the bridge and the
+downloads taking only PDFs, passwords kept off command lines, the
+permissions of files saved, the private folders and the socket's owner, rich
+text that loads nothing, document strings shown as plain text, links to
+other computers and schemes, the extension's tokens (with node, where it is
+installed), the downloads of the release pinned by their hashes, the order
+of turned pages and their copy for small screens, the default tool, the
+steps of long work and their time, the version of the Firefox extension and
+the files changed since it was raised, the smaller copy as PDFCraft makes it
+(black and white without loss, every picture measured without decoding it,
+the weight of each step), the configuration parsed once, the balloons of
+comments of the same size at any zoom, the annotations read in two times
+(and whole when asked for before), a document handed to the program running
+without loading Qt nor PyMuPDF, with its permission to come to the front,
+and in the window kept ready, the states shown in the menus and the status
+bar, the settings that differ from the defaults, the two sides of the split
+view scrolled together, the second view of a document, the word index
+redrawn, searched again and stopped while it reads, the file opened once,
+the configuration kept as written, the outline read when asked for, the side
+buttons caught on each window, the rectangles of annotations kept through
+saves whatever PyMuPDF gives, a file reloaded while it is still being
+written, the Flatpak made only when asked for, the Spanish interface (every
+text translated, and none left over) and the packaging. The windows of the
+four modes are tested as a user would use them, with mouse events on the
+pages; the redactions are also applied in a process of its own, as the
+window does it, and imposition runs its commands in one. The window was
+checked by eye as well, with screenshots of each mode in both languages, and
+the user manual was compared, sentence by sentence, with the menus, the keys
+and the dialogs of the program. The RPM runs all the tests again with
+Fedora's packages (without pyHanko, so the tests of the signatures are
+skipped there). The Linux installer was run in a home folder made for the
+test, and compared there with the one in bash it replaced (stage 178). The
 program has 294 files of Python, around 83,400 lines (some 15 % of them
 comments and docstrings), and 5,012 texts of the interface in Spanish.

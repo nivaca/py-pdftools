@@ -1,4 +1,4 @@
-# py-pdftools 1.65.3: descripción
+# py-pdftools 1.65.4: descripción
 
 ## Análisis
 
@@ -36,7 +36,7 @@ Censurar busca texto solo cubierto (bajo un recuadro, una imagen o una anotació
 
 ## Implementación
 
-Está escrito en Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 294 archivos de Python, unas 83 400 líneas, y 5012 textos de la interfaz traducidos al español.
+Está escrito en Python 3.14 o posterior, con PyMuPDF, pikepdf, reportlab y PySide6 (Qt 6). Son 294 archivos de Python, unas 83 400 líneas, y 5012 textos de la interfaz traducidos al español.
 
 ### Del código antiguo al paquete nuevo
 
@@ -106,7 +106,7 @@ En la 1.55, la barra de una copia más pequeña se quedaba quieta, pues medir la
 
 ## Plataforma
 
-Funciona en Linux, en Windows 10 y en macOS 15 con Apple Silicon (para Intel no hay PyMuPDF ni pikepdf). Allí lo instalan los guiones de `install/` o un instalador con su propio Python que cada cual hace en su sistema (`tools/bundle-installer.py`): desde diciembre de 2026 no se publican. Cada sistema tiene su manera de seguir en segundo plano y de arrancar con la sesión: en Linux, un archivo `.desktop` en la carpeta de arranque automático; en Windows, un valor de la clave Run del registro del usuario; en macOS, un agente de arranque. Necesita Python 3.14 o superior, con PyMuPDF, pikepdf, reportlab y PySide6. La AppImage lleva su propio Python con todo eso; el `.deb` (Debian 12, Ubuntu 22.04 y posteriores) sale de ella y deja ese Python en `/opt/py-pdftools`. El Flatpak usa el Python 3.14 del runtime de Freedesktop 26.08, y no alcanza los programas de fuera de su caja. El RPM es para Fedora. Para PDF/A y PDF/X hace falta Ghostscript (pdf2iso, otro programa del autor, viene incluido); para el OCR, el programa tesseract y los idiomas de los documentos; para examinar los PDF de la web, ClamAV; para exportar documentos y hacer PDF de ellos, Pandoc (con LuaLaTeX o Typst). Las firmas digitales necesitan pyHanko, aparte (`pip install 'py-pdftools[signatures]'`); la AppImage, el Flatpak y los instaladores ya lo traen; el RPM no, porque Fedora no lo empaqueta, pero lo halla instalado con `pip --user`. Puede dibujar las páginas con OpenGL (Configuración > Rendimiento).
+Funciona en Linux, en Windows 10 y en macOS 15 con Apple Silicon (para Intel no hay PyMuPDF ni pikepdf). Allí lo instalan los guiones de `install/` o un instalador con su propio Python que cada cual hace en su sistema (`tools/bundle-installer.py`): desde diciembre de 2026 no se publican. Cada sistema tiene su manera de seguir en segundo plano y de arrancar con la sesión: en Linux, un archivo `.desktop` en la carpeta de arranque automático; en Windows, un valor de la clave Run del registro del usuario; en macOS, un agente de arranque. Necesita Python 3.14 o posterior, con PyMuPDF, pikepdf, reportlab y PySide6. La AppImage lleva su propio Python con todo eso; el `.deb` (Debian 12, Ubuntu 22.04 y posteriores) sale de ella y deja ese Python en `/opt/py-pdftools`. El Flatpak usa el Python 3.14 del runtime de Freedesktop 26.08, y no alcanza los programas de fuera de su caja. El RPM es para Fedora. Para PDF/A y PDF/X hace falta Ghostscript (pdf2iso, otro programa del autor, viene incluido); para el OCR, el programa tesseract y los idiomas de los documentos; para examinar los PDF de la web, ClamAV; para exportar documentos y hacer PDF de ellos, Pandoc (con LuaLaTeX o Typst). Las firmas digitales necesitan pyHanko, aparte (`pip install 'py-pdftools[signatures]'`); la AppImage, el Flatpak y los instaladores ya lo traen; el RPM no, porque Fedora no lo empaqueta, pero lo halla instalado con `pip --user`. Puede dibujar las páginas con OpenGL (Configuración > Rendimiento).
 
 Es una aplicación de escritorio y no necesita internet, salvo para descargar, si se quiere, los modelos más precisos de Tesseract (de una lista), para pedir a un servidor un sello de tiempo al firmar, si se le indica uno, para bajar un PDF desde su dirección (Archivo > Abrir un PDF en línea) y para preguntar a GitHub por la última versión, cuando el usuario lo pide en Ayuda > Buscar actualizaciones; las firmas se comprueban sin conexión. Nada del usuario sale del equipo.
 

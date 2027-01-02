@@ -4,6 +4,13 @@ All notable changes to py-pdftools. The releases, with the AppImage, the
 Debian package, the RPM, the wheel and the source, are on
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.65.4 — 2027-01-01
+
+- The documentation was revised, in English and in Spanish: plainer wording,
+  British spelling and no contractions.
+- The Firefox add-on has not changed: its latest version, 1.56.0, is in the
+  release of 1.56.0.
+
 ## 1.65.3 — 2026-12-31
 
 - **No Flatpak in the releases** any more (1.65.2 has the last one):
@@ -401,9 +408,8 @@ Debian package, the RPM, the wheel and the source, are on
   take with that document (from the sizes of its pictures and streams), and
   its pictures count by their pixels; it no longer decodes every picture
   only to measure its resolution, which kept the bar still for half a minute
-  with a scanned book. The
-  box shows the time taken and an estimate of the time the step still
-  needs; a step that cannot be measured says so.
+  with a scanned book. The box shows the time taken and an estimate of the
+  time the step still needs; a step that cannot be measured says so.
 
 ## 1.54.0 — 2026-12-11
 
@@ -588,12 +594,12 @@ Debian package, the RPM, the wheel and the source, are on
 - Pages moved, deleted or inserted in a long document no longer leave one flat
   list of pages: Ghostscript, which many printing workflows use, could not draw
   any page after the 1021st of such a list. The page tree is balanced again.
-- File > This file > Annotations in a separate file, a toggle, also on a toolbar of its own
-  in the mode Annotate (Saving the annotations): it shows whether the
-  document open keeps its annotations beside it or in the PDF, and switches
-  it at once. It takes the place of the checkbox for this document in
-  Settings > Annotations, which applied only when the settings were
-  accepted; the one for new documents stays there.
+- File > This file > Annotations in a separate file, a toggle, also on a
+  toolbar of its own in the mode Annotate (Saving the annotations): it shows
+  whether the document open keeps its annotations beside it or in the PDF,
+  and switches it at once. It takes the place of the checkbox for this
+  document in Settings > Annotations, which applied only when the settings
+  were accepted; the one for new documents stays there.
 - Firefox extension: Seconds before a PDF is opened in py-pdftools, on its
   options page (0 at first). With Open every PDF in py-pdftools, the tab
   counts down for that time first, with Open it now, Show it in Firefox
@@ -666,10 +672,10 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## 1.45.1 — 2026-12-02
 
-- The Firefox extension says Firefox for Android 142 is its minimum there, the
-  first that knows its declaration of data collection (addons.mozilla.org warned
-  about 140). On Android it does nothing anyway: Firefox there has no native
-  messaging.
+- The Firefox extension says Firefox for Android 142 is its minimum there,
+  the first that knows its declaration of data collection
+  (addons.mozilla.org warned about 140). On Android it does nothing anyway:
+  Firefox there has no native messaging.
 
 ## 1.45.0 — 2026-12-02
 
@@ -686,68 +692,75 @@ Debian package, the RPM, the wheel and the source, are on
 
 ## 1.44.1 — 2026-12-02
 
-- The space behind the pages was light blue (#98acd4) in a window run with Qt
-  from pip (a source copy, `pip install`, or the bridge of Firefox installed from
-  one) beside a dark KDE theme: that Qt has no KDE style and makes up its own dark
-  colour. Now a dark colour that is not darker than the window gives way to the
-  window's colour, darkened.
+- The space behind the pages was light blue (#98acd4) in a window run with
+  Qt from pip (a source copy, `pip install`, or the bridge of Firefox
+  installed from one) beside a dark KDE theme: that Qt has no KDE style and
+  makes up its own dark colour. Now a dark colour that is not darker than
+  the window gives way to the window's colour, darkened.
 - The Firefox extension needs Firefox 140, the first that knows its declaration
   of data collection (addons.mozilla.org warned about 128).
-- The dialog of a download showed the count twice ("120 of 800" and "120 of 800
-  KB"): now once, in KB. A download whose size the site does not say shows how many
-  KB have come, which it did not show at all.
-- A PDF sent from Firefox could abort the window at once, with PySide6 installed by
-  `pip install --user`: the RPM runs Python with `-sP`, which keeps `~/.local` out,
-  but the bridge started the window without them, so Qt's parts came from two
-  versions. Every Python the program starts (the window from the bridge, PDF/A,
-  imposition, the start at login) now keeps the options of the one running.
+- The dialog of a download showed the count twice ("120 of 800" and "120 of
+  800 KB"): now once, in KB. A download whose size the site does not say
+  shows how many KB have come, which it did not show at all.
+- A PDF sent from Firefox could abort the window at once, with PySide6
+  installed by `pip install --user`: the RPM runs Python with `-sP`, which
+  keeps `~/.local` out, but the bridge started the window without them, so
+  Qt's parts came from two versions. Every Python the program starts (the
+  window from the bridge, PDF/A, imposition, the start at login) now keeps
+  the options of the one running.
 
 ## 1.44.0 — 2026-12-02
 
-- The Firefox extension hands the address of the PDF to py-pdftools, whose window
-  downloads it, with its progress and Cancel, the checks of File > Open online PDF
-  and the ClamAV setting. Only when the site does not give the PDF without the
-  browser (a login page; its first bytes are asked for, without cookies) does
-  Firefox download it, with the site's cookies, as before; and always in a private
-  window. A notice then says why Firefox downloads it: the site asks to log in
-  (a login page, or 401/403, as TUGboat's members' PDFs), or py-pdftools could not
-  reach it.
+- The Firefox extension hands the address of the PDF to py-pdftools, whose
+  window downloads it, with its progress and Cancel, the checks of File >
+  Open online PDF and the ClamAV setting. Only when the site does not give
+  the PDF without the browser (a login page; its first bytes are asked for,
+  without cookies) does Firefox download it, with the site's cookies, as
+  before; and always in a private window. A notice then says why Firefox
+  downloads it: the site asks to log in (a login page, or 401/403, as
+  TUGboat's members' PDFs), or py-pdftools could not reach it.
 - A setting of the Firefox extension, *Open every PDF in py-pdftools* (its
-  options page, off at first): when a tab is about to show a PDF, py-pdftools
-  opens it instead, before Firefox downloads anything, and the tab goes back to
-  the page it came from (or closes, if it was opened for the PDF). Firefox asks
-  for the permission it needs only when the setting is turned on. Private windows
-  and PDFs inside pages are left to Firefox. The extension now needs Firefox 128.
+  options page, off at first): when a tab is about to show a PDF,
+  py-pdftools opens it instead, before Firefox downloads anything, and the
+  tab goes back to the page it came from (or closes, if it was opened for
+  the PDF). Firefox asks for the permission it needs only when the setting
+  is turned on. Private windows and PDFs inside pages are left to Firefox.
+  The extension now needs Firefox 128.
 
 ## 1.43.0 — 2026-12-02
 
-- File > Open online PDF downloads a PDF from its web address into the Downloads
-  folder and opens it; so do an address on the command line
-  (`py-pdftools-gui https://…/paper.pdf`) and a link dragged from the browser. Only
-  http and https, certificates checked, at most 2 GB, and a web page sent in place
-  of the PDF (a login page) refused. A new setting (Settings > Documents, off at
-  first) scans the file with ClamAV before it opens: a threat is deleted, and a file
-  that could not be scanned is kept but not opened. An address downloaded before
-  offers its copy in the Downloads folder: open it, or download it again.
-- Help > Find a command finds the commands of every mode, not only those of the
-  mode in use; one of another mode says which, and choosing it switches to that mode
-  and runs it there. The palette also opens and finds sooner: what each command is
-  found by is made once, not at every key, and the list of settings is kept between
-  runs (its first opening took some 200 ms, now some 30). It is also kept from one
-  opening to the next, and menus already filled are not filled again: it then opens
-  in some 5 ms. Escape closes it (the window's Escape, Deselect all, took the key).
+- File > Open online PDF downloads a PDF from its web address into the
+  Downloads folder and opens it; so do an address on the command line
+  (`py-pdftools-gui https://…/paper.pdf`) and a link dragged from the
+  browser. Only http and https, certificates checked, at most 2 GB, and a
+  web page sent in place of the PDF (a login page) refused. A new setting
+  (Settings > Documents, off at first) scans the file with ClamAV before it
+  opens: a threat is deleted, and a file that could not be scanned is kept
+  but not opened. An address downloaded before offers its copy in the
+  Downloads folder: open it, or download it again.
+- Help > Find a command finds the commands of every mode, not only those of
+  the mode in use; one of another mode says which, and choosing it switches
+  to that mode and runs it there. The palette also opens and finds sooner:
+  what each command is found by is made once, not at every key, and the list
+  of settings is kept between runs (its first opening took some 200 ms, now
+  some 30). It is also kept from one opening to the next, and menus already
+  filled are not filled again: it then opens in some 5 ms. Escape closes it
+  (the window's Escape, Deselect all, took the key).
 - A Firefox extension, "Open in py-pdftools" (`firefox/`, packed by
-  `tools/bundle-firefox.py`): *Open link in py-pdftools* in the menu of links, and a
-  button for the PDF shown in the tab. Firefox downloads the file, with the site's
-  cookies, and gives it through its native messaging to the bridge, which takes only
-  the path of a real PDF, scans it with ClamAV if Settings > Documents asks for it,
-  and opens it in the window. The RPM and the .deb install the bridge for everyone;
-  `py-pdftools firefox-bridge install` installs it for one user (AppImage, pip,
-  source). Each release brings the extension signed by Mozilla (`tools/amo.py`,
-  unlisted on addons.mozilla.org).
-- File > Revert moved into File > This file, beside the other commands for the file.
-- Closing a window of tabs with its ✕ keeps all its documents to open again next
-  time (Settings > General): only the last tab's was kept. Quit already kept them all.
+  `tools/bundle-firefox.py`): *Open link in py-pdftools* in the menu of
+  links, and a button for the PDF shown in the tab. Firefox downloads the
+  file, with the site's cookies, and gives it through its native messaging
+  to the bridge, which takes only the path of a real PDF, scans it with
+  ClamAV if Settings > Documents asks for it, and opens it in the window.
+  The RPM and the .deb install the bridge for everyone;
+  `py-pdftools firefox-bridge install` installs it for one user (AppImage,
+  pip, source). Each release brings the extension signed by Mozilla
+  (`tools/amo.py`, unlisted on addons.mozilla.org).
+- File > Revert moved into File > This file, beside the other commands for
+  the file.
+- Closing a window of tabs with its ✕ keeps all its documents to open again
+  next time (Settings > General): only the last tab's was kept. Quit already
+  kept them all.
 
 ## 1.42.3 — 2026-12-02
 
@@ -759,8 +772,9 @@ Debian package, the RPM, the wheel and the source, are on
 
 - Releases are published on GitHub only; the Codeberg repository is no
   longer kept up to date.
-- tools/bundle-appimage.py tries the new AppImage by its full path: the try runs
-  from another folder, where the relative path of `--output` was not found.
+- tools/bundle-appimage.py tries the new AppImage by its full path: the try
+  runs from another folder, where the relative path of `--output` was not
+  found.
 
 ## 1.42.1 — 2026-12-01
 

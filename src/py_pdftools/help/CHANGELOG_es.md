@@ -4,6 +4,12 @@ Los cambios notables de py-pdftools. Las versiones publicadas, con la
 AppImage, el RPM, la rueda y el código fuente, están en
 [GitHub](https://github.com/nivaca/py-pdftools/releases).
 
+## 1.65.4 — 2027-01-01
+
+- La documentación, revisada en español y en inglés: redacción más llana.
+- El complemento de Firefox no cambió: su última versión, la 1.56.0, está
+  entre los archivos de la 1.56.0.
+
 ## 1.65.3 — 2026-12-31
 
 - **Las versiones ya no traen Flatpak** (el último está en la 1.65.2):
@@ -306,10 +312,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   un porcentaje); Configuración > Documentos > Zoom inicial ofrece también
   esos dos ajustes.
 - Sin documento, las órdenes que actúan sobre uno quedan en gris (unas
-  setenta: Ajustar al alto, Tamaño real, Girar la vista, Ir a la página,
-  las copias de Guardar una copia, Exportar, Proteger, Firmar, las
-  revisiones de Herramientas, Pantalla completa...): no hacían nada, o decían algo
-  falso; los ajustes de la vista quedan como estaban.
+  setenta: Ajustar al alto, Tamaño real, Girar la vista, Ir a la página, las
+  copias de Guardar una copia, Exportar, Proteger, Firmar, las revisiones de
+  Herramientas, Pantalla completa...): no hacían nada, o decían algo falso;
+  los ajustes de la vista quedan como estaban.
 - Guardar una copia > Como otra versión de PDF, En gris o CMYK, En colores
   de lectura, Con todas las fuentes incrustadas, Con el texto como
   contornos y Linealizada, y Exportar > Páginas como imágenes, preguntan
@@ -426,15 +432,15 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Los trabajos largos (una copia más pequeña, las páginas como imágenes, el
   texto como contornos, combinar, la copia de lectura, las fuentes
   incrustadas, la copia para pantallas pequeñas) dicen en qué paso van, y su
-  barra cuenta el trabajo entero, cada paso con su peso, en lugar de llenarse
-  con el primer paso y quedarse quieta mientras se escribe el archivo. Una
-  copia más pequeña pesa cada paso por lo que debería tardar con ese
-  documento (por el tamaño de sus imágenes y flujos), y sus imágenes cuentan
-  por sus píxeles; ya no decodifica todas las imágenes solo para medir su
-  resolución, lo que dejaba la barra quieta medio minuto con un libro
-  escaneado. El recuadro
-  muestra el tiempo transcurrido y una estimación de lo que le falta al
-  paso; un paso que no se puede medir lo dice.
+  barra cuenta el trabajo entero, cada paso con su peso, en lugar de
+  llenarse con el primer paso y quedarse quieta mientras se escribe el
+  archivo. Una copia más pequeña pesa cada paso por lo que debería tardar
+  con ese documento (por el tamaño de sus imágenes y flujos), y sus imágenes
+  cuentan por sus píxeles; ya no decodifica todas las imágenes solo para
+  medir su resolución, lo que dejaba la barra quieta medio minuto con un
+  libro escaneado. El recuadro muestra el tiempo transcurrido y una
+  estimación de lo que le falta al paso; un paso que no se puede medir lo
+  dice.
 
 ## 1.54.0 — 2026-12-11
 
@@ -631,12 +637,12 @@ AppImage, el RPM, la rueda y el código fuente, están en
   lista plana de páginas: Ghostscript, que usan muchos flujos de imprenta, no
   podía dibujar ninguna página después de la 1021 de una lista así. El árbol
   de páginas vuelve a quedar equilibrado.
-- Archivo > Este archivo > Anotaciones en un archivo aparte, un interruptor, también en una
-  barra propia del modo Anotar (Guardado de las anotaciones): muestra si el
-  documento abierto guarda sus anotaciones a su lado o en el PDF, y lo cambia
-  enseguida. Reemplaza la casilla de este documento en Configuración >
-  Anotaciones, que solo se aplicaba al aceptar la configuración; la de los
-  documentos nuevos sigue allí.
+- Archivo > Este archivo > Anotaciones en un archivo aparte, un interruptor,
+  también en una barra propia del modo Anotar (Guardado de las anotaciones):
+  muestra si el documento abierto guarda sus anotaciones a su lado o en el
+  PDF, y lo cambia enseguida. Reemplaza la casilla de este documento en
+  Configuración > Anotaciones, que solo se aplicaba al aceptar la
+  configuración; la de los documentos nuevos sigue allí.
 - Extensión de Firefox: Segundos antes de abrir un PDF en py-pdftools, en su
   página de opciones (0 al principio). Con Abrir todos los PDF en
   py-pdftools, la pestaña cuenta antes ese tiempo hacia atrás, con Abrirlo
@@ -705,101 +711,108 @@ AppImage, el RPM, la rueda y el código fuente, están en
 
 ## 1.46.0 — 2026-12-02
 
-- La página de opciones de la extensión de Firefox tiene una lista de sitios que
-  siempre quedan para Firefox: con *Abrir todos los PDF en py-pdftools* activada,
-  un PDF de uno de ellos, o abierto desde una de sus páginas, se ve en Firefox.
-  Uno por línea; un nombre vale también para sus subdominios, y `*` vale por
-  cualquier parte de un nombre (`*microsoft*`). El elemento del menú y el botón los
-  siguen mandando a py-pdftools.
+- La página de opciones de la extensión de Firefox tiene una lista de sitios
+  que siempre quedan para Firefox: con *Abrir todos los PDF en py-pdftools*
+  activada, un PDF de uno de ellos, o abierto desde una de sus páginas, se
+  ve en Firefox. Uno por línea; un nombre vale también para sus subdominios,
+  y `*` vale por cualquier parte de un nombre (`*microsoft*`). El elemento
+  del menú y el botón los siguen mandando a py-pdftools.
 
 ## 1.45.1 — 2026-12-02
 
-- La extensión de Firefox dice que en Android su mínimo es Firefox 142, el primero
-  que entiende su declaración de recogida de datos (addons.mozilla.org advertía con
-  140). En Android no hace nada, de todos modos: Firefox allí no tiene mensajería
-  nativa.
+- La extensión de Firefox dice que en Android su mínimo es Firefox 142, el
+  primero que entiende su declaración de recogida de datos
+  (addons.mozilla.org advertía con 140). En Android no hace nada, de todos
+  modos: Firefox allí no tiene mensajería nativa.
 
 ## 1.45.0 — 2026-12-02
 
 - Renombrar… (Archivo > Este archivo > Renombrar) está también en el menú
   contextual de la pestaña de un documento.
-- Un documento que dice seguir PDF/A, PDF/X, PDF/UA o PDF/E (en sus metadatos
-  XMP o, en los PDF/X antiguos, en su información de documento) lo dice al
-  abrirse, en el aviso sobre las páginas, con un botón a Propiedades del documento:
-  los cambios que se guarden en él, también las anotaciones, pueden hacer que deje
-  de cumplir lo que declara. Propiedades del documento muestra las normas que
-  declara (PDF/A-2b, PDF/X-4…), que no mostraba.
-- Configuración se abre en la pestaña que se vio la última vez desde que arrancó
-  el programa (en cualquiera de sus ventanas), no siempre en General; una sesión
-  nueva empieza otra vez en General.
+- Un documento que dice seguir PDF/A, PDF/X, PDF/UA o PDF/E (en sus
+  metadatos XMP o, en los PDF/X antiguos, en su información de documento) lo
+  dice al abrirse, en el aviso sobre las páginas, con un botón a Propiedades
+  del documento: los cambios que se guarden en él, también las anotaciones,
+  pueden hacer que deje de cumplir lo que declara. Propiedades del documento
+  muestra las normas que declara (PDF/A-2b, PDF/X-4…), que no mostraba.
+- Configuración se abre en la pestaña que se vio la última vez desde que
+  arrancó el programa (en cualquiera de sus ventanas), no siempre en
+  General; una sesión nueva empieza otra vez en General.
 
 ## 1.44.1 — 2026-12-02
 
-- El espacio detrás de las páginas era azul claro (#98acd4) en una ventana con el
-  Qt de pip (una copia del código fuente, `pip install`, o el puente de Firefox
-  instalado desde una) junto a un tema oscuro de KDE: ese Qt no tiene el estilo de
-  KDE e inventa su propio color oscuro. Ahora un color oscuro que no es más oscuro
-  que el de la ventana deja el sitio al de la ventana, oscurecido.
-- La extensión de Firefox pide Firefox 140, el primero que entiende su declaración
-  de recogida de datos (addons.mozilla.org advertía con 128).
-- El diálogo de una descarga mostraba la cuenta dos veces (“120 de 800” y “120 de
-  800 KB”): ahora una, en KB. Una descarga cuyo tamaño el sitio no dice muestra
-  cuántos KB han llegado, que no mostraba en absoluto.
-- Un PDF mandado desde Firefox podía hacer abortar la ventana en el acto, con un
-  PySide6 instalado con `pip install --user`: el RPM corre Python con `-sP`, que deja
-  fuera `~/.local`, pero el puente arrancaba la ventana sin ellas, y las piezas de Qt
-  venían de dos versiones. Todo Python que el programa arranca (la ventana desde el
-  puente, PDF/A, la imposición, el arranque al iniciar sesión) conserva ahora las
-  opciones del que corre.
+- El espacio detrás de las páginas era azul claro (#98acd4) en una ventana
+  con el Qt de pip (una copia del código fuente, `pip install`, o el puente
+  de Firefox instalado desde una) junto a un tema oscuro de KDE: ese Qt no
+  tiene el estilo de KDE e inventa su propio color oscuro. Ahora un color
+  oscuro que no es más oscuro que el de la ventana deja el sitio al de la
+  ventana, oscurecido.
+- La extensión de Firefox pide Firefox 140, el primero que entiende su
+  declaración de recogida de datos (addons.mozilla.org advertía con 128).
+- El diálogo de una descarga mostraba la cuenta dos veces (“120 de 800” y
+  “120 de 800 KB”): ahora una, en KB. Una descarga cuyo tamaño el sitio no
+  dice muestra cuántos KB han llegado, que no mostraba en absoluto.
+- Un PDF mandado desde Firefox podía hacer abortar la ventana en el acto,
+  con un PySide6 instalado con `pip install --user`: el RPM corre Python con
+  `-sP`, que deja fuera `~/.local`, pero el puente arrancaba la ventana sin
+  ellas, y las piezas de Qt venían de dos versiones. Todo Python que el
+  programa arranca (la ventana desde el puente, PDF/A, la imposición, el
+  arranque al iniciar sesión) conserva ahora las opciones del que corre.
 
 ## 1.44.0 — 2026-12-02
 
-- La extensión de Firefox da la dirección del PDF a py-pdftools, cuya ventana lo
-  baja, con su avance y Cancelar, las comprobaciones de Archivo > Abrir un PDF en
-  línea y la opción de ClamAV. Solo cuando el sitio no da el PDF sin el navegador
-  (una página de inicio de sesión; se piden sus primeros bytes, sin cookies) lo baja
-  Firefox, con las cookies del sitio, como antes; y siempre en una ventana privada.
-  Un aviso dice entonces por qué lo baja Firefox: el sitio pide iniciar sesión (una
-  página de inicio, o 401/403, como los PDF de los socios de TUGboat), o py-pdftools
-  no pudo llegar a él.
-- Una opción de la extensión de Firefox, *Abrir todos los PDF en py-pdftools* (en su
-  página de opciones, desactivada al principio): cuando una pestaña va a mostrar un
-  PDF, lo abre py-pdftools, antes de que Firefox baje nada, y la pestaña vuelve a la
-  página de la que venía (o se cierra, si se abrió para el PDF). Firefox pide el
-  permiso que hace falta solo al activar la opción. Las ventanas privadas y los PDF
-  dentro de las páginas quedan para Firefox. La extensión pide ahora Firefox 128.
+- La extensión de Firefox da la dirección del PDF a py-pdftools, cuya
+  ventana lo baja, con su avance y Cancelar, las comprobaciones de Archivo >
+  Abrir un PDF en línea y la opción de ClamAV. Solo cuando el sitio no da el
+  PDF sin el navegador (una página de inicio de sesión; se piden sus
+  primeros bytes, sin cookies) lo baja Firefox, con las cookies del sitio,
+  como antes; y siempre en una ventana privada. Un aviso dice entonces por
+  qué lo baja Firefox: el sitio pide iniciar sesión (una página de inicio, o
+  401/403, como los PDF de los socios de TUGboat), o py-pdftools no pudo
+  llegar a él.
+- Una opción de la extensión de Firefox, *Abrir todos los PDF en
+  py-pdftools* (en su página de opciones, desactivada al principio): cuando
+  una pestaña va a mostrar un PDF, lo abre py-pdftools, antes de que Firefox
+  baje nada, y la pestaña vuelve a la página de la que venía (o se cierra,
+  si se abrió para el PDF). Firefox pide el permiso que hace falta solo al
+  activar la opción. Las ventanas privadas y los PDF dentro de las páginas
+  quedan para Firefox. La extensión pide ahora Firefox 128.
 
 ## 1.43.0 — 2026-12-02
 
-- Archivo > Abrir un PDF en línea baja un PDF desde su dirección web a la carpeta de
-  descargas y lo abre; lo mismo hacen una dirección en la línea de comandos
-  (`py-pdftools-gui https://…/articulo.pdf`) y un enlace arrastrado desde el
-  navegador. Solo http y https, con los certificados comprobados, hasta 2 GB, y una
-  página web mandada en lugar del PDF (una de inicio de sesión) se rechaza. Una
-  opción nueva (Configuración > Documentos, desactivada al principio) examina el
-  archivo con ClamAV antes de abrirlo: una amenaza se borra, y un archivo que no se
-  pudo examinar se guarda pero no se abre. Una dirección ya bajada antes ofrece su
-  copia de la carpeta de descargas: abrirla, o bajarla otra vez.
-- Ayuda > Buscar una orden halla las órdenes de todos los modos, no solo las del modo
-  en uso; una de otro modo dice cuál, y elegirla pasa a ese modo y la ejecuta allí. La
-  paleta también se abre y busca antes: lo que encuentra cada orden se prepara una
-  vez, no a cada tecla, y la lista de los ajustes se guarda entre una vez y otra (su
-  primera apertura tardaba unos 200 ms; ahora, unos 30). Además se guarda de una vez
-  a otra y no se vuelven a llenar los menús ya llenos: entonces se abre en unos 5 ms.
-  Escape la cierra (el Escape de la ventana, Deseleccionar todo, se llevaba la tecla).
-- Una extensión de Firefox, “Abrir en py-pdftools” (`firefox/`, empaquetada por
-  `tools/bundle-firefox.py`): *Abrir el enlace en py-pdftools* en el menú de los
-  enlaces, y un botón para el PDF que muestra la pestaña. Firefox baja el archivo,
-  con las cookies del sitio, y lo da por su mensajería nativa al puente, que solo
-  acepta la ruta de un PDF de verdad, lo examina con ClamAV si Configuración >
-  Documentos lo pide, y lo abre en la ventana. El RPM y el .deb instalan el puente
-  para todos; `py-pdftools firefox-bridge install` lo instala para un usuario
-  (AppImage, pip, código fuente). Cada versión trae la extensión firmada por Mozilla
+- Archivo > Abrir un PDF en línea baja un PDF desde su dirección web a la
+  carpeta de descargas y lo abre; lo mismo hacen una dirección en la línea
+  de comandos (`py-pdftools-gui https://…/articulo.pdf`) y un enlace
+  arrastrado desde el navegador. Solo http y https, con los certificados
+  comprobados, hasta 2 GB, y una página web mandada en lugar del PDF (una de
+  inicio de sesión) se rechaza. Una opción nueva (Configuración >
+  Documentos, desactivada al principio) examina el archivo con ClamAV antes
+  de abrirlo: una amenaza se borra, y un archivo que no se pudo examinar se
+  guarda pero no se abre. Una dirección ya bajada antes ofrece su copia de
+  la carpeta de descargas: abrirla, o bajarla otra vez.
+- Ayuda > Buscar una orden halla las órdenes de todos los modos, no solo las
+  del modo en uso; una de otro modo dice cuál, y elegirla pasa a ese modo y
+  la ejecuta allí. La paleta también se abre y busca antes: lo que encuentra
+  cada orden se prepara una vez, no a cada tecla, y la lista de los ajustes
+  se guarda entre una vez y otra (su primera apertura tardaba unos 200 ms;
+  ahora, unos 30). Además se guarda de una vez a otra y no se vuelven a
+  llenar los menús ya llenos: entonces se abre en unos 5 ms. Escape la
+  cierra (el Escape de la ventana, Deseleccionar todo, se llevaba la tecla).
+- Una extensión de Firefox, “Abrir en py-pdftools” (`firefox/`, empaquetada
+  por `tools/bundle-firefox.py`): *Abrir el enlace en py-pdftools* en el
+  menú de los enlaces, y un botón para el PDF que muestra la pestaña.
+  Firefox baja el archivo, con las cookies del sitio, y lo da por su
+  mensajería nativa al puente, que solo acepta la ruta de un PDF de verdad,
+  lo examina con ClamAV si Configuración > Documentos lo pide, y lo abre en
+  la ventana. El RPM y el .deb instalan el puente para todos;
+  `py-pdftools firefox-bridge install` lo instala para un usuario (AppImage,
+  pip, código fuente). Cada versión trae la extensión firmada por Mozilla
   (`tools/amo.py`, sin listar en addons.mozilla.org).
-- Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás órdenes del archivo.
-- Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para abrirlos
-  la vez siguiente (Configuración > General): solo quedaba el de la última pestaña.
-  Salir ya los guardaba todos.
+- Archivo > Revertir pasó a Archivo > Este archivo, junto a las demás
+  órdenes del archivo.
+- Cerrar una ventana de pestañas con su ✕ guarda todos sus documentos para
+  abrirlos la vez siguiente (Configuración > General): solo quedaba el de la
+  última pestaña. Salir ya los guardaba todos.
 
 ## 1.42.3 — 2026-12-02
 
@@ -812,7 +825,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Las versiones se publican solo en GitHub; el repositorio de Codeberg ya no
   se mantiene al día.
 - tools/bundle-appimage.py prueba la AppImage nueva por su ruta completa: la
-  prueba corre desde otra carpeta, donde la ruta relativa de `--output` no se hallaba.
+  prueba corre desde otra carpeta, donde la ruta relativa de `--output` no
+  se hallaba.
 
 ## 1.42.1 — 2026-12-01
 
@@ -1317,8 +1331,8 @@ AppImage, el RPM, la rueda y el código fuente, están en
   nivel: un índice largo se escribe rápido en un editor.
 - OCR otra vez: los escaneos que ya traen el texto pobre de un OCR anterior
   (solo texto invisible) se pueden leer de nuevo, quitando antes su texto
-  viejo (Leer también otra vez… en el panel OCR,
-  `py-pdftools ocr --again`). Las páginas con texto visible nunca se leen.
+  viejo (Leer también otra vez… en el panel OCR, `py-pdftools ocr --again`).
+  Las páginas con texto visible nunca se leen.
 - Comentarios propios: escritos una vez en Configuración > Anotaciones (Mis
   comentarios), el clic derecho en una página pone uno allí como nota
   (Añadir un comentario aquí).
@@ -1654,9 +1668,9 @@ AppImage, el RPM, la rueda y el código fuente, están en
 - Corregido: un movimiento rápido de la goma dejaba sin borrar lo que
   cruzaba entre dos posiciones del ratón; ahora borra en todo el camino.
 - Con las páginas dibujadas por la tarjeta gráfica, los resaltados, las
-  áreas y el resaltado a mano alzada se dibujan translúcidos en vez de multiplicados, lo
-  que el pintor de OpenGL no sabe hacer: escribía “Unsupported composition
-  mode” por cada uno.
+  áreas y el resaltado a mano alzada se dibujan translúcidos en vez de
+  multiplicados, lo que el pintor de OpenGL no sabe hacer: escribía
+  “Unsupported composition mode” por cada uno.
 - Los mensajes de las bibliotecas de KDE (`kf.*`, del diálogo de archivos de
   Plasma) ya no llenan la terminal; `QT_LOGGING_RULES` sigue mandando.
 - Corregido: guardar, un cambio del documento mismo que deja sus páginas
@@ -1932,10 +1946,10 @@ AppImage, el RPM, la rueda y el código fuente, están en
   búsqueda rápida ya no está: el panel hace lo que él hacía.
 - **Las barras de herramientas por tipos de trabajo**: Archivo, Editar,
   Herramientas del ratón (Seleccionar texto, Mano, Ampliar una zona, Lupa),
-  Navegación (Vista anterior, Vista siguiente), Navegación de páginas, Zoom, Buscar (el
-  diálogo y el panel) y Herramientas (Clasificador de páginas e Índice de
-  palabras). Las disposiciones guardadas se ponen una vez en el orden nuevo;
-  los paneles quedan donde estaban.
+  Navegación (Vista anterior, Vista siguiente), Navegación de páginas, Zoom,
+  Buscar (el diálogo y el panel) y Herramientas (Clasificador de páginas e
+  Índice de palabras). Las disposiciones guardadas se ponen una vez en el
+  orden nuevo; los paneles quedan donde estaban.
 - **Configuración > Barras de herramientas > Restablecer las barras de
   herramientas** (también en el clic derecho sobre una barra): todas las
   barras de herramientas como estaban al principio, en todos los modos,
