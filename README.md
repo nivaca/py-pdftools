@@ -29,7 +29,7 @@ window and one command line, what six earlier programs of mine did apart:
   printed on them (the page labels), as lines ready for an index.
 
 The window and the command line are in English and in Spanish. It runs on
-Linux, Windows and macOS. This is version 1.65.3.
+Linux, Windows and macOS. This is version 1.65.4.
 
 The user manual, with pictures of the window and its dialogs, explains it
 all at length: [docs/MANUAL_en.pdf](docs/MANUAL_en.pdf) (in Spanish,
@@ -291,79 +291,73 @@ administrator rights, and the settings are never touched.
     $ uv run py-pdftools --help               the command line
 
 Copies as PDF/A or PDF/X need Ghostscript, which makes them (pdf2iso, which
-prepares and checks them, is part of py-pdftools: see "Where it comes
-from"). For OCR, the tesseract program, with the languages of the
-documents (`tesseract-langpack-…` on Fedora, `tesseract-ocr-…` on Debian
-and Ubuntu). Pandoc exports the text and the annotations as Word, ODT,
-EPUB, HTML or LaTeX documents, and makes PDFs of documents (File > New >
-New PDF from a document), with LuaLaTeX (`texlive-luatex`), XeLaTeX or
-Typst.
-The pages can be drawn by MuPDF (the usual engine), PDFium (the engine of
-Chrome) or Poppler (Okular's, through its `pdftoppm`), chosen in Settings >
-Performance, which can also ask on opening each document; only how the
-pages look changes. PDFium comes with Fedora's Qt PDF, and with pypdfium2 in
-the AppImage and the installers (`pip install 'py-pdftools[pdfium]'`
-elsewhere).
-The spelling of what is written in annotations needs enchant: on Fedora,
-`python3-enchant` (the RPM recommends it) and the hunspell dictionaries;
-pyenchant comes in the installers (`pip install 'py-pdftools[spelling]'`
-elsewhere).
-Digital signatures need pyHanko: the AppImage and the installers bring it;
-elsewhere, `pip install 'py-pdftools[signatures]'`. Fedora does not package
-it: with the RPM, `python3 -m pip install --user pyhanko` installs it in
-your own packages, where the program looks for it.
-File > Open online PDF can scan what it downloads with ClamAV first
-(Settings > Documents): on Fedora, `clamav` and `clamav-update` (the RPM
-suggests them), then `sudo freshclam` once.
+prepares and checks them, is part of py-pdftools: see "Where it comes from").
+For OCR, the tesseract program, with the languages of the documents
+(`tesseract-langpack-…` on Fedora, `tesseract-ocr-…` on Debian and Ubuntu).
+Pandoc exports the text and the annotations as Word, ODT, EPUB, HTML or LaTeX
+documents, and makes PDFs of documents (File > New > New PDF from a
+document), with LuaLaTeX (`texlive-luatex`), XeLaTeX or Typst. The pages can
+be drawn by MuPDF (the usual engine), PDFium (the engine of Chrome) or
+Poppler (Okular's, through its `pdftoppm`), chosen in Settings > Performance,
+which can also ask on opening each document; only how the pages look changes.
+PDFium comes with Fedora's Qt PDF, and with pypdfium2 in the AppImage and the
+installers (`pip install 'py-pdftools[pdfium]'` elsewhere). The spelling of
+what is written in annotations needs enchant: on Fedora, `python3-enchant`
+(the RPM recommends it) and the hunspell dictionaries; pyenchant comes in the
+installers (`pip install 'py-pdftools[spelling]'` elsewhere). Digital
+signatures need pyHanko: the AppImage and the installers bring it; elsewhere,
+`pip install 'py-pdftools[signatures]'`. Fedora does not package it: with the
+RPM, `python3 -m pip install --user pyhanko` installs it in your own
+packages, where the program looks for it. File > Open online PDF can scan
+what it downloads with ClamAV first (Settings > Documents): on Fedora,
+`clamav` and `clamav-update` (the RPM suggests them), then `sudo freshclam`
+once.
 
 ### Opening PDFs from Firefox
 
-The extension "Open in py-pdftools" adds to Firefox an item for links,
-*Open link in py-pdftools*, and a button that opens the PDF shown in the
-tab. py-pdftools downloads the PDF itself, showing its progress, if the
-site gives it to anyone; if the site asks to log in, Firefox downloads it,
-with your session, and gives it to py-pdftools. Either way it opens in the
-window already open, or in a new one. With *Open every PDF in py-pdftools*,
-on the extension's options page (Firefox's Add-ons > Open in py-pdftools >
-Options), every PDF a tab is about to show goes to py-pdftools in the same
-way, before Firefox downloads it, except those of the sites listed there
-(`*microsoft*`, `example.org`), which Firefox shows; a number of seconds set
-there makes the tab count down first, with buttons to open it at once or to
-show it in Firefox instead. Only PDFs go this way: a file Firefox
-downloaded must be named `.pdf` and be one, and an address must give one;
-and more than three PDFs in a minute from one tab are left to Firefox. The
-extension,
-`py-pdftools-firefox-VERSION.xpi`, comes with the releases where it
-changed (the notes of the others say which one has the latest): open it in
-Firefox to install it. It needs the bridge, the small program Firefox gives
-the files to: the RPM and the .deb install it for everyone; with the
-AppImage, pip or the source, run once
+The extension "Open in py-pdftools" adds to Firefox an item for links, *Open
+link in py-pdftools*, and a button that opens the PDF shown in the tab.
+py-pdftools downloads the PDF itself, showing its progress, if the site gives
+it to anyone; if the site asks to log in, Firefox downloads it, with your
+session, and gives it to py-pdftools. Either way it opens in the window
+already open, or in a new one. With *Open every PDF in py-pdftools*, on the
+extension's options page (Firefox's Add-ons > Open in py-pdftools > Options),
+every PDF a tab is about to show goes to py-pdftools in the same way, before
+Firefox downloads it, except those of the sites listed there (`*microsoft*`,
+`example.org`), which Firefox shows; a number of seconds set there makes the
+tab count down first, with buttons to open it at once or to show it in
+Firefox instead. Only PDFs go this way: a file Firefox downloaded must be
+named `.pdf` and be one, and an address must give one; and more than three
+PDFs in a minute from one tab are left to Firefox. The extension,
+`py-pdftools-firefox-VERSION.xpi`, comes with the releases where it changed
+(the notes of the others say which one has the latest): open it in Firefox to
+install it. It needs the bridge, the small program Firefox gives the files
+to: the RPM and the .deb install it for everyone; with the AppImage, pip or
+the source, run once
 
     $ py-pdftools firefox-bridge install
 
 (`py-pdftools.AppImage firefox-bridge install` with the AppImage,
 `flatpak run io.github.nivaca.py-pdftools firefox-bridge install` with the
-Flatpak, and
-`firefox-bridge status` to see whether Firefox finds it). The bridge takes
-only the path of a file that really is a PDF, and scans it with ClamAV
-first if Settings > Documents asks for it. Firefox installed as a Snap or a
-Flatpak cannot start programs outside its box, so the bridge works only with
-Firefox from the distribution's packages or from Mozilla.
+Flatpak, and `firefox-bridge status` to see whether Firefox finds it). The
+bridge takes only the path of a file that really is a PDF, and scans it with
+ClamAV first if Settings > Documents asks for it. Firefox installed as a Snap
+or a Flatpak cannot start programs outside its box, so the bridge works only
+with Firefox from the distribution's packages or from Mozilla.
 
 The window
 ----------
 
-A document is opened with File > Open, or dropped on the window; an
-e-book (EPUB, MOBI, FB2, CBZ, XPS, or DjVu with DjVuLibre's ddjvu) is
-first made a PDF, kept where the program is told, and that opens; so is a
-document Pandoc reads (Markdown, Word, ODT, HTML, LaTeX...), by Pandoc. The
-file managers of Linux, Windows and macOS offer py-pdftools in Open with for
-all of them. A
-document the program makes (a PDF of a book, a searchable or signed copy,
-a combined file) opens in a new tab: the one open stays. Its pages
-are shown one under the other, with their thumbnails on the left. The bar
-of modes, at the top (or Ctrl+1 to Ctrl+6), chooses what the window does,
-and how it is arranged:
+A document is opened with File > Open, or dropped on the window; an e-book
+(EPUB, MOBI, FB2, CBZ, XPS, or DjVu with DjVuLibre's ddjvu) is first made a
+PDF, kept where the program is told, and that opens; so is a document Pandoc
+reads (Markdown, Word, ODT, HTML, LaTeX...), by Pandoc. The file managers of
+Linux, Windows and macOS offer py-pdftools in Open with for all of them. A
+document the program makes (a PDF of a book, a searchable or signed copy, a
+combined file) opens in a new tab: the one open stays. Its pages are shown
+one under the other, with their thumbnails on the left. The bar of modes, at
+the top (or Ctrl+1 to Ctrl+6), chooses what the window does, and how it is
+arranged:
 
 * **Read**: only the pages and their thumbnails, with the toolbars to open,
   find, move through the pages and zoom; the mouse moves the pages;
@@ -373,23 +367,25 @@ and how it is arranged:
   page is cut into lines, how many pages at once) and a list of your own
   words, which tesseract prefers and never takes for doubtful; a poor scan
   can be straightened, cleaned of specks and made black and white before it
-  is read; an area can
-  be read again, in another language, with the tool Picture of an area;
+  is read; an area can be read again, in another language, with the tool
+  Picture of an area;
 * **Redact**: the tool Redact (dragging over text marks it; elsewhere, or
   with Ctrl, it draws a box), Find and redact, redaction codes, and the
   panel of the boxes;
-* **Annotate**: the tools of py-annotate, in the second toolbar and the
-  menu Annotate (a stroke drawn by hand can be steadied: Settings > Annotations >
+* **Annotate**: the tools of py-annotate, in the second toolbar and the menu
+  Annotate (a stroke drawn by hand can be steadied: Settings > Annotations >
   Steady the stroke; misspelt words are underlined in what you write, with
   suggestions); the tool Select objects (Shift+V) works on the page itself:
   its text blocks, pictures and drawings can be moved, resized, deleted,
   recoloured, brought to the front or sent to the back, copied or replaced,
-  from a right-click menu; the panel of the annotations on the right (F4; hidden at
-  first, unless Settings > Appearance asks for it), which can be searched, filtered and sorted; stamps of one's own, made of a picture or
-  of a page of a PDF (a seal, a logo), and formulas set by LaTeX, in the
-  Stamp tool's right-click menu, with the standard ones; the annotations saved in the PDF, or, with
-  Settings > Annotations, in a separate file beside it, `NAME.pdf.pdfnotes` (hidden at first: `.NAME.pdf.pdfnotes`),
-  leaving the PDF untouched (and back, keeping them all);
+  from a right-click menu; the panel of the annotations on the right (F4;
+  hidden at first, unless Settings > Appearance asks for it), which can be
+  searched, filtered and sorted; stamps of one's own, made of a picture or of
+  a page of a PDF (a seal, a logo), and formulas set by LaTeX, in the Stamp
+  tool's right-click menu, with the standard ones; the annotations saved in
+  the PDF, or, with Settings > Annotations, in a separate file beside it,
+  `NAME.pdf.pdfnotes` (hidden at first: `.NAME.pdf.pdfnotes`), leaving the
+  PDF untouched (and back, keeping them all);
 * **Foliate**: the ranges of labels and the list of the pages with their
   labels, on the right; the actions on the pages chosen in the toolbar and
   in their right-click menu; headers and footers, watermarks, another PDF
@@ -412,36 +408,38 @@ arrangement back, also the next time the program is opened.
 The tool Select text (X), beside Hand in every mode, selects text as in a
 text editor: drag over it (across pages too), Alt+drag for a column,
 double-click a word, triple-click a line, Shift+click to extend. Ctrl+C
-copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the text of the page, Shift+F7 puts a caret in the text to move and select with the keyboard (Shift and the arrows, or v and y as in Zathura), and a right click offers
-to highlight, underline or strike it out, to mark it for redaction, to
-find it, or to look it up on the web (Look up: Wikipedia, Wiktionary,
-Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with an
-address for each, in Settings > Documents), or to ask a language model
-about it (Ask about it: explain, translate, summarise, define, a question
-of your own; off at first, and meant for a model server on this computer,
-Ollama or LM Studio, so that the text does not leave it). A small toolbar beside the
-text selected highlights, underlines, strikes out or copies it with one
-click (Settings > General can turn it off).
+copies it, Ctrl+Shift+C copies it without its line breaks, Ctrl+A selects the
+text of the page, Shift+F7 puts a caret in the text to move and select with
+the keyboard (Shift and the arrows, or v and y as in Zathura), and a right
+click offers to highlight, underline or strike it out, to mark it for
+redaction, to find it, or to look it up on the web (Look up: Wikipedia,
+Wiktionary, Logeion, Perseus, the DLE, WorldCat, Google Books; the list, with
+an address for each, in Settings > Documents), or to ask a language model
+about it (Ask about it: explain, translate, summarise, define, a question of
+your own; off at first, and meant for a model server on this computer, Ollama
+or LM Studio, so that the text does not leave it). A small toolbar beside the
+text selected highlights, underlines, strikes out or copies it with one click
+(Settings > General can turn it off).
 
 Settings > General > Keep running in the background makes documents open
-faster: when the last window is closed, py-pdftools goes on running, with
-its pages ready to be drawn and an icon in the tray (where the desktop has
-one), and py-pdftools-gui started again opens its files in it, at once.
-File > Quit ends it. The menu of the tray icon opens a window, a file, or
-one of the documents opened last, in Recent documents (five; Settings >
-General says how many),
-and has Settings, the manual, What's new, About and Quit. A window is kept ready, hidden, for the next document,
-which then opens in a few hundredths of a second. `py-pdftools-gui
---no-tray` starts a program of its own this time, whatever the setting says:
-not in the background, not handing its files to the one running, and ended
-with its last window (to try a version from the source, `uv run
-py-pdftools-gui --no-tray`, beside the one installed). With Settings > General >
-Start with the session, py-pdftools starts when you log in, in the tray and
-without a window (`py-pdftools-gui --background`), so that the first
-document of the day opens at once too. On Windows this setting is a value
-in the key Run of the user's registry; on macOS it is a launch agent, the
-icon is in the menu bar (in black, as the others there), and a click on the
-icon of the Dock, with no window open, opens one.
+faster: when the last window is closed, py-pdftools goes on running, with its
+pages ready to be drawn and an icon in the tray (where the desktop has one),
+and py-pdftools-gui started again opens its files in it, at once. File > Quit
+ends it. The menu of the tray icon opens a window, a file, or one of the
+documents opened last, in Recent documents (five; Settings > General says how
+many), and has Settings, the manual, What's new, About and Quit. A window is
+kept ready, hidden, for the next document, which then opens in a few
+hundredths of a second. `py-pdftools-gui --no-tray` starts a program of its
+own this time, whatever the setting says: not in the background, not handing
+its files to the one running, and ended with its last window (to try a
+version from the source, `uv run py-pdftools-gui --no-tray`, beside the one
+installed). With Settings > General > Start with the session, py-pdftools
+starts when you log in, in the tray and without a window
+(`py-pdftools-gui --background`), so that the first document of the day opens
+at once too. On Windows this setting is a value in the key Run of the user's
+registry; on macOS it is a launch agent, the icon is in the menu bar (in
+black, as the others there), and a click on the icon of the Dock, with no
+window open, opens one.
 
 Settings > Performance sets how much memory the window may use (Low,
 Normal, High, or All pages, which keeps every page and thumbnail drawn,
@@ -460,145 +458,141 @@ a screen.
 
 Moving through a document works in every mode; the thumbnails are shown or
 hidden with F7, and a frame over a thumbnail shows the part of its page in
-view, when zoomed in. Find > Find as you type (Ctrl+F or /) brings down a small
-panel over the top of the pages that searches at every letter typed,
-highlights every place found and goes from one to the next with Enter, or
-F3 (Shift+F3, back) from anywhere in the window; capitals and accents count
-only if asked. It is instantaneous: it stops at the first place found and
-counts the others afterwards. Find > Find and highlight (Ctrl+Shift+F) is
-the search with every option (words near one another, in any order,
-among them), on all the pages, the page shown, from it to
-the end, or only in its chapter (its bookmark of the first level).
-Settings > Toolbars > Reset the toolbars puts every toolbar back as it was
-at first, in every mode; the panels stay where they are.
-View > Panels > Search results (F8) lists every place of a text, with its page
-and the words around it, and goes to each with a click. View > Panels >
-Attached files (F9) lists the files attached to the document or to its pages,
-to open, save, add or remove them; View > Panels > Layers shows or hides
-the layers of the pages' contents, in the view only. View > Bookmarks (F12)
-shows the document's bookmarks (hidden until it is asked for) as a tree that can be filtered; its right
-click adds, renames, moves, indents and styles them, or makes them from
-the headings; Ctrl+B adds one at the place shown, and View > Go to has the
-next and the previous bookmark. Links are followed with a click (with Select, Ctrl+click),
-web and mail addresses written in the text too; with the pointer over a link
-inside the document (or a bookmark), a picture of where it goes shows beside
-it (a note, a figure, a reference); Alt+Left and
-Alt+Right go back and forth through the places jumped to. Shift+Page Down
-and Shift+Page Up (View > Go to > Down a screen, Up a screen) scroll the
-height of the window, keeping its last lines in sight (10 % at first:
-Settings > Scrolling > Overlap when scrolling a screen), and Ctrl+J and
-Ctrl+K go halfway on and halfway back, halving what is left each time, to
-find a page. Ctrl+M marks the place shown (one in each document, kept when
-it is closed), and Ctrl+Alt+M goes to it and, again, back; Ctrl+Shift+K
-puts letters over the links in view, and typing those of one follows it.
-A document
-opens where it was left, with its pages laid out as they were (two side
-by side, the margins trimmed, the view turned...), or as it asks (its page,
-zoom and thumbnails), and
-`py-pdftools-gui book.pdf#page=12` or `#nameddest=intro` opens it at a
-place. The menu View has two pages side by side (Ctrl+Shift+2, with the
-first alone as a cover if wished) or three, four or six as an overview
-(Ctrl+Shift+3, 4, 6), the zooms (fit the page, the width, the
-height, or the inked area; actual size; a percentage typed in the box of
-the zoom, from 5 % to 10000 %; the tool Zoom to area, Z; and the tool Magnifier, Shift+Z,
-a lens that shows the part of the page under the pointer three times nearer; the tool Picture of an
-area, Shift+X, copies or saves a frame dragged on a page as a picture, with its annotations, copies
-its text, or keeps it in sight in a small window of its own, a snapshot that comes back with the
-document, and the right click copies or saves the picture under the pointer and copies a link's
-address), the view turned without changing
-the file (Ctrl+] and Ctrl+[), reading colours (white, yellow or green on
-black, dark keeping the colours of highlights, or one's own; pictures can
-keep theirs), a reading bar over the line being read (Ctrl+Shift+B;
-the arrows move it), the gaps between the pages hidden, the margins trimmed (only the
-inked part of each page), and Present from this page
-(F11), a presentation from the page in view (Shift+F11 from the first), where B makes the screen black. File > Open in a new tab (Ctrl+T) puts documents
-in tabs of one window (the tabbar shows from the second one on,
-or always, with a setting; quitting, or closing that window, with more than
-one document open asks first, unless Settings > General says not to), and View > Split the view (`Ctrl+\`) shows two
-side by side. Ctrl+Shift+T reopens the last tab closed, and Alt+Shift+1 to 9
-go to a tab (9, the last). A document changed by another program opens again by itself.
+view, when zoomed in. Find > Find as you type (Ctrl+F or /) brings down a
+small panel over the top of the pages that searches at every letter typed,
+highlights every place found and goes from one to the next with Enter, or F3
+(Shift+F3, back) from anywhere in the window; capitals and accents count only
+if asked. It is instantaneous: it stops at the first place found and counts
+the others afterwards. Find > Find and highlight (Ctrl+Shift+F) is the search
+with every option (words near one another, in any order, among them), on all
+the pages, the page shown, from it to the end, or only in its chapter (its
+bookmark of the first level). Settings > Toolbars > Reset the toolbars puts
+every toolbar back as it was at first, in every mode; the panels stay where
+they are. View > Panels > Search results (F8) lists every place of a text,
+with its page and the words around it, and goes to each with a click. View >
+Panels > Attached files (F9) lists the files attached to the document or to
+its pages, to open, save, add or remove them; View > Panels > Layers shows or
+hides the layers of the pages' contents, in the view only. View > Bookmarks
+(F12) shows the document's bookmarks (hidden until it is asked for) as a tree
+that can be filtered; its right click adds, renames, moves, indents and
+styles them, or makes them from the headings; Ctrl+B adds one at the place
+shown, and View > Go to has the next and the previous bookmark. Links are
+followed with a click (with Select, Ctrl+click), web and mail addresses
+written in the text too; with the pointer over a link inside the document (or
+a bookmark), a picture of where it goes shows beside it (a note, a figure, a
+reference); Alt+Left and Alt+Right go back and forth through the places
+jumped to. Shift+Page Down and Shift+Page Up (View > Go to > Down a screen,
+Up a screen) scroll the height of the window, keeping its last lines in sight
+(10 % at first: Settings > Scrolling > Overlap when scrolling a screen), and
+Ctrl+J and Ctrl+K go halfway on and halfway back, halving what is left each
+time, to find a page. Ctrl+M marks the place shown (one in each document,
+kept when it is closed), and Ctrl+Alt+M goes to it and, again, back;
+Ctrl+Shift+K puts letters over the links in view, and typing those of one
+follows it. A document opens where it was left, with its pages laid out as
+they were (two side by side, the margins trimmed, the view turned...), or as
+it asks (its page, zoom and thumbnails), and
+`py-pdftools-gui book.pdf#page=12` or `#nameddest=intro` opens it at a place.
+The menu View has two pages side by side (Ctrl+Shift+2, with the first alone
+as a cover if wished) or three, four or six as an overview (Ctrl+Shift+3, 4,
+6), the zooms (fit the page, the width, the height, or the inked area; actual
+size; a percentage typed in the box of the zoom, from 5 % to 10000 %; the
+tool Zoom to area, Z; and the tool Magnifier, Shift+Z, a lens that shows the
+part of the page under the pointer three times nearer; the tool Picture of an
+area, Shift+X, copies or saves a frame dragged on a page as a picture, with
+its annotations, copies its text, or keeps it in sight in a small window of
+its own, a snapshot that comes back with the document, and the right click
+copies or saves the picture under the pointer and copies a link's address),
+the view turned without changing the file (Ctrl+] and Ctrl+[), reading
+colours (white, yellow or green on black, dark keeping the colours of
+highlights, or one's own; pictures can keep theirs), a reading bar over the
+line being read (Ctrl+Shift+B; the arrows move it), the gaps between the
+pages hidden, the margins trimmed (only the inked part of each page), and
+Present from this page (F11), a presentation from the page in view (Shift+F11
+from the first), where B makes the screen black. File > Open in a new tab
+(Ctrl+T) puts documents in tabs of one window (the tabbar shows from the
+second one on, or always, with a setting; quitting, or closing that window,
+with more than one document open asks first, unless Settings > General says
+not to), and View > Split the view (`Ctrl+\`) shows two side by side.
+Ctrl+Shift+T reopens the last tab closed, and Alt+Shift+1 to 9 go to a tab
+(9, the last). A document changed by another program opens again by itself.
 Left and Right go to the previous and next page (while the pages fit across
-the view). Space held turns any tool into Hand, and the middle button scrolls by
-itself. The toolbar Page navigation, at the top between Navigation and Zoom, goes to
-the first, previous, next and last page, and its box takes a page number
-or label; like the other toolbars, it can be changed in Customize the
-toolbars. The box of the zoom is on the toolbar Zoom box, which can be moved
-anywhere or hidden. File > Document properties
-shows what a document is (its metadata, file, pages, security) and the
-fonts it uses, and File > Open the folder it is in shows it chosen in the
-file manager. Tools > Compare > Compare visually shows this document and
-another PDF page by page, side by side with what differs framed, or one over
-the other (this one red, the other blue, black where they agree), and goes
-from one page that differs to the next; the pages are first paired by what
-they have, so that one added or taken out does not make all the later ones
-differ.
+the view). Space held turns any tool into Hand, and the middle button scrolls
+by itself. The toolbar Page navigation, at the top between Navigation and
+Zoom, goes to the first, previous, next and last page, and its box takes a
+page number or label; like the other toolbars, it can be changed in Customize
+the toolbars. The box of the zoom is on the toolbar Zoom box, which can be
+moved anywhere or hidden. File > Document properties shows what a document is
+(its metadata, file, pages, security) and the fonts it uses, and File > Open
+the folder it is in shows it chosen in the file manager. Tools > Compare >
+Compare visually shows this document and another PDF page by page, side by
+side with what differs framed, or one over the other (this one red, the other
+blue, black where they agree), and goes from one page that differs to the
+next; the pages are first paired by what they have, so that one added or
+taken out does not make all the later ones differ.
 
-Tools > Word index (from pdf-word-finder; also a button on the toolbar
-Find) finds the words, phrases or
-regular expressions of a list, typed or read from a file, and gives the
-pages where each appears, by their labels, as lines ready for the index of
-a book (`Sharahzad 3, 5, 23, 34`), or in detail, with how many times and
-a fragment of text around each place; the result is copied, or saved as
-text or CSV. Words split by a hyphen at the end of a line are joined
-first, and accents can be ignored. From the command line:
+Tools > Word index (from pdf-word-finder; also a button on the toolbar Find)
+finds the words, phrases or regular expressions of a list, typed or read from
+a file, and gives the pages where each appears, by their labels, as lines
+ready for the index of a book (`Sharahzad 3, 5, 23, 34`), or in detail, with
+how many times and a fragment of text around each place; the result is
+copied, or saved as text or CSV. Words split by a hyphen at the end of a line
+are joined first, and accents can be ignored. From the command line:
 `py-pdftools find-words book.pdf --words-file terms.txt --txt index.txt`.
 
-Redact > Find covered text looks for text that only seems redacted:
-still in the file under a black or white box, a picture or an annotation
-drawn over it, where anyone can copy it; boxes put over what it finds take
-it out when they are applied. Remove hidden information also takes out the
-layers switched off, with what they hold. File > Protect with passwords
-sets a password to open the document, one for its permissions (printing,
-copying, changing it), or both, encrypted with AES-256; only the
-permissions password changes or removes them. Settings > Toolbars sets how the toolbars look, as in KDE: the
-position of their text (icons only, text only, beside or under the icons),
-the size of their icons, and whether they stay where they are; the right
-click on any toolbar sets them for all of them. Customize the toolbars chooses
-the buttons of each toolbar and their order, with separators and spacers,
-and adds toolbars of one's own. The toolbars of a row stay side by side,
-without the empty spaces a drag would leave; a spacer makes one where it is
-wanted. The menus File, Edit and View are in submenus (File > New, Export,
-Import, Security; View > Panels, Go to, Zoom, Page layout...).
+Redact > Find covered text looks for text that only seems redacted: still in
+the file under a black or white box, a picture or an annotation drawn over
+it, where anyone can copy it; boxes put over what it finds take it out when
+they are applied. Remove hidden information also takes out the layers
+switched off, with what they hold. File > Protect with passwords sets a
+password to open the document, one for its permissions (printing, copying,
+changing it), or both, encrypted with AES-256; only the permissions password
+changes or removes them. Settings > Toolbars sets how the toolbars look, as
+in KDE: the position of their text (icons only, text only, beside or under
+the icons), the size of their icons, and whether they stay where they are;
+the right click on any toolbar sets them for all of them. Customize the
+toolbars chooses the buttons of each toolbar and their order, with separators
+and spacers, and adds toolbars of one's own. The toolbars of a row stay side
+by side, without the empty spaces a drag would leave; a spacer makes one
+where it is wanted. The menus File, Edit and View are in submenus (File >
+New, Export, Import, Security; View > Panels, Go to, Zoom, Page layout...).
 
-File > Combine files makes one PDF of several, or of some of their pages
-in an order (`1-3, 7`), with their links, annotations, form fields and
-bookmarks; the files are dropped on its list or added, and put in order
-by dragging them. File > New PDF from images makes a PDF of photographs
-or scans, a page for each, as big as each picture or on paper with a
-margin, with photographs of pages straightened (their corners found, or set
-by hand, the table around taken out), and can open it in the mode OCR to
-read its text. From the
-command line: `py-pdftools combine a.pdf b.pdf:2-5 -o all.pdf` and
-`py-pdftools from-images *.jpg -o scans.pdf --paper A4`.
+File > Combine files makes one PDF of several, or of some of their pages in
+an order (`1-3, 7`), with their links, annotations, form fields and
+bookmarks; the files are dropped on its list or added, and put in order by
+dragging them. File > New PDF from images makes a PDF of photographs or
+scans, a page for each, as big as each picture or on paper with a margin,
+with photographs of pages straightened (their corners found, or set by hand,
+the table around taken out), and can open it in the mode OCR to read its
+text. From the command line: `py-pdftools combine a.pdf b.pdf:2-5 -o all.pdf`
+and `py-pdftools from-images *.jpg -o scans.pdf --paper A4`.
 
 File > Export saves the pages as pictures (PNG, JPEG or TIFF, at a
 resolution, in grey if wished), the pictures of the document, or its text
-(Text (Markdown), with its headings guessed and what is struck out
-struck out, or Text (plain, UTF-8), its columns one after the other; its
-tables, in Markdown or as CSV files; HTML
-too), and the annotations as a report in Markdown or in plain text; File > Save a
-copy > As another PDF version makes a copy that says it is PDF 1.3 to
-2.0, naming what the document uses that the version chosen does not have;
-Save a copy > Linearized (fast web view) writes the document with its first
-page first, so that a browser shows it before the whole file has come;
-Save a copy > In grey or CMYK makes every colour of the pages, their
-pictures and the annotations grey (to print in black and white), CMYK or
-RGB; Save a copy > With text as outlines makes every letter a drawn path,
-which needs no fonts (but can no longer be found or copied). Tools > Check
-the file has qpdf check the structure of the file, and
-saves a repaired copy of a damaged one (the status bar says so when one is
-opened: MuPDF repairs such files without a word); Tools > Inspect the file
-shows its objects as a tree, with the data of their streams, and how many
-there are of each kind (`py-pdftools audit` from the command line); Tools >
-Check the accessibility checks it rule by rule for screen readers (tags,
-language, title, alternative text, headings…), with quick fixes and a
-report (`py-pdftools accessibility`).
-Pages > Arrange pages > Split cuts a document every so many pages (one per
-page, named after their labels), at given pages, at its bookmarks (each
-part named after its bookmark), or so that no part is bigger than a size.
-From the command line: `py-pdftools export pages | images | tables | text`,
-`py-pdftools pdf-version` (with `--linearize`), and `py-pdftools pages --split-bookmarks 1` or
-`--split-size 10`.
+(Text (Markdown), with its headings guessed and what is struck out struck
+out, or Text (plain, UTF-8), its columns one after the other; its tables, in
+Markdown or as CSV files; HTML too), and the annotations as a report in
+Markdown or in plain text; File > Save a copy > As another PDF version makes
+a copy that says it is PDF 1.3 to 2.0, naming what the document uses that the
+version chosen does not have; Save a copy > Linearized (fast web view) writes
+the document with its first page first, so that a browser shows it before the
+whole file has come; Save a copy > In grey or CMYK makes every colour of the
+pages, their pictures and the annotations grey (to print in black and white),
+CMYK or RGB; Save a copy > With text as outlines makes every letter a drawn
+path, which needs no fonts (but can no longer be found or copied). Tools >
+Check the file has qpdf check the structure of the file, and saves a repaired
+copy of a damaged one (the status bar says so when one is opened: MuPDF
+repairs such files without a word); Tools > Inspect the file shows its
+objects as a tree, with the data of their streams, and how many there are of
+each kind (`py-pdftools audit` from the command line); Tools > Check the
+accessibility checks it rule by rule for screen readers (tags, language,
+title, alternative text, headings…), with quick fixes and a report
+(`py-pdftools accessibility`). Pages > Arrange pages > Split cuts a document
+every so many pages (one per page, named after their labels), at given pages,
+at its bookmarks (each part named after its bookmark), or so that no part is
+bigger than a size. From the command line:
+`py-pdftools export pages | images | tables | text`,
+`py-pdftools pdf-version` (with `--linearize`), and
+`py-pdftools pages --split-bookmarks 1` or `--split-size 10`.
 
 Tools > Page sorter (Ctrl+Alt+G) shows every page in a grid of large
 thumbnails, to put a long document in order by dragging its pages, several
@@ -610,16 +604,17 @@ of OCR, a header or footer, a watermark, a smaller size and PDF/A, ticked
 and put in order, on each file of a list; the results go to a folder,
 never over the originals, and the steps can be kept as recipes.
 
-File > Save a copy > Reduced file size makes a copy that takes less space: its
-pictures drawn again at a lower resolution (only those shown above it),
-its fonts reduced to the characters used, what nothing uses taken out,
-or text scans made black and white (CCITT G4), often five or ten times
-smaller; the dialog shows where the bytes go. File > Save a copy > With pages as
-pictures turns some pages, or all, into pictures of themselves: they look
-the same, but their text can no longer be found, copied or extracted
-(`py-pdftools rasterize` does it from the command line). The tool Link (J, on the toolbar Notes and text, and in Edit > Links) draws
-a link to a page, an address or another PDF, and a click on a link changes
-or removes it; Edit > Links makes links of the addresses in the text.
+File > Save a copy > Reduced file size makes a copy that takes less space:
+its pictures drawn again at a lower resolution (only those shown above it),
+its fonts reduced to the characters used, what nothing uses taken out, or
+text scans made black and white (CCITT G4), often five or ten times smaller;
+the dialog shows where the bytes go. File > Save a copy > With pages as
+pictures turns some pages, or all, into pictures of themselves: they look the
+same, but their text can no longer be found, copied or extracted
+(`py-pdftools rasterize` does it from the command line). The tool Link (J, on
+the toolbar Notes and text, and in Edit > Links) draws a link to a page, an
+address or another PDF, and a click on a link changes or removes it; Edit >
+Links makes links of the addresses in the text.
 
 Forms are filled in the panel Form fields (F6), which opens by itself with a
 document that has one, or with clicks on the page. What most forms ask is
@@ -641,20 +636,21 @@ the thumbnails, the pages and each panel in turn, and every field and list has
 a name for screen readers.
 
 The mode OCR (Ctrl+Shift+O, or its button Recognise text) reads the text of
-scanned pages with tesseract and writes it into the document, invisible, under their
-pictures, so that it can be found, copied and marked; it is a change of
-the document, undone and saved like the others. It reads the scanned
-pages, those chosen in the thumbnails or a list of them, in the languages
-ticked in its panel (the main one first), and can turn first the pages scanned sideways or upside down.
-The words tesseract was not sure of are shown beside their pictures, to
-be corrected before the text is written (how sure is sure enough is set in
-the panel). OCR > Languages lists every language tesseract can read, and
-downloads, updates or removes its more accurate models (tessdata_best), and
-osd, which finds how pages are turned (this needs the internet, once). To
-download several at once, tick them: the languages ticked make a list,
-shown under the table, which Download takes one after another. In
-the other modes, the menu of the thumbnails reads the pages chosen. From the
-command line: `py-pdftools ocr scan.pdf -l lat+spa --rotate --report`.
+scanned pages with tesseract and writes it into the document, invisible,
+under their pictures, so that it can be found, copied and marked; it is a
+change of the document, undone and saved like the others. It reads the
+scanned pages, those chosen in the thumbnails or a list of them, in the
+languages ticked in its panel (the main one first), and can turn first the
+pages scanned sideways or upside down. The words tesseract was not sure of
+are shown beside their pictures, to be corrected before the text is written
+(how sure is sure enough is set in the panel). OCR > Languages lists every
+language tesseract can read, and downloads, updates or removes its more
+accurate models (tessdata_best), and osd, which finds how pages are turned
+(this needs the internet, once). To download several at once, tick them: the
+languages ticked make a list, shown under the table, which Download takes one
+after another. In the other modes, the menu of the thumbnails reads the pages
+chosen. From the command line:
+`py-pdftools ocr scan.pdf -l lat+spa --rotate --report`.
 
 Each mode works on its own annotations: in Annotate, the redaction boxes are
 shown, but the mouse goes through them, and in Redact the annotations are.
@@ -708,42 +704,42 @@ length; `labels` holds py-foliation's `show`, `set`, `clear` and `copy`.
 Settings
 --------
 
-The language of the interface is chosen in Settings > Language (or
-Settings > Appearance), or with `py-pdftools interface es`. Settings >
-Appearance also sets the colours of the interface (as the system, light,
-dark or high contrast), its size, how sharp the text of the pages is drawn, the hints shown when a mode is chosen, and how the
-toolbars look; Settings > Documents, how a document opened for the first
-time is shown, whether each opens where it was left, whether to ask before
-opening a web address, how many recent documents File > Open recent shows (a window with no
-document shows them too, with their first pages), the editor for SyncTeX
-(Ctrl+Shift+click on a PDF made by LaTeX opens the source at that line;
+The language of the interface is chosen in Settings > Language (or Settings >
+Appearance), or with `py-pdftools interface es`. Settings > Appearance also
+sets the colours of the interface (as the system, light, dark or high
+contrast), its size, how sharp the text of the pages is drawn, the hints
+shown when a mode is chosen, and how the toolbars look; Settings > Documents,
+how a document opened for the first time is shown, whether each opens where
+it was left, whether to ask before opening a web address, how many recent
+documents File > Open recent shows (a window with no document shows them too,
+with their first pages), the editor for SyncTeX (Ctrl+Shift+click on a PDF
+made by LaTeX opens the source at that line;
 `py-pdftools-gui --synctex-forward LINE:COLUMN:file.tex file.pdf` goes the
-other way),
-and where the file dialogs start. The settings are kept in a file, `config.toml`,
-in the user's configuration folder: `~/.config/py-pdftools/` on Linux,
-`~/Library/Application Support/py-pdftools/` on macOS, `%APPDATA%\py-pdftools\`
-on Windows (or the folder `$PY_PDFTOOLS_CONFIG` names). What the window
-keeps of itself (its size, the arrangement of each mode, the toolbars, the
-documents open at the end) goes in the same file, after the settings, in
-the tables `[window]` and `[impose]`; older versions kept it in a second
-file, `py-pdftools.conf`, which is moved into `config.toml` at the first
-start. Each setting is checked when it is read, so a file edited by hand
-cannot stop the program. Each page of Settings has Help, a page of the web
-browser that explains every setting (in English or Spanish), and Reset this page, and
-Settings > Reset to defaults puts every page back as it was at first, at
-once (after a warning; the language, the recent files and the places of the
-documents stay).
-Help > System check lists what py-pdftools needs
-and whether it has it (Python and its libraries, pyHanko, tesseract and the
-OCR languages chosen, Ghostscript, Pandoc, the space of the temporary folder),
-which settings in the file are not valid or known, and shortcuts used twice;
-each with what to do, and a report that can be copied.
-Help > Check for updates asks GitHub for the latest release (only
+other way), and where the file dialogs start. The settings are kept in a
+file, `config.toml`, in the user's configuration folder:
+`~/.config/py-pdftools/` on Linux,
+`~/Library/Application Support/py-pdftools/` on macOS,
+`%APPDATA%\py-pdftools\` on Windows (or the folder `$PY_PDFTOOLS_CONFIG`
+names). What the window keeps of itself (its size, the arrangement of each
+mode, the toolbars, the documents open at the end) goes in the same file,
+after the settings, in the tables `[window]` and `[impose]`; older versions
+kept it in a second file, `py-pdftools.conf`, which is moved into
+`config.toml` at the first start. Each setting is checked when it is read, so
+a file edited by hand cannot stop the program. Each page of Settings has
+Help, a page of the web browser that explains every setting (in English or
+Spanish), and Reset this page, and Settings > Reset to defaults puts every
+page back as it was at first, at once (after a warning; the language, the
+recent files and the places of the documents stay). Help > System check lists
+what py-pdftools needs and whether it has it (Python and its libraries,
+pyHanko, tesseract and the OCR languages chosen, Ghostscript, Pandoc, the
+space of the temporary folder), which settings in the file are not valid or
+known, and shortcuts used twice; each with what to do, and a report that can
+be copied. Help > Check for updates asks GitHub for the latest release (only
 then: the program never asks by itself, and sends nothing about the user)
 and, if there is a newer one, says how to install it for the way this copy
-was installed (`dnf upgrade` for the RPM, the new `.deb` or AppImage, a Flatpak made from the new source, the
-installers again, `git pull`, or the wheel with pip), with a button that
-opens the page of the release.
+was installed (`dnf upgrade` for the RPM, the new `.deb` or AppImage, a
+Flatpak made from the new source, the installers again, `git pull`, or the
+wheel with pip), with a button that opens the page of the release.
 
 Tests
 -----
@@ -761,10 +757,9 @@ There are 1,414 tests: those of the four programs, and those of what is new
 the working copies, OCR, navigation, security, the menus and toolbars,
 combining files and PDFs of pictures, smaller copies, links, forms,
 signatures, exports, splitting, the PDF version, the Spanish interface, the
-packaging). Their
-windows are drawn on an X server of their own (Xvfb), if it is installed,
-else offscreen; `PY_PDFTOOLS_TEST_DISPLAY=offscreen` or `=screen` (to
-watch them on the desktop) choose otherwise. See
+packaging). Their windows are drawn on an X server of their own (Xvfb), if it
+is installed, else offscreen; `PY_PDFTOOLS_TEST_DISPLAY=offscreen` or
+`=screen` (to watch them on the desktop) choose otherwise. See
 [docs/DESCRIPTION.md](docs/DESCRIPTION.md) for how the program was made.
 
 ### Files for print

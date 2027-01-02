@@ -10,7 +10,7 @@
 # Build with packaging/build-rpm.sh, which makes the source tarball.
 
 Name:           py-pdftools
-Version:        1.65.3
+Version:        1.65.4
 Release:        1%{?dist}
 Summary:        Edit PDF documents: annotate, redact, label, stamp, arrange and impose their pages
 
@@ -126,6 +126,9 @@ export HOME="$PWD/check-home" PY_PDFTOOLS_CONFIG="$PWD/check-home/config" QT_QPA
 %{_prefix}/lib/mozilla/native-messaging-hosts/py_pdftools.json
 
 %changelog
+* Fri Jan 01 2027 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.65.4-1
+- Documentation revised in English and Spanish
+
 * Thu Dec 31 2026 Nicolas Vaughan <nicolasvaughan@proton.me> - 1.65.3-1
 - No Flatpak in the releases any more: tools/release.py makes it only with
   --flatpak
